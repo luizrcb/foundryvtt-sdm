@@ -22,6 +22,12 @@ export const ROUND_DAMAGE_TARGETS = {
   inside: 'SDM.RoundDamage.Inside',
   lastFoe: 'SDM.RoundDamage.LastFoe'
 };
+/** What an aura spends of its item (charges, uses, a usage roll or quantity): never, each round, or when it fires. */
+export const AURA_SPENDS = {
+  '': 'SDM.Aura.SpendNone',
+  round: 'SDM.Aura.SpendRound',
+  fires: 'SDM.Aura.SpendFires'
+};
 export const AURA_DISPOSITIONS = {
   allies: 'SDM.Aura.Allies',
   enemies: 'SDM.Aura.Enemies',
@@ -85,6 +91,7 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
         evaluateOnSource: new fields.BooleanField({ required: true, initial: true, label: $l10n('SDM.Aura.EvaluateOnSource'), hint: $l10n('SDM.Aura.EvaluateOnSourceHint') }),
         walls: new fields.BooleanField({ required: true, initial: true, label: $l10n('SDM.Aura.Walls'), hint: $l10n('SDM.Aura.WallsHint') }),
         combatOnly: new fields.BooleanField({ required: true, initial: false, label: $l10n('SDM.Aura.CombatOnly') }),
+        spend: new fields.StringField({ required: true, blank: true, initial: '', choices: AURA_SPENDS, label: $l10n('SDM.Aura.Spend'), hint: $l10n('SDM.Aura.SpendHint') }),
         showRadius: new fields.BooleanField({ required: true, initial: false, label: $l10n('SDM.Aura.ShowRadius'), hint: $l10n('SDM.Aura.ShowRadiusHint') }),
         color: new fields.ColorField({ required: false, nullable: true, initial: null, label: $l10n('SDM.Aura.Color') }),
         // Light from the source token (not the copies): the aura's reach, a light preset, or one of its own

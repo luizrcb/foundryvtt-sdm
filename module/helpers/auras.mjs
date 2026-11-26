@@ -3,6 +3,8 @@ import { $l10n } from './globalUtils.mjs';
 import { metersPerUnit, sceneZoneLimits } from './zones.mjs';
 import { buildChanges, getLightPreset, lightSettingsFrom } from './lights.mjs';
 import { deleteEffects } from './deleteEffects.mjs';
+import { getUsesCounter, spendUsesUpdate } from './itemUses.mjs';
+import { lastChargeUpdate } from './itemUtils.mjs';
 
 /**
  * Auras: an active effect with its aura on radiates from its actor's tokens. Each source token gets
@@ -51,10 +53,45 @@ export function auraEffectsOf(actor) {
   if (!actor) return [];
   actor._sdmListingAuras = true;
   try {
-    return [...actor.allApplicableEffects()].filter(e => isAura(e) && e.active && !isAuraCopy(e));
+    return [...actor.allApplicableEffects()].filter(e => isAura(e) && e.active && !isAuraCopy(e) && !auraSpentOut(e));
   } finally {
     actor._sdmListingAuras = false;
   }
+}
+
+/** The item an aura comes from (null: the actor's own effect). */
+function auraItem(effect) {
+  return effect?.parent?.documentName === 'Item' ? effect.parent : null;
+}
+
+/** An aura that spends its item, whose item has run out: it is off until recharged. */
+function auraSpentOut(effect) {
+  if (!effect.system?.aura?.spend) return false;
+  return auraItem(effect)?.system?.resources === 'run_out';
+}
+
+/**
+ * One use of an aura's item: a usage roll (replenish), one use of its uses counter, one charge, else
+ * one of its quantity (the last one removes the item). Running out turns the aura off.
+ */
+async function spendAura(effect) {
+  const item = auraItem(effect);
+  if (!item?.actor || !item.actor.items.has(item.id)) return;
+  const system = item.system;
+  const features = system.features;
+  if (features?.has?.('replenish')) return item.spendUsage();
+  if (getUsesCounter(item)) {
+    const update = spendUsesUpdate(item);
+    if (update) await item.update(update);
+    return;
+  }
+  if (features?.has?.('charges')) {
+    const charges = Math.max((Number(system.charges?.value) || 0) - 1, 0);
+    return item.update({ 'system.charges.value': charges, ...(charges === 0 ? { 'system.resources': 'run_out' } : lastChargeUpdate(item, charges)) });
+  }
+  const quantity = Number(system.quantity) || 1;
+  if (quantity > 1) return item.update({ 'system.quantity': quantity - 1 });
+  return item.delete();
 }
 
 /**
@@ -537,12 +574,18 @@ async function onCombatRound(combat, changed, options) {
         const effect = fromUuidSync(flag.effect);
         const source = scene.tokens.get(flag.token);
         if (!effect?.system?.roundDamage?.formula || effect.system.roundDamage.target !== 'inside' || !source?.actor) continue;
+        let fired = false;
         for (const token of region.tokens ?? []) {
           if (token === source || !token.actor || token.actor === source.actor || isDown(token.actor)) continue;
           if (!fitsDisposition(effect.system.aura, source, token)) continue;
           const amount = await rollRoundDamage(effect, source.actor);
-          if (amount > 0) await changeLifeOf(token.actor, amount, { reason: effect.name });
+          if (amount > 0) {
+            await changeLifeOf(token.actor, amount, { reason: effect.name });
+            fired = true;
+          }
         }
+        // An aura that spends when it fires: once this round, when it hurt someone
+        if (fired && effect.system.aura?.spend === 'fires') await spendAura(effect);
       }
     }
     // Lingering areas: their effects with damage each round (to the tokens inside) hurt whoever is in them
@@ -563,6 +606,13 @@ async function onCombatRound(combat, changed, options) {
           }
         }
       }
+    }
+  }
+  // Auras that spend each round: their items pay once per round, for each combatant carrying one
+  if (aurasEnabled()) {
+    for (const combatant of combat.combatants) {
+      if (!combatant.actor || combatant.defeated) continue;
+      for (const effect of auraEffectsOf(combatant.actor)) if (effect.system.aura?.spend === 'round') await spendAura(effect);
     }
   }
   for (const combatant of combat.combatants) {
