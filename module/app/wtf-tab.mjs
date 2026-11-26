@@ -1,0 +1,61 @@
+import { featureEnabled } from '../helpers/features.mjs';
+import { $l10n } from '../helpers/globalUtils.mjs';
+import { drawArea } from '../helpers/areas.mjs';
+import { newDay, newSession } from '../helpers/onceAbilities.mjs';
+import { GroupCheckDialog } from './group-check/index.mjs';
+
+const { HandlebarsApplicationMixin } = foundry.applications.api;
+const { AbstractSidebarTab, Sidebar } = foundry.applications.sidebar;
+
+/** The WTF sidebar tab: the system's own buttons. The Referee sees all of them, players the ones they can use. */
+export default class WtfTab extends HandlebarsApplicationMixin(AbstractSidebarTab) {
+  static DEFAULT_OPTIONS = {
+    window: { title: 'SDM.WtfTab.Title' },
+    actions: {
+      newDay: WtfTab.#confirmThen('SDM.Once.NewDay', 'SDM.Once.NewDayConfirm', newDay),
+      newSession: WtfTab.#confirmThen('SDM.Once.NewSession', 'SDM.Once.NewSessionConfirm', newSession),
+      heroDice: () => game.sdm.api.gm.giveHeroDice(),
+      cash: () => game.sdm.api.gm.giveCash(),
+      experience: () => game.sdm.api.gm.giveExperience(),
+      groupCheck: () => (GroupCheckDialog._instance ?? new GroupCheckDialog()).render(true),
+      drawArea: () => drawArea(),
+      diceOracles: () => game.sdm.api.player.diceOracles()
+    }
+  };
+
+  static tabName = 'wtf';
+
+  static PARTS = {
+    wtf: { template: 'systems/sdm/templates/sidebar/wtf.hbs', root: true }
+  };
+
+  static #confirmThen(title, content, run) {
+    return async () => {
+      const ok = await foundry.applications.api.DialogV2.confirm({
+        window: { title: $l10n(title) },
+        content: `<p>${foundry.utils.escapeHTML($l10n(content))}</p>`,
+        rejectClose: false
+      });
+      if (ok) await run();
+    };
+  }
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    context.isGM = game.user.isGM;
+    context.counters = featureEnabled('counters');
+    return context;
+  }
+
+  /** Add the tab to the sidebar, before Settings (call on init). */
+  static register() {
+    const tabs = {};
+    for (const [key, tab] of Object.entries(Sidebar.TABS)) {
+      if (key === 'settings') tabs.wtf = { tooltip: 'SDM.WtfTab.Title', icon: 'sdm-wtf-tab-icon' };
+      tabs[key] = tab;
+    }
+    tabs.wtf ??= { tooltip: 'SDM.WtfTab.Title', icon: 'sdm-wtf-tab-icon' };
+    Sidebar.TABS = tabs;
+    CONFIG.ui.wtf = WtfTab;
+  }
+}

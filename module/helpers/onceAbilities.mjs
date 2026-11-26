@@ -1,5 +1,4 @@
 import { ActorType, GearType, ItemType } from './constants.mjs';
-import { featureEnabled } from './features.mjs';
 import { $fmt, $l10n } from './globalUtils.mjs';
 
 /**
@@ -203,44 +202,5 @@ export async function rechargeWithHeroDie(item) {
 export function setupOnceAbilities() {
   CONFIG.queries[FAKE_OUT_QUERY] = onFakeOutQuery;
   Hooks.on('renderChatMessageHTML', onRenderChatMessage);
-  // Referee: New day and New session buttons in the Actors sidebar
-  Hooks.on('renderActorDirectory', (app, html) => {
-    if (!game.user.isGM) return;
-    const root = html instanceof HTMLElement ? html : html?.[0];
-    const header = root?.querySelector('.directory-header');
-    if (!header) return;
-    let row = header.querySelector('.sdm-referee-actions');
-    if (!row) {
-      header.insertAdjacentHTML('beforeend', '<div class="sdm-referee-actions"></div>');
-      row = header.querySelector('.sdm-referee-actions');
-    }
-    if (!row.querySelector('.sdm-new-day')) {
-      row.insertAdjacentHTML(
-        'beforeend',
-        `<button type="button" class="sdm-new-day" data-tooltip="${esc($l10n('SDM.Once.NewDayHint'))}"><i class="fa-solid fa-sun" inert></i> ${esc($l10n('SDM.Once.NewDay'))}</button>`
-      );
-      row.querySelector('.sdm-new-day').addEventListener('click', async () => {
-        const ok = await foundry.applications.api.DialogV2.confirm({
-          window: { title: $l10n('SDM.Once.NewDay') },
-          content: `<p>${esc($l10n('SDM.Once.NewDayConfirm'))}</p>`,
-          rejectClose: false
-        });
-        if (ok) await newDay();
-      });
-    }
-    if (!featureEnabled('counters') || row.querySelector('.sdm-new-session')) return;
-    row.insertAdjacentHTML(
-      'beforeend',
-      `<button type="button" class="sdm-new-session" data-tooltip="${esc($l10n('SDM.Once.NewSessionHint'))}"><i class="fa-solid fa-flag-checkered" inert></i> ${esc($l10n('SDM.Once.NewSession'))}</button>`
-    );
-    row.querySelector('.sdm-new-session').addEventListener('click', async () => {
-      const ok = await foundry.applications.api.DialogV2.confirm({
-        window: { title: $l10n('SDM.Once.NewSession') },
-        content: `<p>${esc($l10n('SDM.Once.NewSessionConfirm'))}</p>`,
-        rejectClose: false
-      });
-      if (ok) await newSession();
-    });
-  });
 }
 

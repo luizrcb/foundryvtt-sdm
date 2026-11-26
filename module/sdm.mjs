@@ -63,6 +63,7 @@ import { restActor, setupRest } from './app/rest.mjs';
 import { setupHeroDieOnNat20 } from './helpers/heroDieOnNat20.mjs';
 import { setupTokenLifeBar } from './canvas/token-life-bar.mjs';
 import { newDay, newSession, setupOnceAbilities } from './helpers/onceAbilities.mjs';
+import WtfTab from './app/wtf-tab.mjs';
 import { setupSummons } from './helpers/summons.mjs';
 import { setupInitiativeHeroDice } from './helpers/initiativeHeroDice.mjs';
 import { availableForms, dismissForm, formNow, setupForms, takeOneForm } from './helpers/forms.mjs';
@@ -758,6 +759,8 @@ Hooks.once('init', function () {
   // Add custom constants for configuration.
   globalThis.sdm = game.sdm = Object.assign(game.system, globalThis.sdm);
   CONFIG.SDM = SDM;
+  // WTF tab in the right sidebar
+  WtfTab.register();
   // WTF conditions replace Foundry's status list
   configureConditions();
 

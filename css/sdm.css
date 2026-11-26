@@ -3388,13 +3388,34 @@ a.sdm-proto-link.warn {
   margin-left: auto;
 }
 
-.sdm-referee-actions {
-  display: flex;
-  gap: 4px;
-  width: 100%;
+#sidebar-tabs .sdm-wtf-tab-icon::before {
+  content: "";
+  display: block;
+  width: 1.25em;
+  height: 1.25em;
+  mask-image: url("../assets/wtf-pause.png");
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  background-color: currentColor;
 }
 
-.sdm-referee-actions > button {
+.sdm-wtf-tab {
+  gap: 0.5rem;
+  padding: 0.5rem;
+  overflow-y: auto;
+}
+
+.sdm-wtf-tab section {
+  gap: 0.25rem;
+}
+
+.sdm-wtf-tab .sdm-wtf-row {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.sdm-wtf-tab .sdm-wtf-row > button {
   flex: 1;
   min-width: 0;
 }
