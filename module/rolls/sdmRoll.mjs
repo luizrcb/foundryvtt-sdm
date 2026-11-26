@@ -174,7 +174,7 @@ export default class SDMRoll {
       );
       if (fired.length) {
         await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this.actor }), content: renderTriggers(fired) });
-        await runTriggerActions(fired, { actor: this.actor });
+        await runTriggerActions(fired, { actor: this.actor, overcharged: !!this.overcharged });
       }
       // Using the power is a use of its item, roll or not
       await spendItemUse(this.triggerItem ?? (this.item?.id ? this.item : null));
