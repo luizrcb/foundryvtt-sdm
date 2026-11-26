@@ -21,10 +21,22 @@
       {
         "roll": "attack",
         "condition": "success",
+        "text": "Second strike: immobilized for 1d6 rounds (save)",
+        "status": "restrain",
+        "status_target": "targets",
+        "status_if": "slowed",
+        "status_mode": "apply",
+        "status_save": true,
+        "status_duration": "1d6",
+        "status_duration_units": "rounds"
+      },
+      {
+        "roll": "attack",
+        "condition": "success",
         "status": "slowed",
         "status_target": "targets",
         "status_save": true,
-        "text": "Slowed (save); a second strike immobilizes for 1d6 rounds (save)"
+        "text": "Slowed (save)"
       }
     ]
   },
