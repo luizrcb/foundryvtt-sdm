@@ -10,6 +10,7 @@ const { AbstractSidebarTab, Sidebar } = foundry.applications.sidebar;
 /** The WTF sidebar tab: the system's own buttons. The Referee sees all of them, players the ones they can use. */
 export default class WtfTab extends HandlebarsApplicationMixin(AbstractSidebarTab) {
   static DEFAULT_OPTIONS = {
+    classes: ['sdm-wtf-tab', 'flexcol'],
     window: { title: 'SDM.WtfTab.Title' },
     actions: {
       newDay: WtfTab.#confirmThen('SDM.Once.NewDay', 'SDM.Once.NewDayConfirm', newDay),

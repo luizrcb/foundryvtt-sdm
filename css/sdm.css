@@ -3410,6 +3410,10 @@ a.sdm-proto-link.warn {
   gap: 0.25rem;
 }
 
+.sdm-wtf-tab h4.divider {
+  margin: 0.25rem 0 0;
+}
+
 .sdm-wtf-tab .sdm-wtf-row {
   display: flex;
   gap: 0.25rem;

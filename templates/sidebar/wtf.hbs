@@ -1,25 +1,23 @@
-<div class="sdm-wtf-tab flexcol">
-  {{#if isGM}}
-  <section class="flexcol">
-    <h4 class="divider">{{localize "SDM.WtfTab.Time"}}</h4>
-    <div class="sdm-wtf-row">
-      <button type="button" data-action="newDay" data-tooltip="SDM.Once.NewDayHint"><i class="fa-solid fa-sun" inert></i> {{localize "SDM.Once.NewDay"}}</button>
-      {{#if counters}}
-      <button type="button" data-action="newSession" data-tooltip="SDM.Once.NewSessionHint"><i class="fa-solid fa-flag-checkered" inert></i> {{localize "SDM.Once.NewSession"}}</button>
-      {{/if}}
-    </div>
-  </section>
-  <section class="flexcol">
-    <h4 class="divider">{{localize "SDM.WtfTab.Referee"}}</h4>
-    <button type="button" data-action="heroDice"><i class="fa fa-dice-d6" inert></i> {{localize "SDM.GMGiveHeroDice"}}</button>
-    <button type="button" data-action="cash"><i class="fa fa-euro-sign" inert></i> {{localize "SDM.GMGiveCash"}}</button>
-    <button type="button" data-action="experience"><i class="fa-solid fa-angles-up" inert></i> {{localize "SDM.GMGiveExperience"}}</button>
-    <button type="button" data-action="groupCheck"><i class="fa-solid fa-people-carry-box" inert></i> {{localize "SDM.GroupCheck"}}</button>
-  </section>
-  {{/if}}
-  <section class="flexcol">
-    <h4 class="divider">{{localize "SDM.WtfTab.Tools"}}</h4>
-    <button type="button" data-action="drawArea"><i class="fa-solid fa-draw-polygon" inert></i> {{localize "SDM.AreaDraw"}}</button>
-    <button type="button" data-action="diceOracles"><i class="fa-solid fa-dice" inert></i> {{localize "SDM.DiceOracles"}}</button>
-  </section>
-</div>
+{{#if isGM}}
+<section class="flexcol">
+  <h4 class="divider">{{localize "SDM.WtfTab.Time"}}</h4>
+  <div class="sdm-wtf-row">
+    <button type="button" data-action="newDay" data-tooltip="SDM.Once.NewDayHint"><i class="fa-solid fa-sun" inert></i> {{localize "SDM.Once.NewDay"}}</button>
+    {{#if counters}}
+    <button type="button" data-action="newSession" data-tooltip="SDM.Once.NewSessionHint"><i class="fa-solid fa-flag-checkered" inert></i> {{localize "SDM.Once.NewSession"}}</button>
+    {{/if}}
+  </div>
+</section>
+<section class="flexcol">
+  <h4 class="divider">{{localize "SDM.WtfTab.Referee"}}</h4>
+  <button type="button" data-action="heroDice"><i class="fa fa-dice-d6" inert></i> {{localize "SDM.GMGiveHeroDice"}}</button>
+  <button type="button" data-action="cash"><i class="fa fa-euro-sign" inert></i> {{localize "SDM.GMGiveCash"}}</button>
+  <button type="button" data-action="experience"><i class="fa-solid fa-angles-up" inert></i> {{localize "SDM.GMGiveExperience"}}</button>
+  <button type="button" data-action="groupCheck"><i class="fa-solid fa-people-carry-box" inert></i> {{localize "SDM.GroupCheck"}}</button>
+</section>
+{{/if}}
+<section class="flexcol">
+  <h4 class="divider">{{localize "SDM.WtfTab.Tools"}}</h4>
+  <button type="button" data-action="drawArea"><i class="fa-solid fa-draw-polygon" inert></i> {{localize "SDM.AreaDraw"}}</button>
+  <button type="button" data-action="diceOracles"><i class="fa-solid fa-dice" inert></i> {{localize "SDM.DiceOracles"}}</button>
+</section>
