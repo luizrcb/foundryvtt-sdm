@@ -8080,6 +8080,22 @@ a.sdm-proto-link.warn {
   text-decoration: line-through;
 }
 
+.sdm-card .sdm-card-description {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.sdm-card .sdm-card-description > summary {
+  cursor: pointer;
+  color: var(--color-text-secondary, #555);
+  font-size: 12px;
+  text-transform: lowercase;
+}
+
+.sdm-card .sdm-card-description > :not(summary) {
+  margin: 4px 0;
+}
+
 .sdm-card .sdm-card-tag {
   padding: 3px 7px;
   border-radius: 4px;

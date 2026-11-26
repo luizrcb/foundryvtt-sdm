@@ -1,4 +1,5 @@
 import { powerCardData } from '../helpers/singleUsePowers.mjs';
+import { getPowerCost } from '../helpers/powerCost.mjs';
 import { attackFollowupHtml, attackItemFlag, powerWithoutRoll, usePowerOnArea } from './attackFollowup.mjs';
 import { attackFeatureHtml } from './attackFeatures.mjs';
 import { reachFirstNote } from '../helpers/zones.mjs';
@@ -159,14 +160,7 @@ export default class SDMRoll {
 
   async evaluate() {
     if (this.sendPowerToChat && this.item) {
-      const sent = await this.item.sendToChat({
-        actor: this.actor,
-        flavor: this.#buildFlavorText(),
-        collapsed: true,
-        displayWeight: false,
-        blindGMRoll: this.isCtrl,
-        overcharged: this.overcharged
-      });
+      const sent = await this.#sendPowerCard();
       // A power with no roll still fires its "always" power triggers (Eyes of Akaula: sees invisible)
       const source = this.triggerItem ?? this.item;
       const fired = itemRollTriggers(source, 'power', { total: 0, dice: [] }, { power: this.powerName }).filter(
@@ -644,6 +638,47 @@ export default class SDMRoll {
   #attackKind() {
     if (!this.attack || this.attack === 'attack') return '';
     return $l10n(`SDM.Attack${capitalizeFirstLetter(this.attack)}`).toLowerCase();
+  }
+
+  /**
+   * A power used with no roll: the card in the look of the others — its title and chips (ability, level,
+   * cost, range, target, duration, overcharged), its description folded under them, and the Dangerous pill.
+   */
+  async #sendPowerCard() {
+    const item = this.item;
+    const header = this.#cardHeaderData();
+    // "Raise Dead (cost: 1)": the cost becomes a chip
+    const costMatch = `${header.title ?? ''}`.match(/\s*\(([^()]*):\s*(\d+)\)\s*$/);
+    if (costMatch) header.title = header.title.slice(0, costMatch.index);
+    const power = item.system?.power ?? {};
+    const chips = [...header.chips];
+    const level = Number(power.level);
+    if (Number.isFinite(level) && level > 0) chips.unshift(game.i18n.format('SDM.Card.PowerLevelChip', { level }));
+    let cost = costMatch ? Number(costMatch[2]) : null;
+    if (cost === null && this.actor && item.system?.type === 'power') cost = getPowerCost(this.actor.system, power, !!this.overcharged);
+    if (cost) chips.splice(1, 0, { text: game.i18n.format('SDM.Card.PowerCostChip', { cost }), color: 'heart' });
+    const dangerous = !!power.is_dangerous || (cost && (Number(this.actor?.system?.level) || 0) < cost);
+    const description = `${item.system?.description ?? ''}`.trim();
+    const overcharge = `${power.overcharge ?? ''}`.trim();
+    const body =
+      description || overcharge
+        ? `<details class="sdm-card-description"><summary>${$l10n('SDM.Card.Description')}</summary>${description}` +
+          (overcharge ? `<p><strong>${$l10n('SDM.PowerOvercharge')}</strong></p>${overcharge}` : '') +
+          `</details>`
+        : '';
+    const danger = dangerous
+      ? `<ul class="card-footer pills unlist"><li class="pill transparent rollable" data-action="rollDangerous" data-target-number="${cost || 0}">` +
+        `<span data-tooltip="${foundry.utils.escapeHTML($l10n('SDM.ItemFeature.dangerousDescription'))}">${$l10n('SDM.ItemFeature.dangerousAbbr')}</span></li></ul>`
+      : '';
+    const message = {
+      actor: this.actor,
+      flavor: '',
+      content: cardWrap(cardHeader({ ...header, chips }) + body + danger, { kind: 'power' })
+    };
+    const caught = powerCardData(item);
+    if (caught) message.flags = { sdm: { power: caught } };
+    if (this.isCtrl) message.rollMode = CONST.DICE_ROLL_MODES.BLIND;
+    return createChatMessage(message);
   }
 
   /** Icon, color, badge and chips of the card's title (what the old bracket flavor listed). */

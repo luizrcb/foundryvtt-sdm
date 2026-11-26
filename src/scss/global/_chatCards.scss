@@ -265,6 +265,23 @@
     }
   }
 
+  // A power used with no roll: its description folded under the title
+  .sdm-card-description {
+    margin-top: 4px;
+    font-size: 13px;
+
+    > summary {
+      cursor: pointer;
+      color: var(--color-text-secondary, #555);
+      font-size: 12px;
+      text-transform: lowercase;
+    }
+
+    > :not(summary) {
+      margin: 4px 0;
+    }
+  }
+
   .sdm-card-tag {
     padding: 3px 7px;
     border-radius: 4px;
