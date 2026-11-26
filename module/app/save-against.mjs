@@ -108,7 +108,8 @@ export async function saveAgainst(target, info) {
         })
       )}</p>
       <div class="sdm-save-difficulty"><select data-action="sdmSaveDifficulty">${[...SAVE_DIFFICULTIES, 'target']
-        .map(key => `<option value="${key}">${esc(key === 'target' ? game.i18n.localize('SDM.SaveDifficulty.target') : difficultyName(key))}</option>`)
+        // Standard has a value of its own on the card ('standard'; stored as '')
+        .map(key => `<option value="${key || 'standard'}">${esc(key === 'target' ? game.i18n.localize('SDM.SaveDifficulty.target') : difficultyName(key))}</option>`)
         .join('')}</select><input type="number" min="1" step="1" class="sdm-save-target" /><span class="sdm-save-difficulty-shown"></span></div>
       <div class="sdm-save-request-buttons">${buttons}</div>
     </div>` +
@@ -144,11 +145,11 @@ export function bindSaveAgainst(message, html) {
   const number = row?.querySelector('.sdm-save-target');
   if (row && game.user.isGM) {
     // The Referee: a step, or "Target…" with the exact number
-    select.value = isExact(difficulty) ? 'target' : difficulty;
+    select.value = isExact(difficulty) ? 'target' : difficulty || 'standard';
     number.value = isExact(difficulty) ? difficulty : actor?.system?.save_target || 13;
     number.hidden = select.value !== 'target';
     row.querySelector('.sdm-save-difficulty-shown')?.remove();
-    const save = () => message?.setFlag('sdm', 'saveDifficulty', saveDifficultyValue(select.value, number.value));
+    const save = () => message?.setFlag('sdm', 'saveDifficulty', saveDifficultyValue(select.value === 'standard' ? '' : select.value, number.value));
     select.addEventListener('change', save);
     number.addEventListener('change', save);
   } else if (row) {
