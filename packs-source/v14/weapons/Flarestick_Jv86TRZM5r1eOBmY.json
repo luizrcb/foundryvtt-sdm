@@ -15,7 +15,8 @@
       "unit": "soaps"
     },
     "features": [
-      "heat"
+      "heat",
+      "consumable"
     ],
     "attributes": {
       "initiative": "",
