@@ -143,13 +143,20 @@ export function bindSaveAgainst(message, html) {
   const row = box.querySelector('.sdm-save-difficulty');
   const select = row?.querySelector('select');
   const number = row?.querySelector('.sdm-save-target');
-  if (row && game.user.isGM) {
-    // The Referee: a step, or "Target…" with the exact number
+  // What the dropdown says now (the roll uses it)
+  const picked = () => saveDifficultyValue(select.value === 'standard' ? '' : select.value, number.value);
+  if (row && (game.user.isGM || actor?.isOwner)) {
+    // The Referee and the character's owner: a step, or "Target…" with the exact number (the Referee tells
+    // the player; the save card shows the difficulty rolled at)
     select.value = isExact(difficulty) ? 'target' : difficulty || 'standard';
     number.value = isExact(difficulty) ? difficulty : actor?.system?.save_target || 13;
     number.hidden = select.value !== 'target';
     row.querySelector('.sdm-save-difficulty-shown')?.remove();
-    const save = () => message?.setFlag('sdm', 'saveDifficulty', saveDifficultyValue(select.value === 'standard' ? '' : select.value, number.value));
+    const save = () => {
+      number.hidden = select.value !== 'target';
+      // Kept on the card for everyone when this user may change the message
+      if (message?.isOwner) message.setFlag('sdm', 'saveDifficulty', picked());
+    };
     select.addEventListener('change', save);
     number.addEventListener('change', save);
   } else if (row) {
@@ -169,6 +176,8 @@ export function bindSaveAgainst(message, html) {
     button.addEventListener('click', async event => {
       event.preventDefault();
       buttons.forEach(b => (b.disabled = true));
+      // The difficulty picked on the card when it was rolled
+      if (select?.isConnected) info.difficulty = picked();
       await rollSave(actor, button.dataset.ability, info);
     })
   );
