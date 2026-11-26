@@ -504,7 +504,7 @@ export default class SDMRoll {
       const rollTargets = this.areaTargets.length
         ? this.areaTargets
         : this.targetFromCard && this.targetActor && this.targetActor !== this.actor ? [this.targetActor] : null;
-      await runTriggerActions(firedTriggers, { actor: this.actor, targets: rollTargets });
+      await runTriggerActions(firedTriggers, { actor: this.actor, targets: rollTargets, overcharged: !!this.overcharged });
     }
 
     if (isDamage && this.item && this.item?.system?.features?.has('draining')) {

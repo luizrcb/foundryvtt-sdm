@@ -227,15 +227,31 @@ export function damageTriggers(item, roll) {
 let chainDepth = 0;
 const MAX_CHAIN = 3;
 
-export async function runTriggerActions(fired, { actor, targets = null } = {}) {
+export async function runTriggerActions(fired, { actor, targets = null, overcharged = false } = {}) {
   // Actions can roll again (a power, a usage roll…): stop long chains and loops
   if (chainDepth >= MAX_CHAIN) return;
   chainDepth++;
   try {
-    await runActions(fired, { actor, targets });
+    await runActions(fired.map(entry => ({ ...entry, trigger: withOvercharge(entry.trigger, overcharged) })), { actor, targets });
   } finally {
     chainDepth--;
   }
+}
+
+/**
+ * The trigger with @overcharged in its formulas read as 1 (the power was overcharged) or 0, so a
+ * summon count "1 + @overcharged" or a level "@level + 2 * @overcharged" grows when overcharged.
+ */
+function withOvercharge(trigger, overcharged) {
+  if (!trigger) return trigger;
+  const value = overcharged ? '1' : '0';
+  let changed = null;
+  for (const [key, field] of Object.entries(trigger)) {
+    if (typeof field !== 'string' || !field.includes('@overcharged')) continue;
+    changed ??= { ...trigger };
+    changed[key] = field.replaceAll('@overcharged', value);
+  }
+  return changed ?? trigger;
 }
 
 // `targets`: the roll's own target (a damage roll from the card of an attack that hit it), used instead
