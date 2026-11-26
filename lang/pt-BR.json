@@ -3486,6 +3486,7 @@
   "SDM.Light.LeaveHere": "Deixar aqui (no mapa)",
   "SDM.Light.LeftChat": "{actor} deixa {item} aceso no chão.",
   "SDM.Light.PickedUpChat": "{actor} pega {item} de volta, ainda aceso.",
+  "SDM.Light.BurntUpChat": "{item} se apagou e acabou.",
   "SDM.Light.LeftOnMapRow": "Deixado aceso no mapa: pegue pelo HUD do seu token, ao lado dele.",
   "SDM.AreaEmptyAffects": "Ninguém dentro ({affects}).",
   "SDM.AreaLight": "Luz",

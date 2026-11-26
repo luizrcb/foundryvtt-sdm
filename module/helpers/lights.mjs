@@ -15,12 +15,14 @@ import { deleteEffects } from './deleteEffects.mjs';
  * item puts the current one out.
  *
  * Lighting spends, after the light is on: replenish → usage roll; charges → one charge; items
- * with neither (lamps, glowing gear) are free. The item must be readied, not broken and not run
+ * with neither (lamps, glowing gear) are free, unless consumable (torches): one of its quantity
+ * burns up when the light goes out. The item must be readied, not broken and not run
  * out; running out, breaking, unreadying or deleting it puts the light out.
  */
 
 export const LIGHT_FLAG = 'light';
 const SPEND_OPTION = 'sdmLightSpend';
+const KEEP_OPTION = 'sdmLightKeep'; // putting the light out doesn't burn up the item (left on the map, lights turned off)
 const HUD_CLASS = 'sdm-light-hud';
 const LIGHT_PRIORITY = 100;
 
@@ -254,11 +256,28 @@ export async function lightItem(item, { duration = null } = {}) {
   await spendForLight(item);
 }
 
-export async function putOutLight(actor, { itemId } = {}) {
+export async function putOutLight(actor, { itemId, keep = false } = {}) {
   const effect = getLitEffect(actor);
   if (!effect) return;
   if (itemId && effect.getFlag('sdm', LIGHT_FLAG)?.itemId !== itemId) return;
-  await deleteEffects(effect.parent, [effect.id]);
+  await deleteEffects(effect.parent, [effect.id], keep ? { [KEEP_OPTION]: true } : {});
+}
+
+/** Consumable gear with no other resource (torches): it burns up when its light goes out. */
+export function burnsUp(item) {
+  if (item?.type !== ItemType.GEAR || isLightTrait(item)) return false;
+  const features = item.system?.features;
+  if (!features?.has?.('consumable') || features.has('replenish') || features.has('charges')) return false;
+  return !getUsesCounter(item);
+}
+
+/** One of its quantity burnt up (the item is removed at the last one). */
+async function burnUp(item) {
+  const actor = item.actor;
+  const quantity = Number(item.system.quantity) || 1;
+  if (quantity > 1) await item.update({ 'system.quantity': quantity - 1 }, { [SPEND_OPTION]: true });
+  else await item.delete();
+  await lightChat(actor, 'SDM.Light.BurntUpChat', item);
 }
 
 export async function toggleLight(item) {
@@ -321,7 +340,7 @@ export async function leaveLight(item, token) {
   const scene = token.parent;
   const distance = Number(scene.grid.distance) || 5;
   const config = lightConfig(getLightSettings(item), distance);
-  await putOutLight(actor, { itemId: item.id });
+  await putOutLight(actor, { itemId: item.id, keep: true });
   const api = game.itempiles?.API;
   if (game.modules.get('item-piles')?.active && api?.createItemPile) {
     const data = item.toObject();
@@ -467,6 +486,16 @@ function onUpdateItem(item, changes, options, userId) {
   }
 }
 
+/** A light gone out (put out, a flare ended, another item lit…): a consumable item burns up. */
+function onDeleteLightEffect(effect, options, userId) {
+  if (userId !== game.user.id || options?.[KEEP_OPTION]) return;
+  const itemId = effect.getFlag('sdm', LIGHT_FLAG)?.itemId;
+  const actor = effect.parent;
+  const item = itemId && actor?.items?.get(itemId);
+  if (!item || !burnsUp(item) || item.getFlag('sdm', LEFT_FLAG)) return;
+  burnUp(item).catch(error => console.warn('SDM | Burning up failed', error));
+}
+
 function onDeleteItem(item, options, userId) {
   if (userId !== game.user.id || !item.actor) return;
   putOutLight(item.actor, { itemId: item.id });
@@ -556,7 +585,7 @@ export async function putOutAllLights() {
   }
   for (const actor of actors) {
     const ids = actor.effects.filter(effect => effect.getFlag('sdm', LIGHT_FLAG)).map(effect => effect.id);
-    if (ids.length) await deleteEffects(actor, ids);
+    if (ids.length) await deleteEffects(actor, ids, { [KEEP_OPTION]: true });
   }
 }
 
@@ -576,6 +605,7 @@ export function setupLights() {
   Hooks.on('createToken', onCreateNpcToken);
   Hooks.on('updateItem', onUpdateItem);
   Hooks.on('deleteItem', onDeleteItem);
+  Hooks.on('deleteActiveEffect', onDeleteLightEffect);
   Hooks.on('renderTokenHUD', onRenderTokenHUD);
   Hooks.on('deleteItem', onPileItemGone);
   Hooks.on('createItem', onLeftItemCreated);
