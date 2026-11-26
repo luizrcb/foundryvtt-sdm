@@ -3388,11 +3388,14 @@ a.sdm-proto-link.warn {
   margin-left: auto;
 }
 
+#sidebar-tabs .sdm-wtf-tab-icon {
+  position: relative;
+}
+
 #sidebar-tabs .sdm-wtf-tab-icon::before {
   content: "";
-  display: block;
-  width: 1.6em;
-  height: 1.6em;
+  position: absolute;
+  inset: 2px;
   mask-image: url("../assets/wtf-pause.png");
   mask-repeat: no-repeat;
   mask-position: center;
