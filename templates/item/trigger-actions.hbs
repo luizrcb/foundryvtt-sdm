@@ -180,7 +180,7 @@
       {{else}}
       <input type="hidden" name="{{prefix}}animate_item" value="{{trigger.animate_item}}" />
       {{/if}}</label>
-    <label class="sdm-trigger-summon {{#if trigger.summon}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.SummonHint'}}">{{localize 'SDM.Trigger.Summon'}}
+    <label class="sdm-trigger-summon {{#if (or trigger.summon trigger.summon_raise)}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.SummonHint'}}">{{localize 'SDM.Trigger.Summon'}}
       <input type="hidden" name="{{prefix}}summon" value="{{trigger.summon}}" />
       {{#if trigger.summon}}
       <span class="sdm-trigger-summon-name">{{lookup @root.triggerSummonNames trigger.summon}}</span>
@@ -199,6 +199,7 @@
       <input type="hidden" name="{{prefix}}summon_limit" value="{{trigger.summon_limit}}" />
       <input type="hidden" name="{{prefix}}summon_place" value="{{trigger.summon_place}}" />
       <input type="hidden" name="{{prefix}}summon_ends_at_zero" value="{{trigger.summon_ends_at_zero}}" data-dtype="Boolean" />
-      {{/if}}</label>
+      {{/if}}
+      <span class="sdm-trigger-check" data-tooltip="{{localize 'SDM.Trigger.SummonRaiseHint'}}"><input type="checkbox" name="{{prefix}}summon_raise" {{checked trigger.summon_raise}} /> {{localize 'SDM.Trigger.SummonRaise'}}</span></label>
   </div>
 </details>

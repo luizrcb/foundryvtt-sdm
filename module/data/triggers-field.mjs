@@ -183,6 +183,9 @@ export function defineTriggerSchema() {
       summon_rounds: new fields.NumberField({ required: true, nullable: false, integer: true, min: 0, initial: 0 }),
       summon_limit: new fields.StringField({ required: true, blank: true, initial: '' }),
       summon_place: new fields.StringField({ required: true, blank: false, initial: 'auto', choices: ['auto', 'manual'] }),
-      summon_ends_at_zero: new fields.BooleanField({ required: true, initial: false })
+      summon_ends_at_zero: new fields.BooleanField({ required: true, initial: false }),
+      // Raise a targeted fallen NPC first (Raise Dead, Animate Corpse): that body gets up on the summoner's
+      // side; none targeted: the creature above is summoned (if any)
+      summon_raise: new fields.BooleanField({ required: true, initial: false })
     });
 }

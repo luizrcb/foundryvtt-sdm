@@ -13,6 +13,7 @@ import { $fmt, $l10n } from './globalUtils.mjs';
  */
 
 const SUMMON_QUERY = 'sdm.summon';
+const RAISE_QUERY = 'sdm.raiseFallen';
 const DISMISS_QUERY = 'sdm.dismissSummons';
 const FLAG = 'summon';
 const SOURCE_FLAG = 'summonSource';
@@ -37,6 +38,7 @@ export function summonOf(token) {
 export function summonedLabel(actor, { short = false } = {}) {
   const data = summonOf(actor?.token);
   if (!data) return '';
+  if (data.raised && !short) return $fmt('SDM.Summon.RaisedBy', { actor: data.summonerName || '?', item: data.itemName || '?' });
   return $fmt(short ? 'SDM.Summon.ByShort' : 'SDM.Summon.By', { actor: data.summonerName || '?', item: data.itemName || '?' });
 }
 
@@ -67,6 +69,13 @@ export async function summonAction(holder, actor, trigger) {
   if (!game.users.activeGM) return ui.notifications.warn($l10n('SDM.ErrorNoActiveGM'));
   const summonerToken = actor?.getActiveTokens?.(false, true).find(token => token.parent === scene) ?? null;
   if (!summonerToken) return ui.notifications.warn($fmt('SDM.Summon.NoToken', { actor: actor?.name ?? '' }));
+  // Raise a targeted fallen creature first (none targeted: summon as usual)
+  if (trigger.summon_raise) {
+    const fallen = [...game.user.targets].map(target => target.document).filter(token => token?.parent === scene && isFallen(token.actor));
+    if (fallen.some(token => token.actor?.type !== ActorType.NPC)) return ui.notifications.warn($l10n('SDM.Summon.RaiseCharacter'));
+    if (fallen.length) return raiseAction(holder, actor, trigger, summonerToken, fallen[0]);
+    if (!trigger.summon) return ui.notifications.warn($fmt('SDM.Summon.RaiseNone', { item: holder.name }));
+  }
   const source = trigger.summon ? await fromUuid(trigger.summon) : null;
   if (!['Actor', 'RollTable'].includes(source?.documentName)) {
     return ui.notifications.warn($fmt('SDM.Summon.Missing', { item: holder.name }));
@@ -124,6 +133,37 @@ export async function summonAction(holder, actor, trigger) {
   }
   if (!result?.tokens?.length) return ui.notifications.warn($fmt('SDM.Summon.Failed', { item: holder.name }));
   await summonCard(actor, holder, { ...result, rolled });
+}
+
+const defeatedStatus = () => CONFIG.specialStatusEffects?.DEFEATED ?? 'dead';
+
+/** Fallen: 0 life or marked defeated. */
+function isFallen(actor) {
+  if (!actor) return false;
+  return (Number(actor.system?.life?.value) || 0) <= 0 || !!actor.statuses?.has?.(defeatedStatus());
+}
+
+/** Raise the fallen NPC of this token for the summoner (the Referee's game does it), then the card. */
+async function raiseAction(holder, actor, trigger, summonerToken, token) {
+  const request = {
+    sceneId: token.parent.id,
+    tokenId: token.id,
+    summonerUuid: actor.uuid,
+    summonerTokenId: summonerToken.id,
+    itemUuid: holder.uuid,
+    itemName: holder.name,
+    rounds: Math.max(Number(trigger.summon_rounds) || 0, 0),
+    endsAtZero: !!trigger.summon_ends_at_zero,
+    userId: game.user.id
+  };
+  let result = null;
+  try {
+    result = game.user.isGM ? await raiseFallen(request) : await game.users.activeGM.query(RAISE_QUERY, request, { timeout: 60000 });
+  } catch (error) {
+    console.error('SDM | Raising failed', error);
+  }
+  if (!result?.tokens?.length) return ui.notifications.warn($fmt('SDM.Summon.Failed', { item: holder.name }));
+  await summonCard(actor, holder, { ...result, raised: true });
 }
 
 /** One creature from a roll table: the NPC of a drawn result (none: null). */
@@ -226,7 +266,7 @@ async function summonCard(actor, holder, result) {
     : $l10n('SDM.Summon.LastsUntilDismissed');
   const content =
     `<div class="sdm-summon-card">` +
-    `<p><i class="fa-solid fa-hand-sparkles"></i> ${$fmt('SDM.Summon.Chat', { actor: esc(actor.name), item: esc(holder.name), names })}</p>` +
+    `<p><i class="fa-solid fa-hand-sparkles"></i> ${$fmt(result.raised ? 'SDM.Summon.RaiseChat' : 'SDM.Summon.Chat', { actor: esc(actor.name), item: esc(holder.name), names })}</p>` +
     (result.rolled?.length ? `<p class="sdm-summon-rolls"><i class="fa-solid fa-dice"></i> ${result.rolled.map(esc).join(' · ')}</p>` : '') +
     `<p class="sdm-summon-lasts">${esc(lasts)}${result.endsAtZero ? ` ${esc($l10n('SDM.Summon.EndsAtZeroNote'))}` : ''}</p>` +
     `<div class="sdm-summon-buttons">` +
@@ -377,6 +417,82 @@ async function createSummons({ sceneId, summonerUuid, summonerTokenId, itemUuid,
   return { id, tokens: created.map(token => token.uuid), names: created.map(token => token.name), rounds, until, endsAtZero: !!endsAtZero };
 }
 
+/**
+ * Raise a fallen NPC's token for the summoner: full life, no longer defeated, on the summoner's side,
+ * owned by the summoner's players, marked like a summon (its own stats, items and morale). Dismissed,
+ * it falls again where it stands.
+ */
+async function raiseFallen({ sceneId, tokenId, summonerUuid, summonerTokenId, itemUuid, itemName, rounds = 0, endsAtZero = false, userId }) {
+  const scene = game.scenes.get(sceneId);
+  const user = game.users.get(userId);
+  const summoner = summonerUuid ? await fromUuid(summonerUuid) : null;
+  const token = scene?.tokens.get(tokenId);
+  const actor = token?.actor;
+  if (!token || !actor || !user || !summoner || actor.type !== ActorType.NPC || !isFallen(actor)) return null;
+  if (!user.isGM && !summoner.testUserPermission(user, 'OWNER')) return null;
+  const summonerToken = scene.tokens.get(summonerTokenId);
+  const disposition = summonerToken?.disposition ?? summoner.prototypeToken?.disposition ?? CONST.TOKEN_DISPOSITIONS.NEUTRAL;
+  const combat = game.combats.find(c => c.started && c.scene?.id === scene.id && c.combatants.some(cb => cb.tokenId === summonerTokenId)) ?? null;
+  const until = rounds > 0 && combat ? { combat: combat.id, round: combat.round + rounds } : null;
+  const id = foundry.utils.randomID();
+
+  await actor.update({ 'system.life.value': Number(actor.system.life?.max) || 1 });
+  if (actor.statuses?.has?.(defeatedStatus())) await actor.toggleStatusEffect(defeatedStatus(), { active: false });
+  await shareOwnership(actor, summoner);
+  await token.update({
+    disposition,
+    flags: {
+      sdm: {
+        [FLAG]: { id, item: itemUuid, itemName, summoner: summonerUuid, summonerName: summoner.name, until, endsAtZero: !!endsAtZero, raised: { disposition: token.disposition } }
+      }
+    }
+  });
+  const lasts = until ? $fmt('SDM.Summon.LastsRounds', { rounds }) : $l10n('SDM.Summon.LastsUntilDismissed');
+  try {
+    await actor.createEmbeddedDocuments('ActiveEffect', [
+      {
+        name: $l10n('SDM.Summon.RaisedEffectName'),
+        img: EFFECT_ICON,
+        showIcon: CONST.ACTIVE_EFFECT_SHOW_ICON?.ALWAYS ?? 2,
+        description: `<p>${esc(lasts)}</p><p>${$fmt('SDM.Summon.RaisedBy', { actor: esc(summoner.name), item: esc(itemName) })}</p>`,
+        flags: { sdm: { [EFFECT_FLAG]: true } }
+      }
+    ]);
+  } catch (error) {
+    console.error('SDM | Could not mark a raised creature', error);
+  }
+  // In a fight: back in it (no longer defeated), or joining it
+  if (combat) {
+    try {
+      const combatant = combat.combatants.find(c => c.tokenId === token.id);
+      if (combatant) await combatant.update({ defeated: false });
+      else {
+        const [created] = await combat.createEmbeddedDocuments('Combatant', [{ tokenId: token.id, sceneId: scene.id, actorId: token.actorId, hidden: token.hidden }]);
+        if (created) await combat.rollInitiative([created.id]);
+      }
+    } catch (error) {
+      console.error('SDM | The raised creature could not join the combat', error);
+    }
+  }
+  return { id, tokens: [token.uuid], names: [token.name], rounds, until, endsAtZero: !!endsAtZero };
+}
+
+/** A raised body dismissed: it falls again (0 life, defeated, back on its old side, no longer marked). */
+async function layDown(token) {
+  const actor = token.actor;
+  const old = summonOf(token)?.raised?.disposition;
+  await token.update({ [`flags.sdm.-=${FLAG}`]: null, ...(old !== undefined ? { disposition: old } : {}) });
+  if (!actor) return;
+  const marks = actor.effects.filter(effect => effect.getFlag('sdm', EFFECT_FLAG)).map(effect => effect.id);
+  if (marks.length) await actor.deleteEmbeddedDocuments('ActiveEffect', marks);
+  await actor.update({ 'system.life.value': 0 });
+  if (!actor.statuses?.has?.(defeatedStatus())) await actor.toggleStatusEffect(defeatedStatus(), { active: true });
+  for (const combat of game.combats) {
+    const combatant = combat.combatants.find(c => c.sceneId === token.parent.id && c.tokenId === token.id);
+    if (combatant) await combatant.update({ defeated: true });
+  }
+}
+
 /* -------------------------------------------- */
 /*  Dismissing                                  */
 /* -------------------------------------------- */
@@ -407,8 +523,10 @@ async function removeSummons({ tokenUuids = [], userId }, { silent = false } = {
     .map(uuid => fromUuidSync(uuid))
     .filter(token => token?.documentName === 'Token' && summonOf(token) && canDismiss(user, token));
   if (!tokens.length) return false;
+  // Raised bodies fall again where they stand; summoned creatures leave
+  for (const token of tokens.filter(t => summonOf(t)?.raised)) await layDown(token);
   const byScene = new Map();
-  for (const token of tokens) {
+  for (const token of tokens.filter(t => !summonOf(t)?.raised)) {
     if (!byScene.has(token.parent)) byScene.set(token.parent, []);
     byScene.get(token.parent).push(token);
   }
@@ -513,6 +631,7 @@ function onRenderChatMessage(message, html) {
 
 export function setupSummons() {
   CONFIG.queries[SUMMON_QUERY] = createSummons;
+  CONFIG.queries[RAISE_QUERY] = raiseFallen;
   CONFIG.queries[DISMISS_QUERY] = data => removeSummons(data);
   Hooks.on('updateCombat', onUpdateCombat);
   Hooks.on('deleteCombat', onDeleteCombat);
