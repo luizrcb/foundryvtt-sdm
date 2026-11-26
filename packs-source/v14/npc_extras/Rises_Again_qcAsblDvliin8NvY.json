@@ -1,0 +1,49 @@
+{
+  "folder": "ygxzgswOLlt8nmOI",
+  "name": "Rises Again",
+  "type": "trait",
+  "_id": "qcAsblDvliin8NvY",
+  "img": "icons/magic/death/undead-zombie-grave-green.webp",
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "sdm": {
+      "npcExtra": "oddity"
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!qcAsblDvliin8NvY",
+  "system": {
+    "description": "<p>There is a 1-in-6 chance that a slain post-mortal returns to the fray as a Broken Shell (Level 1, Life 4, 1d4 damage).</p>",
+    "type": "",
+    "categories": [
+      "undead",
+      "defeat"
+    ],
+    "triggers": [
+      {
+        "roll": "death",
+        "condition": "always",
+        "text": "1-in-6: returns as a Broken Shell",
+        "summon": "Compendium.sdm.creatures.Actor.wpIYiIP9K2zzSxxn",
+        "summon_count": "floor(1d6 / 6)",
+        "summon_level": "",
+        "summon_rounds": 0,
+        "summon_limit": "",
+        "summon_place": "auto",
+        "summon_ends_at_zero": false
+      }
+    ]
+  },
+  "effects": []
+}

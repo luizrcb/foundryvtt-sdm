@@ -1,0 +1,45 @@
+{
+  "folder": "ygxzgswOLlt8nmOI",
+  "name": "Diesel Heart",
+  "type": "trait",
+  "_id": "40XDNXvzMWKYCBf1",
+  "img": "icons/magic/unholy/strike-body-explode-disintegrate.webp",
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "sdm": {
+      "npcExtra": "oddity"
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!40XDNXvzMWKYCBf1",
+  "system": {
+    "description": "<p>Internal combustion for strength. On death it explodes: level × d6 damage to all nearby.</p>",
+    "type": "",
+    "categories": [
+      "damage",
+      "defeat"
+    ],
+    "triggers": [
+      {
+        "roll": "death",
+        "condition": "always",
+        "text": "Explodes: level × d6 to all nearby",
+        "life_mode": "damage",
+        "life_amount": "(@level)d6",
+        "life_target": "targets"
+      }
+    ]
+  },
+  "effects": []
+}

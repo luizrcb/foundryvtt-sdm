@@ -1,0 +1,95 @@
+{
+  "folder": "ygxzgswOLlt8nmOI",
+  "name": "Hive Link",
+  "type": "trait",
+  "_id": "BTHaFiMPMcImI4Jf",
+  "img": "icons/magic/unholy/orb-swirling-teal.webp",
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "sdm": {
+      "npcExtra": "oddity"
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!BTHaFiMPMcImI4Jf",
+  "system": {
+    "description": "<p>Slaved to a control mind, dangerous in groups: allies close to it get +1 bonus (several links don't stack).</p>",
+    "type": "",
+    "categories": [
+      "aura",
+      "mental"
+    ]
+  },
+  "effects": [
+    {
+      "name": "Hive Link",
+      "origin": null,
+      "img": "icons/magic/unholy/orb-swirling-teal.webp",
+      "type": "base",
+      "system": {
+        "changes": [
+          {
+            "key": "system.bonus",
+            "value": "1",
+            "priority": null,
+            "type": "add",
+            "phase": "initial"
+          }
+        ],
+        "aura": {
+          "enabled": true,
+          "band": "close",
+          "distance": 0,
+          "disposition": "allies",
+          "applyToSelf": false,
+          "canStack": false,
+          "bestFormula": "",
+          "evaluateOnSource": true,
+          "walls": true,
+          "combatOnly": false,
+          "showRadius": false,
+          "color": null,
+          "lightPreset": "none"
+        }
+      },
+      "disabled": false,
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "showIcon": 1,
+      "folder": null,
+      "start": null,
+      "_id": "APXrSLU0FhEQBKuz",
+      "_key": "!items.effects!BTHaFiMPMcImI4Jf.APXrSLU0FhEQBKuz"
+    }
+  ]
+}

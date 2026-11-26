@@ -1,0 +1,38 @@
+{
+  "folder": "ygxzgswOLlt8nmOI",
+  "name": "Deathless",
+  "type": "trait",
+  "_id": "ECcNQf2suOoOOsgA",
+  "img": "icons/magic/death/skull-humanoid-white-blue.webp",
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "sdm": {
+      "npcExtra": "oddity"
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!ECcNQf2suOoOOsgA",
+  "system": {
+    "description": "<p>Dead flesh feels no pain and no fear: it can't be frightened. Most are immune to critical damage (the Referee decides).</p>",
+    "type": "",
+    "categories": [
+      "undead",
+      "mental"
+    ],
+    "immunities": [
+      "fear"
+    ]
+  },
+  "effects": []
+}

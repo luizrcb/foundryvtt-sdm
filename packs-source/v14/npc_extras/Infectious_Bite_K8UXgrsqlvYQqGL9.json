@@ -1,0 +1,70 @@
+{
+  "folder": "vPO6z2wsPggMwQkg",
+  "name": "Infectious Bite",
+  "type": "gear",
+  "_id": "K8UXgrsqlvYQqGL9",
+  "img": "icons/magic/death/mouth-bite-fangs-vampire.webp",
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "sdm": {
+      "npcExtra": "attack"
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!K8UXgrsqlvYQqGL9",
+  "system": {
+    "description": "<p>Natural weapon. Actually a rotting vome: a wound from it infects the target (poisoned, save).</p>",
+    "type": "weapon",
+    "features": [],
+    "categories": [
+      "poison",
+      "attack"
+    ],
+    "readied": true,
+    "quantity": 1,
+    "size": {
+      "value": 0,
+      "unit": "soaps"
+    },
+    "weapon": {
+      "damage": {
+        "base": "1d6",
+        "versatile": "1d6",
+        "bonus": ""
+      },
+      "range": "close",
+      "versatile": false
+    },
+    "triggers": [
+      {
+        "roll": "damage",
+        "condition": "totalAtLeast",
+        "value": "1",
+        "text": "Infects the target (poisoned, save)",
+        "attack": "",
+        "table": "",
+        "effect": "",
+        "wear": "",
+        "counter": "",
+        "counter_step": "1",
+        "status": "poison",
+        "status_target": "",
+        "status_mode": "apply",
+        "status_save": true,
+        "status_save_ability": ""
+      }
+    ]
+  },
+  "effects": []
+}

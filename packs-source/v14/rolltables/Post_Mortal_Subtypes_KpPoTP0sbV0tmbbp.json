@@ -1,0 +1,277 @@
+{
+  "name": "Post-Mortal Subtypes",
+  "description": "<p>Animate Corpse: which post-mortal rises (d10).</p>",
+  "formula": "1d10",
+  "img": "icons/magic/death/undead-zombie-grave-green.webp",
+  "replacement": true,
+  "displayRoll": true,
+  "folder": null,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "lastModifiedBy": null
+  },
+  "_id": "KpPoTP0sbV0tmbbp",
+  "sort": 0,
+  "results": [
+    {
+      "name": "1. Post-Mortal Ancestor",
+      "type": "document",
+      "documentUuid": "Compendium.sdm.creatures.Actor.D0UaJdiZqlOOYGmH",
+      "img": "icons/magic/death/skull-humanoid-crown-white-blue.webp",
+      "weight": 1,
+      "range": [
+        1,
+        1
+      ],
+      "drawn": false,
+      "_id": "3aeHe2C2MIMUBiDw",
+      "description": "",
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!KpPoTP0sbV0tmbbp.3aeHe2C2MIMUBiDw"
+    },
+    {
+      "name": "2. Post-Mortal Boneworked",
+      "type": "document",
+      "documentUuid": "Compendium.sdm.creatures.Actor.UMaatI5bDOkSWPJ4",
+      "img": "icons/magic/death/undead-skeleton-energy-green.webp",
+      "weight": 1,
+      "range": [
+        2,
+        2
+      ],
+      "drawn": false,
+      "_id": "HoBhu4UxJYCmHvLN",
+      "description": "",
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!KpPoTP0sbV0tmbbp.HoBhu4UxJYCmHvLN"
+    },
+    {
+      "name": "3. Post-Mortal Dieseler",
+      "type": "document",
+      "documentUuid": "Compendium.sdm.creatures.Actor.kzkdfPBScRTaQES2",
+      "img": "icons/magic/death/undead-skeleton-rags-fire-green.webp",
+      "weight": 1,
+      "range": [
+        3,
+        3
+      ],
+      "drawn": false,
+      "_id": "tpzDKwu3P3EL3H47",
+      "description": "",
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!KpPoTP0sbV0tmbbp.tpzDKwu3P3EL3H47"
+    },
+    {
+      "name": "4. Grateful Undead",
+      "type": "document",
+      "documentUuid": "Compendium.sdm.creatures.Actor.Q9FMVWMk0OzWDKQJ",
+      "img": "icons/magic/death/undead-zombie-grave-green.webp",
+      "weight": 1,
+      "range": [
+        4,
+        4
+      ],
+      "drawn": false,
+      "_id": "3TqSqSuYi53JJkHw",
+      "description": "",
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!KpPoTP0sbV0tmbbp.3TqSqSuYi53JJkHw"
+    },
+    {
+      "name": "5. Post-Mortal Hive-Corpse",
+      "type": "document",
+      "documentUuid": "Compendium.sdm.creatures.Actor.lnUUIqBtAUm8Sscu",
+      "img": "icons/magic/unholy/silhouette-robe-evil-glow.webp",
+      "weight": 1,
+      "range": [
+        5,
+        5
+      ],
+      "drawn": false,
+      "_id": "Dn4b8dvGaM85OYTC",
+      "description": "",
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!KpPoTP0sbV0tmbbp.Dn4b8dvGaM85OYTC"
+    },
+    {
+      "name": "6. Post-Mortal Infectious",
+      "type": "document",
+      "documentUuid": "Compendium.sdm.creatures.Actor.ZIGUdIKSxr2Hv9Y1",
+      "img": "icons/magic/death/mouth-bite-fangs-vampire.webp",
+      "weight": 1,
+      "range": [
+        6,
+        6
+      ],
+      "drawn": false,
+      "_id": "bYNsskQH8n5DW4cJ",
+      "description": "",
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!KpPoTP0sbV0tmbbp.bYNsskQH8n5DW4cJ"
+    },
+    {
+      "name": "7. Post-Mortal Oozing",
+      "type": "document",
+      "documentUuid": "Compendium.sdm.creatures.Actor.CtgfSHg0G3FH85Hw",
+      "img": "icons/magic/unholy/strike-body-life-soul-green.webp",
+      "weight": 1,
+      "range": [
+        7,
+        7
+      ],
+      "drawn": false,
+      "_id": "2NOTh0JKTc8uKrdq",
+      "description": "",
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!KpPoTP0sbV0tmbbp.2NOTh0JKTc8uKrdq"
+    },
+    {
+      "name": "8. Post-Mortal Smoker",
+      "type": "document",
+      "documentUuid": "Compendium.sdm.creatures.Actor.DXJTHBLv47aF1Pvr",
+      "img": "icons/magic/unholy/silhouette-light-fire-blue.webp",
+      "weight": 1,
+      "range": [
+        8,
+        8
+      ],
+      "drawn": false,
+      "_id": "PMeVy6M1IIJLgEAO",
+      "description": "",
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!KpPoTP0sbV0tmbbp.PMeVy6M1IIJLgEAO"
+    },
+    {
+      "name": "9. Post-Mortal Vessel",
+      "type": "document",
+      "documentUuid": "Compendium.sdm.creatures.Actor.YNHHc5cmoRq6qcXt",
+      "img": "icons/magic/death/skull-energy-light-white.webp",
+      "weight": 1,
+      "range": [
+        9,
+        9
+      ],
+      "drawn": false,
+      "_id": "ptW6VbJcupSsiGAa",
+      "description": "",
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!KpPoTP0sbV0tmbbp.ptW6VbJcupSsiGAa"
+    },
+    {
+      "name": "10. Wire-Ghoul",
+      "type": "document",
+      "documentUuid": "Compendium.sdm.creatures.Actor.Y3Z7Pci4oPLMaajn",
+      "img": "icons/magic/death/undead-skeleton-worn-blue.webp",
+      "weight": 1,
+      "range": [
+        10,
+        10
+      ],
+      "drawn": false,
+      "_id": "Reab8TwKErDUJYsB",
+      "description": "",
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!KpPoTP0sbV0tmbbp.Reab8TwKErDUJYsB"
+    }
+  ],
+  "_key": "!tables!KpPoTP0sbV0tmbbp"
+}
