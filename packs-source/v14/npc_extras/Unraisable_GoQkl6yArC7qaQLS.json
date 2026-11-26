@@ -1,0 +1,80 @@
+{
+  "folder": "ygxzgswOLlt8nmOI",
+  "name": "Unraisable",
+  "type": "trait",
+  "_id": "GoQkl6yArC7qaQLS",
+  "img": "icons/magic/death/skull-energy-light-white.webp",
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "sdm": {
+      "npcExtra": "oddity"
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!GoQkl6yArC7qaQLS",
+  "system": {
+    "description": "<p>No soul to call back, nothing left to animate (constructs, the soulless, those that crumble to dust): Raise Dead, Animate Corpse and other raising can't raise it.</p>",
+    "type": "",
+    "categories": [
+      "undead",
+      "defeat"
+    ]
+  },
+  "effects": [
+    {
+      "name": "Unraisable",
+      "origin": null,
+      "img": "icons/magic/death/skull-energy-light-white.webp",
+      "type": "base",
+      "system": {
+        "changes": [
+          {
+            "key": "flags.sdm.unraisable",
+            "value": "true",
+            "priority": null,
+            "type": "override",
+            "phase": "initial"
+          }
+        ]
+      },
+      "disabled": false,
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "showIcon": 1,
+      "folder": null,
+      "start": null,
+      "_id": "i3ksr7JkIWM5ZvDr",
+      "_key": "!items.effects!GoQkl6yArC7qaQLS.i3ksr7JkIWM5ZvDr"
+    }
+  ]
+}
