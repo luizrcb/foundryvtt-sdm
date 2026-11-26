@@ -36,7 +36,7 @@ async function onTurnStart(combat, changed, options) {
   const actor = combat.combatant?.actor;
   if (!actor || isDown(actor)) return;
   for (const effect of healingEffects(actor)) {
-    const blocking = (effect.system.turnHeal.blockedBy ?? []).filter(id => actor.statuses?.has?.(id));
+    const blocking = [...(effect.system.turnHeal.blockedBy ?? [])].filter(id => actor.statuses?.has?.(id));
     if (blocking.length) {
       const names = blocking.map(id => game.i18n.localize(CONFIG.statusEffects.find(s => s.id === id)?.name ?? id)).join(', ');
       await ChatMessage.create({

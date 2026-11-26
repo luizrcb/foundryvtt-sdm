@@ -172,7 +172,7 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
       // these conditions (helpers/turn-heal.mjs)
       turnHeal: new fields.SchemaField({
         formula: new fields.StringField({ required: true, blank: true, initial: '', label: $l10n('SDM.TurnHeal.Formula'), hint: $l10n('SDM.TurnHeal.FormulaHint') }),
-        blockedBy: new fields.ArrayField(new fields.StringField({ blank: false }), { label: $l10n('SDM.TurnHeal.BlockedBy'), hint: $l10n('SDM.TurnHeal.BlockedByHint') })
+        blockedBy: new fields.SetField(new fields.StringField({ blank: false }), { label: $l10n('SDM.TurnHeal.BlockedBy'), hint: $l10n('SDM.TurnHeal.BlockedByHint') })
       }),
       // Only while its actor is hurt, below half life or at 0 life (Rockblood): otherwise it is off
       activeWhile: new fields.StringField({ required: true, blank: true, initial: '', choices: ACTIVE_WHILE, label: $l10n('SDM.ActiveWhile.Label'), hint: $l10n('SDM.ActiveWhile.Hint') })
