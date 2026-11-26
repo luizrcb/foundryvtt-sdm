@@ -77,9 +77,78 @@
       "attack",
       "damage",
       "ghost"
+    ],
+    "triggers": [
+      {
+        "roll": "power",
+        "condition": "always",
+        "text": "Imbues the touched weapon for 6 hours (+2 damage, harms intangibles)",
+        "effect": "fLl9RRkz8D2YVCDD",
+        "effect_target": "item",
+        "effect_item": "@pickWeapon",
+        "effect_duration": 6,
+        "effect_duration_units": "hours"
+      }
     ]
   },
-  "effects": [],
+  "effects": [
+    {
+      "name": "Imbued Edge",
+      "origin": null,
+      "img": "icons/magic/death/weapon-scythe-rune-green.webp",
+      "type": "base",
+      "system": {
+        "changes": [
+          {
+            "key": "system.weapon.damage.bonus",
+            "value": "2",
+            "priority": null,
+            "type": "add",
+            "phase": "initial"
+          }
+        ],
+        "triggers": [
+          {
+            "roll": "attack",
+            "condition": "natural",
+            "value": "20 * @overcharged",
+            "text": "Overcharged: on a critical hit (natural 20), save or die",
+            "status": "dead",
+            "status_target": "targets",
+            "status_mode": "apply",
+            "status_save": true
+          }
+        ]
+      },
+      "disabled": true,
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "<p>+2 damage; harms spirits, daemons and other intangibles. Overcharged: on a critical hit, the target must save or die.</p>",
+      "tint": "#ffffff",
+      "transfer": false,
+      "statuses": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "showIcon": 1,
+      "folder": null,
+      "start": null,
+      "_id": "fLl9RRkz8D2YVCDD",
+      "_key": "!items.effects!PnMwDe4ep5WtjPNg.fLl9RRkz8D2YVCDD"
+    }
+  ],
   "folder": null,
   "ownership": {
     "default": 0,
