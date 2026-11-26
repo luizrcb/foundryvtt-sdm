@@ -150,6 +150,20 @@ export class SdmItem extends Item {
     // Uses kept in a counter: running low / run out follow its value
     applyUsesResources(this, changes);
 
+    // A stack thrown down to 0 (run out) gets more: no longer run out
+    const quantity = foundry.utils.getProperty(changes, 'system.quantity');
+    if (
+      quantity > 0 &&
+      !(Number(this.system.quantity) > 0) &&
+      this.system.resources === 'run_out' &&
+      foundry.utils.getProperty(changes, 'system.resources') === undefined &&
+      !this.system.features?.has?.('replenish') &&
+      !this.system.features?.has?.('charges') &&
+      !this.system.uses?.counter
+    ) {
+      foundry.utils.setProperty(changes, 'system.resources', '');
+    }
+
     // Repaired or recharged: the animated creature gets back to full life (after the update)
     if (!options[SYNC_OPTION] && isWearImproved(this, changes)) options.sdmHealCreature = true;
 

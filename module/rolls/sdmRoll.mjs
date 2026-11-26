@@ -8,6 +8,7 @@ import { actorTriggers, attackTriggers, damageTriggers, itemRollTriggers, render
 import { createChatMessage } from '../helpers/chatUtils.mjs';
 import { getUsesCounter } from '../helpers/itemUses.mjs';
 import { endEffectsOnItem } from '../helpers/itemEffects.mjs';
+import { isLit, putOutLight } from '../helpers/lights.mjs';
 import { ActorType, AttackTarget, RollMode, RollType } from '../helpers/constants.mjs';
 import { $l10n, capitalizeFirstLetter, toPascalCase } from '../helpers/globalUtils.mjs';
 import { cardHeader, cardTag, cardWrap, marginText, resultStrip, rollBox } from './ui/cardParts.mjs';
@@ -37,11 +38,19 @@ async function spendItemUse(item, { attack = false } = {}) {
   const paid = item.getFlag('sdm', USE_PAID_FLAG);
   if (paid) {
     await item.unsetFlag('sdm', USE_PAID_FLAG);
-    if (!attack && Date.now() - Number(paid) < USE_PAID_WINDOW) return false;
+    if (!attack && Date.now() - Number(paid) < USE_PAID_WINDOW) {
+      // The attack threw the last one: gone now that its damage is rolled
+      if (stack && !(Number(item.system.quantity) > 0)) await item.delete();
+      return false;
+    }
   }
   if (stack) {
-    const quantity = Number(item.system.quantity) || 1;
+    // The one thrown is the lit one: its light goes with it (not burnt up as well)
+    if (isLit(item)) await putOutLight(item.actor, { itemId: item.id, keep: true });
+    const quantity = Number(item.system.quantity) || 0;
     if (quantity > 1) await item.update({ 'system.quantity': quantity - 1 });
+    // The last one thrown by an attack: kept at 0, run out, so the attack card can still roll its damage
+    else if (attack) await item.update({ 'system.quantity': 0, 'system.resources': 'run_out' });
     else await item.delete();
     return true;
   }
