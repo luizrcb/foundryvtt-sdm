@@ -5,6 +5,7 @@ import { canLeaveLight, isLightSource, isLit, leaveLight, lightBlockedReason, li
 import { blockedReason, isDormantEffect, isUsable, useItem } from '../app/use-item.mjs';
 import { resetCounters } from '../helpers/counters.mjs';
 import { canRefillUses, refillUsesUpdate } from '../helpers/itemUses.mjs';
+import { empowerItem, getBoost, isEmpowered } from '../rolls/boost.mjs';
 import { resolveEffectReferences } from '../helpers/effectReferences.mjs';
 import { skipsItsActor } from '../helpers/auras.mjs';
 import {
@@ -1811,6 +1812,15 @@ export class SdmActor extends Actor {
           const item = this.sheet._getEmbeddedDocument(target);
           await item.updateCurrentCharges(-1);
         }
+      },
+      {
+        label: 'SDM.Boost.Empower',
+        icon: '<i class="fa-solid fa-bolt"></i>',
+        visible: target => {
+          const item = this.sheet._getEmbeddedDocument(target);
+          return this.isOwner && !!getBoost(item)?.lasts && !isEmpowered(item) && item.system.status !== 'broken';
+        },
+        onClick: async (event, target) => empowerItem(this.sheet._getEmbeddedDocument(target))
       },
       {
         label: 'SDM.Item.Recharge',

@@ -12,6 +12,7 @@ import {
 } from './animatedItems.mjs';
 import { heroDieCounters, rechargeWithHeroDie } from './onceAbilities.mjs';
 import { isLit } from './lights.mjs';
+import { empowerItem, getBoost, isEmpowered } from '../rolls/boost.mjs';
 import { dismissForm, itemFormOn, itemForms, takeItemForm } from './forms.mjs';
 
 /**
@@ -49,6 +50,9 @@ export function itemActions(item) {
       })
     );
   }
+  // Empower: a temporary boost, paid now (it lasts some rounds or until the next attack)
+  const boost = getBoost(item);
+  if (boost?.lasts && !isEmpowered(item) && system.status !== 'broken') add('empower', 'SDM.Boost.Empower', 'fa-solid fa-bolt', empowerItem);
   // Counters recharged with a hero die (Second Chance, Recast…)
   if (heroDieCounters(item).length) add('heroDieRecharge', 'SDM.Once.Recharge', 'fa-solid fa-dice', rechargeWithHeroDie);
   // Animated items and rides: animate (or ask), turn back (or ask)

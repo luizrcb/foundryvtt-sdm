@@ -608,8 +608,11 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       boostResources: {
         life: 'SDM.CostResource.Life',
         ...CONFIG.SDM.abilities,
-        hero_die: 'SDM.CostResource.HeroDie'
-      }
+        hero_die: 'SDM.CostResource.HeroDie',
+        charges: 'SDM.Boost.ChargesResource',
+        usage: 'SDM.Boost.UsageResource'
+      },
+      boostLasts: { '': 'SDM.Boost.Lasts.roll', rounds: 'SDM.Boost.Lasts.rounds', attack: 'SDM.Boost.Lasts.attack' }
     };
 
     if (this.item.type === ItemType.GEAR && this.item.system.type === GearType.WARD) {

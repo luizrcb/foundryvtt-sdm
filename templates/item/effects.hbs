@@ -20,8 +20,15 @@
         <input type="text" name="system.boost.damage" value="{{system.boost.damage}}" data-tooltip="{{localize 'SDM.Boost.DamageHint'}}" /></label>
       <label data-tooltip="{{localize 'SDM.Boost.NoteHint'}}">{{localize 'SDM.Boost.Note'}}
         <input class="sdm-counter-label" type="text" name="system.boost.note" value="{{system.boost.note}}" placeholder="{{localize 'SDM.Boost.NotePlaceholder'}}" /></label>
+      <label data-tooltip="{{localize 'SDM.Boost.LastsHint'}}">{{localize 'SDM.Boost.LastsLabel'}}
+        <select name="system.boost.lasts">{{selectOptions boostLasts selected=system.boost.lasts localize=true}}</select>
+        {{#if (eq system.boost.lasts 'rounds')}}
+        <input class="sdm-trigger-amount" type="number" min="1" step="1" name="system.boost.rounds" value="{{system.boost.rounds}}" data-dtype="Number" />
+        {{/if}}</label>
+      {{#unless system.boost.lasts}}
       <label data-tooltip="{{localize 'SDM.Boost.MandatoryHint'}}">
         <input type="checkbox" name="system.boost.mandatory" {{checked system.boost.mandatory}} /> {{localize 'SDM.Boost.MandatoryLabel'}}</label>
+      {{/unless}}
     </div>
     {{/if}}
   </div>

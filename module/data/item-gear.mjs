@@ -62,9 +62,14 @@ export default class SdmGear extends SdmItemBase {
         required: true,
         blank: false,
         initial: 'life',
-        choices: ['life', 'str', 'end', 'agi', 'cha', 'aur', 'tho', 'hero_die']
+        // charges: the item's charges (or its uses counter); usage: a usage roll (replenish)
+        choices: ['life', 'str', 'end', 'agi', 'cha', 'aur', 'tho', 'hero_die', 'charges', 'usage']
       }),
       cost: new fields.StringField({ required: true, blank: true, initial: '' }),
+      // Temporary ('' = paid on the damage roll, as always): Empower pays it once and the boost lasts
+      // a number of rounds, or until the next attack
+      lasts: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'rounds', 'attack'] }),
+      rounds: new fields.NumberField({ required: true, nullable: false, integer: true, initial: 1, min: 1 }),
       // 1 (or 0) = no multiplier: neutral until the GM sets one
       multiplier: new fields.NumberField({ required: true, nullable: false, integer: true, initial: 1, min: 0 }),
       extra: new fields.StringField({ required: true, blank: true, initial: '' }),

@@ -12,7 +12,7 @@ import { lightFromPower, lightItem, powerCreatesLight, putOutLight } from '../he
 import { getCompactMode, setCompactMode } from '../helpers/sheetPrefs.mjs';
 import { consumeSingleUsePower } from '../helpers/singleUsePowers.mjs';
 import { resolveFormula } from '../helpers/formulas.mjs';
-import { combineMultiplier, describeBoost, describeBoostPaid, getBoost, payBoost } from '../rolls/boost.mjs';
+import { combineMultiplier, damageBoost, describeBoost, describeBoostPaid, payBoost } from '../rolls/boost.mjs';
 import { useItem } from '../app/use-item.mjs';
 import { ACTOR_COUNTER_ACTIONS, getCounters, resetCounters, stepCounter } from '../helpers/counters.mjs';
 import CompendiumBrowser from '../app/compendium-browser.mjs';
@@ -403,7 +403,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     const damageMultiplier = CONFIG.SDM.getDamageMultiplier(actorData.base_damage_multiplier || 2);
 
     // Damage boost paid with a resource (from the item)
-    const boost = isDamage ? getBoost(item) : null;
+    const boost = isDamage ? damageBoost(item) : null;
 
     // An attack made with a power casts it: its cost is paid on the attack (each power the attack can
     // be made with, by its entry), and the power rolled from the attack's card costs nothing more

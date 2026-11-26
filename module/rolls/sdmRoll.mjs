@@ -7,6 +7,7 @@ import { hasLastFoeDamage } from '../helpers/auras.mjs';
 import { actorTriggers, attackTriggers, damageTriggers, itemRollTriggers, renderTriggers, runTriggerActions } from './triggers.mjs';
 import { createChatMessage } from '../helpers/chatUtils.mjs';
 import { getUsesCounter } from '../helpers/itemUses.mjs';
+import { endEffectsOnItem } from '../helpers/itemEffects.mjs';
 import { ActorType, AttackTarget, RollMode, RollType } from '../helpers/constants.mjs';
 import { $l10n, capitalizeFirstLetter, toPascalCase } from '../helpers/globalUtils.mjs';
 import { cardHeader, cardTag, cardWrap, marginText, resultStrip, rollBox } from './ui/cardParts.mjs';
@@ -523,6 +524,8 @@ export default class SDMRoll {
       }
     }
     if (isDamage && this.item?.system?.replenish?.on_attack !== false) await spendItemUse(this.item);
+    // An Empower boost that lasts until the next attack is spent by this damage roll
+    if (isDamage && this.item?.actor?.items?.has(this.item.id)) await endEffectsOnItem(this.item, 'attack');
     // Casting a power from an item with replenish uses it too (running low: last use, no roll)
     if (isPower || isPowerAlbum) await spendItemUse(isPowerAlbum ? this.triggerItem : this.item?.id ? this.item : null);
   }
