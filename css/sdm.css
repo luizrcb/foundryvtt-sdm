@@ -3400,7 +3400,7 @@ a.sdm-proto-link.warn {
   mask-repeat: no-repeat;
   mask-position: center;
   mask-size: contain;
-  background-color: var(--sdm-c-accent);
+  background-color: currentColor;
 }
 
 .sdm-wtf-tab {
