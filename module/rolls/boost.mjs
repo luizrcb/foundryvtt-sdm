@@ -83,6 +83,7 @@ export function describeBoost(boost, { item = null, actor = null } = {}) {
   const shown = formula => (item || actor ? resolveFormula(formula, { item, actor }) : `${formula ?? ''}`.trim());
   const result = [];
   if (boost.damage) result.push($fmt('SDM.Boost.DamageBecomes', { formula: shown(boost.damage) }));
+  if (boost.steps > 0) result.push($fmt(boost.step_max ? 'SDM.Boost.StepsUpTo' : 'SDM.Boost.StepsUp', { steps: boost.steps, max: boost.step_max }));
   if (boost.multiplier > 1) result.push(`x${boost.multiplier}`);
   if (boost.extra) result.push(`+${shown(boost.extra)}`);
   const what = result.length ? result.join(' ') : $l10n('SDM.Boost.NoResult');
@@ -163,6 +164,14 @@ export async function payCost(actor, { resource = 'life', cost = '1', item = nul
     })}</p>`
   });
   return amount;
+}
+
+/** Damage dice a number of steps up (d4 → d6 → d8…), none above the boost's limit. */
+export function stepDamage(formula, boost, item) {
+  if (!formula || !(boost?.steps > 0) || typeof item?._adjustDamageStep !== 'function') return formula;
+  const stepped = item._adjustDamageStep(`${formula}`, 1, boost.steps);
+  const max = Number(`${boost.step_max ?? ''}`.replace('d', '')) || 0;
+  return max ? stepped.replace(/(\d+)d(\d+)/g, (match, count, die) => (Number(die) > max ? `${count}d${max}` : match)) : stepped;
 }
 
 /** The dialog multiplier ("*4") combined with the boost's (x2 → "*8"). */

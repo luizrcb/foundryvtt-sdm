@@ -623,6 +623,7 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
         charges: 'SDM.Boost.ChargesResource',
         usage: 'SDM.Boost.UsageResource'
       },
+      boostStepMax: { '': game.i18n.localize('SDM.Boost.StepMaxNone'), d4: 'd4', d6: 'd6', d8: 'd8', d10: 'd10', d12: 'd12', d20: 'd20' },
       boostLasts: { '': 'SDM.Boost.Lasts.roll', rounds: 'SDM.Boost.Lasts.rounds', attack: 'SDM.Boost.Lasts.attack' }
     };
 

@@ -12,7 +12,7 @@ import { lightFromPower, lightItem, powerCreatesLight, putOutLight } from '../he
 import { getCompactMode, setCompactMode } from '../helpers/sheetPrefs.mjs';
 import { consumeSingleUsePower } from '../helpers/singleUsePowers.mjs';
 import { resolveFormula } from '../helpers/formulas.mjs';
-import { combineMultiplier, damageBoost, describeBoost, describeBoostPaid, payBoost } from '../rolls/boost.mjs';
+import { combineMultiplier, damageBoost, describeBoost, describeBoostPaid, payBoost, stepDamage } from '../rolls/boost.mjs';
 import { useItem } from '../app/use-item.mjs';
 import { ACTOR_COUNTER_ACTIONS, getCounters, resetCounters, stepCounter } from '../helpers/counters.mjs';
 import CompendiumBrowser from '../app/compendium-browser.mjs';
@@ -603,6 +603,11 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         if (boostDamage && foundry.dice.Roll.validate(boostDamage)) {
           plan.formula = boostDamage;
           if (plan.versatileFormula) plan.versatileFormula = boostDamage;
+        }
+        // One (or more) die steps up, up to a limit
+        if (boost.steps > 0) {
+          plan.formula = stepDamage(plan.formula, boost, item);
+          if (plan.versatileFormula) plan.versatileFormula = stepDamage(plan.versatileFormula, boost, item);
         }
       }
       return plan;

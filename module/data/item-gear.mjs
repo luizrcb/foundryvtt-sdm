@@ -75,6 +75,9 @@ export default class SdmGear extends SdmItemBase {
       extra: new fields.StringField({ required: true, blank: true, initial: '' }),
       // The damage becomes this formula instead of the weapon's (Swagger Stick: 1d4 → 1d12)
       damage: new fields.StringField({ required: true, blank: true, initial: '' }),
+      // The damage dice go up this many steps (d4 → d6 → d8…), never above step_max ('' none: d20)
+      steps: new fields.NumberField({ required: true, nullable: false, integer: true, initial: 0, min: 0 }),
+      step_max: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'd4', 'd6', 'd8', 'd10', 'd12', 'd20'] }),
       // When it applies, shown with the option ("vs vampires")
       note: new fields.StringField({ required: true, blank: true, initial: '' }),
       mandatory: new fields.BooleanField({ initial: false })
