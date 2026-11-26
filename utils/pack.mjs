@@ -25,6 +25,7 @@ const packs = [
   { name: 'npc_extras_tables', source: `packs-source/${foundryVersion}/npc_extras_tables` },
   { name: 'npc_extras', source: `packs-source/${foundryVersion}/npc_extras` },
   { name: 'npc_generator', source: `packs-source/${foundryVersion}/npc_generator` },
+  { name: 'npc_traits', source: `packs-source/${foundryVersion}/npc_traits` },
   { name: 'player_macros', source: `packs-source/${foundryVersion}/player_macros` },
   { name: 'powers', source: `packs-source/${foundryVersion}/powers` },
   { name: 'rolltables', source: `packs-source/${foundryVersion}/rolltables` },
