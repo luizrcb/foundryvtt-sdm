@@ -84,10 +84,10 @@ export default class SdmNPC extends SdmActorBase {
         min: 0
       }),
 
+      // Negative ignores burdens (You Go); the penalty itself never goes below 0
       burden_penalty_bonus: new fields.NumberField({
         ...requiredInteger,
-        initial: 0,
-        min: 0
+        initial: 0
       })
     };
   }

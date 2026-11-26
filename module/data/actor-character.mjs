@@ -245,10 +245,10 @@ export default class SdmCharacter extends SdmActorBase {
       min: 0
     });
 
+    // Negative ignores burdens (You Go: −1 for a day); the penalty itself never goes below 0
     schema.burden_penalty_bonus = new fields.NumberField({
       ...requiredInteger,
-      initial: 0,
-      min: 0
+      initial: 0
     });
 
     // character experience

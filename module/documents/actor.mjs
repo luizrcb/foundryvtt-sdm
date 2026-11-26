@@ -1085,7 +1085,8 @@ export class SdmActor extends Actor {
       items,
       burdens,
       traits,
-      burdenPenalty: burdens.slotsTaken + burdenPenaltyBonus
+      // A negative bonus ignores burdens, never more than there are
+      burdenPenalty: Math.max(burdens.slotsTaken + burdenPenaltyBonus, 0)
     };
   }
 
