@@ -153,6 +153,8 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
         }),
         // Items added while it lasts (uuids), their uses fresh each time or remembered
         grants: new fields.ArrayField(new fields.StringField({ required: true, blank: false })),
+        // The creature's attacks and traits left out (their ids), when they are what it grants
+        skip: new fields.ArrayField(new fields.StringField({ required: true, blank: false })),
         uses: new fields.StringField({ required: true, blank: false, initial: 'fresh', choices: ['fresh', 'remembered'] }),
         // What of its own the user keeps: everything, the mind only (weapons, armor, wards set aside), nothing
         keeps: new fields.StringField({ required: true, blank: false, initial: 'mind', choices: ['everything', 'mind', 'nothing'] }),

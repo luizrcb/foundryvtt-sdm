@@ -75,7 +75,12 @@ function formLook(effect, form, creature) {
   };
 }
 
-/** The items a form grants: its Grants list, else (becoming a creature) the creature's attacks and traits. */
+/** A creature's item a form can grant: its traits, attacks and powers. */
+export function grantableFromCreature(item) {
+  return item.type === ItemType.TRAIT || (item.type === ItemType.GEAR && [GearType.WEAPON, GearType.POWER].includes(item.system?.type));
+}
+
+/** The items a form grants: its Grants list, else (becoming a creature) the creature's attacks and traits not left out. */
 async function grantedSources(form, creature) {
   const sources = [];
   for (const uuid of form.grants ?? []) {
@@ -83,9 +88,8 @@ async function grantedSources(form, creature) {
     if (item?.documentName === 'Item') sources.push(item);
   }
   if (!sources.length && creature) {
-    for (const item of creature.items) {
-      if (item.type === ItemType.TRAIT || (item.type === ItemType.GEAR && [GearType.WEAPON, GearType.POWER].includes(item.system?.type))) sources.push(item);
-    }
+    const skip = new Set(form.skip ?? []);
+    for (const item of creature.items) if (grantableFromCreature(item) && !skip.has(item.id)) sources.push(item);
   }
   return sources;
 }
@@ -180,7 +184,7 @@ async function startForm(effect) {
       foundry.utils.setProperty(natural, `flags.sdm.${GRANT_FLAG}`, effect.uuid);
       data.push(natural);
     }
-    await actor.createEmbeddedDocuments('Item', data, { sdmKeepReadied: true });
+    await actor.createEmbeddedDocuments('Item', data, { sdmKeepReadied: true, sdmFormGrant: true });
   }
   // The NPC's numbers while in the form (read in the actor's data preparation): defense, speed, its
   // attack bonus (an NPC in the form)
@@ -335,7 +339,7 @@ async function endForm(actor) {
       }
       update[`flags.sdm.${USES_FLAG}.${formKey(effect)}`] = uses;
     }
-    await actor.deleteEmbeddedDocuments('Item', granted.map(item => item.id));
+    await actor.deleteEmbeddedDocuments('Item', granted.map(item => item.id), { sdmFormGrant: true });
   }
   // Set-aside gear readied again
   const aside = actor.items.filter(item => item.getFlag('sdm', SET_ASIDE_FLAG));
@@ -454,7 +458,25 @@ function onRenderActorSheet(app, html) {
   }
 }
 
+/**
+ * Granted items belong to the form: they can't be given, traded or dropped (no copy anywhere else),
+ * and players can't delete them; the form adds and removes them itself.
+ */
+function onPreCreateGranted(item, data, options, userId) {
+  if (options?.sdmFormGrant || !foundry.utils.getProperty(data, `flags.sdm.${GRANT_FLAG}`)) return;
+  if (userId === game.user.id) ui.notifications.warn($fmt('SDM.Form.GrantedStays', { item: item.name }));
+  return false;
+}
+
+function onPreDeleteGranted(item, options, userId) {
+  if (options?.sdmFormGrant || !item.getFlag('sdm', GRANT_FLAG) || game.users.get(userId)?.isGM) return;
+  if (userId === game.user.id) ui.notifications.warn($fmt('SDM.Form.GrantedStays', { item: item.name }));
+  return false;
+}
+
 export function setupForms() {
+  Hooks.on('preCreateItem', onPreCreateGranted);
+  Hooks.on('preDeleteItem', onPreDeleteGranted);
   Hooks.on('createActiveEffect', onEffectChanged);
   Hooks.on('updateActiveEffect', (effect, changes) => {
     if ('disabled' in changes || foundry.utils.hasProperty(changes, 'system.form.enabled') || foundry.utils.hasProperty(changes, 'duration.expired')) onEffectChanged(effect, changes);

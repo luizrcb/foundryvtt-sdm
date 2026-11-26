@@ -4,6 +4,7 @@ import { templatePath } from '../helpers/templates.mjs';
 import { featureEnabled } from '../helpers/features.mjs';
 import { bindTriggerDrops, triggerEditorContext } from '../sheets/item-sheet.mjs';
 import { visionModeChoices, visionSenseChoices } from '../helpers/vision.mjs';
+import { grantableFromCreature } from '../helpers/forms.mjs';
 
 const { ActiveEffectConfig } = foundry.applications.sheets;
 const { renderTemplate } = foundry.applications.handlebars;
@@ -135,6 +136,13 @@ export default class SdmActiveEffectConfig14 extends ActiveEffectConfig {
         tab: context.tabs?.form,
         form,
         formGrants: (form.grants ?? []).map(named),
+        // Becoming a creature with no Grants list: its attacks and traits, each one ticked to be granted
+        formCreatureItems:
+          form.creature && !(form.grants ?? []).length
+            ? ((await fromUuid(form.creature))?.items?.contents ?? [])
+                .filter(grantableFromCreature)
+                .map(item => ({ id: item.id, name: item.name, checked: !(form.skip ?? []).includes(item.id) }))
+            : [],
         formCreature: form.creature ? named(form.creature) : null,
         formKeeps: { everything: 'SDM.Form.Keeps.everything', mind: 'SDM.Form.Keeps.mind', nothing: 'SDM.Form.Keeps.nothing' },
         formPowers: { usable: 'SDM.Form.Powers.usable', off: 'SDM.Form.Powers.off' },
@@ -203,6 +211,16 @@ export default class SdmActiveEffectConfig14 extends ActiveEffectConfig {
         event.preventDefault();
         const grants = (this.document.system.form?.grants ?? []).filter(uuid => uuid !== button.dataset.formRemoveGrant);
         await this.document.update({ 'system.form.grants': grants });
+      })
+    );
+    root.querySelectorAll('[data-form-skip]').forEach(box =>
+      box.addEventListener('change', async event => {
+        event.stopPropagation();
+        const id = box.dataset.formSkip;
+        const skip = new Set(this.document.system.form?.skip ?? []);
+        if (box.checked) skip.delete(id);
+        else skip.add(id);
+        await this.document.update({ 'system.form.skip': [...skip] });
       })
     );
     root.querySelector('[data-form-remove-creature]')?.addEventListener('click', async event => {

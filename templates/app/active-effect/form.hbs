@@ -73,6 +73,14 @@
       {{/each}}
       <span class="sdm-form-drop">{{localize 'SDM.Form.GrantsDrop'}}</span>
     </div>
+    {{#if formCreatureItems.length}}
+    <div class="form-group sdm-form-take" data-tooltip="{{localize 'SDM.Form.FromCreatureHint'}}">
+      <label>{{localize 'SDM.Form.FromCreature'}}</label>
+      {{#each formCreatureItems}}
+      <label class="checkbox"><input type="checkbox" data-form-skip="{{this.id}}" {{checked this.checked}} {{#unless ../editable}}disabled{{/unless}} /> {{this.name}}</label>
+      {{/each}}
+    </div>
+    {{/if}}
     <div class="form-group">
       <label>{{localize 'SDM.Form.UsesLabel'}}</label>
       <select name="system.form.uses">{{selectOptions formUses selected=form.uses localize=true}}</select>
