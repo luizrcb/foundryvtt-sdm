@@ -429,6 +429,8 @@ async function createSummons({ sceneId, summonerUuid, summonerTokenId, itemUuid,
   const corpse = replaceTokenId ? scene.tokens.get(replaceTokenId) : null;
   if (corpse && created.length && isFallen(corpse.actor)) {
     try {
+      // Kept on the creature: dismissed, it leaves the corpse as it was
+      await created[0].update({ [`flags.sdm.${FLAG}.corpse`]: corpse.toObject() });
       for (const fight of game.combats) {
         const gone = fight.combatants.filter(c => c.sceneId === scene.id && c.tokenId === corpse.id).map(c => c.id);
         if (gone.length) await fight.deleteEmbeddedDocuments('Combatant', gone);
@@ -460,6 +462,13 @@ async function raiseFallen({ sceneId, tokenId, summonerUuid, summonerTokenId, it
   const until = rounds > 0 && combat ? { combat: combat.id, round: combat.round + rounds } : null;
   const id = foundry.utils.randomID();
 
+  // As it was, for when it is dismissed: its life, who owned it, its side
+  const before = {
+    disposition: token.disposition,
+    life: Number(actor.system.life?.value) || 0,
+    defeated: !!actor.statuses?.has?.(defeatedStatus()),
+    ownership: foundry.utils.deepClone(actor.ownership ?? {})
+  };
   await actor.update({ 'system.life.value': Number(actor.system.life?.max) || 1 });
   if (actor.statuses?.has?.(defeatedStatus())) await actor.toggleStatusEffect(defeatedStatus(), { active: false });
   await shareOwnership(actor, summoner);
@@ -467,7 +476,7 @@ async function raiseFallen({ sceneId, tokenId, summonerUuid, summonerTokenId, it
     disposition,
     flags: {
       sdm: {
-        [FLAG]: { id, item: itemUuid, itemName, summoner: summonerUuid, summonerName: summoner.name, until, endsAtZero: !!endsAtZero, raised: { disposition: token.disposition } }
+        [FLAG]: { id, item: itemUuid, itemName, summoner: summonerUuid, summonerName: summoner.name, until, endsAtZero: !!endsAtZero, raised: before }
       }
     }
   });
@@ -504,16 +513,21 @@ async function raiseFallen({ sceneId, tokenId, summonerUuid, summonerTokenId, it
 /** A raised body dismissed: it falls again (0 life, defeated, back on its old side, no longer marked). */
 async function layDown(token) {
   const actor = token.actor;
-  const old = summonOf(token)?.raised?.disposition;
-  await token.update({ [`flags.sdm.-=${FLAG}`]: null, ...(old !== undefined ? { disposition: old } : {}) });
+  const before = summonOf(token)?.raised ?? {};
+  await token.update({ [`flags.sdm.-=${FLAG}`]: null, ...(before.disposition !== undefined ? { disposition: before.disposition } : {}) });
   if (!actor) return;
   const marks = actor.effects.filter(effect => effect.getFlag('sdm', EFFECT_FLAG)).map(effect => effect.id);
   if (marks.length) await actor.deleteEmbeddedDocuments('ActiveEffect', marks);
-  await actor.update({ 'system.life.value': 0 });
-  if (!actor.statuses?.has?.(defeatedStatus())) await actor.toggleStatusEffect(defeatedStatus(), { active: true });
+  // Its life and owners as they were before it was raised
+  await actor.update({ 'system.life.value': Number(before.life) || 0 });
+  // Owners replaced whole (the summoner's players taken off again)
+  if (before.ownership) await actor.update({ ownership: before.ownership }, { diff: false, recursive: false });
+  // Defeated again only if it was (a body at 0 life may not have been marked)
+  const defeated = before.defeated ?? true;
+  if (!!actor.statuses?.has?.(defeatedStatus()) !== defeated) await actor.toggleStatusEffect(defeatedStatus(), { active: defeated });
   for (const combat of game.combats) {
     const combatant = combat.combatants.find(c => c.sceneId === token.parent.id && c.tokenId === token.id);
-    if (combatant) await combatant.update({ defeated: true });
+    if (combatant) await combatant.update({ defeated });
   }
 }
 
@@ -556,12 +570,21 @@ async function removeSummons({ tokenUuids = [], userId }, { silent = false } = {
   }
   for (const [scene, sceneTokens] of byScene) {
     const ids = sceneTokens.map(token => token.id);
+    // Creatures that rose from a corpse leave it back where it lay
+    const corpses = sceneTokens.map(token => summonOf(token)?.corpse).filter(Boolean);
     // Out of any fight first
     for (const combat of game.combats) {
       const combatants = combat.combatants.filter(c => c.sceneId === scene.id && ids.includes(c.tokenId)).map(c => c.id);
       if (combatants.length) await combat.deleteEmbeddedDocuments('Combatant', combatants);
     }
     await scene.deleteEmbeddedDocuments('Token', ids);
+    if (corpses.length) {
+      try {
+        await scene.createEmbeddedDocuments('Token', corpses.filter(data => !scene.tokens.has(data._id)), { keepId: true });
+      } catch (error) {
+        console.error('SDM | The corpse could not be put back', error);
+      }
+    }
   }
   if (!silent) {
     await ChatMessage.create({
