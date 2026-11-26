@@ -682,7 +682,7 @@ function actionSummary(item, trigger) {
  * none: the row gets a button to apply them to the tokens targeted later.
  */
 function targetActionButton(item, trigger) {
-  const onTargets = (trigger.status && trigger.status_target !== 'self') || (trigger.effect && trigger.effect_target !== 'self');
+  const onTargets = (trigger.status && trigger.status_target !== 'self') || (trigger.effect && trigger.effect_target === 'targets');
   if (!onTargets || !item?.uuid) return '';
   const index = itemTriggers(item).indexOf(trigger);
   if (index < 0) return '';
@@ -691,7 +691,7 @@ function targetActionButton(item, trigger) {
     const status = CONFIG.statusEffects.find(effect => effect.id === trigger.status);
     names.push(`${trigger.status_mode === 'remove' ? '− ' : ''}${status ? game.i18n.localize(status.name) : trigger.status}`);
   }
-  if (trigger.effect && trigger.effect_target !== 'self') names.push(item.effects?.get?.(trigger.effect)?.name ?? '');
+  if (trigger.effect && trigger.effect_target === 'targets') names.push(item.effects?.get?.(trigger.effect)?.name ?? '');
   const label = game.i18n.format('SDM.Trigger.ApplyToTargets', { what: names.filter(Boolean).join(', ') });
   return (
     `<button type="button" class="sdm-trigger-apply" data-action="sdmTriggerApply" data-item-uuid="${esc(item.uuid)}" data-index="${index}">` +
@@ -731,7 +731,7 @@ export function bindTriggerApply(message, html) {
       const targets = [...new Set([...(game.user.targets ?? [])].map(token => token.actor).filter(Boolean))];
       if (!targets.length) return ui.notifications.info(game.i18n.localize('SDM.Trigger.ApplyNoTarget'));
       const actor = ChatMessage.getSpeakerActor?.(message.speaker) ?? item.actor;
-      if (trigger.effect && trigger.effect_target !== 'self') {
+      if (trigger.effect && trigger.effect_target === 'targets') {
         await applyItemEffectToTargets(item, trigger.effect, actor, {
           targets,
           save: trigger.effect_save ? { ability: trigger.effect_save_ability ?? '', difficulty: saveDifficultyValue(trigger.effect_save_difficulty, trigger.effect_save_target), source: item.name } : null
