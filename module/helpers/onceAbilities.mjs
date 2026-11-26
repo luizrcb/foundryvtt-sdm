@@ -150,7 +150,7 @@ async function recastPower(actor, power) {
 /*  New session, recharge with a hero die       */
 /* -------------------------------------------- */
 
-/** The Referee starts a new session: every counter that resets each session goes back. */
+/** The Referee starts a new session: every counter that resets each session goes back, and each player character gets 1 hero die. */
 export async function newSession() {
   if (!game.user.isGM) return;
   const { resetCounters } = await import('./counters.mjs');
@@ -164,6 +164,8 @@ export async function newSession() {
   }
   for (const item of game.items) if (has(item)) count += await resetCounters(item, { each: 'session' });
   ui.notifications.info($fmt('SDM.Once.NewSessionDone', { count }));
+  const characters = game.actors.filter(actor => actor.type === ActorType.CHARACTER);
+  if (characters.length) await game.sdm.api.gm.giveHeroDice({ resourceName: 'hero_dice', actor: characters, delta: 1 });
 }
 
 /** The Referee moves world time one day forward: day counters, doses and timed effects follow. */
