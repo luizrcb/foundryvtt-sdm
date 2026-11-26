@@ -7,7 +7,7 @@ import { hasLastFoeDamage } from '../helpers/auras.mjs';
 import { actorTriggers, attackTriggers, damageTriggers, itemRollTriggers, renderTriggers, runTriggerActions } from './triggers.mjs';
 import { createChatMessage } from '../helpers/chatUtils.mjs';
 import { getUsesCounter } from '../helpers/itemUses.mjs';
-import { endEffectsOnItem } from '../helpers/itemEffects.mjs';
+import { attackWithItem, endEffectsOnItem } from '../helpers/itemEffects.mjs';
 import { isLit, putOutLight } from '../helpers/lights.mjs';
 import { ActorType, AttackTarget, RollMode, RollType } from '../helpers/constants.mjs';
 import { $l10n, capitalizeFirstLetter, toPascalCase } from '../helpers/globalUtils.mjs';
@@ -528,6 +528,8 @@ export default class SDMRoll {
     // blocked if the attack ran it out. A damage roll or a cast on its own is a use too.
     if (isAttack && this.attackItem?.id) {
       const used = this.actor?.items?.get(this.attackItem.id);
+      // Effects lasting until the next attack (Empower) serve this one; a missed earlier one's end
+      if (used) await attackWithItem(used);
       if (used?.system?.replenish?.on_attack !== false && (await spendItemUse(used, { attack: true })) && used.actor?.items?.has(used.id)) {
         await used.setFlag('sdm', USE_PAID_FLAG, Date.now());
       }

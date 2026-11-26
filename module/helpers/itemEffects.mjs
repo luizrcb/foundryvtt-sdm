@@ -90,6 +90,17 @@ export async function endEffectsOnItem(item, event) {
   if (ending.length) await endEffects(item, ending);
 }
 
+/**
+ * An attack made with the item: effects lasting until the next attack serve this attack's damage roll
+ * (which ends them); one still there from an earlier attack (it missed, no damage) ends now.
+ */
+export async function attackWithItem(item) {
+  const lasting = effectsOnItem(item).filter(effect => effect.getFlag('sdm', ON_ITEM_FLAG)?.until === 'attack');
+  const spent = lasting.filter(effect => effect.getFlag('sdm', ON_ITEM_FLAG)?.attacked);
+  if (spent.length) await endEffects(item, spent);
+  for (const effect of lasting.filter(e => !spent.includes(e))) await effect.setFlag('sdm', `${ON_ITEM_FLAG}.attacked`, true);
+}
+
 async function endEffects(item, effects) {
   await deleteEffects(item, effects.map(e => e.id));
   await ChatMessage.create({
