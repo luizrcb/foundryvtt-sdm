@@ -319,7 +319,7 @@ async function endForm(actor) {
     if (!token) continue;
     await token.update({ 'texture.src': look.src, 'texture.scaleX': look.scaleX, 'texture.scaleY': look.scaleY, width: look.width, height: look.height, name: look.name }, { sdmForm: true });
   }
-  const update = { [`flags.sdm.-=${ACTIVE_FLAG}`]: null };
+  const update = { [`flags.sdm.${ACTIVE_FLAG}`]: new foundry.data.operators.ForcedDeletion() };
   if (saved.prototype) {
     const p = saved.prototype;
     Object.assign(update, { 'prototypeToken.texture.src': p.src, 'prototypeToken.texture.scaleX': p.scaleX, 'prototypeToken.texture.scaleY': p.scaleY, 'prototypeToken.width': p.width, 'prototypeToken.height': p.height, 'prototypeToken.name': p.name });
@@ -343,7 +343,7 @@ async function endForm(actor) {
   }
   // Set-aside gear readied again
   const aside = actor.items.filter(item => item.getFlag('sdm', SET_ASIDE_FLAG));
-  if (aside.length) await actor.updateEmbeddedDocuments('Item', aside.map(item => ({ _id: item.id, 'system.readied': true, [`flags.sdm.-=${SET_ASIDE_FLAG}`]: null })));
+  if (aside.length) await actor.updateEmbeddedDocuments('Item', aside.map(item => ({ _id: item.id, 'system.readied': true, [`flags.sdm.${SET_ASIDE_FLAG}`]: new foundry.data.operators.ForcedDeletion() })));
   // Its temporary life goes (what is left of it is capped by the lower maximum)
   const lifeEffects = actor.effects.filter(e => e.getFlag('sdm', TEMP_LIFE_FLAG) === active.effect).map(e => e.id);
   if (lifeEffects.length) await actor.deleteEmbeddedDocuments('ActiveEffect', lifeEffects);

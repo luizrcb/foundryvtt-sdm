@@ -468,7 +468,7 @@ async function syncSeeInvisibility(token, on) {
     await token.update(
       on
         ? { [`detectionModes.${SEE_MODE}`]: { enabled: true, range }, 'flags.sdm.seeInvisibility': true }
-        : { [`detectionModes.-=${SEE_MODE}`]: null, 'flags.sdm.seeInvisibility': false }
+        : { [`detectionModes.${SEE_MODE}`]: new foundry.data.operators.ForcedDeletion(), 'flags.sdm.seeInvisibility': false }
     );
   }
 }

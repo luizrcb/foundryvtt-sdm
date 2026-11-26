@@ -111,9 +111,9 @@ function visionUpdate(token, wanted) {
     for (const key of SIGHT_KEYS) if (key in (own.sight ?? {})) update[`sight.${key}`] = own.sight[key];
     for (const [id, original] of Object.entries(own.modes ?? {})) {
       if (original) update[`detectionModes.${id}`] = original;
-      else if (id in current) update[`detectionModes.-=${id}`] = null;
+      else if (id in current) update[`detectionModes.${id}`] = new foundry.data.operators.ForcedDeletion();
     }
-    update[`flags.sdm.-=${OWN_FLAG}`] = null;
+    update[`flags.sdm.${OWN_FLAG}`] = new foundry.data.operators.ForcedDeletion();
     return update;
   }
 
@@ -141,7 +141,7 @@ function visionUpdate(token, wanted) {
   for (const [id, original] of Object.entries(modes)) {
     if (id in desired) continue;
     if (original) update[`detectionModes.${id}`] = original;
-    else if (id in current) update[`detectionModes.-=${id}`] = null;
+    else if (id in current) update[`detectionModes.${id}`] = new foundry.data.operators.ForcedDeletion();
     delete modes[id];
   }
 

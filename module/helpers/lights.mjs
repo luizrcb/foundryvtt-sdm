@@ -407,7 +407,7 @@ async function pickUpLight(token, light) {
 /** A left light's item back in hand: readied and lit, free (it was burning all along). */
 export async function relightLeft(item) {
   if (!item?.actor?.isOwner) return;
-  await item.update({ [`flags.sdm.-=${LEFT_FLAG}`]: null, 'system.readied': true }, { [SPEND_OPTION]: true });
+  await item.update({ [`flags.sdm.${LEFT_FLAG}`]: new foundry.data.operators.ForcedDeletion(), 'system.readied': true }, { [SPEND_OPTION]: true });
   // No resources: it was burning all along. Not its uses, charges or usage (lighting spent the last one,
   // it still burns); only a broken item doesn't come back lit
   if (!isLightSource(item) || isLit(item) || item.system.status === ItemStatusType.BROKEN) return;

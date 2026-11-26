@@ -535,7 +535,7 @@ async function raiseFallen({ sceneId, tokenId, summonerUuid, summonerTokenId, it
 async function layDown(token) {
   const actor = token.actor;
   const before = summonOf(token)?.raised ?? {};
-  await token.update({ [`flags.sdm.-=${FLAG}`]: null, ...(before.disposition !== undefined ? { disposition: before.disposition } : {}) });
+  await token.update({ [`flags.sdm.${FLAG}`]: new foundry.data.operators.ForcedDeletion(), ...(before.disposition !== undefined ? { disposition: before.disposition } : {}) });
   if (!actor) return;
   const marks = actor.effects.filter(effect => effect.getFlag('sdm', EFFECT_FLAG)).map(effect => effect.id);
   if (marks.length) await actor.deleteEmbeddedDocuments('ActiveEffect', marks);
