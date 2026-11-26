@@ -71,6 +71,8 @@ export async function summonAction(holder, actor, trigger) {
   if (!summonerToken) return ui.notifications.warn($fmt('SDM.Summon.NoToken', { actor: actor?.name ?? '' }));
   // Raise a targeted fallen creature first (none targeted: summon as usual)
   if (trigger.summon_raise) {
+    // A count of 0 ("1 - @overcharged") turns the whole action off, raising too
+    if (`${trigger.summon_count ?? ''}`.trim() && (await rollAmount(trigger.summon_count, { item: holder, actor, fallback: 1 })).total <= 0) return;
     const fallen = [...game.user.targets].map(target => target.document).filter(token => token?.parent === scene && isFallen(token.actor));
     if (fallen.some(token => token.actor?.type !== ActorType.NPC)) return ui.notifications.warn($l10n('SDM.Summon.RaiseCharacter'));
     if (fallen.length) return raiseAction(holder, actor, trigger, summonerToken, fallen[0]);
