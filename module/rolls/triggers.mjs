@@ -6,6 +6,7 @@ import { getItemIdentifier } from '../helpers/effectReferences.mjs';
 import { getUsesCounter, refillUsesUpdate, setUsesLeftUpdate, usesLeft } from '../helpers/itemUses.mjs';
 import { featureEnabled } from '../helpers/features.mjs';
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
+import { putEffectsOnItem } from '../helpers/itemEffects.mjs';
 import { hasPowerAlbum, UnarmedDamageItem } from '../helpers/itemUtils.mjs';
 import { payCost, resourceLabel } from './boost.mjs';
 import { numberValue, resolveFormula, rollAmount } from '../helpers/formulas.mjs';
@@ -250,7 +251,9 @@ async function runActions(fired, { actor, targets = null } = {}) {
         const table = await fromUuid(trigger.table);
         if (table?.documentName === 'RollTable') await table.draw();
       }
-      if (trigger.effect) {
+      if (trigger.effect && trigger.effect_target === 'item') {
+        await effectOnItemAction(item, actor ?? item.actor, trigger);
+      } else if (trigger.effect) {
         await applyItemEffectToTargets(item, trigger.effect, actor ?? item.actor, {
           self: trigger.effect_target === 'self',
           targets: trigger.effect_target === 'self' ? null : targets,
@@ -503,6 +506,18 @@ async function chargesAction(holder, actor, trigger, times = 1) {
     if (resources !== (system.resources ?? '')) update['system.resources'] = resources;
   }
   if (Object.keys(update).length) await target.update(update);
+}
+
+/** Put one of the holder's effects on an item (it changes that item), for a time or until removed. */
+async function effectOnItemAction(holder, actor, trigger) {
+  const target = resolveTriggerItem(holder, actor, trigger.effect_item || '@self', item => item?.type === ItemType.GEAR);
+  if (!target) return missingItem(holder, trigger.effect_item || '@self');
+  const effect = holder.effects?.get?.(trigger.effect);
+  if (!effect) return;
+  const data = effect.toObject();
+  data.origin = holder.uuid;
+  const duration = durationData(trigger.effect_duration, trigger.effect_duration_units);
+  await putEffectsOnItem(target, [data], { duration, source: holder.name });
 }
 
 /** Spend, add or set an item's quantity (spare ammo, a stack): spending the last one removes the item. */

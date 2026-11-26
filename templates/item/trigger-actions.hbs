@@ -17,7 +17,16 @@
       <select name="{{prefix}}effect">{{selectOptions @root.triggerEffects selected=trigger.effect}}</select>
       {{!-- Details of an action only show once the action is picked --}}
       {{#if trigger.effect}}
-      <select name="{{prefix}}effect_target">{{selectOptions @root.triggerEffectTargets selected=trigger.effect_target localize=true}}</select>
+      <select name="{{prefix}}effect_target">{{selectOptions @root.triggerEffectItemTargets selected=trigger.effect_target localize=true}}</select>
+      {{#if (eq trigger.effect_target 'item')}}
+      <select name="{{prefix}}effect_item">{{selectOptions @root.triggerEffectItems selected=trigger.effect_item}}</select>
+      <input class="sdm-trigger-amount" type="number" min="0" step="1" name="{{prefix}}effect_duration" value="{{trigger.effect_duration}}" data-tooltip="{{localize 'SDM.Trigger.EffectDurationHint'}}" />
+      <select name="{{prefix}}effect_duration_units" data-tooltip="{{localize 'SDM.Trigger.EffectDurationHint'}}">{{selectOptions @root.useDurationUnits selected=trigger.effect_duration_units localize=true}}</select>
+      {{else}}
+      <input type="hidden" name="{{prefix}}effect_item" value="{{trigger.effect_item}}" />
+      <input type="hidden" name="{{prefix}}effect_duration" value="{{trigger.effect_duration}}" data-dtype="Number" />
+      <input type="hidden" name="{{prefix}}effect_duration_units" value="{{trigger.effect_duration_units}}" />
+      {{/if}}
       <span class="sdm-trigger-check" data-tooltip="{{localize 'SDM.Trigger.EffectSaveHint'}}"><input type="checkbox" name="{{prefix}}effect_save" {{checked trigger.effect_save}} /> {{localize 'SDM.Trigger.StatusSave'}}</span>
       {{#if trigger.effect_save}}
       <select name="{{prefix}}effect_save_ability" data-tooltip="{{localize 'SDM.Trigger.StatusSaveAbilityHint'}}">{{selectOptions @root.triggerSaveAbilities selected=trigger.effect_save_ability localize=true}}</select>
@@ -33,6 +42,9 @@
       {{/if}}
       {{else}}
       <input type="hidden" name="{{prefix}}effect_target" value="{{trigger.effect_target}}" />
+      <input type="hidden" name="{{prefix}}effect_item" value="{{trigger.effect_item}}" />
+      <input type="hidden" name="{{prefix}}effect_duration" value="{{trigger.effect_duration}}" data-dtype="Number" />
+      <input type="hidden" name="{{prefix}}effect_duration_units" value="{{trigger.effect_duration_units}}" />
       <input type="hidden" name="{{prefix}}effect_save" value="{{trigger.effect_save}}" data-dtype="Boolean" />
       <input type="hidden" name="{{prefix}}effect_save_ability" value="{{trigger.effect_save_ability}}" />
       <input type="hidden" name="{{prefix}}effect_save_difficulty" value="{{trigger.effect_save_difficulty}}" /><input type="hidden" name="{{prefix}}effect_save_target" value="{{trigger.effect_save_target}}" />

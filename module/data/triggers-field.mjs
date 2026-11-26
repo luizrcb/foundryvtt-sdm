@@ -90,8 +90,12 @@ export function defineTriggerSchema() {
         required: true,
         blank: false,
         initial: 'targets',
-        choices: ['targets', 'self']
+        choices: ['targets', 'self', 'item']
       }),
+      // An item (the effect goes on it and changes it): '@self' or an identifier; for how long (blank: the effect's own)
+      effect_item: new fields.StringField({ required: true, blank: true, initial: '@self' }),
+      effect_duration: new fields.NumberField({ required: true, nullable: true, integer: true, initial: null, min: 0 }),
+      effect_duration_units: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'rounds', 'minutes', 'hours', 'days', 'weeks'] }),
       // Copied only if a save fails (like the Condition action's save)
       effect_save: new fields.BooleanField({ initial: false }),
       effect_save_ability: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'str', 'end', 'agi', 'cha', 'aur', 'tho'] }),

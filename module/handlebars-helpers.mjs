@@ -44,6 +44,14 @@ export function registerHandlebarsHelpers() {
     weapon: 'SDM.Use.Replenishes.weapon',
     machine: 'SDM.Use.Replenishes.machine'
   }));
+  $$('sdmOntoChoices', () => ({
+    '': 'SDM.Use.Replenishes.none',
+    any: 'SDM.Use.Replenishes.any',
+    weapon: 'SDM.Use.Replenishes.weapon',
+    armor: 'SDM.OnItem.Armor',
+    machine: 'SDM.Use.Replenishes.machine',
+    small: 'SDM.Use.Replenishes.small'
+  }));
   $$('sdmIsLit', item => isLit(item));
   $$('sdmOnceAbilityChoices', () => ({
     '': 'SDM.Trigger.WearNone',

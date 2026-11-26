@@ -8,6 +8,7 @@ import { canRefillUses, getUsesCounter, spendUsesUpdate, usesLeft } from '../hel
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
 import { deleteEffects } from '../helpers/deleteEffects.mjs';
 import { getItemIdentifier } from '../helpers/effectReferences.mjs';
+import { pickItemOfKind, putEffectsOnItem } from '../helpers/itemEffects.mjs';
 
 /**
  * Using consumables (gear with the consumable feature) (separate from the caravan's Consume Supply).
@@ -228,6 +229,12 @@ async function applyToActor({ actorUuid, restores = [], restore, effects }) {
           source: esc(restore.reason ?? '')
         })}</p>`
       });
+      continue;
+    }
+    // Effects put on the item picked when it was used (it is this actor's)
+    if (restore?.kind === 'onItem') {
+      const target = fromUuidSync(restore.itemUuid ?? '');
+      if (target?.actor === actor) await putEffectsOnItem(target, restore.effects ?? [], { source: restore.source ?? '' });
       continue;
     }
     // A replenisher: the item picked when it was used is recharged (it is this actor's)
@@ -636,9 +643,16 @@ export async function useItem(item) {
 
   // Effects last as long as the use says, unless the effect sets its own duration
   const duration = useDuration(use);
-  const effects = (choice.effects ? itemEffects : []).map(data =>
+  let effects = (choice.effects ? itemEffects : []).map(data =>
     duration && !(Number(data.duration?.value) > 0) ? { ...data, duration: { ...(data.duration ?? {}), ...duration } } : data
   );
+  // Goes on an item (oil on a blade): its effects change one item picked now, not the targets
+  if (use.onto && effects.length) {
+    const picked = await pickItemOfKind(item, use.onto, targets);
+    if (!picked) return;
+    restores.push({ kind: 'onItem', itemUuid: picked.uuid, name: picked.name, effects, source: item.name });
+    effects = [];
+  }
   const table = use.table ? await fromUuid(use.table) : null;
   if (!restores.length && !effects.length && !hasUseActions(use.actions) && !(areaSave && lingerEffects(item).length) && table?.documentName !== 'RollTable') {
     ui.notifications.warn($fmt('SDM.Use.Nothing', { item: item.name }));
@@ -657,6 +671,9 @@ export async function useItem(item) {
     else if (restore.kind === 'rest') what.push($l10n('SDM.Use.ChatRest'));
     else if (restore.kind === 'purge') what.push($l10n('SDM.Use.ChatPurge'));
     else if (restore.kind === 'replenish') what.push($fmt('SDM.Use.ChatReplenish', { item: esc(restore.name) }));
+    else if (restore.kind === 'onItem') {
+      what.push($fmt('SDM.OnItem.Chat', { effects: restore.effects.map(e => esc(e.name)).join(', '), item: esc(restore.name) }) + (duration ? ` (${describeDuration(use)})` : ''));
+    }
     else if (restore.kind === 'overdose') continue;
     else what.push($fmt('SDM.Use.ChatAbility', { amount: restore.amount, ability: $l10n(CONFIG.SDM.abilities[restore.ability]) }));
   }

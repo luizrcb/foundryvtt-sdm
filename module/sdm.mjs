@@ -57,6 +57,7 @@ import { getCounters, promptNewCounter, removeCounter, resetCounters, setupCount
 import { blockedReason, describeUse, isUsable, setupUseItem, useItem } from './app/use-item.mjs';
 import { itemActions, itemMarkers } from './helpers/itemActions.mjs';
 import { setupAnimatedItems } from './helpers/animatedItems.mjs';
+import { setupItemEffects } from './helpers/itemEffects.mjs';
 import { getLightItems, getLitEffect, isLightSource, isLit, lightItem, putOutLight, setupLights, toggleLight } from './helpers/lights.mjs';
 import { restActor, setupRest } from './app/rest.mjs';
 import { setupHeroDieOnNat20 } from './helpers/heroDieOnNat20.mjs';
@@ -870,6 +871,7 @@ Hooks.once('init', function () {
   setupSaveAgainst();
   setupAnimatedItems();
   setupLights();
+  setupItemEffects();
   setupRest();
   setupHeroDieOnNat20();
   setupTokenLifeBar();
