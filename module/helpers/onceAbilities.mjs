@@ -167,6 +167,17 @@ export async function newSession() {
   ui.notifications.info($fmt('SDM.Once.NewSessionDone', { count }));
 }
 
+/** The Referee moves world time one day forward: day counters, doses and timed effects follow. */
+export async function newDay() {
+  if (!game.user.isGM) return;
+  const days = game.time?.calendar?.days;
+  const seconds = days?.hoursPerDay && days?.minutesPerHour && days?.secondsPerMinute
+    ? days.hoursPerDay * days.minutesPerHour * days.secondsPerMinute
+    : 86400;
+  await game.time.advance(seconds);
+  ui.notifications.info($l10n('SDM.Once.NewDayDone'));
+}
+
 /** Counters of the item that a hero die can recharge, used (not at their reset value). */
 export function heroDieCounters(item) {
   return Object.entries(item?.system?.counters ?? {}).filter(
@@ -192,12 +203,27 @@ export async function rechargeWithHeroDie(item) {
 export function setupOnceAbilities() {
   CONFIG.queries[FAKE_OUT_QUERY] = onFakeOutQuery;
   Hooks.on('renderChatMessageHTML', onRenderChatMessage);
-  // Referee: New session button in the Actors sidebar
+  // Referee: New day and New session buttons in the Actors sidebar
   Hooks.on('renderActorDirectory', (app, html) => {
-    if (!game.user.isGM || !featureEnabled('counters')) return;
+    if (!game.user.isGM) return;
     const root = html instanceof HTMLElement ? html : html?.[0];
     const header = root?.querySelector('.directory-header');
-    if (!header || header.querySelector('.sdm-new-session')) return;
+    if (!header) return;
+    if (!header.querySelector('.sdm-new-day')) {
+      header.insertAdjacentHTML(
+        'beforeend',
+        `<button type="button" class="sdm-new-day" data-tooltip="${esc($l10n('SDM.Once.NewDayHint'))}"><i class="fa-solid fa-sun" inert></i> ${esc($l10n('SDM.Once.NewDay'))}</button>`
+      );
+      header.querySelector('.sdm-new-day').addEventListener('click', async () => {
+        const ok = await foundry.applications.api.DialogV2.confirm({
+          window: { title: $l10n('SDM.Once.NewDay') },
+          content: `<p>${esc($l10n('SDM.Once.NewDayConfirm'))}</p>`,
+          rejectClose: false
+        });
+        if (ok) await newDay();
+      });
+    }
+    if (!featureEnabled('counters') || header.querySelector('.sdm-new-session')) return;
     header.insertAdjacentHTML(
       'beforeend',
       `<button type="button" class="sdm-new-session" data-tooltip="${esc($l10n('SDM.Once.NewSessionHint'))}"><i class="fa-solid fa-flag-checkered" inert></i> ${esc($l10n('SDM.Once.NewSession'))}</button>`
