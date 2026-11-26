@@ -92,6 +92,10 @@
         "ability": "",
         "difficulty": "easy",
         "escalate": true
+      },
+      "duration": {
+        "value": 1,
+        "units": "days"
       }
     }
   },
