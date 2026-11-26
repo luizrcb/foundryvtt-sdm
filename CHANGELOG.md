@@ -121,6 +121,7 @@
 - **Unraisable**: an NPC with `flags.sdm.unraisable` (the new NPC extra *Unraisable*, or any effect) can't be raised; a power that raises the fallen checks its targets before it is cast — on the attack made with it or on its power roll — and stops with a warning, nothing paid
 - **Power with no roll**: its card looks like the others (name, chips for ability, level, cost, range, target, duration, overcharged; description folded; the Dangerous pill), no more "[Power] … (cost: N)" line
 - A power roll after an attack that paid its cost has no *Pay the cost* checkbox (not paid there: unticked, as before)
+- **Save requests**: the difficulty list starts at *Standard* (it showed blank); the character's player can pick the difficulty too (the Referee says it), and the save is rolled at what the list says — the save card shows it
 - Fixed: `npm run local:repack` didn't pack NPC Traits (empty compendium, generated NPCs got bare traits) nor clean effects, NPC extras and their tables; Martyr's image
 - Fixed: "ActiveEffect … does not exist!" errors when two clients removed the same effect (aura sync, lights, rest, Use, next roll, area saves, conditions, animated items, generator)
 
