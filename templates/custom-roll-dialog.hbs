@@ -92,7 +92,7 @@
     {{#if boost}}
     <div class="form-group mt-10 sdm-boost">
       <label for="useBoost">{{boostLabel}}</label>
-      <input id="useBoost" type="checkbox" name="useBoost" {{#if boost.mandatory}}checked disabled data-tooltip="{{localize 'SDM.Boost.Mandatory'}}"{{/if}} />
+      <input id="useBoost" type="checkbox" name="useBoost" {{#if boost.mandatory}}checked disabled data-tooltip="{{#if boost.empowered}}{{localize 'SDM.Boost.EmpoweredHint'}}{{else}}{{localize 'SDM.Boost.Mandatory'}}{{/if}}"{{/if}} />
     </div>
     {{/if}}
     {{#if (ne type 'danger')}}

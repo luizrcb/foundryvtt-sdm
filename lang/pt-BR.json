@@ -237,6 +237,7 @@
   "SDM.Boost.Lasts.rounds": "rodadas",
   "SDM.Boost.Lasts.attack": "até o próximo ataque",
   "SDM.Boost.Empower": "Potencializar",
+  "SDM.Boost.EmpoweredHint": "Potencializado: já pago, ativo até acabar",
   "SDM.Boost.Empowered": "potencializado",
   "SDM.Boost.EmpoweredName": "{name} potencializado",
   "SDM.Boost.EmpoweredRounds": "{actor} potencializa {item} por {rounds} rodadas: {result}.",

@@ -42,7 +42,7 @@ export function isEmpowered(item) {
 export function damageBoost(item) {
   const boost = getBoost(item);
   if (!boost?.lasts) return boost;
-  return isEmpowered(item) ? { ...boost, cost: '0', mandatory: true, note: boost.note || $l10n('SDM.Boost.Empowered') } : null;
+  return isEmpowered(item) ? { ...boost, cost: '0', mandatory: true, empowered: true, note: boost.note || $l10n('SDM.Boost.Empowered') } : null;
 }
 
 /** Empower: pay the boost once; it lasts its rounds, or until the item's next attack. */
