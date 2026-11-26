@@ -1,5 +1,5 @@
 import { listedEffects } from '../helpers/auras.mjs';
-import { summonedLabel } from '../helpers/summons.mjs';
+import { raiseBlockedReason, summonedLabel } from '../helpers/summons.mjs';
 import { describeNpcProfile, getNpcProfile } from '../helpers/npcVariability.mjs';
 import { areaLabel, itemArea, placeArea } from '../helpers/areas.mjs';
 import { applyDefeatCondition, combineRollModes, conditionRollMode, isWeakened, tacticalRollAdvice } from '../helpers/conditions.mjs';
@@ -787,6 +787,17 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
 
     // An item with an area: place the area first, then roll. Right-click or Esc cancels the roll
     // (nothing is paid); with no token for a cone or line it rolls, and Place area stays on the card
+    // A power that raises the fallen, at a target that can't be raised: stopped before anything is paid
+    // (an attack made with such a power too: its cost is paid on the attack)
+    const raiser =
+      (isPower || isPowerAlbum) && item
+        ? item
+        : isAttack && attackCasts
+          ? this.actor.items.get(plan.attackItem?.itemId ?? plan.attackItem?.id ?? '')
+          : null;
+    const blocked = raiser ? raiseBlockedReason(raiser) : '';
+    if (blocked) return ui.notifications.warn(blocked);
+
     let areaPlaced = null;
     // (not for a power rolled from an area attack's card: its area is placed already)
     if (canvas?.ready && canvas.scene && (isAttack || isPower || isPowerAlbum) && !`${areaTargets ?? ''}`) {

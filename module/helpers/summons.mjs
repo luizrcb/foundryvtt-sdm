@@ -156,6 +156,19 @@ export function cannotBeRaised(actor) {
   return flag === true || flag === 'true' || flag === 1 || flag === '1';
 }
 
+/**
+ * Before a power is cast (and its cost paid): when it raises the fallen and a targeted fallen one can't
+ * be raised (a character, or marked Unraisable), the warning to show; '' when it can go ahead.
+ */
+export function raiseBlockedReason(item) {
+  const triggers = [...(item?.system?.triggers ?? []), ...(item?.effects?.contents ?? []).flatMap(e => (e.system?.isItemMod && !e.disabled ? e.system.triggers ?? [] : []))];
+  if (!triggers.some(trigger => trigger?.roll === 'power' && trigger.summon_raise)) return '';
+  const fallen = [...(game.user?.targets ?? [])].map(target => target.document).filter(token => token && isFallen(token.actor));
+  if (fallen.some(token => token.actor?.type !== ActorType.NPC)) return $l10n('SDM.Summon.RaiseCharacter');
+  const barred = fallen.find(token => cannotBeRaised(token.actor));
+  return barred ? $fmt('SDM.Summon.Unraisable', { name: barred.name }) : '';
+}
+
 /** Fallen: 0 life or marked defeated. */
 function isFallen(actor) {
   if (!actor) return false;
