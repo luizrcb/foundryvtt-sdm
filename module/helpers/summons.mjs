@@ -70,13 +70,16 @@ export async function summonAction(holder, actor, trigger) {
   const summonerToken = actor?.getActiveTokens?.(false, true).find(token => token.parent === scene) ?? null;
   if (!summonerToken) return ui.notifications.warn($fmt('SDM.Summon.NoToken', { actor: actor?.name ?? '' }));
   // Raise a targeted fallen creature first (none targeted: summon as usual)
+  let raiseInto = null;
   if (trigger.summon_raise) {
     // A count of 0 ("1 - @overcharged") turns the whole action off, raising too
     if (`${trigger.summon_count ?? ''}`.trim() && (await rollAmount(trigger.summon_count, { item: holder, actor, fallback: 1 })).total <= 0) return;
     const fallen = [...game.user.targets].map(target => target.document).filter(token => token?.parent === scene && isFallen(token.actor));
     if (fallen.some(token => token.actor?.type !== ActorType.NPC)) return ui.notifications.warn($l10n('SDM.Summon.RaiseCharacter'));
-    if (fallen.length) return raiseAction(holder, actor, trigger, summonerToken, fallen[0]);
-    if (!trigger.summon) return ui.notifications.warn($fmt('SDM.Summon.RaiseNone', { item: holder.name }));
+    // Rises as the creature: it takes the corpse's place (summoned there, the corpse token goes)
+    if (fallen.length && trigger.summon_raise_as && trigger.summon) raiseInto = fallen[0];
+    else if (fallen.length) return raiseAction(holder, actor, trigger, summonerToken, fallen[0]);
+    else if (!trigger.summon) return ui.notifications.warn($fmt('SDM.Summon.RaiseNone', { item: holder.name }));
   }
   const source = trigger.summon ? await fromUuid(trigger.summon) : null;
   if (!['Actor', 'RollTable'].includes(source?.documentName)) {
@@ -97,6 +100,7 @@ export async function summonAction(holder, actor, trigger) {
       count = room;
     }
   }
+  if (raiseInto) count = 1;
   if (!count) return;
 
   const creatures = [];
@@ -111,7 +115,11 @@ export async function summonAction(holder, actor, trigger) {
   const level = levelRoll ? Math.max(levelRoll.total, 0) : null;
   if (levelRoll?.roll) rolled.push($fmt('SDM.Summon.RolledLevel', { formula: levelRoll.roll.formula, total: level }));
 
-  const placed = trigger.summon_place === 'manual' ? await placeByHand(creatures) : placeNearby(summonerToken, creatures);
+  const placed = raiseInto
+    ? creatures.slice(0, 1).map(creature => ({ uuid: creature.uuid, x: raiseInto.x, y: raiseInto.y, elevation: raiseInto.elevation ?? 0, rotation: raiseInto.rotation ?? 0 }))
+    : trigger.summon_place === 'manual'
+      ? await placeByHand(creatures)
+      : placeNearby(summonerToken, creatures);
   if (!placed.length) return ui.notifications.info($fmt('SDM.Summon.NoPlace', { item: holder.name }));
   if (placed.length < creatures.length) ui.notifications.warn($fmt('SDM.Summon.SomeLeft', { count: creatures.length - placed.length }));
 
@@ -125,6 +133,7 @@ export async function summonAction(holder, actor, trigger) {
     level,
     rounds: Math.max(Number(trigger.summon_rounds) || 0, 0),
     endsAtZero: !!trigger.summon_ends_at_zero,
+    replaceTokenId: raiseInto?.id ?? null,
     userId: game.user.id
   };
   let result = null;
@@ -345,7 +354,7 @@ async function shareOwnership(actor, summoner) {
   if (Object.keys(update).length) await actor.update(update);
 }
 
-async function createSummons({ sceneId, summonerUuid, summonerTokenId, itemUuid, itemName, creatures = [], level = null, rounds = 0, endsAtZero = false, userId }) {
+async function createSummons({ sceneId, summonerUuid, summonerTokenId, itemUuid, itemName, creatures = [], level = null, rounds = 0, endsAtZero = false, replaceTokenId = null, userId }) {
   const scene = game.scenes.get(sceneId);
   const user = game.users.get(userId);
   const summoner = summonerUuid ? await fromUuid(summonerUuid) : null;
@@ -416,7 +425,20 @@ async function createSummons({ sceneId, summonerUuid, summonerTokenId, itemUuid,
       console.error('SDM | Summoned creatures could not join the combat', error);
     }
   }
-  return { id, tokens: created.map(token => token.uuid), names: created.map(token => token.name), rounds, until, endsAtZero: !!endsAtZero };
+  // Risen as the creature: the corpse it came from goes (out of any fight first)
+  const corpse = replaceTokenId ? scene.tokens.get(replaceTokenId) : null;
+  if (corpse && created.length && isFallen(corpse.actor)) {
+    try {
+      for (const fight of game.combats) {
+        const gone = fight.combatants.filter(c => c.sceneId === scene.id && c.tokenId === corpse.id).map(c => c.id);
+        if (gone.length) await fight.deleteEmbeddedDocuments('Combatant', gone);
+      }
+      await corpse.delete();
+    } catch (error) {
+      console.error('SDM | The corpse could not be replaced', error);
+    }
+  }
+  return { id, tokens: created.map(token => token.uuid), names: created.map(token => token.name), rounds, until, endsAtZero: !!endsAtZero, raised: !!corpse };
 }
 
 /**

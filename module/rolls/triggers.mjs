@@ -232,10 +232,48 @@ export async function runTriggerActions(fired, { actor, targets = null, overchar
   if (chainDepth >= MAX_CHAIN) return;
   chainDepth++;
   try {
-    await runActions(fired.map(entry => ({ ...entry, trigger: withOvercharge(entry.trigger, overcharged) })), { actor, targets });
+    const ready = fired.map(entry => ({ ...entry, trigger: withOvercharge(entry.trigger, overcharged) }));
+    await runActions(await chooseAmong(ready), { actor, targets });
   } finally {
     chainDepth--;
   }
+}
+
+/** A trigger that does nothing this time: its summon count comes to 0 ("1 - @overcharged" when overcharged). */
+function switchedOff(trigger) {
+  if (!trigger.summon && !trigger.summon_raise) return false;
+  const count = `${trigger.summon_count ?? ''}`.trim();
+  return !!count && numberValue(count) === 0;
+}
+
+/**
+ * Triggers with the same *Ask between* name are one choice: those not switched off are offered to the roller
+ * (by their text), and only the one picked runs (one left: it runs; closed: none of them).
+ */
+async function chooseAmong(fired) {
+  const groups = new Map();
+  for (const entry of fired) {
+    const key = `${entry.trigger.choose ?? ''}`.trim();
+    if (!key) continue;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(entry);
+  }
+  if (!groups.size) return fired;
+  const dropped = new Set();
+  for (const [key, entries] of groups) {
+    const live = entries.filter(entry => !switchedOff(entry.trigger));
+    for (const entry of entries) if (!live.includes(entry)) dropped.add(entry);
+    if (live.length <= 1) continue;
+    const options = live.map((entry, index) => `<option value="${index}">${esc(entry.trigger.text || entry.item.name)}</option>`).join('');
+    const picked = await foundry.applications.api.DialogV2.prompt({
+      window: { title: key },
+      content: `<div class="form-group"><select name="choice">${options}</select></div>`,
+      ok: { label: 'SDM.Trigger.ChooseGo', callback: (event, button) => button.form.elements.choice.value },
+      rejectClose: false
+    });
+    for (const [index, entry] of live.entries()) if (picked === null || picked === undefined || Number(picked) !== index) dropped.add(entry);
+  }
+  return fired.filter(entry => !dropped.has(entry));
 }
 
 /**

@@ -189,6 +189,10 @@ export function defineTriggerSchema() {
       summon_ends_at_zero: new fields.BooleanField({ required: true, initial: false }),
       // Raise a targeted fallen NPC first (Raise Dead, Animate Corpse): that body gets up on the summoner's
       // side; none targeted: the creature above is summoned (if any)
-      summon_raise: new fields.BooleanField({ required: true, initial: false })
+      summon_raise: new fields.BooleanField({ required: true, initial: false }),
+      // …and the body rises as the creature above (it takes the corpse's place) instead of getting up as itself
+      summon_raise_as: new fields.BooleanField({ required: true, initial: false }),
+      // Triggers with the same name here are one choice: the roller picks one of them (by their text)
+      choose: new fields.StringField({ required: true, blank: true, initial: '' })
     });
 }
