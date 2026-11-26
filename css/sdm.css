@@ -3388,6 +3388,17 @@ a.sdm-proto-link.warn {
   margin-left: auto;
 }
 
+.sdm-referee-actions {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+}
+
+.sdm-referee-actions > button {
+  flex: 1;
+  min-width: 0;
+}
+
 .grid,
 .grid-2col {
   display: grid;

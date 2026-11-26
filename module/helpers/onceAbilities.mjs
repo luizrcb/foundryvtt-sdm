@@ -209,12 +209,17 @@ export function setupOnceAbilities() {
     const root = html instanceof HTMLElement ? html : html?.[0];
     const header = root?.querySelector('.directory-header');
     if (!header) return;
-    if (!header.querySelector('.sdm-new-day')) {
-      header.insertAdjacentHTML(
+    let row = header.querySelector('.sdm-referee-actions');
+    if (!row) {
+      header.insertAdjacentHTML('beforeend', '<div class="sdm-referee-actions"></div>');
+      row = header.querySelector('.sdm-referee-actions');
+    }
+    if (!row.querySelector('.sdm-new-day')) {
+      row.insertAdjacentHTML(
         'beforeend',
         `<button type="button" class="sdm-new-day" data-tooltip="${esc($l10n('SDM.Once.NewDayHint'))}"><i class="fa-solid fa-sun" inert></i> ${esc($l10n('SDM.Once.NewDay'))}</button>`
       );
-      header.querySelector('.sdm-new-day').addEventListener('click', async () => {
+      row.querySelector('.sdm-new-day').addEventListener('click', async () => {
         const ok = await foundry.applications.api.DialogV2.confirm({
           window: { title: $l10n('SDM.Once.NewDay') },
           content: `<p>${esc($l10n('SDM.Once.NewDayConfirm'))}</p>`,
@@ -223,12 +228,12 @@ export function setupOnceAbilities() {
         if (ok) await newDay();
       });
     }
-    if (!featureEnabled('counters') || header.querySelector('.sdm-new-session')) return;
-    header.insertAdjacentHTML(
+    if (!featureEnabled('counters') || row.querySelector('.sdm-new-session')) return;
+    row.insertAdjacentHTML(
       'beforeend',
       `<button type="button" class="sdm-new-session" data-tooltip="${esc($l10n('SDM.Once.NewSessionHint'))}"><i class="fa-solid fa-flag-checkered" inert></i> ${esc($l10n('SDM.Once.NewSession'))}</button>`
     );
-    header.querySelector('.sdm-new-session').addEventListener('click', async () => {
+    row.querySelector('.sdm-new-session').addEventListener('click', async () => {
       const ok = await foundry.applications.api.DialogV2.confirm({
         window: { title: $l10n('SDM.Once.NewSession') },
         content: `<p>${esc($l10n('SDM.Once.NewSessionConfirm'))}</p>`,

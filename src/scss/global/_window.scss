@@ -3397,3 +3397,15 @@ a.sdm-proto-link {
     }
   }
 }
+
+// Referee buttons (New day, New session) side by side in the Actors sidebar header
+.sdm-referee-actions {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+
+  > button {
+    flex: 1;
+    min-width: 0;
+  }
+}
