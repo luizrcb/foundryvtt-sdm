@@ -360,7 +360,7 @@ export async function restoreAll(actor, kind, group = '') {
 export async function applyStatusToTargets(
   statusId,
   actor,
-  { self = false, remove = false, targets: given = null, rounds = 0, duration = null, save = null, silent = false } = {}
+  { self = false, remove = false, targets: given = null, rounds = 0, duration = null, save = null, silent = false, onlyIf = '' } = {}
 ) {
   const status = CONFIG.statusEffects.find(s => s.id === statusId);
   if (!status) return;
@@ -372,7 +372,7 @@ export async function applyStatusToTargets(
     : self
       ? [actor].filter(Boolean)
       : [...new Set([...(game.user.targets ?? [])].map(token => token.actor).filter(Boolean))];
-  const targets = candidates.filter(target => !!target.statuses?.has(statusId) === remove);
+  const targets = candidates.filter(target => !!target.statuses?.has(statusId) === remove && (!onlyIf || !!target.statuses?.has(onlyIf)));
   if (!targets.length) {
     if (!given && !self && !game.user.targets?.size) ui.notifications.info($fmt('SDM.Trigger.NoTarget', { effect: name }));
     return;

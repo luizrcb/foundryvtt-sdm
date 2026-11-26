@@ -281,7 +281,8 @@ async function runActions(fired, { actor, targets = null } = {}) {
           self: trigger.status_target === 'self',
           targets: trigger.status_target === 'self' ? null : targets,
           remove: trigger.status_mode === 'remove',
-          duration: durationData(trigger.status_duration, trigger.status_duration_units),
+          onlyIf: trigger.status_if ?? '',
+          duration: await statusDuration(trigger, item, actor ?? item.actor),
           save: trigger.status_mode !== 'remove' && trigger.status_save
             ? { ability: trigger.status_save_ability ?? '', difficulty: saveDifficultyValue(trigger.status_save_difficulty, trigger.status_save_target), source: item.name }
             : null
@@ -524,6 +525,14 @@ async function chargesAction(holder, actor, trigger, times = 1) {
   if (Object.keys(update).length) await target.update(update);
 }
 
+/** A condition's duration: a number or a formula (1d6 rounds) rolled now; blank: until removed. */
+async function statusDuration(trigger, item, actor) {
+  const formula = `${trigger.status_duration ?? ''}`.trim();
+  if (!formula) return null;
+  const { total } = await rollAmount(formula, { item, actor, fallback: 0 });
+  return durationData(total, trigger.status_duration_units);
+}
+
 /** Put one of the holder's effects on an item (it changes that item), for a time or until removed. */
 async function effectOnItemAction(holder, actor, trigger) {
   const target = resolveTriggerItem(holder, actor, trigger.effect_item || '@self', item => item?.type === ItemType.GEAR);
@@ -741,7 +750,8 @@ export function bindTriggerApply(message, html) {
         await applyStatusToTargets(trigger.status, actor, {
           targets,
           remove: trigger.status_mode === 'remove',
-          duration: durationData(trigger.status_duration, trigger.status_duration_units),
+          onlyIf: trigger.status_if ?? '',
+          duration: await statusDuration(trigger, item, actor),
           save:
             trigger.status_mode !== 'remove' && trigger.status_save
               ? { ability: trigger.status_save_ability ?? '', difficulty: saveDifficultyValue(trigger.status_save_difficulty, trigger.status_save_target), source: item.name }

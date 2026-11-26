@@ -59,8 +59,9 @@
       {{#if trigger.status}}
       <select name="{{prefix}}status_mode">{{selectOptions @root.triggerStatusModes selected=trigger.status_mode localize=true}}</select>
       <select name="{{prefix}}status_target">{{selectOptions @root.triggerEffectTargets selected=trigger.status_target localize=true}}</select>
+      <select name="{{prefix}}status_if" data-tooltip="{{localize 'SDM.Trigger.StatusIfHint'}}">{{selectOptions @root.triggerStatusIf selected=trigger.status_if}}</select>
       {{#if (ne trigger.status_mode 'remove')}}
-      <input class="sdm-trigger-amount" type="number" min="0" step="1" name="{{prefix}}status_duration" value="{{trigger.status_duration}}" data-tooltip="{{localize 'SDM.Trigger.StatusDurationHint'}}" />
+      <input class="sdm-trigger-amount" type="text" name="{{prefix}}status_duration" value="{{trigger.status_duration}}" data-tooltip="{{localize 'SDM.Trigger.StatusDurationHint'}}" />
       <select name="{{prefix}}status_duration_units" data-tooltip="{{localize 'SDM.Trigger.StatusDurationHint'}}">{{selectOptions @root.useDurationUnits selected=trigger.status_duration_units localize=true}}</select>
       <span class="sdm-trigger-check" data-tooltip="{{localize 'SDM.Trigger.StatusSaveHint'}}"><input type="checkbox" name="{{prefix}}status_save" {{checked trigger.status_save}} /> {{localize 'SDM.Trigger.StatusSave'}}</span>
       {{#if trigger.status_save}}
@@ -83,6 +84,7 @@
       <input type="hidden" name="{{prefix}}status_save_difficulty" value="{{trigger.status_save_difficulty}}" /><input type="hidden" name="{{prefix}}status_save_target" value="{{trigger.status_save_target}}" />
       {{/if}}
       {{else}}
+      <input type="hidden" name="{{prefix}}status_if" value="{{trigger.status_if}}" />
       <input type="hidden" name="{{prefix}}status_mode" value="{{trigger.status_mode}}" />
       <input type="hidden" name="{{prefix}}status_target" value="{{trigger.status_target}}" />
       <input type="hidden" name="{{prefix}}status_duration" value="{{trigger.status_duration}}" />

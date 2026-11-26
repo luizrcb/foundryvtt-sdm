@@ -111,7 +111,10 @@ export function defineTriggerSchema() {
       // Put on only if a save fails: NPC targets roll it, characters get a save request with the
       // suggested ability ('' = by the condition: Aura for the mind, else Endurance)
       // How long the condition lasts (blank: until removed); world-time units expire with the calendar
-      status_duration: new fields.NumberField({ required: true, nullable: true, integer: true, initial: null, min: 0 }),
+      // A number or a formula (1d6 rounds); old numbers read as text
+      status_duration: new fields.StringField({ required: true, nullable: true, blank: true, initial: '' }),
+      // Only on targets that already have this condition ('' any): a second strike (Crippling)
+      status_if: new fields.StringField({ required: true, blank: true, initial: '' }),
       status_duration_units: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'rounds', 'minutes', 'hours', 'days', 'weeks'] }),
       status_save: new fields.BooleanField({ initial: false }),
       status_save_ability: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'str', 'end', 'agi', 'cha', 'aur', 'tho'] }),

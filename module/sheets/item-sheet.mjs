@@ -223,6 +223,13 @@ export function triggerEditorContext(item, triggers = []) {
           .map(status => [status.id, game.i18n.localize(status.name ?? status.label ?? status.id)])
           .sort((a, b) => a[1].localeCompare(b[1], game.i18n.lang))
       ]),
+      // Only on targets that already have a condition (blank: any target)
+      triggerStatusIf: Object.fromEntries([
+        ['', game.i18n.localize('SDM.Trigger.StatusIfAny')],
+        ...CONFIG.statusEffects
+          .map(status => [status.id, game.i18n.format('SDM.Trigger.StatusIfHas', { status: game.i18n.localize(status.name ?? status.label ?? status.id) })])
+          .sort((a, b) => a[1].localeCompare(b[1], game.i18n.lang))
+      ]),
       // A consumable's Use: the conditions it cures (same list, no blank)
       useCureChoices: Object.fromEntries(
         CONFIG.statusEffects
