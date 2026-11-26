@@ -70,11 +70,16 @@
         {{else if powerCost.castOnAttack}}<span class="sdm-power-cost-note">{{localize 'SDM.PowerCostPay.PaidOnAttack'}}</span>
         {{else}}<span class="sdm-power-cost-note">{{localize 'SDM.PowerCostPay.OverchargeNote'}}</span>{{/if}}
       </legend>
+      {{!-- Already paid on the attack: no checkbox (only what overcharging adds is paid); not paid there: offered unticked --}}
+      {{#if (and powerCost.castOnAttack (not powerCost.unpaid))}}
+      <input type="hidden" name="payPowerCost" value="true" data-dtype="Boolean" />
+      {{else}}
       <div class="sdm-power-cost-row">
         <input id="payPowerCost" type="checkbox" name="payPowerCost" {{#unless powerCost.unpaid}}checked{{/unless}} data-tooltip="{{localize 'SDM.PowerCostPay.PayHint'}}" />
         <span class="sdm-power-cost-label">{{localize 'SDM.PowerCostPay.Pay'}}</span>
         <span class="sdm-power-cost-life">{{localize 'SDM.PowerCostPay.LifeNow' life=powerCost.life}}</span>
       </div>
+      {{/if}}
       <div class="sdm-power-danger"{{#unless powerDanger}} hidden{{/unless}}>{{{powerDanger}}}</div>
       <div class="sdm-power-cost-ability" data-tooltip="{{localize 'SDM.PowerCostPay.FromAbilityHint'}}">
         <span class="sdm-power-cost-label">{{localize 'SDM.PowerCostPay.FromAbility'}}</span>
