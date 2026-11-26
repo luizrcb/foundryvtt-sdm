@@ -70,7 +70,7 @@
         {{/if}}
       {{/each}}
       {{!-- Use: only readied (a packed item takes an action to ready first) --}}
-      {{#if (and (has item.system.features 'consumable') item.system.readied @root.editable (ne actorType 'caravan') (ne item.system.status 'broken') (ne item.system.resources 'run_out'))}}
+      {{#if (and (sdmShowsUse item) item.system.readied @root.editable (ne actorType 'caravan') (ne item.system.status 'broken') (ne item.system.resources 'run_out'))}}
         <a class="rollable mr-3" data-action="useItem" data-tooltip="{{sdmUseTooltip item}}"><i class="fa-solid fa-hand-holding-medical"></i></a>
       {{/if}}
       {{#if (sdmIsLit item)}}

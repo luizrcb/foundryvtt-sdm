@@ -2,7 +2,7 @@ import { applyNpcProfile, getNpcProfile } from '../helpers/npcVariability.mjs';
 import { applyFormAbilities, applyFormNumbers, dismissForm, itemFormOn, itemForms, takeItemForm } from '../helpers/forms.mjs';
 import { featureEnabled } from '../helpers/features.mjs';
 import { canLeaveLight, isLightSource, isLit, leaveLight, lightBlockedReason, lightItem, putOutLight } from '../helpers/lights.mjs';
-import { blockedReason, isDormantEffect, isUsable, useItem } from '../app/use-item.mjs';
+import { blockedReason, isDormantEffect, showsUse, useItem } from '../app/use-item.mjs';
 import { resetCounters } from '../helpers/counters.mjs';
 import { canRefillUses, refillUsesUpdate } from '../helpers/itemUses.mjs';
 import { empowerItem, getBoost, isEmpowered } from '../rolls/boost.mjs';
@@ -1684,7 +1684,7 @@ export class SdmActor extends Actor {
         visible: target => {
           const item = this.sheet._getEmbeddedDocument(target);
           // Only readied: a packed item takes an action to ready first
-          return this.type !== ActorType.CARAVAN && !!item?.isOwner && isUsable(item) && !!item.system?.readied && !blockedReason(item);
+          return this.type !== ActorType.CARAVAN && !!item?.isOwner && showsUse(item) && !!item.system?.readied && !blockedReason(item);
         },
         onClick: async (event, target) => {
           await useItem(this.sheet._getEmbeddedDocument(target));

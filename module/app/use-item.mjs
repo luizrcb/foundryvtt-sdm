@@ -9,6 +9,7 @@ import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
 import { deleteEffects } from '../helpers/deleteEffects.mjs';
 import { getItemIdentifier } from '../helpers/effectReferences.mjs';
 import { pickItemOfKind, putEffectsOnItem } from '../helpers/itemEffects.mjs';
+import { isLightSource } from '../helpers/lights.mjs';
 
 /**
  * Using consumables (gear with the consumable feature) (separate from the caravan's Consume Supply).
@@ -32,6 +33,25 @@ export const isFullRestore = formula => `${formula ?? ''}`.trim().toLowerCase() 
 /** Gear with the consumable feature. */
 export function isUsable(item) {
   return item?.type === ItemType.GEAR && !!item.system?.features?.has?.('consumable');
+}
+
+/** Use would do nothing: no restoring, harm, cures, rest, purge, recharge, item, table, actions or effects to copy. */
+function useDoesNothing(item) {
+  const use = item.system?.use ?? {};
+  const filled = value => !!`${value ?? ''}`.trim();
+  if (['life', 'ability', 'temp_life', 'harm', 'replenishes', 'onto', 'table'].some(key => filled(use[key]))) return false;
+  if (use.cures?.length || use.rest || use.purge || use.overdose?.status || use.overdose?.effect) return false;
+  if (hasUseActions(use.actions)) return false;
+  return !item.effects?.size;
+}
+
+/**
+ * The Use button and menu entry show: a consumable, except a light item whose Use does nothing
+ * (lighting it is its use, from the light button). A light item with a Use of its own keeps it.
+ */
+export function showsUse(item) {
+  if (!isUsable(item)) return false;
+  return !(isLightSource(item) && useDoesNothing(item));
 }
 
 export function setupUseItem() {
