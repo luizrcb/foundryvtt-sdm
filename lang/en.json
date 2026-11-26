@@ -3587,6 +3587,8 @@
   "SDM.Use.Replenishes.small": "a small item (1 stone or less)",
   "SDM.Use.Replenishes.weapon": "a weapon",
   "SDM.Use.Replenishes.machine": "a machine",
+  "SDM.Trigger.EffectItemPickWeapon": "a weapon, picked then",
+  "SDM.Trigger.EffectItemPick": "an item, picked then",
   "SDM.Trigger.EffectItem": "on an item",
   "SDM.Trigger.EffectDurationHint": "How long the effect stays on the item (blank: the effect's own duration, or until removed).",
   "SDM.Use.OntoLabel": "Goes on",

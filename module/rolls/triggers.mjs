@@ -6,7 +6,7 @@ import { getItemIdentifier } from '../helpers/effectReferences.mjs';
 import { getUsesCounter, refillUsesUpdate, setUsesLeftUpdate, usesLeft } from '../helpers/itemUses.mjs';
 import { featureEnabled } from '../helpers/features.mjs';
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
-import { putEffectsOnItem } from '../helpers/itemEffects.mjs';
+import { pickItemOfKind, putEffectsOnItem } from '../helpers/itemEffects.mjs';
 import { hasPowerAlbum, UnarmedDamageItem } from '../helpers/itemUtils.mjs';
 import { payCost, resourceLabel } from './boost.mjs';
 import { numberValue, resolveFormula, rollAmount } from '../helpers/formulas.mjs';
@@ -245,7 +245,8 @@ export async function runTriggerActions(fired, { actor, targets = null, overchar
 function withOvercharge(trigger, overcharged) {
   if (!trigger) return trigger;
   const value = overcharged ? '1' : '0';
-  let changed = null;
+  // Kept for the actions that copy effects (an effect put on an item reads it then)
+  let changed = overcharged ? { ...trigger, _overcharged: true } : null;
   for (const [key, field] of Object.entries(trigger)) {
     if (typeof field !== 'string' || !field.includes('@overcharged')) continue;
     changed ??= { ...trigger };
@@ -268,7 +269,7 @@ async function runActions(fired, { actor, targets = null } = {}) {
         if (table?.documentName === 'RollTable') await table.draw();
       }
       if (trigger.effect && trigger.effect_target === 'item') {
-        await effectOnItemAction(item, actor ?? item.actor, trigger);
+        await effectOnItemAction(item, actor ?? item.actor, trigger, targets);
       } else if (trigger.effect) {
         await applyItemEffectToTargets(item, trigger.effect, actor ?? item.actor, {
           self: trigger.effect_target === 'self',
@@ -356,7 +357,8 @@ async function payTriggerCost(item, trigger, actor) {
 export function itemTriggers(item) {
   const own = item?.system?.triggers ?? [];
   const mods = (item?.effects?.contents ?? [])
-    .filter(effect => effect.system?.isItemMod && !effect.disabled && effect.system.triggers?.length)
+    // Mods, and effects put on the item (oil on a blade, Imbue Edge): their triggers join the item's
+    .filter(effect => (effect.system?.isItemMod || effect.getFlag?.('sdm', 'onItem')) && !effect.disabled && effect.system.triggers?.length)
     .flatMap(effect => effect.system.triggers);
   return mods.length ? [...own, ...mods] : own;
 }
@@ -534,13 +536,25 @@ async function statusDuration(trigger, item, actor) {
 }
 
 /** Put one of the holder's effects on an item (it changes that item), for a time or until removed. */
-async function effectOnItemAction(holder, actor, trigger) {
-  const target = resolveTriggerItem(holder, actor, trigger.effect_item || '@self', item => item?.type === ItemType.GEAR);
-  if (!target) return missingItem(holder, trigger.effect_item || '@self');
+async function effectOnItemAction(holder, actor, trigger, targets = null) {
+  const which = trigger.effect_item || '@self';
+  let target;
+  if (which === '@pick' || which === '@pickWeapon') {
+    // Picked now: one of the targets' items (none targeted: the user's own)
+    const owners = targets?.length ? targets : [...new Set([...(game.user.targets ?? [])].map(token => token.actor).filter(Boolean))];
+    target = await pickItemOfKind(holder, which === '@pickWeapon' ? 'weapon' : 'any', owners.length ? owners : [actor]);
+    if (!target) return;
+  } else {
+    target = resolveTriggerItem(holder, actor, which, item => item?.type === ItemType.GEAR);
+    if (!target) return missingItem(holder, which);
+  }
   const effect = holder.effects?.get?.(trigger.effect);
   if (!effect) return;
   const data = effect.toObject();
   data.origin = holder.uuid;
+  // Its own triggers read @overcharged as the cast was (Imbue Edge: save or die only when overcharged)
+  const fill = text => (typeof text === 'string' ? text.replaceAll('@overcharged', trigger._overcharged ? '1' : '0') : text);
+  for (const own of data.system?.triggers ?? []) for (const key of Object.keys(own)) own[key] = fill(own[key]);
   const duration = durationData(trigger.effect_duration, trigger.effect_duration_units);
   await putEffectsOnItem(target, [data], { duration, source: holder.name });
 }

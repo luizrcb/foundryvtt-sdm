@@ -138,7 +138,11 @@ function triggerItemChoices(item, triggers = item.system.triggers ?? []) {
     triggerLightItems: keep(pick(isLightSource, { none: false }), triggers.map(t => t.light_item)),
     // Charges / uses, or the quantity of any gear
     triggerChargeItems: keep(pick(other => triggerHasCharges(other) || other.type === ItemType.GEAR, { none: false }), triggers.map(t => t.charges_item)),
-    triggerEffectItems: keep(pick(other => other.type === ItemType.GEAR, { none: false }), triggers.map(t => t.effect_item)),
+    triggerEffectItems: {
+      '@pickWeapon': game.i18n.localize('SDM.Trigger.EffectItemPickWeapon'),
+      '@pick': game.i18n.localize('SDM.Trigger.EffectItemPick'),
+      ...keep(pick(other => other.type === ItemType.GEAR, { none: false }), triggers.map(t => t.effect_item).filter(v => !`${v}`.startsWith('@pick')))
+    },
     triggerAnimateItems: keep(pick(isAnimatableItem, { none: false }), triggers.map(t => t.animate_item))
   };
 }
