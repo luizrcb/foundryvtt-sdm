@@ -3408,7 +3408,7 @@ a.sdm-proto-link {
 #sidebar-tabs .sdm-wtf-tab-icon::before {
   content: '';
   position: absolute;
-  inset: 2px;
+  inset: 3px 2px;
   mask-image: url('../assets/wtf-pause.png');
   mask-repeat: no-repeat;
   mask-position: center;
