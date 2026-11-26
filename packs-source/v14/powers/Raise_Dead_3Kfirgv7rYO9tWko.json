@@ -77,6 +77,21 @@
       "undead",
       "relife",
       "summon"
+    ],
+    "triggers": [
+      {
+        "roll": "power",
+        "condition": "always",
+        "text": "The targeted corpse rises, bound to the wizard (none targeted: a raised dead)",
+        "summon": "Compendium.sdm.creatures.Actor.3aeHe2C2MIMUBiDw",
+        "summon_count": "1",
+        "summon_level": "",
+        "summon_rounds": 0,
+        "summon_limit": "",
+        "summon_place": "auto",
+        "summon_ends_at_zero": false,
+        "summon_raise": true
+      }
     ]
   },
   "effects": [],

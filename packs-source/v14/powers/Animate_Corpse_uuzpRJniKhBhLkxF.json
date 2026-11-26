@@ -77,6 +77,34 @@
       "undead",
       "pet",
       "summon"
+    ],
+    "triggers": [
+      {
+        "roll": "power",
+        "condition": "always",
+        "text": "The targeted corpse rises as a post-mortal (none targeted: a post-mortal)",
+        "summon": "Compendium.sdm.creatures.Actor.CwBZWJOBrUgazX5M",
+        "summon_count": "1 - @overcharged",
+        "summon_level": "",
+        "summon_rounds": 0,
+        "summon_limit": "",
+        "summon_place": "auto",
+        "summon_ends_at_zero": false,
+        "summon_raise": true
+      },
+      {
+        "roll": "power",
+        "condition": "always",
+        "text": "Overcharged: a specialized post-mortal (d10)",
+        "summon": "Compendium.sdm.rolltables.RollTable.KpPoTP0sbV0tmbbp",
+        "summon_count": "@overcharged",
+        "summon_level": "",
+        "summon_rounds": 0,
+        "summon_limit": "",
+        "summon_place": "auto",
+        "summon_ends_at_zero": false,
+        "summon_raise": false
+      }
     ]
   },
   "effects": [],
