@@ -68,6 +68,7 @@ import { setupSummons } from './helpers/summons.mjs';
 import { setupInitiativeHeroDice } from './helpers/initiativeHeroDice.mjs';
 import { availableForms, dismissForm, formNow, setupForms, takeOneForm } from './helpers/forms.mjs';
 import { setupVision } from './helpers/vision.mjs';
+import { setupEffectExpiry } from './helpers/effectExpiry.mjs';
 import { bindTriggerApply, setupTriggers } from './rolls/triggers.mjs';
 import { setupNextRoll } from './app/next-roll.mjs';
 import { setupRideStats } from './helpers/rideStats.mjs';
@@ -884,6 +885,7 @@ Hooks.once('init', function () {
   setupInitiativeHeroDice();
   setupForms();
   setupVision();
+  setupEffectExpiry();
   setupTriggers();
   setupEscalatorDiePositionBroadcast();
   //Preload Handlebars templates.
