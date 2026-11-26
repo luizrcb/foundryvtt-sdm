@@ -54,7 +54,7 @@
 - Auras: *Best by* is now *Best aura by*, and it and *Stacks* explain how auras with the same name compete
 - **World Settings**: the Referee's 11 settings menus are now one window with tabs (Rules, Characters, Combat & movement, NPCs, Systems, Caravan & money, Advanced; rainbow icons). Each tab has its sections; Save stores every tab, Reset only resets the tab in view. Setting values are kept. Client Settings (players) is unchanged
 - **Once abilities**: an item's *Once ability* is run by the system and used up by its *Used* counter — **Second Chance** (falling to 0 life, fall to 1 instead), **Fake Out** (falling to 0 life, the player may spend a hero die: the blow didn't connect) and **Recast** (a button on the character's power cards casts the power again for free). Compendium: Second Chance, Fake Out, Recast
-- **Counters**: *Also reset* **each session** (the Referee's **New session** button in the Actors sidebar, or `game.sdm.api.newSession()`); a counter marked **Hero die** is recharged by spending one (right-click the item). Personal Daimon, Informant and Legal Immunity reset each session; Hexad Member, Ducky and Old Friend's Head each day
+- **Counters**: *Also reset* **each session** (the Referee's **New session** button in the Actors sidebar, or `game.sdm.api.newSession()`; it also gives 1 hero die to every player character); a counter marked **Hero die** is recharged by spending one (right-click the item). Personal Daimon, Informant and Legal Immunity reset each session; Hexad Member, Ducky and Old Friend's Head each day
 - **Consumables**: **Overdose** (a condition or one of the item's effects, saved against once a target took more than the free doses per day or week; escalating makes each dose one step harder), **Purge** (removes other consumables' effects from the targets) and **Meant for** (a reminder of who it's for). You Go, Injectable Fodder, Healmachine and Synthetic Blood set up
 - **Trigger actions**: **Ability damage** (lower an ability of the targets or yourself; *choose* lets the attacker pick) and **Purge**. Cerebral Purge purges its targets
 - **Mods with triggers**: an item mod can carry roll triggers that work as its item's while installed. Atrophic, Stunning, Crippling and Saboteur now act on a hit (ability damage; stunned, slowed or prone with a save)
@@ -123,6 +123,7 @@
 - A power roll after an attack that paid its cost has no *Pay the cost* checkbox (not paid there: unticked, as before)
 - **Save requests**: the difficulty list starts at *Standard* (it showed blank); the character's player can pick the difficulty too (the Referee says it), and the save is rolled at what the list says — the save card shows it
 - Fixed: `npm run local:repack` didn't pack NPC Traits (empty compendium, generated NPCs got bare traits) nor clean effects, NPC extras and their tables; Martyr's image
+- Fixed: the effect sheet threw "ArrayField does not implement _toInput" (the *blocked by* conditions of a turn heal are a set now); the deprecated `-=` deletion keys (token vision, forms, lights, summons, See Invisible) use `ForcedDeletion`, ready for Foundry v16
 - Fixed: "ActiveEffect … does not exist!" errors when two clients removed the same effect (aura sync, lights, rest, Use, next roll, area saves, conditions, animated items, generator)
 
 ## v1.11.0
