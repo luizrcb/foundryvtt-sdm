@@ -561,10 +561,13 @@ async function removeSummons({ tokenUuids = [], userId }, { silent = false } = {
     .map(uuid => fromUuidSync(uuid))
     .filter(token => token?.documentName === 'Token' && summonOf(token) && canDismiss(user, token));
   if (!tokens.length) return false;
-  // Raised bodies fall again where they stand; summoned creatures leave
-  for (const token of tokens.filter(t => summonOf(t)?.raised)) await layDown(token);
+  // Raised bodies fall again where they stand; summoned creatures leave (sorted first: laying a body
+  // down takes its summon mark off)
+  const raised = tokens.filter(t => summonOf(t)?.raised);
+  const leaving = tokens.filter(t => !summonOf(t)?.raised);
+  for (const token of raised) await layDown(token);
   const byScene = new Map();
-  for (const token of tokens.filter(t => !summonOf(t)?.raised)) {
+  for (const token of leaving) {
     if (!byScene.has(token.parent)) byScene.set(token.parent, []);
     byScene.get(token.parent).push(token);
   }
