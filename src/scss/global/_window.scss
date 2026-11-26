@@ -3413,7 +3413,7 @@ a.sdm-proto-link {
   mask-repeat: no-repeat;
   mask-position: center;
   mask-size: contain;
-  background-color: currentColor;
+  background-color: var(--sdm-c-accent);
 }
 
 .sdm-wtf-tab {
