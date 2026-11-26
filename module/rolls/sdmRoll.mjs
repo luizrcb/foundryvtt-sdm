@@ -6,6 +6,7 @@ import { areaApplyButtonsHtml, areaAttackButton, areaBlock, areaPowerButton, are
 import { hasLastFoeDamage } from '../helpers/auras.mjs';
 import { actorTriggers, attackTriggers, damageTriggers, itemRollTriggers, renderTriggers, runTriggerActions } from './triggers.mjs';
 import { createChatMessage } from '../helpers/chatUtils.mjs';
+import { getUsesCounter } from '../helpers/itemUses.mjs';
 import { ActorType, AttackTarget, RollMode, RollType } from '../helpers/constants.mjs';
 import { $l10n, capitalizeFirstLetter, toPascalCase } from '../helpers/globalUtils.mjs';
 import { cardHeader, cardTag, cardWrap, marginText, resultStrip, rollBox } from './ui/cardParts.mjs';
@@ -27,15 +28,33 @@ const USE_PAID_WINDOW = 30 * 60 * 1000;
  * A run-out item isn't rolled again. Returns true when a use was spent now.
  */
 async function spendItemUse(item, { attack = false } = {}) {
-  if (!item?.actor || !item.system?.features?.has?.('replenish')) return false;
+  // Gone already (the last of a stack thrown by the attack)
+  if (!item?.actor || !item.actor.items?.has(item.id)) return false;
+  const replenish = !!item.system?.features?.has?.('replenish');
+  const stack = !replenish && spendsQuantity(item);
+  if (!replenish && !stack) return false;
   const paid = item.getFlag('sdm', USE_PAID_FLAG);
   if (paid) {
     await item.unsetFlag('sdm', USE_PAID_FLAG);
     if (!attack && Date.now() - Number(paid) < USE_PAID_WINDOW) return false;
   }
+  if (stack) {
+    const quantity = Number(item.system.quantity) || 1;
+    if (quantity > 1) await item.update({ 'system.quantity': quantity - 1 });
+    else await item.delete();
+    return true;
+  }
   if (item.system.resources === 'run_out') return false;
   await item.spendUsage();
   return true;
+}
+
+/** A consumable weapon with no other resource (darts, a flarestick): each use is one of its quantity. */
+function spendsQuantity(item) {
+  const system = item.system ?? {};
+  const features = system.features;
+  if (!features?.has?.('consumable') || features.has('charges') || getUsesCounter(item)) return false;
+  return system.type === 'weapon' || !!features.has('weapon');
 }
 
 export default class SDMRoll {
@@ -499,7 +518,7 @@ export default class SDMRoll {
     // blocked if the attack ran it out. A damage roll or a cast on its own is a use too.
     if (isAttack && this.attackItem?.id) {
       const used = this.actor?.items?.get(this.attackItem.id);
-      if (used?.system?.replenish?.on_attack !== false && (await spendItemUse(used, { attack: true }))) {
+      if (used?.system?.replenish?.on_attack !== false && (await spendItemUse(used, { attack: true })) && used.actor?.items?.has(used.id)) {
         await used.setFlag('sdm', USE_PAID_FLAG, Date.now());
       }
     }

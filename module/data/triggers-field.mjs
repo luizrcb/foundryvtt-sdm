@@ -168,6 +168,8 @@ export function defineTriggerSchema() {
       charges_mode: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'spend', 'add', 'set'] }),
       charges_amount: new fields.StringField({ required: true, blank: true, initial: '1' }),
       charges_item: new fields.StringField({ required: true, blank: true, initial: '@self' }),
+      // What it changes: charges (or uses) (''), or the item's quantity (spare ammo; at 0 the item is gone)
+      charges_of: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'quantity'] }),
       // Summon: creatures (an NPC, or a roll table whose results are NPCs) next to the one who rolled
       // (helpers/summons.mjs): how many, at what level (blank: their own), for how many rounds (0: until
       // dismissed), up to how many at once (blank: no limit), placed nearby or by hand, gone at 0 life

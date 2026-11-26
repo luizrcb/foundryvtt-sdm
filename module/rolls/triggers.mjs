@@ -475,6 +475,7 @@ export function hasCharges(item) {
  * charges back clears the mark (items with replenish keep the marks of their usage rolls).
  */
 async function chargesAction(holder, actor, trigger, times = 1) {
+  if (trigger.charges_of === 'quantity') return quantityAction(holder, actor, trigger, times);
   const target = resolveTriggerItem(holder, actor, trigger.charges_item || '@self', hasCharges);
   if (!target) return missingItem(holder, trigger.charges_item || '@self');
   // "Set" uses the number as it is; spend / add follow the size of the change when asked
@@ -502,6 +503,26 @@ async function chargesAction(holder, actor, trigger, times = 1) {
     if (resources !== (system.resources ?? '')) update['system.resources'] = resources;
   }
   if (Object.keys(update).length) await target.update(update);
+}
+
+/** Spend, add or set an item's quantity (spare ammo, a stack): spending the last one removes the item. */
+async function quantityAction(holder, actor, trigger, times = 1) {
+  const target = resolveTriggerItem(holder, actor, trigger.charges_item || '@self', item => item?.type === ItemType.GEAR);
+  if (!target) return missingItem(holder, trigger.charges_item || '@self');
+  const { total } = await rollAmount(trigger.charges_amount, { item: holder, actor, fallback: 0 });
+  const base = Math.max(total, 0);
+  const amount = trigger.charges_mode === 'set' ? base : base * times;
+  const current = Number(target.system.quantity) || 0;
+  const next = Math.max(trigger.charges_mode === 'set' ? amount : trigger.charges_mode === 'add' ? current + amount : current - amount, 0);
+  if (next === current) return;
+  if (next === 0 && trigger.charges_mode === 'spend') {
+    await target.delete();
+    return ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: target.actor ?? actor }),
+      content: `<p><i class="fa-solid fa-box-open"></i> ${esc($fmt('SDM.Trigger.QuantityGone', { item: target.name }))}</p>`
+    });
+  }
+  await target.update({ 'system.quantity': next });
 }
 
 /** Use a consumable (its Use action: asks what to apply when it has several options). */

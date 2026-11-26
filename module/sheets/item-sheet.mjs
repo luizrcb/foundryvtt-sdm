@@ -136,7 +136,8 @@ function triggerItemChoices(item, triggers = item.system.triggers ?? []) {
     triggerCastItems: keep(pick(isCastable), triggers.map(t => t.cast)),
     triggerUseItems: keep(pick(isUsable), triggers.map(t => t.use)),
     triggerLightItems: keep(pick(isLightSource, { none: false }), triggers.map(t => t.light_item)),
-    triggerChargeItems: keep(pick(triggerHasCharges, { none: false }), triggers.map(t => t.charges_item)),
+    // Charges / uses, or the quantity of any gear
+    triggerChargeItems: keep(pick(other => triggerHasCharges(other) || other.type === ItemType.GEAR, { none: false }), triggers.map(t => t.charges_item)),
     triggerAnimateItems: keep(pick(isAnimatableItem, { none: false }), triggers.map(t => t.animate_item))
   };
 }
@@ -270,6 +271,10 @@ export function triggerEditorContext(item, triggers = []) {
         spend: 'SDM.Trigger.ChargesMode.spend',
         add: 'SDM.Trigger.ChargesMode.add',
         set: 'SDM.Trigger.ChargesMode.set'
+      },
+      triggerChargeOf: {
+        '': 'SDM.Trigger.ChargesOf.charges',
+        quantity: 'SDM.Trigger.ChargesOf.quantity'
       },
       triggerLightModes: {
         '': 'SDM.Trigger.WearNone',

@@ -102,9 +102,11 @@
       <select name="{{prefix}}charges_mode">{{selectOptions @root.triggerChargeModes selected=trigger.charges_mode localize=true}}</select>
       {{#if trigger.charges_mode}}
       <input class="sdm-trigger-amount" type="text" name="{{prefix}}charges_amount" value="{{trigger.charges_amount}}" data-tooltip="{{localize 'SDM.Trigger.AmountHint'}}" />
+      <select name="{{prefix}}charges_of">{{selectOptions @root.triggerChargeOf selected=trigger.charges_of localize=true}}</select>
       <select name="{{prefix}}charges_item">{{selectOptions @root.triggerChargeItems selected=trigger.charges_item}}</select>
       {{else}}
       <input type="hidden" name="{{prefix}}charges_amount" value="{{trigger.charges_amount}}" />
+      <input type="hidden" name="{{prefix}}charges_of" value="{{trigger.charges_of}}" />
       <input type="hidden" name="{{prefix}}charges_item" value="{{trigger.charges_item}}" />
       {{/if}}</label>
     <label class="{{#if trigger.use}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.UseHint'}}">{{localize 'SDM.Trigger.Use'}}
