@@ -27,8 +27,13 @@
       <input type="hidden" name="{{prefix}}effect_duration" value="{{trigger.effect_duration}}" data-dtype="Number" />
       <input type="hidden" name="{{prefix}}effect_duration_units" value="{{trigger.effect_duration_units}}" />
       {{/if}}
+      {{!-- No save for an effect that goes on an item --}}
+      {{#if (eq trigger.effect_target 'item')}}
+      <input type="hidden" name="{{prefix}}effect_save" value="{{trigger.effect_save}}" data-dtype="Boolean" />
+      {{else}}
       <span class="sdm-trigger-check" data-tooltip="{{localize 'SDM.Trigger.EffectSaveHint'}}"><input type="checkbox" name="{{prefix}}effect_save" {{checked trigger.effect_save}} /> {{localize 'SDM.Trigger.StatusSave'}}</span>
-      {{#if trigger.effect_save}}
+      {{/if}}
+      {{#if (and trigger.effect_save (ne trigger.effect_target 'item'))}}
       <select name="{{prefix}}effect_save_ability" data-tooltip="{{localize 'SDM.Trigger.StatusSaveAbilityHint'}}">{{selectOptions @root.triggerSaveAbilities selected=trigger.effect_save_ability localize=true}}</select>
       <select name="{{prefix}}effect_save_difficulty" data-tooltip="{{localize 'SDM.SaveDifficulty.Hint'}}">{{selectOptions @root.triggerSaveDifficulties selected=trigger.effect_save_difficulty localize=true}}</select>
       {{#if (eq trigger.effect_save_difficulty 'target')}}
