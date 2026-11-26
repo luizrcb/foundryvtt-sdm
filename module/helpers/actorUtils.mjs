@@ -151,6 +151,30 @@ const NPCTables = {
     ],
     traits: []
   },
+  // The book's post-mortals: life 10 at level 1, +5 per level; civilian defense; clumsy but fearless
+  'post-mortal': {
+    table: [
+      { range: [1, 10], Lvl: 0, Life: 5, Mor: 11, Def: 7, Bon: 0, Dmg: '1d4' },
+      { range: [11, 20], Lvl: 1, Life: 10, Mor: 11, Def: 7, Bon: 1, Dmg: '1d6' },
+      { range: [21, 30], Lvl: 2, Life: 15, Mor: 11, Def: 7, Bon: 2, Dmg: '1d6' },
+      { range: [31, 39], Lvl: 3, Life: 20, Mor: 11, Def: 7, Bon: 3, Dmg: '1d8' },
+      { range: [40, 48], Lvl: 4, Life: 25, Mor: 11, Def: 7, Bon: 4, Dmg: '1d8' },
+      { range: [49, 56], Lvl: 5, Life: 30, Mor: 11, Def: 7, Bon: 5, Dmg: '1d10' },
+      { range: [57, 64], Lvl: 6, Life: 35, Mor: 11, Def: 7, Bon: 6, Dmg: '1d10' },
+      { range: [65, 70], Lvl: 7, Life: 40, Mor: 11, Def: 7, Bon: 7, Dmg: '1d12' },
+      { range: [71, 76], Lvl: 8, Life: 45, Mor: 11, Def: 7, Bon: 8, Dmg: '1d12' },
+      { range: [77, 82], Lvl: 9, Life: 50, Mor: 11, Def: 7, Bon: 9, Dmg: '2d8' },
+      { range: [83, 87], Lvl: 10, Life: 55, Mor: 11, Def: 7, Bon: 10, Dmg: '2d8' },
+      { range: [88, 91], Lvl: 11, Life: 60, Mor: 11, Def: 7, Bon: 11, Dmg: '2d10' },
+      { range: [92, 94], Lvl: 12, Life: 65, Mor: 11, Def: 7, Bon: 12, Dmg: '2d10' },
+      { range: [95, 96], Lvl: 13, Life: 70, Mor: 11, Def: 7, Bon: 13, Dmg: '2d12' },
+      { range: [97, 97], Lvl: 14, Life: 75, Mor: 11, Def: 7, Bon: 14, Dmg: '2d12' },
+      { range: [98, 98], Lvl: 15, Life: 80, Mor: 11, Def: 7, Bon: 15, Dmg: '3d10' },
+      { range: [99, 99], Lvl: 16, Life: 85, Mor: 11, Def: 7, Bon: 16, Dmg: '3d10' },
+      { range: [100, 100], Lvl: 17, Life: 90, Mor: 11, Def: 7, Bon: 17, Dmg: '3d12' }
+    ],
+    traits: []
+  },
   'humans-of-the-pananthropy': {
     table: [
       { range: [1, 10], Lvl: 0, Life: 4, Mor: 2, Def: 7, Bon: 3, Dmg: '1d4' },
