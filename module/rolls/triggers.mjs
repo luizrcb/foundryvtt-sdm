@@ -1,4 +1,4 @@
-import { applyItemEffectToTargets, applyStatusToTargets, changeLifeOf, durationData, isUsable, useItem } from '../app/use-item.mjs';
+import { applyItemEffectToTargets, applyStatusToTargets, changeLifeOf, durationData, isUsable, putEffectsOnItemOf, useItem } from '../app/use-item.mjs';
 import { saveDifficultyValue } from '../app/save-against.mjs';
 import { ActorType, GearType, ItemStatusType, ItemType } from '../helpers/constants.mjs';
 import { resetCounters, stepCounter } from '../helpers/counters.mjs';
@@ -6,7 +6,7 @@ import { getItemIdentifier } from '../helpers/effectReferences.mjs';
 import { getUsesCounter, refillUsesUpdate, setUsesLeftUpdate, usesLeft } from '../helpers/itemUses.mjs';
 import { featureEnabled } from '../helpers/features.mjs';
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
-import { pickItemOfKind, putEffectsOnItem } from '../helpers/itemEffects.mjs';
+import { pickItemOfKind } from '../helpers/itemEffects.mjs';
 import { hasPowerAlbum, UnarmedDamageItem } from '../helpers/itemUtils.mjs';
 import { payCost, resourceLabel } from './boost.mjs';
 import { numberValue, resolveFormula, rollAmount } from '../helpers/formulas.mjs';
@@ -556,7 +556,8 @@ async function effectOnItemAction(holder, actor, trigger, targets = null) {
   const fill = text => (typeof text === 'string' ? text.replaceAll('@overcharged', trigger._overcharged ? '1' : '0') : text);
   for (const own of data.system?.triggers ?? []) for (const key of Object.keys(own)) own[key] = fill(own[key]);
   const duration = durationData(trigger.effect_duration, trigger.effect_duration_units);
-  await putEffectsOnItem(target, [data], { duration, source: holder.name });
+  if (duration) data.duration = { ...(data.duration ?? {}), ...duration };
+  await putEffectsOnItemOf(target, [data], { source: holder.name });
 }
 
 /** Spend, add or set an item's quantity (spare ammo, a stack): spending the last one removes the item. */

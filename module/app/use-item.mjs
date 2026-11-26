@@ -839,6 +839,16 @@ async function purgeEffectsOf(actor, except = '') {
   if (ids.length) await deleteEffects(actor, ids);
 }
 
+/** Put effects on an item (a trigger action): here when the user owns it, else by the Referee's game. */
+export async function putEffectsOnItemOf(item, effects, { source = '' } = {}) {
+  const actor = item?.actor;
+  if (!actor || !effects?.length) return;
+  if (item.isOwner) return putEffectsOnItem(item, effects, { source });
+  const payload = { actorUuid: actor.uuid, restores: [{ kind: 'onItem', itemUuid: item.uuid, name: item.name, effects, source }], effects: [] };
+  if (game.users.activeGM) game.socket.emit(CHANNEL, { action: APPLY_ACTION, payload });
+  else ui.notifications.warn($l10n('SDM.ErrorNoActiveGM'));
+}
+
 /** Lower an actor's ability score (a trigger action): here, or by the Referee's game. */
 export async function damageAbilityOf(actor, ability, amount, reason = '') {
   if (!actor || !ability || !(amount > 0)) return;
