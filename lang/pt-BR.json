@@ -603,6 +603,7 @@
   "SDM.Trigger.Choose": "Perguntar entre",
   "SDM.Trigger.ChooseHint": "Gatilhos com o mesmo nome aqui são uma escolha: quem rolou escolhe um deles (pelo texto) e só esse roda. Os que têm contagem de invocação 0 não são oferecidos (1 - @overcharged / @overcharged separam um lançamento normal de um sobrecarregado).",
   "SDM.Trigger.ChooseGo": "Escolher",
+  "SDM.Summon.Unraisable": "{name} não pode ser erguido.",
   "SDM.Summon.Folder": "Invocações",
   "SDM.Summon.RolledCount": "Quantas: {formula} = {total}",
   "SDM.Summon.RolledLevel": "Nível: {formula} = {total}",

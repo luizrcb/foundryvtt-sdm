@@ -603,6 +603,7 @@
   "SDM.Trigger.Choose": "Ask between",
   "SDM.Trigger.ChooseHint": "Triggers with the same name here are one choice: the roller picks one of them (by their text) and only that one runs. Those whose summon count comes to 0 aren't offered (1 - @overcharged / @overcharged split a normal and an overcharged cast).",
   "SDM.Trigger.ChooseGo": "Choose",
+  "SDM.Summon.Unraisable": "{name} can't be raised.",
   "SDM.Summon.Folder": "Summons",
   "SDM.Summon.RolledCount": "How many: {formula} = {total}",
   "SDM.Summon.RolledLevel": "Level: {formula} = {total}",

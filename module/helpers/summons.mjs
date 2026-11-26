@@ -76,6 +76,8 @@ export async function summonAction(holder, actor, trigger) {
     if (`${trigger.summon_count ?? ''}`.trim() && (await rollAmount(trigger.summon_count, { item: holder, actor, fallback: 1 })).total <= 0) return;
     const fallen = [...game.user.targets].map(target => target.document).filter(token => token?.parent === scene && isFallen(token.actor));
     if (fallen.some(token => token.actor?.type !== ActorType.NPC)) return ui.notifications.warn($l10n('SDM.Summon.RaiseCharacter'));
+    const barred = fallen.find(token => cannotBeRaised(token.actor));
+    if (barred) return ui.notifications.warn($fmt('SDM.Summon.Unraisable', { name: barred.name }));
     // Rises as the creature: it takes the corpse's place (summoned there, the corpse token goes)
     if (fallen.length && trigger.summon_raise_as && trigger.summon) raiseInto = fallen[0];
     else if (fallen.length) return raiseAction(holder, actor, trigger, summonerToken, fallen[0]);
@@ -147,6 +149,12 @@ export async function summonAction(holder, actor, trigger) {
 }
 
 const defeatedStatus = () => CONFIG.specialStatusEffects?.DEFEATED ?? 'dead';
+
+/** Marked as never raised (flags.sdm.unraisable, set by an effect: the Unraisable NPC extra, a trait, a form). */
+export function cannotBeRaised(actor) {
+  const flag = actor?.flags?.sdm?.unraisable;
+  return flag === true || flag === 'true' || flag === 1 || flag === '1';
+}
 
 /** Fallen: 0 life or marked defeated. */
 function isFallen(actor) {
@@ -427,7 +435,7 @@ async function createSummons({ sceneId, summonerUuid, summonerTokenId, itemUuid,
   }
   // Risen as the creature: the corpse it came from goes (out of any fight first)
   const corpse = replaceTokenId ? scene.tokens.get(replaceTokenId) : null;
-  if (corpse && created.length && isFallen(corpse.actor)) {
+  if (corpse && created.length && isFallen(corpse.actor) && !cannotBeRaised(corpse.actor)) {
     try {
       // Kept on the creature: dismissed, it leaves the corpse as it was
       await created[0].update({ [`flags.sdm.${FLAG}.corpse`]: corpse.toObject() });
@@ -454,7 +462,7 @@ async function raiseFallen({ sceneId, tokenId, summonerUuid, summonerTokenId, it
   const summoner = summonerUuid ? await fromUuid(summonerUuid) : null;
   const token = scene?.tokens.get(tokenId);
   const actor = token?.actor;
-  if (!token || !actor || !user || !summoner || actor.type !== ActorType.NPC || !isFallen(actor)) return null;
+  if (!token || !actor || !user || !summoner || actor.type !== ActorType.NPC || !isFallen(actor) || cannotBeRaised(actor)) return null;
   if (!user.isGM && !summoner.testUserPermission(user, 'OWNER')) return null;
   const summonerToken = scene.tokens.get(summonerTokenId);
   const disposition = summonerToken?.disposition ?? summoner.prototypeToken?.disposition ?? CONST.TOKEN_DISPOSITIONS.NEUTRAL;
