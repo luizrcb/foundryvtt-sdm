@@ -74,7 +74,10 @@
     "starting_kit": false,
     "packed_remaining_items": 10,
     "is_supply": false,
-    "supply_type": ""
+    "supply_type": "",
+    "categories": [
+      "survival"
+    ]
   },
   "effects": [],
   "sort": 0,

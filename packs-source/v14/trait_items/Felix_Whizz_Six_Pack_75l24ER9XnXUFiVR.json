@@ -78,7 +78,9 @@
       "versatile": false
     },
     "categories": [
-      "bourgeois"
+      "bourgeois",
+      "drug",
+      "healing"
     ],
     "charges": {
       "value": 6,

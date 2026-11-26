@@ -75,7 +75,8 @@
     "supply_type": "",
     "categories": [
       "undead",
-      "relife"
+      "relife",
+      "summon"
     ]
   },
   "effects": [],

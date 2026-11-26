@@ -25,7 +25,10 @@
   "_key": "!items!Dl978MhGV809J0Fj",
   "system": {
     "description": "<p>Thick plates or chitin: +2 defense.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "defense"
+    ]
   },
   "effects": [
     {

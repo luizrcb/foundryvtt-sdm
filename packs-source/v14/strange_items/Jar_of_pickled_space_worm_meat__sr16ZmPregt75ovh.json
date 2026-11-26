@@ -74,7 +74,10 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "food"
+    ]
   },
   "_id": "sr16ZmPregt75ovh",
   "img": "icons/svg/item-bag.svg",

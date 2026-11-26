@@ -82,7 +82,11 @@
     "supply_type": "",
     "replenish": {
       "value": 7
-    }
+    },
+    "categories": [
+      "religion",
+      "poison"
+    ]
   },
   "effects": [],
   "sort": 2000000,

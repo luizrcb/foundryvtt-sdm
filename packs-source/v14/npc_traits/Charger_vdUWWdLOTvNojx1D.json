@@ -25,7 +25,12 @@
   "_key": "!items!vdUWWdLOTvNojx1D",
   "system": {
     "description": "<p>Double damage after a direct charge.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "attack",
+      "damage",
+      "mobility"
+    ]
   },
   "effects": []
 }

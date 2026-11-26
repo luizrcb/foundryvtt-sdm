@@ -101,6 +101,10 @@
         "counter": "",
         "counter_step": "1"
       }
+    ],
+    "categories": [
+      "teleport",
+      "travel"
     ]
   },
   "effects": [],

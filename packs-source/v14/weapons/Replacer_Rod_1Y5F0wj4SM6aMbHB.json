@@ -81,7 +81,10 @@
     "supply_type": "",
     "replenish": {
       "value": 7
-    }
+    },
+    "categories": [
+      "personality"
+    ]
   },
   "effects": [],
   "sort": 1900000,

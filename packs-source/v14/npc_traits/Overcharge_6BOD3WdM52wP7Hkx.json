@@ -25,7 +25,11 @@
   "_key": "!items!6BOD3WdM52wP7Hkx",
   "system": {
     "description": "<p>Spend level life to double damage.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "damage",
+      "power"
+    ]
   },
   "effects": []
 }

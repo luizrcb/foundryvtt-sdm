@@ -74,7 +74,10 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "personality"
+    ]
   },
   "_id": "SrBCeNaeHT6bgMSH",
   "img": "icons/svg/item-bag.svg",

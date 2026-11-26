@@ -32,6 +32,10 @@
         "condition": "always",
         "text": "A free attack as it dies"
       }
+    ],
+    "categories": [
+      "attack",
+      "defeat"
     ]
   },
   "effects": []

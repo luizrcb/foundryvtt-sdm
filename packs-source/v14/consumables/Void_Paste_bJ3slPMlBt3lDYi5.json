@@ -75,7 +75,8 @@
     "is_supply": true,
     "supply_type": "human",
     "categories": [
-      "food"
+      "food",
+      "travel"
     ]
   },
   "effects": [],

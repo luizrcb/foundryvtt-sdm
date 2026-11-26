@@ -76,7 +76,8 @@
     "supply_type": "machine",
     "categories": [
       "machine",
-      "daemon"
+      "daemon",
+      "recharge"
     ]
   },
   "effects": [],

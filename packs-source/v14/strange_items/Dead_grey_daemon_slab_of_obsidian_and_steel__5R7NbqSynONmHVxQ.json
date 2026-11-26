@@ -74,7 +74,10 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "daemon"
+    ]
   },
   "_id": "5R7NbqSynONmHVxQ",
   "img": "icons/svg/item-bag.svg",

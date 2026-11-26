@@ -74,7 +74,11 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "machine",
+      "mobility"
+    ]
   },
   "_id": "dlsT1o5AabE2intn",
   "img": "icons/svg/item-bag.svg",

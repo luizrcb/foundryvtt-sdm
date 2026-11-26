@@ -80,7 +80,9 @@
       "value": 3
     },
     "categories": [
-      "servant"
+      "servant",
+      "drug",
+      "mental"
     ]
   },
   "effects": [],

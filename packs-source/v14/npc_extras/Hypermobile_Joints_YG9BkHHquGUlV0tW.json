@@ -28,6 +28,10 @@
     "type": "",
     "immunities": [
       "restrain"
+    ],
+    "categories": [
+      "mobility",
+      "corruption"
     ]
   },
   "effects": []

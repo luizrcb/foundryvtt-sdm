@@ -28,6 +28,10 @@
     "type": "",
     "immunities": [
       "surprised"
+    ],
+    "categories": [
+      "vision",
+      "security"
     ]
   },
   "effects": []

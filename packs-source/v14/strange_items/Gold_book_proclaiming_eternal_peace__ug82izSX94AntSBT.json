@@ -74,7 +74,11 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "religion",
+      "social"
+    ]
   },
   "_id": "ug82izSX94AntSBT",
   "img": "icons/svg/item-bag.svg",

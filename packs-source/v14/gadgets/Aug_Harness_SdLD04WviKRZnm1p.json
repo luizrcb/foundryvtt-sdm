@@ -78,7 +78,8 @@
     "supply_type": "",
     "categories": [
       "ability",
-      "magielectronics"
+      "magielectronics",
+      "machine"
     ],
     "replenish": {
       "value": 5

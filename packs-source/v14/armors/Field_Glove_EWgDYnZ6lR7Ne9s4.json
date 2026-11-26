@@ -81,7 +81,10 @@
       "keep": true,
       "self": true,
       "harm": "1"
-    }
+    },
+    "categories": [
+      "defense"
+    ]
   },
   "effects": [
     {

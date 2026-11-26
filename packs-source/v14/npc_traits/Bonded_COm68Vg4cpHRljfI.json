@@ -25,7 +25,10 @@
   "_key": "!items!COm68Vg4cpHRljfI",
   "system": {
     "description": "<p>Spend life to grant an ally an equal bonus on their next roll.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "social"
+    ]
   },
   "effects": []
 }

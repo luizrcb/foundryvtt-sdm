@@ -32,7 +32,12 @@
       "dim": 4,
       "color": "#d8ff7f",
       "animation": "sunburst"
-    }
+    },
+    "categories": [
+      "glowing",
+      "light",
+      "corruption"
+    ]
   },
   "effects": []
 }

@@ -34,7 +34,10 @@
         "reset_value": 0,
         "reset_on_combat_end": true
       }
-    }
+    },
+    "categories": [
+      "damage"
+    ]
   },
   "effects": []
 }

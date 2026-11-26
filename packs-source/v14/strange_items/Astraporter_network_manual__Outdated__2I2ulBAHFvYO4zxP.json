@@ -74,7 +74,11 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "teleport",
+      "travel"
+    ]
   },
   "_id": "2I2ulBAHFvYO4zxP",
   "img": "icons/svg/item-bag.svg",

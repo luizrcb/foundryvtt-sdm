@@ -25,7 +25,12 @@
   "_key": "!items!vTF5Y988Wsu1xGT8",
   "system": {
     "description": "<p>Gills or gas-breathing organs: it breathes water, smoke and poison gas.</p><p><em>From the corruption tables.</em></p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "resistance",
+      "poison",
+      "corruption"
+    ]
   },
   "effects": []
 }

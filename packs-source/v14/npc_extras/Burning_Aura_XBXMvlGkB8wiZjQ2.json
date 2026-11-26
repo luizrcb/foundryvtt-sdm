@@ -32,7 +32,12 @@
       "dim": 8,
       "color": "#ff9329",
       "animation": "torch"
-    }
+    },
+    "categories": [
+      "aura",
+      "burn",
+      "light"
+    ]
   },
   "effects": [
     {

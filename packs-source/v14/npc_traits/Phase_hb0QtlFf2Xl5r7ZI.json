@@ -25,7 +25,11 @@
   "_key": "!items!hb0QtlFf2Xl5r7ZI",
   "system": {
     "description": "<p>Spend 1 life to become a ghost for 1 round.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "ghost",
+      "defense"
+    ]
   },
   "effects": []
 }

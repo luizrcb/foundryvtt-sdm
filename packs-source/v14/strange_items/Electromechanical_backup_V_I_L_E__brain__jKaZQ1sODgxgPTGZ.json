@@ -74,7 +74,11 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "relife",
+      "machine"
+    ]
   },
   "_id": "jKaZQ1sODgxgPTGZ",
   "img": "icons/svg/item-bag.svg",

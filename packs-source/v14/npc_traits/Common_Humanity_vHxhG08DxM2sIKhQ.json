@@ -25,7 +25,11 @@
   "_key": "!items!vHxhG08DxM2sIKhQ",
   "system": {
     "description": "<p>Spend 1 life to appeal for understanding and parlay (save).</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "social",
+      "communication"
+    ]
   },
   "effects": []
 }

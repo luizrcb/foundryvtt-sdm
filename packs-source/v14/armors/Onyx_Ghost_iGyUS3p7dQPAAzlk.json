@@ -80,7 +80,10 @@
     "supply_type": "",
     "replenish": {
       "value": 2
-    }
+    },
+    "categories": [
+      "ghost"
+    ]
   },
   "effects": [
     {

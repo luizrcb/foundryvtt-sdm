@@ -76,7 +76,9 @@
     "supply_type": "",
     "categories": [
       "drink",
-      "social"
+      "social",
+      "religion",
+      "mental"
     ]
   },
   "effects": [],

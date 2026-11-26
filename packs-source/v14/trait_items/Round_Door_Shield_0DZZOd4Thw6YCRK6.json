@@ -75,7 +75,9 @@
       "versatile": false
     },
     "categories": [
-      "skeleton"
+      "skeleton",
+      "security",
+      "regeneration"
     ]
   },
   "effects": [],

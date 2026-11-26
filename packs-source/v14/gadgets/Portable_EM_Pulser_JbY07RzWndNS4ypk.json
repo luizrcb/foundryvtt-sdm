@@ -79,7 +79,9 @@
     "is_supply": false,
     "supply_type": "",
     "categories": [
-      "magielectronics"
+      "magielectronics",
+      "machine",
+      "stun"
     ],
     "replenish": {
       "value": 4

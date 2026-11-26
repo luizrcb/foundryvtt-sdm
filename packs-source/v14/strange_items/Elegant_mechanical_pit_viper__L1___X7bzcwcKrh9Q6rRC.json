@@ -74,7 +74,11 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "pet",
+      "machine"
+    ]
   },
   "_id": "X7bzcwcKrh9Q6rRC",
   "img": "icons/svg/item-bag.svg",

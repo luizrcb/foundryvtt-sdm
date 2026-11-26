@@ -25,7 +25,11 @@
   "_key": "!items!gI5uPfI8b5o6A4bj",
   "system": {
     "description": "<p>In darkness it is nearly invisible: attacks against it are at disadvantage there.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "stealth",
+      "defense"
+    ]
   },
   "effects": []
 }

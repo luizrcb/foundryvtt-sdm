@@ -75,7 +75,9 @@
       "versatile": false
     },
     "categories": [
-      "redlander"
+      "redlander",
+      "social",
+      "security"
     ]
   },
   "effects": [],

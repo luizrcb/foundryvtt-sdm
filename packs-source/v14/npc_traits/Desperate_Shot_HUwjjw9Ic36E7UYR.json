@@ -25,7 +25,10 @@
   "_key": "!items!HUwjjw9Ic36E7UYR",
   "system": {
     "description": "<p>Deal triple damage when at 1 life.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "damage"
+    ]
   },
   "effects": []
 }

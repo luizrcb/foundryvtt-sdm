@@ -74,7 +74,11 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "shapeshift",
+      "disguise"
+    ]
   },
   "_id": "Tl1shdX1oJO8uzaD",
   "img": "icons/svg/item-bag.svg",

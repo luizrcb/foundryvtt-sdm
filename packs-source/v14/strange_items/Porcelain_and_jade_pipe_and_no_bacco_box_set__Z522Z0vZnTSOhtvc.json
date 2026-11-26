@@ -74,7 +74,11 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "drug",
+      "social"
+    ]
   },
   "_id": "Z522Z0vZnTSOhtvc",
   "img": "icons/svg/item-bag.svg",

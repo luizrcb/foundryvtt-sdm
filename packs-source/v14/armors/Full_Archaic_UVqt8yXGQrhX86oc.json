@@ -84,7 +84,10 @@
     },
     "animation": {
       "mode": "walks"
-    }
+    },
+    "categories": [
+      "personality"
+    ]
   },
   "effects": [
     {

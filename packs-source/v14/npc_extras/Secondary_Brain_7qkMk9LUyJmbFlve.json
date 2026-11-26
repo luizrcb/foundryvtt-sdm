@@ -28,6 +28,11 @@
     "type": "",
     "immunities": [
       "controlled"
+    ],
+    "categories": [
+      "mental",
+      "resistance",
+      "corruption"
     ]
   },
   "effects": []

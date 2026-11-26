@@ -25,7 +25,11 @@
   "_key": "!items!CMLSxvRB3E3A7mVi",
   "system": {
     "description": "<p>Nearby allies deal and suffer double damage. Adjacent foes just suffer double damage.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "aura",
+      "damage"
+    ]
   },
   "effects": []
 }

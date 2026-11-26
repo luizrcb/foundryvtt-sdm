@@ -74,7 +74,10 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "pet"
+    ]
   },
   "_id": "f0lK44XZcRrHPfNl",
   "img": "icons/svg/item-bag.svg",

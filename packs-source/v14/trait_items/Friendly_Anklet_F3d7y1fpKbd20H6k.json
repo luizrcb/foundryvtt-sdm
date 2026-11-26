@@ -75,7 +75,8 @@
       "versatile": false
     },
     "categories": [
-      "bearer"
+      "bearer",
+      "tracking"
     ]
   },
   "effects": [],

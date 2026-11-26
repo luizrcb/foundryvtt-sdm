@@ -25,7 +25,11 @@
   "_key": "!items!nmJ2YYqWA4bB8hr5",
   "system": {
     "description": "<p>Can take a hit meant for nearby allies.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "protection",
+      "defense"
+    ]
   },
   "effects": []
 }

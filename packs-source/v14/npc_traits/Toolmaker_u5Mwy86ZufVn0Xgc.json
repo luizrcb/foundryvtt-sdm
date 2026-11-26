@@ -25,7 +25,10 @@
   "_key": "!items!u5Mwy86ZufVn0Xgc",
   "system": {
     "description": "<p>Improvise a weapon or tool in 1 round.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "repair"
+    ]
   },
   "effects": []
 }

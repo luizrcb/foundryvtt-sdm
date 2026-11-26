@@ -82,7 +82,11 @@
     "supply_type": "",
     "replenish": {
       "value": 10
-    }
+    },
+    "categories": [
+      "personality",
+      "relife"
+    ]
   },
   "effects": [],
   "sort": 2800000,

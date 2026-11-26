@@ -74,7 +74,11 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "drug",
+      "vision"
+    ]
   },
   "_id": "rnM12Qi3loBiaFP2",
   "img": "icons/svg/item-bag.svg",

@@ -97,6 +97,9 @@
         "status_target": "",
         "status_mode": "apply"
       }
+    ],
+    "categories": [
+      "stun"
     ]
   },
   "effects": [],

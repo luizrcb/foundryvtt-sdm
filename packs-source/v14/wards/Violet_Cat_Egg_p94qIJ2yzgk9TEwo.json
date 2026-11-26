@@ -75,7 +75,11 @@
     "starting_kit": false,
     "packed_remaining_items": 10,
     "is_supply": false,
-    "supply_type": ""
+    "supply_type": "",
+    "categories": [
+      "social",
+      "animal"
+    ]
   },
   "effects": [],
   "sort": 0,

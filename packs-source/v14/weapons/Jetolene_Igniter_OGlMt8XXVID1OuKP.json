@@ -81,7 +81,11 @@
     "supply_type": "",
     "replenish": {
       "value": 15
-    }
+    },
+    "categories": [
+      "burn",
+      "undead"
+    ]
   },
   "effects": [],
   "sort": 300000,

@@ -25,7 +25,10 @@
   "_key": "!items!AOgCO9C9wVI2hp4h",
   "system": {
     "description": "<p>Copy an enemy's last used special ability.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "ability"
+    ]
   },
   "effects": []
 }

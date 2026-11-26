@@ -84,7 +84,10 @@
     },
     "resistant": {
       "value": "energy"
-    }
+    },
+    "categories": [
+      "ability"
+    ]
   },
   "effects": [
     {

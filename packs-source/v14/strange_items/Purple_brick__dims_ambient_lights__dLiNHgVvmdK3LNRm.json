@@ -74,7 +74,11 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "stealth",
+      "light"
+    ]
   },
   "_id": "dLiNHgVvmdK3LNRm",
   "img": "icons/svg/item-bag.svg",

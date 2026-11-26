@@ -75,7 +75,8 @@
     "supply_type": "",
     "categories": [
       "daemon",
-      "damage"
+      "damage",
+      "summon"
     ]
   },
   "effects": [],

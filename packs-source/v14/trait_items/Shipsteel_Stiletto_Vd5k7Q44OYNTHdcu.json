@@ -76,7 +76,8 @@
     },
     "default_ability": "",
     "categories": [
-      "trickster"
+      "trickster",
+      "stealth"
     ]
   },
   "effects": [],

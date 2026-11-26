@@ -25,7 +25,11 @@
   "_key": "!items!1FsW6rTbDl1AOc1K",
   "system": {
     "description": "<p>Patterned, shifting skin like a cuttlefish. Standing still, it can't be told from its surroundings.</p><p><em>From the corruption tables.</em></p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "stealth",
+      "corruption"
+    ]
   },
   "effects": []
 }

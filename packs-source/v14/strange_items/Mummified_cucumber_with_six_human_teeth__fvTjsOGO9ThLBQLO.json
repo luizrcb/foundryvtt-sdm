@@ -74,7 +74,10 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "undead"
+    ]
   },
   "_id": "fvTjsOGO9ThLBQLO",
   "img": "icons/svg/item-bag.svg",

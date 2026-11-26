@@ -96,6 +96,10 @@
         "counter": "",
         "counter_step": "1"
       }
+    ],
+    "categories": [
+      "desintegrate",
+      "security"
     ]
   },
   "effects": [],

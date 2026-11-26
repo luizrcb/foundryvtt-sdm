@@ -25,7 +25,11 @@
   "_key": "!items!Sovrg4bu8g5PO3X3",
   "system": {
     "description": "<p>It senses vibration, electricity or magnetism: darkness and invisibility don't hide anyone from it.</p><p><em>From the corruption tables.</em></p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "vision",
+      "corruption"
+    ]
   },
   "effects": [
     {

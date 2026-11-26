@@ -60,6 +60,9 @@
         "status_save": true,
         "status_save_ability": ""
       }
+    ],
+    "categories": [
+      "attack"
     ]
   },
   "effects": []

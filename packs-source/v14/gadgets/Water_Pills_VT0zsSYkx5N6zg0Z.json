@@ -77,7 +77,8 @@
     "is_supply": false,
     "supply_type": "",
     "categories": [
-      "travel"
+      "travel",
+      "survival"
     ],
     "replenish": {
       "value": 2

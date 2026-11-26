@@ -38,7 +38,11 @@
       "experience": "0"
     },
     "type": "",
-    "power": null
+    "power": null,
+    "categories": [
+      "ability",
+      "appearance"
+    ]
   },
   "effects": [
     {

@@ -75,7 +75,9 @@
     "supply_type": "",
     "categories": [
       "daemon",
-      "power"
+      "power",
+      "summon",
+      "religion"
     ]
   },
   "effects": [],

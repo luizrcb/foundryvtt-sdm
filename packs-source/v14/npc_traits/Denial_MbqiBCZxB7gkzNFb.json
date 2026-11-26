@@ -25,7 +25,10 @@
   "_key": "!items!MbqiBCZxB7gkzNFb",
   "system": {
     "description": "<p>Adjacent enemies have difficulty moving.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "imobilization"
+    ]
   },
   "effects": []
 }

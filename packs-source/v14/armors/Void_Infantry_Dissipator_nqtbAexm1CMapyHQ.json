@@ -80,7 +80,10 @@
     "supply_type": "",
     "flare": {
       "value": 10
-    }
+    },
+    "categories": [
+      "resistance"
+    ]
   },
   "effects": [],
   "sort": 0,

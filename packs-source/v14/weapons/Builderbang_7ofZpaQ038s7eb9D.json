@@ -79,7 +79,11 @@
     "supply_type": "",
     "area": {
       "value": "large"
-    }
+    },
+    "categories": [
+      "religion",
+      "damage"
+    ]
   },
   "effects": [],
   "sort": 100000,

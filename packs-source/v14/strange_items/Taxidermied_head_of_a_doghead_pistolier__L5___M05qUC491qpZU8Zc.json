@@ -74,7 +74,10 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "social"
+    ]
   },
   "_id": "M05qUC491qpZU8Zc",
   "img": "icons/svg/item-bag.svg",

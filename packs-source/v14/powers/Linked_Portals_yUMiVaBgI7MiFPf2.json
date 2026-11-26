@@ -75,7 +75,8 @@
     "supply_type": "",
     "categories": [
       "travel",
-      "mobility"
+      "mobility",
+      "teleport"
     ]
   },
   "effects": [],

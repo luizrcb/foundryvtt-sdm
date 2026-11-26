@@ -83,7 +83,11 @@
     "supply_type": "",
     "replenish": {
       "value": 5
-    }
+    },
+    "categories": [
+      "mental",
+      "burden"
+    ]
   },
   "effects": [],
   "sort": 1200000,

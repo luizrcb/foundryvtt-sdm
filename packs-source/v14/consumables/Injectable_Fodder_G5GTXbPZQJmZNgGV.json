@@ -78,7 +78,8 @@
     "supply_type": "animal",
     "categories": [
       "food",
-      "animal"
+      "animal",
+      "undead"
     ],
     "use": {
       "for": "pack animals",

@@ -59,7 +59,9 @@
       "overcharge_roll_formula": ""
     },
     "categories": [
-      "purplelander"
+      "purplelander",
+      "social",
+      "healing"
     ]
   },
   "effects": [

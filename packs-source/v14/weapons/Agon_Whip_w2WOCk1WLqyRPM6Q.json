@@ -83,7 +83,11 @@
     "supply_type": "",
     "replenish": {
       "value": 13
-    }
+    },
+    "categories": [
+      "mental",
+      "personality"
+    ]
   },
   "effects": [],
   "sort": 50000,

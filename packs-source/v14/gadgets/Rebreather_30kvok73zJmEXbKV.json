@@ -75,7 +75,8 @@
     "is_supply": false,
     "supply_type": "",
     "categories": [
-      "protection"
+      "protection",
+      "survival"
     ]
   },
   "effects": [],

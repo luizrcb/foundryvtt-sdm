@@ -74,7 +74,11 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "food",
+      "wealth"
+    ]
   },
   "_id": "4xxffbqQktrVqGwF",
   "img": "icons/svg/item-bag.svg",

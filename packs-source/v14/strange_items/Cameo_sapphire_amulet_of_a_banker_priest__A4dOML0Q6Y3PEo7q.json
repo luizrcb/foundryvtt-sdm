@@ -74,7 +74,11 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "wealth",
+      "religion"
+    ]
   },
   "_id": "A4dOML0Q6Y3PEo7q",
   "img": "icons/svg/item-bag.svg",

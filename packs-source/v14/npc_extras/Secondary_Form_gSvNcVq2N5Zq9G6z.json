@@ -25,7 +25,11 @@
   "_key": "!items!gSvNcVq2N5Zq9G6z",
   "system": {
     "description": "<p>A second self, like Hyde or a wolf's were. Once per fight it can change: +2 bonus, −2 defense while changed (enable the <em>Changed</em> effect).</p><p><em>From the corruption tables.</em></p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "shapeshift",
+      "corruption"
+    ]
   },
   "effects": [
     {

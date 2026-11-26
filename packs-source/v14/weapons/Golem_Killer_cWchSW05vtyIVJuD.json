@@ -95,6 +95,9 @@
         "counter": "",
         "counter_step": "1"
       }
+    ],
+    "categories": [
+      "machine"
     ]
   },
   "effects": [],

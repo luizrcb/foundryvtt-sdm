@@ -80,7 +80,10 @@
     "supply_type": "",
     "replenish": {
       "value": 4
-    }
+    },
+    "categories": [
+      "gravity"
+    ]
   },
   "effects": [],
   "sort": 700000,

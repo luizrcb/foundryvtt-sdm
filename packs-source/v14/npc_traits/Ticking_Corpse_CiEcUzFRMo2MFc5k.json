@@ -33,6 +33,10 @@
         "text": "Explodes in 1d4 rounds: double damage to all nearby (save to negate)",
         "roll_formula": "1d4"
       }
+    ],
+    "categories": [
+      "damage",
+      "defeat"
     ]
   },
   "effects": []

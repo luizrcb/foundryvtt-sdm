@@ -80,7 +80,11 @@
     "supply_type": "",
     "replenish": {
       "value": 5
-    }
+    },
+    "categories": [
+      "sleep",
+      "drug"
+    ]
   },
   "effects": [],
   "sort": 250000,

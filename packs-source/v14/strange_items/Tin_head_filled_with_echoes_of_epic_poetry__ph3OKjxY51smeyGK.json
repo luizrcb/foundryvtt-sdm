@@ -74,7 +74,11 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "communication",
+      "social"
+    ]
   },
   "_id": "ph3OKjxY51smeyGK",
   "img": "icons/svg/item-bag.svg",

@@ -62,7 +62,8 @@
       "skeleton",
       "glowing",
       "resistance",
-      "damage"
+      "damage",
+      "aura"
     ],
     "light": {
       "preset": "glow",

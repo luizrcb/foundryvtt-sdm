@@ -81,7 +81,8 @@
     },
     "default_ability": "",
     "categories": [
-      "bluelander"
+      "bluelander",
+      "machine"
     ]
   },
   "effects": [],

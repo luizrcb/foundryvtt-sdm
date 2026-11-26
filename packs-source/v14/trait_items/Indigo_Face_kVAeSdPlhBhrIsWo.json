@@ -75,7 +75,9 @@
       "versatile": false
     },
     "categories": [
-      "bluelander"
+      "bluelander",
+      "wealth",
+      "disguise"
     ]
   },
   "effects": [

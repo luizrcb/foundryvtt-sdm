@@ -59,7 +59,8 @@
       "overcharge_roll_formula": ""
     },
     "categories": [
-      "noble"
+      "noble",
+      "ability"
     ]
   },
   "effects": [

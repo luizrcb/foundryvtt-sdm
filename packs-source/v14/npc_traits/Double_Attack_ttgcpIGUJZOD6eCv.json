@@ -25,7 +25,10 @@
   "_key": "!items!ttgcpIGUJZOD6eCv",
   "system": {
     "description": "<p>Attacks twice with one action.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "attack"
+    ]
   },
   "effects": []
 }

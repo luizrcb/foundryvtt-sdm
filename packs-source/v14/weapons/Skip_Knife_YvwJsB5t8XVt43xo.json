@@ -80,7 +80,10 @@
     "supply_type": "",
     "replenish": {
       "value": 1
-    }
+    },
+    "categories": [
+      "time"
+    ]
   },
   "effects": [],
   "sort": 1000000,

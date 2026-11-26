@@ -25,7 +25,10 @@
   "_key": "!items!67osxK2pvYcFcSiM",
   "system": {
     "description": "<p>Spend 2 defense to get a free attack.</p><p>(enable the <em>Frenzied</em> effect)</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "attack"
+    ]
   },
   "effects": [
     {

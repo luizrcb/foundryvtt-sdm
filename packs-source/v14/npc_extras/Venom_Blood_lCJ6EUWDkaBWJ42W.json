@@ -25,7 +25,11 @@
   "_key": "!items!lCJ6EUWDkaBWJ42W",
   "system": {
     "description": "<p>Its blood burns: whoever hits it in melee loses 1d4 life.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "poison",
+      "damage"
+    ]
   },
   "effects": []
 }

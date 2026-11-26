@@ -81,7 +81,9 @@
       "value": 7
     },
     "categories": [
-      "greenlander"
+      "greenlander",
+      "security",
+      "mobility"
     ]
   },
   "effects": [],

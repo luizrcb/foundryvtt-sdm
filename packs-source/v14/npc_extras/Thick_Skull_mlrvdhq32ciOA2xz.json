@@ -25,7 +25,10 @@
   "_key": "!items!mlrvdhq32ciOA2xz",
   "system": {
     "description": "<p>Too stubborn to run: +2 morale.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "mental"
+    ]
   },
   "effects": [
     {

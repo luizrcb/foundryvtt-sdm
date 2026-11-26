@@ -25,7 +25,10 @@
   "_key": "!items!mWzbTR2gJeJn73Mp",
   "system": {
     "description": "<p>Cannot be moved against their will.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "resistance"
+    ]
   },
   "effects": []
 }

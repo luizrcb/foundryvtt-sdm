@@ -74,7 +74,8 @@
     "is_supply": false,
     "supply_type": "",
     "categories": [
-      "burden"
+      "burden",
+      "gravity"
     ]
   },
   "effects": [],

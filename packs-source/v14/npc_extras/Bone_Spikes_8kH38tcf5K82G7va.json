@@ -42,7 +42,11 @@
       "range": "close",
       "versatile": false
     },
-    "triggers": []
+    "triggers": [],
+    "categories": [
+      "attack",
+      "corruption"
+    ]
   },
   "effects": []
 }

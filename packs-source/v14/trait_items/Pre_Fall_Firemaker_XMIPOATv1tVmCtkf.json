@@ -75,7 +75,9 @@
       "versatile": false
     },
     "categories": [
-      "barbarian"
+      "barbarian",
+      "survival",
+      "burn"
     ]
   },
   "effects": [],

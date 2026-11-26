@@ -25,7 +25,10 @@
   "_key": "!items!GCsX3fzb0HoIdKEq",
   "system": {
     "description": "<p>Made of many small bodies: takes half damage from single-target weapons, double from area effects.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "resistance"
+    ]
   },
   "effects": []
 }

@@ -59,7 +59,8 @@
       "overcharge_roll_formula": ""
     },
     "categories": [
-      "bourgeois"
+      "bourgeois",
+      "wealth"
     ]
   },
   "effects": [],

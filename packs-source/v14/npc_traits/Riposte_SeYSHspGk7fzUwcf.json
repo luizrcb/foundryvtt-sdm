@@ -25,7 +25,11 @@
   "_key": "!items!SeYSHspGk7fzUwcf",
   "system": {
     "description": "<p>Free counterattack against missed attacks.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "attack",
+      "defense"
+    ]
   },
   "effects": []
 }

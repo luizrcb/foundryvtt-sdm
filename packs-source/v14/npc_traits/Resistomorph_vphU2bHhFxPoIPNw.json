@@ -32,6 +32,9 @@
         "condition": "always",
         "text": "Ignores that attack type for one round"
       }
+    ],
+    "categories": [
+      "resistance"
     ]
   },
   "effects": []

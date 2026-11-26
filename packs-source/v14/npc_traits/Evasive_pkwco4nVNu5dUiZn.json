@@ -25,7 +25,10 @@
   "_key": "!items!pkwco4nVNu5dUiZn",
   "system": {
     "description": "<p>Sacrifice attack to add bonus to defense.</p><p>(enable the <em>Evading</em> effect)</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "defense"
+    ]
   },
   "effects": [
     {

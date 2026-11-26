@@ -77,7 +77,8 @@
     "is_supply": false,
     "supply_type": "",
     "categories": [
-      "rest"
+      "rest",
+      "illusion"
     ],
     "replenish": {
       "value": 4

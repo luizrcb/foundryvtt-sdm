@@ -25,7 +25,12 @@
   "_key": "!items!RMgVWrjI98jwuPAk",
   "system": {
     "description": "<p>Undying, but not undecaying. Unless the body is destroyed, it gets up again in a few hours.</p><p><em>From the corruption tables.</em></p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "relife",
+      "undead",
+      "corruption"
+    ]
   },
   "effects": []
 }

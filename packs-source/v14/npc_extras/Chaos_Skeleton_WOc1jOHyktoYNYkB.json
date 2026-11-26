@@ -29,6 +29,12 @@
     "immunities": [
       "bleeding",
       "poison"
+    ],
+    "categories": [
+      "undead",
+      "resistance",
+      "poison",
+      "corruption"
     ]
   },
   "effects": []

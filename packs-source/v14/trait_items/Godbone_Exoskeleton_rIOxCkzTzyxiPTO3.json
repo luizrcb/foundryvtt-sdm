@@ -81,7 +81,9 @@
       "value": 5
     },
     "categories": [
-      "scion"
+      "scion",
+      "ability",
+      "religion"
     ]
   },
   "effects": [

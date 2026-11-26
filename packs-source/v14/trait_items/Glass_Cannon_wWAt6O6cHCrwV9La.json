@@ -82,7 +82,8 @@
       "value": 5
     },
     "categories": [
-      "redlander"
+      "redlander",
+      "poison"
     ],
     "triggers": [
       {

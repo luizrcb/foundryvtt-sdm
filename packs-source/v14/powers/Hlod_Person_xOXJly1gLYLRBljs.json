@@ -75,7 +75,8 @@
     "supply_type": "",
     "categories": [
       "petrification",
-      "imobilization"
+      "imobilization",
+      "shapeshift"
     ],
     "triggers": [
       {

@@ -74,7 +74,10 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "rest"
+    ]
   },
   "_id": "2RVTda4mv0hdxMYp",
   "img": "icons/svg/item-bag.svg",

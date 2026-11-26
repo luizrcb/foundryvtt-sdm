@@ -60,7 +60,8 @@
       "default_ability": ""
     },
     "categories": [
-      "scion"
+      "scion",
+      "ghost"
     ]
   },
   "effects": [],

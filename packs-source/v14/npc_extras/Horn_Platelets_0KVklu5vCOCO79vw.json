@@ -25,7 +25,11 @@
   "_key": "!items!0KVklu5vCOCO79vw",
   "system": {
     "description": "<p>Small horns or platelets cover the skin like armor: +1 defense.</p><p><em>From the corruption tables.</em></p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "defense",
+      "corruption"
+    ]
   },
   "effects": [
     {

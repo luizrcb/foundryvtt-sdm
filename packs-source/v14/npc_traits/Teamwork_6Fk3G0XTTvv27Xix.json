@@ -25,7 +25,11 @@
   "_key": "!items!6Fk3G0XTTvv27Xix",
   "system": {
     "description": "<p>+2 bonus and defense next to an ally.</p><p>(enable the <em>Next to an ally</em> effect while it applies)</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "attack",
+      "defense"
+    ]
   },
   "effects": [
     {

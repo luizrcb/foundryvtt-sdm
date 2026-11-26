@@ -84,7 +84,8 @@
       "value": 3
     },
     "categories": [
-      "ability"
+      "ability",
+      "mental"
     ],
     "triggers": [
       {

@@ -75,7 +75,8 @@
     "supply_type": "",
     "categories": [
       "undead",
-      "pet"
+      "pet",
+      "summon"
     ]
   },
   "effects": [],

@@ -25,7 +25,10 @@
   "_key": "!items!zjxXwFmJSugiYpCA",
   "system": {
     "description": "<p>Jump away after attacking without provoking an opportunity attack.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "mobility"
+    ]
   },
   "effects": []
 }

@@ -75,7 +75,8 @@
     "supply_type": "",
     "categories": [
       "healing",
-      "regeneration"
+      "regeneration",
+      "time"
     ]
   },
   "effects": [],

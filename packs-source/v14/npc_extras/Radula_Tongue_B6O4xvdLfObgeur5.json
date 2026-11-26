@@ -58,6 +58,10 @@
         "status_target": "",
         "status_mode": "apply"
       }
+    ],
+    "categories": [
+      "damage",
+      "corruption"
     ]
   },
   "effects": []

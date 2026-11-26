@@ -81,7 +81,10 @@
     "supply_type": "",
     "replenish": {
       "value": 6
-    }
+    },
+    "categories": [
+      "ghost"
+    ]
   },
   "effects": [],
   "sort": 1300000,

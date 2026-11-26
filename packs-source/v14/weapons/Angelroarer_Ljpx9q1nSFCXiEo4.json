@@ -83,7 +83,11 @@
     "supply_type": "",
     "replenish": {
       "value": 7
-    }
+    },
+    "categories": [
+      "religion",
+      "social"
+    ]
   },
   "effects": [],
   "sort": 2200000,

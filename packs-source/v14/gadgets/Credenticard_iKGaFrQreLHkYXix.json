@@ -78,7 +78,8 @@
     "supply_type": "",
     "categories": [
       "communication",
-      "social"
+      "social",
+      "disguise"
     ],
     "replenish": {
       "value": 3

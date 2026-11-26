@@ -113,6 +113,10 @@
         "status_save_ability": "",
         "status_save_difficulty": "hard"
       }
+    ],
+    "categories": [
+      "poison",
+      "survival"
     ]
   },
   "effects": [],

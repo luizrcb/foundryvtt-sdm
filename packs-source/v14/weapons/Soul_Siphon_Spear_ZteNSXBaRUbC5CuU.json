@@ -88,7 +88,9 @@
     "is_supply": false,
     "supply_type": "",
     "categories": [
-      "healing"
+      "healing",
+      "summon",
+      "ghost"
     ],
     "works_when_run_out": true,
     "animation": {

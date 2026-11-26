@@ -35,6 +35,10 @@
         "life_amount": "(@level)d4x",
         "life_target": "targets"
       }
+    ],
+    "categories": [
+      "damage",
+      "defeat"
     ]
   },
   "effects": []

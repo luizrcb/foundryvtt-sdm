@@ -74,7 +74,11 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "desintegrate",
+      "security"
+    ]
   },
   "_id": "8ggyr7HxmPn4KT2V",
   "img": "icons/svg/item-bag.svg",

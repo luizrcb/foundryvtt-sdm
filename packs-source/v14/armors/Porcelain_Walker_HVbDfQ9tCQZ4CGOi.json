@@ -87,7 +87,10 @@
     "animation": {
       "mode": "walks",
       "usageRoll": true
-    }
+    },
+    "categories": [
+      "mobility"
+    ]
   },
   "effects": [],
   "sort": 0,

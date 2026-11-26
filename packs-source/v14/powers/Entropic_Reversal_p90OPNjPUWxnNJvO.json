@@ -75,7 +75,8 @@
     "supply_type": "",
     "categories": [
       "repair",
-      "damage"
+      "damage",
+      "time"
     ]
   },
   "effects": [],

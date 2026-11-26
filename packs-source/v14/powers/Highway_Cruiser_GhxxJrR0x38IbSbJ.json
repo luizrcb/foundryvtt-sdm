@@ -76,7 +76,8 @@
     "categories": [
       "vehicle",
       "daemon",
-      "travel"
+      "travel",
+      "summon"
     ]
   },
   "effects": [],

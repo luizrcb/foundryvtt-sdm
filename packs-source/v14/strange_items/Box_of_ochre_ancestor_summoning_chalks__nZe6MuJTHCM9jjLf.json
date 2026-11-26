@@ -74,7 +74,11 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "summon",
+      "ghost"
+    ]
   },
   "_id": "nZe6MuJTHCM9jjLf",
   "img": "icons/svg/item-bag.svg",

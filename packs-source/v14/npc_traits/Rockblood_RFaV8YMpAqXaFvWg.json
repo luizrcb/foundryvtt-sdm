@@ -25,7 +25,10 @@
   "_key": "!items!RFaV8YMpAqXaFvWg",
   "system": {
     "description": "<p>Below half life, double defense.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "defense"
+    ]
   },
   "effects": [
     {

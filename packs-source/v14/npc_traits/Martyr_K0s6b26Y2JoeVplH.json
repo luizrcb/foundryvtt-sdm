@@ -32,6 +32,9 @@
         "condition": "always",
         "text": "Its bonus goes to nearby allies"
       }
+    ],
+    "categories": [
+      "attack"
     ]
   },
   "effects": []

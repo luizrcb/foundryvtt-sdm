@@ -25,7 +25,11 @@
   "_key": "!items!ToYYaiGcLJx1ToQD",
   "system": {
     "description": "<p>Regains 1d6 life at the start of each of its turns, unless burned or soaked in acid.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "regeneration",
+      "healing"
+    ]
   },
   "effects": [
     {

@@ -6,7 +6,9 @@
   "img": "icons/commodities/tech/pipe-tech-exhaust-steel.webp",
   "system": {
     "readied": false,
-    "categories": [],
+    "categories": [
+      "social"
+    ],
     "status": "",
     "resources": "",
     "charges": {

@@ -74,7 +74,11 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "drink",
+      "social"
+    ]
   },
   "_id": "Ds0UsaluTDqelPzj",
   "img": "icons/svg/item-bag.svg",

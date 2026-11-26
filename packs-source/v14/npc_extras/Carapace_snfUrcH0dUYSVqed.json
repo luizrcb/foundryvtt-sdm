@@ -25,7 +25,11 @@
   "_key": "!items!snfUrcH0dUYSVqed",
   "system": {
     "description": "<p>Its back has fused into a shell-like carapace: +2 defense.</p><p><em>From the corruption tables.</em></p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "defense",
+      "corruption"
+    ]
   },
   "effects": [
     {

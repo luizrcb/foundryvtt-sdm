@@ -82,7 +82,11 @@
     "supply_type": "",
     "replenish": {
       "value": 4
-    }
+    },
+    "categories": [
+      "mental",
+      "confusion"
+    ]
   },
   "effects": [],
   "sort": 100000,

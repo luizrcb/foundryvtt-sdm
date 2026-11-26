@@ -74,7 +74,11 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "religion",
+      "disguise"
+    ]
   },
   "_id": "VKtSPXKuN6mb9x1Q",
   "img": "icons/svg/item-bag.svg",

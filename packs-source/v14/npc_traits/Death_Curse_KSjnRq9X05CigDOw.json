@@ -25,7 +25,11 @@
   "_key": "!items!KSjnRq9X05CigDOw",
   "system": {
     "description": "<p>Killer suffers a psychic burden.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "burden",
+      "mental"
+    ]
   },
   "effects": []
 }

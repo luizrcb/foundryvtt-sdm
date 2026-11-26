@@ -33,6 +33,11 @@
         "text": "May spend a round feeding to regain 1d6 life",
         "roll_formula": "1d6"
       }
+    ],
+    "categories": [
+      "vampire",
+      "healing",
+      "corruption"
     ]
   },
   "effects": []

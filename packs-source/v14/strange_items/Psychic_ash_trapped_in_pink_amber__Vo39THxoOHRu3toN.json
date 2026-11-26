@@ -74,7 +74,10 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "mental"
+    ]
   },
   "_id": "Vo39THxoOHRu3toN",
   "img": "icons/svg/item-bag.svg",

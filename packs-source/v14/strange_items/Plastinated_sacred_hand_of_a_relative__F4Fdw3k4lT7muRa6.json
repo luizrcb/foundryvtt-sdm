@@ -74,7 +74,11 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "religion",
+      "undead"
+    ]
   },
   "_id": "F4Fdw3k4lT7muRa6",
   "img": "icons/svg/item-bag.svg",

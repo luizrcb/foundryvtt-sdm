@@ -25,7 +25,11 @@
   "_key": "!items!RsXr8vXBHUXpJYS9",
   "system": {
     "description": "<p>It flies, and can move over obstacles and out of reach.</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "levitation",
+      "mobility"
+    ]
   },
   "effects": [
     {

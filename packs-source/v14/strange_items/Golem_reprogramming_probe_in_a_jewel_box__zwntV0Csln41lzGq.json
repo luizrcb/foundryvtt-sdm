@@ -74,7 +74,11 @@
       },
       "range": "",
       "versatile": false
-    }
+    },
+    "categories": [
+      "machine",
+      "mental"
+    ]
   },
   "_id": "zwntV0Csln41lzGq",
   "img": "icons/svg/item-bag.svg",

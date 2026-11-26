@@ -31,7 +31,11 @@
         "surprised"
       ],
       "multiplier": 2
-    }
+    },
+    "categories": [
+      "damage",
+      "stealth"
+    ]
   },
   "effects": []
 }

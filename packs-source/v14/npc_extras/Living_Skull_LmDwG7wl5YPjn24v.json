@@ -25,7 +25,12 @@
   "_key": "!items!LmDwG7wl5YPjn24v",
   "system": {
     "description": "<p>Its face came off, leaving a living, grinning skull. Whoever sees it for the first time checks morale or hesitates.</p><p><em>From the corruption tables.</em></p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "social",
+      "undead",
+      "corruption"
+    ]
   },
   "effects": []
 }

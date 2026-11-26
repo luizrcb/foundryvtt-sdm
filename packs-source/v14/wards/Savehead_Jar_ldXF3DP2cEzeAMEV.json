@@ -78,7 +78,8 @@
     "is_supply": false,
     "supply_type": "",
     "categories": [
-      "defeat"
+      "defeat",
+      "relife"
     ]
   },
   "effects": [],

@@ -63,7 +63,8 @@
       "ability",
       "mental",
       "power",
-      "magielectronics"
+      "magielectronics",
+      "religion"
     ]
   },
   "effects": [

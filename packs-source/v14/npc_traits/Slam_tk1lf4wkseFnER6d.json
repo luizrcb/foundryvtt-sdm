@@ -25,7 +25,11 @@
   "_key": "!items!tk1lf4wkseFnER6d",
   "system": {
     "description": "<p>Spend 5 life: knock down adjacent foes (save).</p>",
-    "type": ""
+    "type": "",
+    "categories": [
+      "imobilization",
+      "attack"
+    ]
   },
   "effects": []
 }

@@ -55,6 +55,10 @@
         "counter": "",
         "counter_step": "1"
       }
+    ],
+    "categories": [
+      "healing",
+      "vampire"
     ]
   },
   "effects": []
