@@ -159,9 +159,20 @@ export default class SdmEffectsPanel extends HandlebarsApplicationMixin(Applicat
     return [...groups.values()].map(group => SdmEffectsPanel.groupEntry(group));
   }
 
-  /** One entry for a group of copies (a single one is left as it is). */
+  /** One entry for a group of copies (a single one shows its totals on hover too). */
   static groupEntry(group) {
-    if (group.length === 1) return group[0].entry;
+    if (group.length === 1) {
+      const item = group[0];
+      const values = item.entry.expired ? [] : SdmEffectsPanel.changeTotals([item.effect]);
+      const extras = values
+        .map(change => game.i18n.format('SDM.EffectsPanel.ChangeTotal', { label: change.label, value: change.value }))
+        .join('<br>');
+      return {
+        ...item.entry,
+        values,
+        tooltip: [item.entry.tooltip, extras].filter(Boolean).join('<br>')
+      };
+    }
     // The longest-lasting copy says how long the whole group lasts: copies run at the same time,
     // so their durations are not added up (three one-day effects are not three days)
     const display = group.reduce((best, item) =>
