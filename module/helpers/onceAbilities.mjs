@@ -183,36 +183,73 @@ export async function newDay() {
   ui.notifications.info($l10n('SDM.Once.NewDayDone'));
 }
 
-/**
- * The Referee moves world time one week forward. Each player's character gets the rest dialog on
- * their own client; NPCs rest too, silently for those no player is there to answer for.
- */
+/** The calendar day number of a world time, to count date jumps (leap years included). */
+function calendarDayNumber(time) {
+  const calendar = game.time?.calendar;
+  if (!calendar?.timeToComponents || !calendar?.componentsToTime) return Math.floor(time / daySeconds());
+  const c = calendar.timeToComponents(time);
+  return calendar.componentsToTime({ year: c.year, day: c.day });
+}
+
+/** Whole calendar days between two world times. */
+function daysBetween(before, after) {
+  return Math.round((calendarDayNumber(after) - calendarDayNumber(before)) / daySeconds());
+}
+
+let restingWeek = false;
+let pendingWeekRest = false;
+
+/** One week of rest: the players' characters get the dialog, the NPCs rest (silently without an owner). */
+async function restWeek() {
+  if (restingWeek) {
+    pendingWeekRest = true;
+    return;
+  }
+  restingWeek = true;
+  try {
+    const { requestRest, restActorSilently } = await import('../app/rest.mjs');
+    // Each player's main character: the rest dialog on their own client (as if they had clicked Rest)
+    const handled = new Set();
+    for (const user of game.users) {
+      const actor = user.character;
+      if (user.isGM || !user.active || !actor) continue;
+      handled.add(actor.uuid);
+      requestRest(actor, user);
+    }
+
+    // NPCs: the rest dialog for an active owner; a silent rest for the others
+    const npcs = new Set(game.actors.filter(actor => actor.type === ActorType.NPC));
+    for (const scene of game.scenes) {
+      for (const token of scene.tokens) if (!token.actorLink && token.actor?.type === ActorType.NPC) npcs.add(token.actor);
+    }
+    for (const actor of npcs) {
+      if (handled.has(actor.uuid)) continue;
+      const owner = game.users.find(user => !user.isGM && user.active && actor.testUserPermission(user, 'OWNER'));
+      if (owner) requestRest(actor, owner);
+      else await restActorSilently(actor);
+    }
+  } finally {
+    restingWeek = false;
+    if (pendingWeekRest) {
+      pendingWeekRest = false;
+      await restWeek();
+    }
+  }
+}
+
+/** The Referee moves world time one week forward; the updateWorldTime hook triggers the rest. */
 export async function newWeek() {
   if (!game.user.isGM) return;
-  const { requestRest, restActorSilently } = await import('../app/rest.mjs');
   await game.time.advance(daySeconds() * 7);
   ui.notifications.info($l10n('SDM.Once.NewWeekDone'));
+}
 
-  // Each player's main character: the rest dialog on their own client (as if they had clicked Rest)
-  const handled = new Set();
-  for (const user of game.users) {
-    const actor = user.character;
-    if (user.isGM || !user.active || !actor) continue;
-    handled.add(actor.uuid);
-    requestRest(actor, user);
-  }
-
-  // NPCs: the rest dialog for an active owner; a silent rest for the others
-  const npcs = new Set(game.actors.filter(actor => actor.type === ActorType.NPC));
-  for (const scene of game.scenes) {
-    for (const token of scene.tokens) if (!token.actorLink && token.actor?.type === ActorType.NPC) npcs.add(token.actor);
-  }
-  for (const actor of npcs) {
-    if (handled.has(actor.uuid)) continue;
-    const owner = game.users.find(user => !user.isGM && user.active && actor.testUserPermission(user, 'OWNER'));
-    if (owner) requestRest(actor, owner);
-    else await restActorSilently(actor);
-  }
+/** A calendar advance of a week or more: one week's rest (larger jumps rest once; extra rests are manual). */
+function onWorldTimeAdvanced(worldTime, delta) {
+  if (!delta || delta <= 0) return;
+  if (game.users.activeGM?.id !== game.user.id) return;
+  if (daysBetween(worldTime - delta, worldTime) < 7) return;
+  restWeek().catch(error => console.error('SDM | Week rest failed', error));
 }
 
 /** Counters of the item that a hero die can recharge, used (not at their reset value). */
@@ -240,5 +277,6 @@ export async function rechargeWithHeroDie(item) {
 export function setupOnceAbilities() {
   CONFIG.queries[FAKE_OUT_QUERY] = onFakeOutQuery;
   Hooks.on('renderChatMessageHTML', onRenderChatMessage);
+  Hooks.on('updateWorldTime', onWorldTimeAdvanced);
 }
 
