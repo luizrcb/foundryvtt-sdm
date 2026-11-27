@@ -24,6 +24,8 @@ const HUD_CLASS = 'sdm-dismiss-summon';
 // The effect a summoned creature carries (its token icon, Effects tab and effects panel)
 const EFFECT_FLAG = 'summoned';
 const EFFECT_ICON = 'icons/svg/portal.svg';
+// A raised body's token image on the grid: a sickly green tint (its own tint comes back when it falls)
+const RAISED_TINT = '#7fae5f';
 // Rings of squares searched around the summoner for free places
 const MAX_RINGS = 12;
 
@@ -406,6 +408,8 @@ async function createSummons({ sceneId, summonerUuid, summonerTokenId, itemUuid,
         rotation,
         actorLink: false,
         disposition,
+        // Risen from a corpse (Animate Corpse): the creature that takes its place is tinted like a raised body
+        ...(replaceTokenId && !tokensData.length ? { texture: { tint: RAISED_TINT } } : {}),
         flags: { sdm: { [FLAG]: { id, item: itemUuid, itemName, summoner: summonerUuid, summonerName: summoner.name, until, endsAtZero: !!endsAtZero } } }
       },
       { parent: scene }
@@ -483,18 +487,20 @@ async function raiseFallen({ sceneId, tokenId, summonerUuid, summonerTokenId, it
   const until = rounds > 0 && combat ? { combat: combat.id, round: combat.round + rounds } : null;
   const id = foundry.utils.randomID();
 
-  // As it was, for when it is dismissed: its life, who owned it, its side
+  // As it was, for when it is dismissed: its life, who owned it, its side, its image tint
   const before = {
     disposition: token.disposition,
     life: Number(actor.system.life?.value) || 0,
     defeated: !!actor.statuses?.has?.(defeatedStatus()),
-    ownership: foundry.utils.deepClone(actor.ownership ?? {})
+    ownership: foundry.utils.deepClone(actor.ownership ?? {}),
+    tint: token._source.texture?.tint ?? '#ffffff'
   };
   await actor.update({ 'system.life.value': Number(actor.system.life?.max) || 1 });
   if (actor.statuses?.has?.(defeatedStatus())) await actor.toggleStatusEffect(defeatedStatus(), { active: false });
   await shareOwnership(actor, summoner);
   await token.update({
     disposition,
+    'texture.tint': RAISED_TINT,
     flags: {
       sdm: {
         [FLAG]: { id, item: itemUuid, itemName, summoner: summonerUuid, summonerName: summoner.name, until, endsAtZero: !!endsAtZero, raised: before }
@@ -535,7 +541,11 @@ async function raiseFallen({ sceneId, tokenId, summonerUuid, summonerTokenId, it
 async function layDown(token) {
   const actor = token.actor;
   const before = summonOf(token)?.raised ?? {};
-  await token.update({ [`flags.sdm.${FLAG}`]: new foundry.data.operators.ForcedDeletion(), ...(before.disposition !== undefined ? { disposition: before.disposition } : {}) });
+  await token.update({
+    [`flags.sdm.${FLAG}`]: new foundry.data.operators.ForcedDeletion(),
+    ...(before.disposition !== undefined ? { disposition: before.disposition } : {}),
+    ...(before.tint !== undefined ? { 'texture.tint': before.tint } : {})
+  });
   if (!actor) return;
   const marks = actor.effects.filter(effect => effect.getFlag('sdm', EFFECT_FLAG)).map(effect => effect.id);
   if (marks.length) await actor.deleteEmbeddedDocuments('ActiveEffect', marks);
