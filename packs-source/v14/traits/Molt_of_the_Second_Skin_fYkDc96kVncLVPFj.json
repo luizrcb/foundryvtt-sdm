@@ -1,0 +1,167 @@
+{
+  "folder": "eMGOQWZ2I2RSgHq4",
+  "name": "Molt of the Second Skin",
+  "type": "trait",
+  "_id": "fYkDc96kVncLVPFj",
+  "img": "icons/creatures/abilities/wolf-howl-moon-white.webp",
+  "system": {
+    "readied": false,
+    "status": "",
+    "resources": "",
+    "cost": 0,
+    "cost_frequency": "",
+    "description": "<p>Shed your skin and step out as something with claws. Take the Second Skin form: +1 strength and agility, two claw items, and 1d6 temporary life. Your gear is set aside, and the form ends when that life runs out.</p>",
+    "quantity": 1,
+    "size": {
+      "value": 1,
+      "unit": "stones"
+    },
+    "features": [],
+    "attributes": {
+      "initiative": "",
+      "level": 0,
+      "life": {
+        "value": 1,
+        "max": 1
+      },
+      "morale": 2,
+      "defense": 7,
+      "bonus": 1,
+      "damage": "1d4"
+    },
+    "is_hallmark": false,
+    "hallmark": {
+      "level": 0,
+      "experience": "0"
+    },
+    "type": "",
+    "learning": {
+      "sources": 0,
+      "required_successes": 0
+    },
+    "skill": {
+      "rank": 0,
+      "modifier_step": 3,
+      "modifier_bonus": 0,
+      "modifier_final": 0,
+      "custom_modifiers": false
+    },
+    "power": {
+      "img": "icons/svg/book.svg",
+      "name": "",
+      "description": "",
+      "level": 1,
+      "range": "",
+      "target": "",
+      "duration": "",
+      "overcharge": "",
+      "roll_formula": "",
+      "overcharge_roll_formula": ""
+    },
+    "categories": [
+      "shapeshift",
+      "damage"
+    ]
+  },
+  "effects": [
+    {
+      "name": "Second Skin",
+      "origin": null,
+      "img": "icons/creatures/abilities/wolf-howl-moon-white.webp",
+      "disabled": true,
+      "_id": "cLq0tI1jkszp88r7",
+      "type": "base",
+      "system": {
+        "changes": [],
+        "form": {
+          "enabled": true,
+          "name": "Second Skin",
+          "img": "icons/creatures/abilities/wolf-howl-moon-white.webp",
+          "scale": 1,
+          "size": 1,
+          "portrait": false,
+          "creature": "",
+          "defense": 8,
+          "speed": 2,
+          "abilities": {
+            "str": 5,
+            "end": 4,
+            "agi": 5,
+            "cha": 3,
+            "aur": 3,
+            "tho": 3
+          },
+          "take": {
+            "life": true,
+            "defense": true,
+            "bonus": true,
+            "damage": true,
+            "speed": true,
+            "vision": true
+          },
+          "grants": [
+            "Compendium.sdm.npc_extras.Item.uDcvCLT6jyC7rtVq",
+            "Compendium.sdm.npc_extras.Item.8kH38tcf5K82G7va"
+          ],
+          "skip": [],
+          "uses": "fresh",
+          "keeps": "mind",
+          "powers": "off",
+          "tempLife": "1d6",
+          "endsAtZero": true
+        }
+      },
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "Take the Second Skin: claws, +1 strength and agility, 1d6 temporary life. Your gear is set aside.",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.11.0",
+        "createdTime": 1796000000000,
+        "modifiedTime": 1796000000000,
+        "lastModifiedBy": null
+      },
+      "showIcon": 1,
+      "folder": null,
+      "start": {
+        "combat": null,
+        "round": null,
+        "time": 0,
+        "turn": null,
+        "combatant": null,
+        "initiative": null
+      },
+      "_key": "!items.effects!fYkDc96kVncLVPFj.cLq0tI1jkszp88r7"
+    }
+  ],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.11.0",
+    "createdTime": 1796000000000,
+    "modifiedTime": 1796000000000,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!fYkDc96kVncLVPFj"
+}

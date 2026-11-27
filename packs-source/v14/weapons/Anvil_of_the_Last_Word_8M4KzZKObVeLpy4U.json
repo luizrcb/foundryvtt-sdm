@@ -1,0 +1,129 @@
+{
+  "folder": "IIQcQcXZOQibSFXF",
+  "name": "Anvil of the Last Word",
+  "type": "gear",
+  "_id": "8M4KzZKObVeLpy4U",
+  "img": "icons/weapons/hammers/hammer-war-spiked.webp",
+  "system": {
+    "readied": false,
+    "cost": 300,
+    "cost_frequency": "",
+    "description": "<p>A hammer that saves its strength for one blow. Empower it with a usage roll: the next attack deals 2d6 instead of its damage; a natural 1 notches it.</p>",
+    "quantity": 1,
+    "size": {
+      "value": 2,
+      "unit": "stones"
+    },
+    "features": [
+      "replenish",
+      "two_handed"
+    ],
+    "attributes": {
+      "initiative": "",
+      "level": 0,
+      "life": {
+        "value": 1,
+        "max": 1
+      },
+      "morale": 2,
+      "defense": 7,
+      "bonus": 1,
+      "damage": "1d4"
+    },
+    "type": "weapon",
+    "power": {
+      "img": "icons/svg/book.svg",
+      "name": "",
+      "description": "",
+      "level": 1,
+      "range": "",
+      "target": "",
+      "duration": "",
+      "overcharge": "",
+      "roll_formula": "",
+      "overcharge_roll_formula": ""
+    },
+    "powers_current_index": 0,
+    "max_powers": 3,
+    "powers": [],
+    "armor": {
+      "value": 0,
+      "type": "",
+      "cumbersome": false,
+      "powered": null
+    },
+    "ward": {
+      "value": 0,
+      "type": "",
+      "armor": 0
+    },
+    "weapon": {
+      "damage": {
+        "base": "1d6",
+        "versatile": "1d4",
+        "bonus": ""
+      },
+      "range": "close",
+      "versatile": false
+    },
+    "status": "",
+    "resources": "",
+    "is_hallmark": false,
+    "hallmark": {
+      "level": 0,
+      "experience": "0"
+    },
+    "starting_kit": false,
+    "packed_remaining_items": 10,
+    "is_supply": false,
+    "supply_type": "",
+    "categories": [
+      "damage",
+      "recharge"
+    ],
+    "replenish": {
+      "value": 4
+    },
+    "boost": {
+      "enabled": true,
+      "resource": "usage",
+      "cost": "",
+      "lasts": "attack",
+      "rounds": 1,
+      "multiplier": 1,
+      "extra": "",
+      "damage": "2d6",
+      "steps": 0,
+      "step_max": "",
+      "note": "",
+      "mandatory": false
+    },
+    "triggers": [
+      {
+        "roll": "attack",
+        "condition": "naturalAtMost",
+        "value": "1",
+        "text": "A clumsy swing notches it",
+        "wear": "notch"
+      }
+    ]
+  },
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.11.0",
+    "createdTime": 1796000000000,
+    "modifiedTime": 1796000000000,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!8M4KzZKObVeLpy4U"
+}

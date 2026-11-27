@@ -1,0 +1,158 @@
+{
+  "folder": "eMGOQWZ2I2RSgHq4",
+  "name": "Warden's Pall",
+  "type": "trait",
+  "_id": "Vk6vQ7sTwSkZ57aT",
+  "img": "icons/magic/unholy/silhouette-robe-evil-glow.webp",
+  "system": {
+    "readied": false,
+    "status": "",
+    "resources": "",
+    "cost": 0,
+    "cost_frequency": "",
+    "description": "<p>A cold pall hangs two squares around you. Enemies in it lose 2 defense; the strongest pall wins. Only in combat, and it lights you with a violet glow.</p>",
+    "quantity": 1,
+    "size": {
+      "value": 1,
+      "unit": "stones"
+    },
+    "features": [],
+    "attributes": {
+      "initiative": "",
+      "level": 0,
+      "life": {
+        "value": 1,
+        "max": 1
+      },
+      "morale": 2,
+      "defense": 7,
+      "bonus": 1,
+      "damage": "1d4"
+    },
+    "is_hallmark": false,
+    "hallmark": {
+      "level": 0,
+      "experience": "0"
+    },
+    "type": "",
+    "learning": {
+      "sources": 0,
+      "required_successes": 0
+    },
+    "skill": {
+      "rank": 0,
+      "modifier_step": 3,
+      "modifier_bonus": 0,
+      "modifier_final": 0,
+      "custom_modifiers": false
+    },
+    "power": {
+      "img": "icons/svg/book.svg",
+      "name": "",
+      "description": "",
+      "level": 1,
+      "range": "",
+      "target": "",
+      "duration": "",
+      "overcharge": "",
+      "roll_formula": "",
+      "overcharge_roll_formula": ""
+    },
+    "categories": [
+      "aura",
+      "defense"
+    ]
+  },
+  "effects": [
+    {
+      "name": "Warden's Pall",
+      "origin": null,
+      "img": "icons/magic/unholy/silhouette-robe-evil-glow.webp",
+      "disabled": false,
+      "_id": "MoicjijfJYeD9D0V",
+      "type": "base",
+      "system": {
+        "changes": [
+          {
+            "key": "system.defense_bonus",
+            "value": -2,
+            "type": "add",
+            "priority": null,
+            "phase": "initial"
+          }
+        ],
+        "aura": {
+          "enabled": true,
+          "band": "custom",
+          "spaces": 2,
+          "distance": 0,
+          "disposition": "enemies",
+          "applyToSelf": false,
+          "canStack": false,
+          "bestFormula": "@actor.abilities.aur.current",
+          "evaluateOnSource": true,
+          "walls": true,
+          "combatOnly": true,
+          "spend": "",
+          "showRadius": true,
+          "color": "#6b4fbf",
+          "lightPreset": "glow",
+          "lightBright": 2,
+          "lightDim": 4,
+          "lightAnimation": "pulse"
+        }
+      },
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "Enemies within two spaces lose 2 defense. The strongest pall wins.",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.11.0",
+        "createdTime": 1796000000000,
+        "modifiedTime": 1796000000000,
+        "lastModifiedBy": null
+      },
+      "showIcon": 1,
+      "folder": null,
+      "start": {
+        "combat": null,
+        "round": null,
+        "time": 0,
+        "turn": null,
+        "combatant": null,
+        "initiative": null
+      },
+      "_key": "!items.effects!Vk6vQ7sTwSkZ57aT.MoicjijfJYeD9D0V"
+    }
+  ],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.11.0",
+    "createdTime": 1796000000000,
+    "modifiedTime": 1796000000000,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!Vk6vQ7sTwSkZ57aT"
+}
