@@ -62,7 +62,7 @@ import { getLightItems, getLitEffect, isLightSource, isLit, lightItem, putOutLig
 import { restActor, setupRest } from './app/rest.mjs';
 import { setupHeroDieOnNat20 } from './helpers/heroDieOnNat20.mjs';
 import { setupTokenLifeBar } from './canvas/token-life-bar.mjs';
-import { newDay, newSession, setupOnceAbilities } from './helpers/onceAbilities.mjs';
+import { newDay, newSession, newWeek, setupOnceAbilities } from './helpers/onceAbilities.mjs';
 import WtfTab from './app/wtf-tab.mjs';
 import { setupSummons } from './helpers/summons.mjs';
 import { setupInitiativeHeroDice } from './helpers/initiativeHeroDice.mjs';
@@ -166,8 +166,9 @@ globalThis.sdm = {
     player: playerMacros,
     // Rest one week: game.sdm.api.rest(actorOrUuid, { choice: 'life' | 'ability' | 'burden', ability, burdenId })
     rest: restActor,
-    // Referee: a new day (world time one day forward); a new session (counters that reset each session go back)
+    // Referee: a new day or week (world time forward; a week also rests the characters and NPCs); a new session (counters that reset each session go back)
     newDay,
+    newWeek,
     newSession,
     // Items: Use (consumables) and the rolls an inventory row offers ({ image, icons })
     items: {

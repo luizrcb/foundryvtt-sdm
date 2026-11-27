@@ -3453,10 +3453,11 @@ a.sdm-proto-link {
 
   .sdm-wtf-row {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.25rem;
 
     > button {
-      flex: 1;
+      flex: 1 1 6em;
       min-width: 0;
     }
   }

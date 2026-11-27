@@ -1,7 +1,7 @@
 import { featureEnabled } from '../helpers/features.mjs';
 import { $l10n } from '../helpers/globalUtils.mjs';
 import { drawArea } from '../helpers/areas.mjs';
-import { newDay, newSession } from '../helpers/onceAbilities.mjs';
+import { newDay, newSession, newWeek } from '../helpers/onceAbilities.mjs';
 import { GroupCheckDialog } from './group-check/index.mjs';
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -14,6 +14,7 @@ export default class WtfTab extends HandlebarsApplicationMixin(AbstractSidebarTa
     window: { title: 'SDM.WtfTab.Title' },
     actions: {
       newDay: WtfTab.#confirmThen('SDM.Once.NewDay', 'SDM.Once.NewDayConfirm', newDay),
+      newWeek: WtfTab.#confirmThen('SDM.Once.NewWeek', 'SDM.Once.NewWeekConfirm', newWeek),
       newSession: WtfTab.#confirmThen('SDM.Once.NewSession', 'SDM.Once.NewSessionConfirm', newSession),
       heroDice: () => game.sdm.api.gm.giveHeroDice(),
       cash: () => game.sdm.api.gm.giveCash(),

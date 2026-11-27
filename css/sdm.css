@@ -3442,11 +3442,12 @@ a.sdm-proto-link.warn {
 
 .sdm-wtf-tab .sdm-wtf-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
 }
 
 .sdm-wtf-tab .sdm-wtf-row > button {
-  flex: 1;
+  flex: 1 1 6em;
   min-width: 0;
 }
 

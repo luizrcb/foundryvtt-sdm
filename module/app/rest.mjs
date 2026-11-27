@@ -54,9 +54,24 @@ const conditionNames = effects =>
 const { DialogV2 } = foundry.applications.api;
 const esc = text => foundry.utils.escapeHTML?.(String(text ?? '')) ?? String(text ?? '');
 const BURDEN_QUERY = 'sdm.restRemoveBurden';
+const REST_QUERY = 'sdm.rest';
+const REST_TIMEOUT = 5 * 60 * 1000;
 
 export function setupRest() {
   CONFIG.queries[BURDEN_QUERY] = confirmBurdenRemoval;
+  CONFIG.queries[REST_QUERY] = onRestQuery;
+}
+
+/** A player's client opens the rest dialog for an actor (the Referee's new week). */
+async function onRestQuery({ actorUuid } = {}) {
+  const actor = await fromUuid(actorUuid);
+  if (!actor) return false;
+  return !!(await restActor(actor));
+}
+
+/** Ask a player's client to open the rest dialog; false when they close it or do not answer. */
+export function requestRest(actor, user) {
+  return user.query(REST_QUERY, { actorUuid: actor.uuid }, { timeout: REST_TIMEOUT }).catch(() => false);
 }
 
 function fullOf(ability) {
@@ -78,7 +93,7 @@ export function getRestOptions(actor) {
   };
 }
 
-export async function restActor(actorOrUuid, { choice, ability, burdenId, clearConditions = true } = {}) {
+export async function restActor(actorOrUuid, { choice, ability, burdenId, clearConditions = true, silent = false } = {}) {
   const actor = typeof actorOrUuid === 'string' ? await fromUuid(actorOrUuid) : actorOrUuid;
   if (!actor || ![ActorType.CHARACTER, ActorType.NPC].includes(actor.type)) return null;
   if (!actor.isOwner) {
@@ -87,7 +102,7 @@ export async function restActor(actorOrUuid, { choice, ability, burdenId, clearC
   }
   const options = getRestOptions(actor);
 
-  let picked = choice ? { choice, ability, burdenId, clearConditions } : await chooseRest(actor, options);
+  let picked = choice === undefined || choice === null ? await chooseRest(actor, options) : { choice, ability, burdenId, clearConditions };
   if (!picked) return null;
 
   // The week of rest also ends short-term conditions (the dialog's checkbox, ticked by default)
@@ -104,14 +119,14 @@ export async function restActor(actorOrUuid, { choice, ability, burdenId, clearC
   if (!picked.choice) {
     const cleared = await endConditions();
     if (!cleared) return warnNothing(actor);
-    await postRest(actor, '', cleared);
+    await postRest(actor, '', cleared, silent);
     return picked;
   }
 
   if (picked.choice === 'life') {
     if (!options.lifeMissing) return warnNothing(actor);
     await restoreAll(actor, 'life');
-    await postRest(actor, $l10n('SDM.Rest.ChatLife'), await endConditions());
+    await postRest(actor, $l10n('SDM.Rest.ChatLife'), await endConditions(), silent);
     return picked;
   }
 
@@ -122,7 +137,8 @@ export async function restActor(actorOrUuid, { choice, ability, burdenId, clearC
     await postRest(
       actor,
       $fmt('SDM.Rest.ChatAbility', { ability: $l10n(CONFIG.SDM.abilities[missing.key]) }),
-      await endConditions()
+      await endConditions(),
+      silent
     );
     return picked;
   }
@@ -147,9 +163,17 @@ export async function restActor(actorOrUuid, { choice, ability, burdenId, clearC
       ui.notifications.info($fmt('SDM.Rest.BurdenDenied', { burden: burden.name }));
       return null;
     }
-    await postRest(actor, $fmt('SDM.Rest.ChatBurden', { burden: esc(burden.name) }), await endConditions());
+    await postRest(actor, $fmt('SDM.Rest.ChatBurden', { burden: esc(burden.name) }), await endConditions(), silent);
     return picked;
   }
+  return null;
+}
+
+/** A silent week of rest (NPCs): life and conditions, no chat. */
+export async function restActorSilently(actor) {
+  const options = getRestOptions(actor);
+  if (options.lifeMissing) return restActor(actor, { choice: 'life', silent: true });
+  if (restConditions(actor).length) return restActor(actor, { choice: '', silent: true });
   return null;
 }
 
@@ -158,8 +182,9 @@ function warnNothing(actor) {
   return null;
 }
 
-async function postRest(actor, text, extra = '') {
+async function postRest(actor, text, extra = '', silent = false) {
   await resetCountersOnRest(actor);
+  if (silent) return;
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<p><i class="fa-solid fa-bed"></i> ${$fmt('SDM.Rest.Chat', { actor: esc(actor.name) })}</p>${text ? `<p>${text}</p>` : ''}${extra}`

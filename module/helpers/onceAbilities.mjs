@@ -168,15 +168,51 @@ export async function newSession() {
   if (characters.length) await game.sdm.api.gm.giveHeroDice({ resourceName: 'hero_dice', actor: characters, delta: 1 });
 }
 
+/** The length of a game day in seconds (the calendar's, else 86400). */
+function daySeconds() {
+  const days = game.time?.calendar?.days;
+  return days?.hoursPerDay && days?.minutesPerHour && days?.secondsPerMinute
+    ? days.hoursPerDay * days.minutesPerHour * days.secondsPerMinute
+    : 86400;
+}
+
 /** The Referee moves world time one day forward: day counters, doses and timed effects follow. */
 export async function newDay() {
   if (!game.user.isGM) return;
-  const days = game.time?.calendar?.days;
-  const seconds = days?.hoursPerDay && days?.minutesPerHour && days?.secondsPerMinute
-    ? days.hoursPerDay * days.minutesPerHour * days.secondsPerMinute
-    : 86400;
-  await game.time.advance(seconds);
+  await game.time.advance(daySeconds());
   ui.notifications.info($l10n('SDM.Once.NewDayDone'));
+}
+
+/**
+ * The Referee moves world time one week forward. Each player's character gets the rest dialog on
+ * their own client; NPCs rest too, silently for those no player is there to answer for.
+ */
+export async function newWeek() {
+  if (!game.user.isGM) return;
+  const { requestRest, restActorSilently } = await import('../app/rest.mjs');
+  await game.time.advance(daySeconds() * 7);
+  ui.notifications.info($l10n('SDM.Once.NewWeekDone'));
+
+  // Each player's main character: the rest dialog on their own client (as if they had clicked Rest)
+  const handled = new Set();
+  for (const user of game.users) {
+    const actor = user.character;
+    if (user.isGM || !user.active || !actor) continue;
+    handled.add(actor.uuid);
+    requestRest(actor, user);
+  }
+
+  // NPCs: the rest dialog for an active owner; a silent rest for the others
+  const npcs = new Set(game.actors.filter(actor => actor.type === ActorType.NPC));
+  for (const scene of game.scenes) {
+    for (const token of scene.tokens) if (!token.actorLink && token.actor?.type === ActorType.NPC) npcs.add(token.actor);
+  }
+  for (const actor of npcs) {
+    if (handled.has(actor.uuid)) continue;
+    const owner = game.users.find(user => !user.isGM && user.active && actor.testUserPermission(user, 'OWNER'));
+    if (owner) requestRest(actor, owner);
+    else await restActorSilently(actor);
+  }
 }
 
 /** Counters of the item that a hero die can recharge, used (not at their reset value). */
