@@ -1,4 +1,4 @@
-import { rollAmount } from './formulas.mjs';
+import { numberValue, resolveFormula, rollAmount } from './formulas.mjs';
 import { $fmt, $l10n } from './globalUtils.mjs';
 import { ActorType, GearType, ItemType } from './constants.mjs';
 import { VISION_SENSES } from './vision.mjs';
@@ -42,6 +42,39 @@ export function isForm(effect) {
 }
 function formIsOn(effect) {
   return isForm(effect) && !effect.disabled && !effect.isSuppressed && !!effectActor(effect);
+}
+
+/** The item a form effect belongs to (a trait that can be taken as a form), or null. */
+function formItem(effect) {
+  return effect?.parent?.documentName === 'Item' ? effect.parent : null;
+}
+
+/** The trait's rank, starting at 1: an unranked trait is one rank, not zero. */
+function formRank(effect) {
+  return Math.max(1, Math.trunc(Number(formItem(effect)?.system?.skill?.rank) || 0));
+}
+
+/** A form number (defense, an ability score): a number or a formula reading @rank and the item/actor. */
+function formNumber(formula, effect, actor) {
+  const rank = formRank(effect);
+  return numberValue(withRank(formula, rank), { item: formItem(effect), actor, data: { rank } });
+}
+
+/** A formula with @rank and the trait's skill rank already replaced (a rank of 0 reads as 1). */
+function withRank(formula, rank) {
+  return `${formula ?? ''}`
+    .replace(/@item\.(?:system\.)?skill\.rank\b/g, String(rank))
+    .replace(/@rank\b/g, String(rank))
+    .trim();
+}
+
+/** Add granted damage to a weapon copy, keeping its own bonus. */
+function addGrantDamage(data, formula) {
+  const damage = data?.system?.weapon?.damage;
+  if (!damage) return;
+  const current = `${damage.bonus ?? ''}`.trim();
+  const combined = [current, formula].filter(Boolean).join(' + ');
+  if (combined && foundry.dice.Roll.validate(combined)) damage.bonus = combined;
 }
 
 /** The actor's current form effect, or null. */
@@ -136,6 +169,9 @@ async function startForm(effect) {
   // form from an item would never expire, and one taken again would count from long ago)
   if (effect.isTemporary) await effect.update({ start: formStart(effect) });
   const form = effect.system.form;
+  const item = formItem(effect);
+  const rank = formRank(effect);
+  const grantDamage = resolveFormula(withRank(form.grantDamage, rank), { item, actor }).trim();
   const creature = await formCreature(form);
   const look = formLook(effect, form, creature);
 
@@ -173,6 +209,9 @@ async function startForm(effect) {
       delete copy._id;
       foundry.utils.setProperty(copy, `flags.sdm.${GRANT_FLAG}`, effect.uuid);
       if (copy.type === ItemType.GEAR) copy.system.readied = true;
+      // Claws and bites: the form's granted damage scales with the trait's rank
+      const isWeapon = copy.system?.type === GearType.WEAPON || (copy.system?.features ?? []).includes('weapon');
+      if (grantDamage && isWeapon) addGrantDamage(copy, grantDamage);
       const kept = remembered[source.name];
       if (kept) {
         if (kept.charges !== undefined) foundry.utils.setProperty(copy, 'system.charges.value', kept.charges);
@@ -182,6 +221,7 @@ async function startForm(effect) {
     });
     if (natural) {
       foundry.utils.setProperty(natural, `flags.sdm.${GRANT_FLAG}`, effect.uuid);
+      if (grantDamage) addGrantDamage(natural, grantDamage);
       data.push(natural);
     }
     await actor.createEmbeddedDocuments('Item', data, { sdmKeepReadied: true, sdmFormGrant: true });
@@ -204,12 +244,19 @@ async function startForm(effect) {
       };
     }
   } else {
-    // No NPC: the values typed on the form (blank: unchanged); ability scores only for characters
-    const set = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value));
-    if (set(form.defense)) numbers.defense = Number(form.defense);
-    if (set(form.speed)) numbers.speed = Number(form.speed);
+    // No NPC: the form's own values (blank: unchanged); numbers or formulas on the trait (@rank) and actor
+    // (ability scores only for characters). "Set" replaces them; "add" treats them as a difference.
+    numbers.mode = form.values === 'add' ? 'add' : 'set';
+    const defense = formNumber(form.defense, effect, actor);
+    if (defense !== null) numbers.defense = defense;
+    const speed = Number(form.speed);
+    if (form.speed !== null && form.speed !== undefined && `${form.speed}`.trim() !== '' && Number.isFinite(speed)) numbers.speed = speed;
     if (actor.type === ActorType.CHARACTER) {
-      const abilities = Object.fromEntries(Object.entries(form.abilities ?? {}).filter(([, v]) => set(v)).map(([k, v]) => [k, Number(v)]));
+      const abilities = {};
+      for (const [key, formula] of Object.entries(form.abilities ?? {})) {
+        const value = formNumber(formula, effect, actor);
+        if (value !== null) abilities[key] = value;
+      }
       if (Object.keys(abilities).length) numbers.abilities = abilities;
     }
   }
@@ -219,7 +266,7 @@ async function startForm(effect) {
   // None set: the NPC's life, when the form takes it
   const lifeFormula = `${form.tempLife ?? ''}`.trim() || (creature && take.life !== false ? `${Number(creature.system?.life?.max) || 0}` : '');
   if (lifeFormula && lifeFormula !== '0') {
-    tempLife = Math.max((await rollAmount(lifeFormula, { actor })).total, 0);
+    tempLife = Math.max((await rollAmount(withRank(lifeFormula, rank), { item, actor, data: { rank } })).total, 0);
     if (tempLife > 0 && actor.system?.temporary_life && 'enabled' in actor.system.temporary_life) {
       await actor.createEmbeddedDocuments('ActiveEffect', [
         {
@@ -261,21 +308,25 @@ function naturalAttack(creature) {
 
 /** The ability scores the actor's form sets, applied before its data preparation (defense, slots, etc. use them). */
 export function applyFormAbilities(actor) {
-  const abilities = actor?.flags?.sdm?.[ACTIVE_FLAG]?.numbers?.abilities;
+  const numbers = actor?.flags?.sdm?.[ACTIVE_FLAG]?.numbers;
+  const abilities = numbers?.abilities;
   if (!abilities) return;
+  const add = numbers.mode === 'add';
   for (const [key, value] of Object.entries(abilities)) {
     const ability = actor.system.abilities?.[key];
-    if (ability && Number.isFinite(value)) ability.current = value;
+    if (!ability || !Number.isFinite(value)) continue;
+    ability.current = add ? Math.max(0, (Number(ability.current) || 0) + value) : Math.max(0, value);
   }
 }
 
-/** The numbers the actor's form sets (defense, speed, bonus), applied at the end of its data preparation. */
+/** The numbers the actor's form sets or adds (defense, speed, bonus), applied at the end of its data preparation. */
 export function applyFormNumbers(actor) {
   const numbers = actor?.flags?.sdm?.[ACTIVE_FLAG]?.numbers;
   if (!numbers) return;
   const data = actor.system;
-  if (Number.isFinite(numbers.defense)) data.defense = numbers.defense;
-  if (Number.isFinite(numbers.speed)) data.speed = numbers.speed;
+  const add = numbers.mode === 'add';
+  if (Number.isFinite(numbers.defense)) data.defense = add ? data.defense + numbers.defense : numbers.defense;
+  if (Number.isFinite(numbers.speed)) data.speed = add ? data.speed + numbers.speed : numbers.speed;
   if (Number.isFinite(numbers.bonus)) data.bonus = numbers.bonus;
 }
 

@@ -33,24 +33,24 @@ export async function showSideDice(roll) {
 }
 
 /** Roll an amount (dice allowed). Blank: the fallback (no roll). */
-export async function rollAmount(formula, { item = null, actor = null, fallback = 0 } = {}) {
+export async function rollAmount(formula, { item = null, actor = null, fallback = 0, data = {} } = {}) {
   const raw = `${formula ?? ''}`.trim();
   if (!raw) return { total: fallback, roll: null };
   if (NUMBER.test(raw)) return { total: Math.trunc(Number(raw)), roll: null };
   const owner = actor ?? item?.actor ?? null;
-  const roll = await new Roll(resolveFormula(raw, { item, actor }), owner?.getRollData?.() ?? {}).evaluate();
+  const roll = await new Roll(resolveFormula(raw, { item, actor }), { ...(owner?.getRollData?.() ?? {}), ...data }).evaluate();
   await showSideDice(roll);
   return { total: Math.trunc(Number(roll.total) || 0), roll };
 }
 
 /** A number now, without dice (trigger thresholds); null when blank or not a number. */
-export function numberValue(formula, { item = null, actor = null } = {}) {
+export function numberValue(formula, { item = null, actor = null, data = {} } = {}) {
   const raw = `${formula ?? ''}`.trim();
   if (!raw) return null;
   if (NUMBER.test(raw)) return Math.trunc(Number(raw));
   try {
     const owner = actor ?? item?.actor ?? null;
-    const roll = new Roll(resolveFormula(raw, { item, actor }), owner?.getRollData?.() ?? {}).evaluateSync({ strict: true });
+    const roll = new Roll(resolveFormula(raw, { item, actor }), { ...(owner?.getRollData?.() ?? {}), ...data }).evaluateSync({ strict: true });
     const total = Number(roll.total);
     return Number.isFinite(total) ? Math.trunc(total) : null;
   } catch {

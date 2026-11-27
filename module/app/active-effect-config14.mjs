@@ -147,8 +147,9 @@ export default class SdmActiveEffectConfig14 extends ActiveEffectConfig {
         formKeeps: { everything: 'SDM.Form.Keeps.everything', mind: 'SDM.Form.Keeps.mind', nothing: 'SDM.Form.Keeps.nothing' },
         formPowers: { usable: 'SDM.Form.Powers.usable', off: 'SDM.Form.Powers.off' },
         formUses: { fresh: 'SDM.Form.Uses.fresh', remembered: 'SDM.Form.Uses.remembered' },
+        formValues: { set: 'SDM.Form.Values.set', add: 'SDM.Form.Values.add' },
         formSpeeds: CONFIG.SDM.reverseSpeedValues,
-        formAbilities: Object.entries(CONFIG.SDM.abilities).map(([key, label]) => ({ key, label, value: form.abilities?.[key] ?? null })),
+        formAbilities: Object.entries(CONFIG.SDM.abilities).map(([key, label]) => ({ key, label, value: form.abilities?.[key] ?? '' })),
         editable: this.isEditable
       });
     }

@@ -97,15 +97,15 @@
           "size": 1,
           "portrait": false,
           "creature": "Compendium.sdm.creatures.Actor.NmWt8PHA0INeZhnO",
-          "defense": null,
+          "defense": "",
           "speed": null,
           "abilities": {
-            "str": null,
-            "end": null,
-            "agi": null,
-            "cha": null,
-            "aur": null,
-            "tho": null
+            "str": "",
+            "end": "",
+            "agi": "",
+            "cha": "",
+            "aur": "",
+            "tho": ""
           },
           "take": {
             "life": true,
@@ -121,7 +121,9 @@
           "keeps": "mind",
           "powers": "off",
           "tempLife": "",
-          "endsAtZero": false
+          "endsAtZero": false,
+          "values": "set",
+          "grantDamage": ""
         }
       },
       "duration": {

@@ -132,12 +132,14 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
         portrait: new fields.BooleanField({ required: true, initial: false }),
         // Becomes a creature: an NPC's look, and its attacks and traits when Grants is empty
         creature: new fields.StringField({ required: true, blank: true, initial: '' }),
-        // Without an NPC: the form's own defense, speed and ability scores (blank: unchanged)
-        defense: new fields.NumberField({ required: true, nullable: true, integer: true, initial: null }),
+        // Without an NPC: the form's own defense and ability scores as numbers or formulas (@rank, @level…)
+        // (blank: unchanged). Values: set them, or add them as a difference to the actor's.
+        values: new fields.StringField({ required: true, blank: false, initial: 'set', choices: ['set', 'add'] }),
+        defense: new fields.StringField({ required: true, blank: true, initial: '' }),
         speed: new fields.NumberField({ required: true, nullable: true, integer: true, initial: null }),
         abilities: new fields.SchemaField(
           Object.fromEntries(
-            Object.keys(CONFIG.SDM.abilities).map(key => [key, new fields.NumberField({ required: true, nullable: true, integer: true, initial: null })])
+            Object.keys(CONFIG.SDM.abilities).map(key => [key, new fields.StringField({ required: true, blank: true, initial: '' })])
           )
         ),
         // What it takes from that NPC: its life (as temporary life, when none is set), defense, attack
@@ -153,6 +155,8 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
         }),
         // Items added while it lasts (uuids), their uses fresh each time or remembered
         grants: new fields.ArrayField(new fields.StringField({ required: true, blank: false })),
+        // Added to granted weapons' damage (claws, bites): a formula, @rank being the trait's rank
+        grantDamage: new fields.StringField({ required: true, blank: true, initial: '' }),
         // The creature's attacks and traits left out (their ids), when they are what it grants
         skip: new fields.ArrayField(new fields.StringField({ required: true, blank: false })),
         uses: new fields.StringField({ required: true, blank: false, initial: 'fresh', choices: ['fresh', 'remembered'] }),
@@ -177,6 +181,23 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
       // Only while its actor is hurt, below half life or at 0 life (Rockblood): otherwise it is off
       activeWhile: new fields.StringField({ required: true, blank: true, initial: '', choices: ACTIVE_WHILE, label: $l10n('SDM.ActiveWhile.Label'), hint: $l10n('SDM.ActiveWhile.Hint') })
     };
+  }
+
+  /** Old forms kept defense and ability scores as numbers; they are formulas now (and may be blank). */
+  static migrateData(source) {
+    const form = source?.form;
+    if (form) {
+      for (const key of ['defense', 'grantDamage']) {
+        if (typeof form[key] === 'number') form[key] = `${form[key]}`;
+        else if (form[key] === null || form[key] === undefined) form[key] = '';
+      }
+      for (const key of Object.keys(form.abilities ?? {})) {
+        const value = form.abilities[key];
+        if (typeof value === 'number') form.abilities[key] = `${value}`;
+        else if (value === null || value === undefined) form.abilities[key] = '';
+      }
+    }
+    return super.migrateData(source);
   }
 
   /**
