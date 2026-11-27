@@ -8,7 +8,7 @@
     "readied": false,
     "cost": 320,
     "cost_frequency": "",
-    "description": "<p>A winch-harpoon that pulls too hard. Each hit spends a turn of tension; when the last is spent, it slips and throws you prone. Tension returns after three of your turns, or with a rest.</p>",
+    "description": "<p>A winch-harpoon that pulls too hard. Each hit drags the target in (slowed for a round) and spends a turn of tension; when the last is spent, it slips and throws you prone. Tension returns after three of your turns, or with a rest.</p>",
     "quantity": 1,
     "size": {
       "value": 2,
@@ -103,6 +103,18 @@
         "counter": "tension",
         "counter_mode": "add",
         "counter_step": "-1"
+      },
+      {
+        "roll": "attack",
+        "condition": "success",
+        "text": "The harpoon drags it in: slowed for a round",
+        "counter": "",
+        "counter_step": "1",
+        "status": "slowed",
+        "status_target": "targets",
+        "status_mode": "apply",
+        "status_duration": "1",
+        "status_duration_units": "rounds"
       },
       {
         "roll": "counter",

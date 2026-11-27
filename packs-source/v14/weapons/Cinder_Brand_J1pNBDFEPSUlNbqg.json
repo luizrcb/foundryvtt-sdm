@@ -8,7 +8,7 @@
     "readied": false,
     "cost": 350,
     "cost_frequency": "",
-    "description": "<p>A brand that eats its own charges. Empower it (1 charge) for x2 damage and one die step (up to d8) for three rounds.</p>",
+    "description": "<p>A brand that eats its own charges. Empower it (1 charge) for x2 damage and one die step (up to d10) for three rounds.</p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -94,7 +94,7 @@
       "extra": "",
       "damage": "",
       "steps": 1,
-      "step_max": "d8",
+      "step_max": "d10",
       "note": "",
       "mandatory": false
     }

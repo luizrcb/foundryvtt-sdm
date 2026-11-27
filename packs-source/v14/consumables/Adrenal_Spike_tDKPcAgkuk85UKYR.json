@@ -8,7 +8,7 @@
     "readied": false,
     "cost": 120,
     "cost_frequency": "",
-    "description": "<p>A spike of adrenal gel. Drive it into yourself: take 1d4 damage, heal 1d4 and gain 1 hero die. It is not used up.</p>",
+    "description": "<p>A spike of adrenal gel. Drive it into yourself: take 1d4 damage, heal 1d4 and gain 1 hero die.</p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -82,7 +82,6 @@
     ],
     "use": {
       "self": true,
-      "keep": true,
       "harm": "1d4",
       "actions": {
         "life_mode": "heal",

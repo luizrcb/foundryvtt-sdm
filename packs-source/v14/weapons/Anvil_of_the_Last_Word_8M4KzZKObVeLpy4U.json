@@ -6,7 +6,7 @@
   "img": "icons/weapons/hammers/hammer-war-spiked.webp",
   "system": {
     "readied": false,
-    "cost": 300,
+    "cost": 500,
     "cost_frequency": "",
     "description": "<p>A hammer that saves its strength for one blow. Empower it with a usage roll: the next attack deals 2d6 instead of its damage; a natural 1 notches it.</p>",
     "quantity": 1,

@@ -6,7 +6,7 @@
   "img": "icons/magic/holy/saint-glass-portrait-halo.webp",
   "system": {
     "readied": false,
-    "cost": 150,
+    "cost": 250,
     "cost_frequency": "",
     "description": "<p>A sip of luminous oil. A halo follows you for as long as it lasts: allies inside gain +1 defense, and the halo lights their way.</p>",
     "quantity": 1,
@@ -88,7 +88,7 @@
       "vehicle": false,
       "affects": "allies",
       "linger": true,
-      "rounds": 0,
+      "rounds": 3,
       "across": 3,
       "width": 0,
       "follows": true,

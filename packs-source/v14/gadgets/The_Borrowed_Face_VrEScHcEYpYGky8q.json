@@ -6,7 +6,7 @@
   "img": "icons/equipment/head/mask-carved-bird-grey-pink.webp",
   "system": {
     "readied": false,
-    "cost": 1200,
+    "cost": 600,
     "cost_frequency": "",
     "description": "<p>A bird-faced mask that remembers flight. Readied, it lets you take the Borrowed Face form: a vicious bird's life, defense, attack, damage, speed and vision. Your own gear is set aside; its uses are remembered between forms.</p>",
     "quantity": 1,

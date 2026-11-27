@@ -6,7 +6,7 @@
   "img": "icons/weapons/guns/gun-red.webp",
   "system": {
     "readied": false,
-    "cost": 420,
+    "cost": 550,
     "cost_frequency": "",
     "description": "<p>A squat shotgun that keeps going through the first target. Its splash continues in a line behind the target, with the weapon's damage, hitting enemies only.</p>",
     "quantity": 1,
