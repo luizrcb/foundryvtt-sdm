@@ -349,6 +349,10 @@ export default class SDMRoll {
     let actions = '';
     // The target it hit goes with the damage button (applied to it with "Apply damage automatically")
     if (attackItem && attackSuccess && this.targetActor) attackItem.target = this.targetActor.uuid;
+    // A damage roll that just placed its area: everyone inside takes it, as on an attack's damage
+    if (isDamage && this.areaPlaced?.placed) {
+      this.areaTargets = [...new Set(this.areaPlaced.placed.tokens.map(token => token.actor).filter(Boolean))];
+    }
     // Damage with a target: applied to it at once (optional), with an Undo for the roller and the Referee
     // An area's damage (or its power's roll: damage or healing): every token it hit, each less its
     // reduction (Bystander: its level)
@@ -372,11 +376,11 @@ export default class SDMRoll {
     if (!autoApply && shares.length) tags.push(areaApplyButtonsHtml(shares, { heal: !isDamage, total: this.roll.total }));
     // The area was placed before the roll (an item with an area): the card shows each one inside
     let areaPlacedBlock = null;
-    if (this.areaPlaced && (isAttack || isPower || isPowerAlbum)) {
+    if (this.areaPlaced && (isAttack || isPower || isPowerAlbum || isDamage)) {
       const { placed, item: areaItem, kind, overcharged: areaOvercharged = false } = this.areaPlaced;
       areaPlacedBlock = areaBlock(
         areaState({
-          mode: isAttack ? 'attack' : 'power',
+          mode: isAttack ? 'attack' : isPower || isPowerAlbum ? 'power' : 'damage',
           actor: this.actor,
           item: areaItem,
           kind,

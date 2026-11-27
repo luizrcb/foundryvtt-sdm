@@ -800,9 +800,12 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
 
     let areaPlaced = null;
     // (not for a power rolled from an area attack's card: its area is placed already)
-    if (canvas?.ready && canvas.scene && (isAttack || isPower || isPowerAlbum) && !`${areaTargets ?? ''}`) {
+    // A damage roll places the item's area too (its attack does); an area resolved by a save keeps
+    // that on its attack / Use card, which knows who passed, so a bare damage roll doesn't place it.
+    const damageArea = isDamage && !!item && !itemArea(item)?.save;
+    if (canvas?.ready && canvas.scene && !`${areaTargets ?? ''}` && (isAttack || isPower || isPowerAlbum || damageArea)) {
       const areaItem = isAttack ? this.actor.items.get(plan.attackItem?.itemId ?? plan.attackItem?.id ?? '') : item;
-      const areaKind = isAttack ? plan.attackItem?.kind ?? '' : isPowerAlbum ? 'album' : 'power';
+      const areaKind = isAttack ? plan.attackItem?.kind ?? '' : isPowerAlbum ? 'album' : isPower ? 'power' : '';
       if (areaItem && itemArea(areaItem, areaKind)) {
         // A power cast overcharged places its bigger area (when it has one)
         const overcharged = isAttack ? castsOvercharged : !!rollOptions.overcharge;

@@ -1381,7 +1381,8 @@ function outcomeFor(total, defense, isNat1, isNat20) {
  * What an area card keeps (flags.sdm.areaCard): the item, the placed area, who is inside, the roll,
  * and for an area resolved by a save, its save and each one's result.
  * mode: 'attack' (the attack against each defense, or their saves), 'power' (everyone inside gets the
- * roll) or 'use' (an item's Use resolved by a save: its harm, by each one's save).
+ * roll), 'damage' (a damage roll placed with its area: everyone inside, its own buttons above) or
+ * 'use' (an item's Use resolved by a save: its harm, by each one's save).
  */
 export function areaState({ mode, actor, item, kind, placed, total = 0, isNat1 = false, isNat20 = false, attackTarget = 'physical', multiplier = '', overcharged = false, castOnAttack = false, castOvercharged = false, castUnpaid = false }) {
   const area = itemArea(item, kind, { overcharged });
@@ -1529,7 +1530,7 @@ export function areaBlock(state) {
     };
     if (hits.length && !powerWithoutRoll(attackItem)) actions += attackFollowupHtml(attackItem);
   } else {
-    // A power: everyone inside, each with its share of the roll
+    // A power, or a damage roll that placed its area: everyone inside, each with its share
     hits.push(...tokens);
     const names = tokens.map(t => esc(t.name)).join(', ');
     rows.push(
@@ -1537,14 +1538,21 @@ export function areaBlock(state) {
         ? `<div class="sdm-card-tag info">${esc($l10n('SDM.AreaInside'))}: ${names}</div>`
         : empty
     );
+    // A power's roll gets a button per token (damage or healing); a damage roll's own buttons (or
+    // what was applied, with an Undo) are already on the card, above this block
     const targets = [...new Set(tokens.map(t => t.actor))];
-    if (total > 0 && targets.length) rows.push(areaApplyButtonsHtml(areaShares(targets, total), { heal: true, total }));
+    if (state.mode !== 'damage' && total > 0 && targets.length) {
+      rows.push(areaApplyButtonsHtml(areaShares(targets, total), { heal: state.mode === 'power', total }));
+    }
   }
 
-  actions +=
-    `<button type="button" data-action="sdmAreaTargetHits"><i class="fa-solid fa-crosshairs"></i> ${esc($l10n(targetLabel))}</button>` +
-    `<button type="button" data-action="sdmAreaReposition"><i class="fa-solid fa-arrows-up-down-left-right"></i> ${esc($l10n('SDM.AreaReposition'))}</button>` +
-    `<button type="button" data-action="sdmAreaRemove"><i class="fa-solid fa-eraser"></i> ${esc($l10n('SDM.AreaRemove'))}</button>`;
+  actions += `<button type="button" data-action="sdmAreaTargetHits"><i class="fa-solid fa-crosshairs"></i> ${esc($l10n(targetLabel))}</button>`;
+  // A damage card's shares were rolled for the area it shows (its buttons, above the block):
+  // placing it again would keep them on the tokens of the old one
+  if (state.mode !== 'damage') {
+    actions += `<button type="button" data-action="sdmAreaReposition"><i class="fa-solid fa-arrows-up-down-left-right"></i> ${esc($l10n('SDM.AreaReposition'))}</button>`;
+  }
+  actions += `<button type="button" data-action="sdmAreaRemove"><i class="fa-solid fa-eraser"></i> ${esc($l10n('SDM.AreaRemove'))}</button>`;
   const card = { ...state, hits: hits.map(t => t.uuid), ties };
   const html = `<div class="sdm-area-block">${rows.join('')}<div class="sdm-card-actions">${actions}</div></div>`;
   return { html, card, attackItem, hits };
