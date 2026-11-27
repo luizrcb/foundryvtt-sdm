@@ -3440,7 +3440,11 @@ a.sdm-proto-link {
     flex: 0 0 auto;
     width: 60px;
     height: 60px;
-    object-fit: contain;
+    background-color: var(--sdm-c-accent, var(--color-warm-1, #ff6400));
+    mask-image: url('../assets/wtf-pause.png');
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
   }
 
   section {

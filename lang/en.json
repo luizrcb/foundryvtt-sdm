@@ -69,6 +69,7 @@
   "SDM.Once.Hint": "Run by the system, used up when its counter (Used) reaches its maximum: Second Chance, Fake Out or Recast.",
   "SDM.Once.Label": "Once ability",
   "SDM.WtfTab.Title": "WTF",
+  "SDM.WtfTab.SystemName": "When Time Fades",
   "SDM.WtfTab.Time": "Time",
   "SDM.WtfTab.Referee": "Referee",
   "SDM.WtfTab.Tools": "Tools",

@@ -69,6 +69,7 @@
   "SDM.Once.Hint": "Executada pelo sistema, gasta quando o contador (Usado) chega ao máximo: Segunda Chance, Finta ou Relançar.",
   "SDM.Once.Label": "Habilidade única",
   "SDM.WtfTab.Title": "WTF",
+  "SDM.WtfTab.SystemName": "When Time Fades",
   "SDM.WtfTab.Time": "Tempo",
   "SDM.WtfTab.Referee": "Mediador",
   "SDM.WtfTab.Tools": "Ferramentas",
