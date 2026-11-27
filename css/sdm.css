@@ -3424,6 +3424,14 @@ a.sdm-proto-link.warn {
   overflow-y: auto;
 }
 
+.sdm-wtf-tab .sdm-wtf-logo {
+  align-self: center;
+  flex: 0 0 auto;
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+
 .sdm-wtf-tab section {
   gap: 0.25rem;
 }

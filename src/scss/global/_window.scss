@@ -3435,6 +3435,14 @@ a.sdm-proto-link {
   padding: 0.5rem;
   overflow-y: auto;
 
+  .sdm-wtf-logo {
+    align-self: center;
+    flex: 0 0 auto;
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+  }
+
   section {
     gap: 0.25rem;
   }
