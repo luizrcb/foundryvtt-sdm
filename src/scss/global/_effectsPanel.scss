@@ -64,7 +64,9 @@
     }
   }
 
-  .sdm-effects-panel-duration {
+  .sdm-effects-panel-duration,
+  .sdm-effects-panel-count,
+  .sdm-effects-panel-value {
     padding: 1px 6px;
     border-radius: 3px;
     background: rgba(0, 0, 0, 0.75);
@@ -72,6 +74,15 @@
     font-size: 0.8rem;
     white-space: nowrap;
     text-shadow: 1px 1px 2px black;
+  }
+
+  .sdm-effects-panel-count,
+  .sdm-effects-panel-value {
+    font-weight: bold;
+  }
+
+  .sdm-effects-panel-value {
+    color: var(--color-warm-1, #ff6400);
   }
 
   .expired .sdm-effects-panel-duration {

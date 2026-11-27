@@ -7778,7 +7778,9 @@ a.sdm-proto-link.warn {
   border-style: dotted;
 }
 
-#sdm-effects-panel .sdm-effects-panel-duration {
+#sdm-effects-panel .sdm-effects-panel-duration,
+#sdm-effects-panel .sdm-effects-panel-count,
+#sdm-effects-panel .sdm-effects-panel-value {
   padding: 1px 6px;
   border-radius: 3px;
   background: rgba(0, 0, 0, 0.75);
@@ -7786,6 +7788,15 @@ a.sdm-proto-link.warn {
   font-size: 0.8rem;
   white-space: nowrap;
   text-shadow: 1px 1px 2px black;
+}
+
+#sdm-effects-panel .sdm-effects-panel-count,
+#sdm-effects-panel .sdm-effects-panel-value {
+  font-weight: bold;
+}
+
+#sdm-effects-panel .sdm-effects-panel-value {
+  color: var(--color-warm-1, #ff6400);
 }
 
 #sdm-effects-panel .expired .sdm-effects-panel-duration {

@@ -1,5 +1,6 @@
 import { conditionTooltip } from '../helpers/conditions.mjs';
 import { auraSourceName, isAura, isAuraCopy, listedEffects } from '../helpers/auras.mjs';
+import { formatNumber } from '../helpers/globalUtils.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { isSummonedEffect, summonedLabel } from '../helpers/summons.mjs';
 
@@ -71,53 +72,151 @@ export default class SdmEffectsPanel extends HandlebarsApplicationMixin(Applicat
     if (!actor || !game.settings.get('sdm', 'showEffectsPanel')) return context;
 
     // Its own auras too (they don't apply to it, so allApplicableEffects leaves them out)
+    const entries = [];
     for (const effect of listedEffects(actor)) {
       if (!SdmEffectsPanel.isDisplayed(effect)) continue;
-      const duration = effect.duration ?? {};
-      const expired = !!duration.expired;
-      const remaining = expired
-        ? game.i18n.localize('SDM.Effect.Expired')
-        : Number.isFinite(duration.remaining) && duration.label
-          ? duration.label
-          : '';
-      // Conditions show their summary
-      const status = [...(effect.statuses ?? [])].map(id => conditionTooltip(id)).find(Boolean);
-      // A received aura says where from; its own aura says it's an aura
-      const copy = isAuraCopy(effect);
-      // Its own aura: whether it also applies to the actor (solid border) or only to the others (dashed)
-      const onSelf = isAura(effect) && !!effect.system?.aura?.applyToSelf;
-      const from = copy
-        ? game.i18n.format('SDM.Aura.From', { name: auraSourceName(effect) })
-        : isSummonedEffect(effect)
-          ? summonedLabel(actor, { short: true })
-          : isAura(effect)
-          ? `${game.i18n.localize('SDM.Aura.Title')} — ${game.i18n.localize(onSelf ? 'SDM.Aura.OnSelf' : 'SDM.Aura.NotOnSelf')}`
-          : '';
-      // An aura: the start of its description too, on its own line
-      const about = from ? excerpt(effect.description) : '';
-      const tooltip = status
-        ? [status, from, remaining, about].filter(Boolean).join('<br>')
-        : [
-            [effect.name, from, remaining, !copy && effect.sourceName && effect.parent !== actor ? effect.sourceName : ''].filter(Boolean).join(' — '),
-            about
-          ]
-            .filter(Boolean)
-            .join('<br>');
-      context.effects.push({
-        uuid: effect.uuid,
-        name: effect.name,
-        img: effect.img || 'icons/svg/aura.svg',
-        remaining,
-        expired,
-        tooltip,
-        aura: isAura(effect) && !copy,
-        auraSelf: onSelf && !copy,
-        // The Referee's right-click: effects stored on the actor, not received auras
-        canDelete: game.user.isGM && effect.parent === actor && !copy
-      });
+      entries.push({ effect, entry: SdmEffectsPanel.effectEntry(effect, actor) });
     }
+    context.effects.push(...SdmEffectsPanel.groupEntries(entries));
     context.effects.push(...SdmEffectsPanel.coolingDown(actor));
     return context;
+  }
+
+  /** The panel entry for one effect. */
+  static effectEntry(effect, actor) {
+    const duration = effect.duration ?? {};
+    const expired = !!duration.expired;
+    const remaining = expired
+      ? game.i18n.localize('SDM.Effect.Expired')
+      : Number.isFinite(duration.remaining) && duration.label
+        ? duration.label
+        : '';
+    // Conditions show their summary
+    const status = [...(effect.statuses ?? [])].map(id => conditionTooltip(id)).find(Boolean);
+    // A received aura says where from; its own aura says it's an aura
+    const copy = isAuraCopy(effect);
+    // Its own aura: whether it also applies to the actor (solid border) or only to the others (dashed)
+    const onSelf = isAura(effect) && !!effect.system?.aura?.applyToSelf;
+    const from = copy
+      ? game.i18n.format('SDM.Aura.From', { name: auraSourceName(effect) })
+      : isSummonedEffect(effect)
+        ? summonedLabel(actor, { short: true })
+        : isAura(effect)
+        ? `${game.i18n.localize('SDM.Aura.Title')} — ${game.i18n.localize(onSelf ? 'SDM.Aura.OnSelf' : 'SDM.Aura.NotOnSelf')}`
+        : '';
+    // An aura: the start of its description too, on its own line
+    const about = from ? excerpt(effect.description) : '';
+    const tooltip = status
+      ? [status, from, remaining, about].filter(Boolean).join('<br>')
+      : [
+          [effect.name, from, remaining, !copy && effect.sourceName && effect.parent !== actor ? effect.sourceName : ''].filter(Boolean).join(' — '),
+          about
+        ]
+          .filter(Boolean)
+          .join('<br>');
+    return {
+      uuid: effect.uuid,
+      name: effect.name,
+      img: effect.img || 'icons/svg/aura.svg',
+      remaining,
+      expired,
+      tooltip,
+      aura: isAura(effect) && !copy,
+      auraSelf: onSelf && !copy,
+      // The Referee's right-click: effects stored on the actor, not received auras
+      canDelete: game.user.isGM && effect.parent === actor && !copy
+    };
+  }
+
+  /** Join the copies of the same effect: one entry, with how many there are and their total value. */
+  static groupEntries(entries) {
+    const groups = new Map();
+    for (const item of entries) {
+      const key = SdmEffectsPanel.groupKey(item.effect);
+      const group = groups.get(key);
+      if (group) group.push(item);
+      else groups.set(key, [item]);
+    }
+    return [...groups.values()].map(group => SdmEffectsPanel.groupEntry(group));
+  }
+
+  /** One entry for a group of copies (a single one is left as it is). */
+  static groupEntry(group) {
+    if (group.length === 1) return group[0].entry;
+    // The longest-lasting copy says how long the whole group lasts: copies run at the same time,
+    // so their durations are not added up (three one-day effects are not three days)
+    const display = group.reduce((best, item) =>
+      SdmEffectsPanel.remainingRank(item.effect) > SdmEffectsPanel.remainingRank(best.effect) ? item : best
+    );
+    // Click and right-click act on one copy: the first the Referee may remove, else the first
+    const action = group.find(item => item.entry.canDelete) ?? group[0];
+    // An expired effect no longer applies: its copies show how many there are, not a value
+    const value = display.entry.expired ? '' : SdmEffectsPanel.totalValue(group.map(item => item.effect));
+    const extras = [
+      game.i18n.format('SDM.EffectsPanel.Copies', { count: group.length }),
+      value ? game.i18n.format('SDM.EffectsPanel.TotalValue', { value }) : ''
+    ]
+      .filter(Boolean)
+      .join('<br>');
+    return {
+      ...display.entry,
+      uuid: action.entry.uuid,
+      canDelete: action.entry.canDelete,
+      countLabel: game.i18n.format('SDM.EffectsPanel.Count', { count: group.length }),
+      value,
+      tooltip: [display.entry.tooltip, extras].filter(Boolean).join('<br>')
+    };
+  }
+
+  /**
+   * What makes two effects the same for the panel: name, icon, statuses and what they do (their
+   * changes' keys, types, phases and priorities, not their values), their duration settings, and
+   * whether they expired. Copies that rolled different values still group.
+   */
+  static groupKey(effect) {
+    const source = effect._source?.system ?? effect.system ?? {};
+    const system = foundry.utils.deepClone(source);
+    if (Array.isArray(system.changes)) {
+      system.changes = system.changes.map(change => ({ ...change, value: null }));
+    }
+    const statuses = [...(effect.statuses ?? [])].sort();
+    const duration = effect.duration ?? {};
+    return JSON.stringify([
+      effect.name,
+      effect.img ?? '',
+      effect.type ?? '',
+      statuses,
+      system,
+      duration.value ?? null,
+      duration.units ?? '',
+      duration.expiry ?? '',
+      !!duration.expired
+    ]);
+  }
+
+  /** How much time an effect has left, to keep the longest-lasting copy's label for the group. */
+  static remainingRank(effect) {
+    const duration = effect.duration ?? {};
+    if (duration.expired) return -1;
+    return Number.isFinite(duration.remaining) ? duration.remaining : Infinity;
+  }
+
+  /** The copies' total value (a simple sum of numeric additions), or '' when it cannot be added up. */
+  static totalValue(effects) {
+    let total = 0;
+    let any = false;
+    for (const effect of effects) {
+      for (const change of effect.system?.changes ?? []) {
+        if ((change.type ?? 'add') !== 'add') return '';
+        if (change.value === null || change.value === undefined || change.value === '') return '';
+        const value = Number(change.value);
+        if (!Number.isFinite(value)) return '';
+        total += value;
+        any = true;
+      }
+    }
+    if (!any || total === 0) return '';
+    return `${total > 0 ? '+' : ''}${formatNumber(total)}`;
   }
 
   /** Counters cooling down (the actor's and its items'): what is back in how many rounds or turns. */
