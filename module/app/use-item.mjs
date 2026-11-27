@@ -54,6 +54,23 @@ export function showsUse(item) {
   return !(isLightSource(item) && useDoesNothing(item));
 }
 
+/**
+ * The Use reaches the tokens inside the item's area: it hurts, asks a save, lingers, copies effects
+ * to them, restores them, or runs its Use actions on them. A Use that only recharges an item (or
+ * puts effects on one picked then) reaches nobody: its picker is not an area, so no area is placed.
+ */
+function useReachesArea(item) {
+  const use = item.system?.use ?? {};
+  const area = itemArea(item);
+  if (!area) return false;
+  // On the user only, or on an item picked then: the tokens inside aren't touched by the Use
+  if (use.self || use.onto) return false;
+  if (`${use.harm ?? ''}`.trim() || area.save || area.linger) return true;
+  if (effectsToCopy(item).length) return true;
+  if (['life', 'ability', 'temp_life'].some(key => `${use[key] ?? ''}`.trim()) || use.cures?.length) return true;
+  return hasUseActions(use.actions);
+}
+
 export function setupUseItem() {
   game.socket.on(CHANNEL, message => {
     if (message?.action !== APPLY_ACTION) return;
@@ -594,10 +611,11 @@ export async function useItem(item) {
     return;
   }
 
-  // An item with an area: place it first; the tokens inside are the targets (none: nobody)
+  // An item with an area: place it first; the tokens inside are the targets (none: nobody).
+  // A Use that reaches nobody (a recharge, effects on a picked item) places no area.
   let areaTargets = null;
   let placed = null;
-  if (itemArea(item) && canvas?.ready && canvas.scene) {
+  if (useReachesArea(item) && canvas?.ready && canvas.scene) {
     placed = await placeArea({ actor, item });
     if (!placed) return;
     areaTargets = [...new Set(placed.tokens.map(token => token.actor).filter(Boolean))];
