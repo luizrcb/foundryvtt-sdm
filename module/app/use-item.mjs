@@ -818,8 +818,8 @@ async function pickReplenished(item, kind, targets) {
     .join('');
   const uuid = await foundry.applications.api.DialogV2.prompt({
     window: { title: item.name },
-    content: `<div class="form-group"><label>${esc($l10n('SDM.Use.ReplenishPick'))}</label><select name="item">${options}</select></div>`,
-    ok: { label: 'SDM.Use.ReplenishGo', icon: 'fa-solid fa-battery-full', callback: (event, button) => button.form.elements.item.value },
+    content: `<div class="form-group"><label>${esc($l10n('SDM.Use.ReplenishPick'))}</label><select name="picked">${options}</select></div>`,
+    ok: { label: 'SDM.Use.ReplenishGo', icon: 'fa-solid fa-battery-full', callback: (event, button) => button.form.elements.picked.value },
     rejectClose: false
   });
   return uuid ? candidates.find(c => c.uuid === uuid) ?? null : null;
