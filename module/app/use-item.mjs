@@ -132,6 +132,11 @@ function getTargets(actor) {
   return [actor];
 }
 
+/** Actors a Use picks an item from: the user's own first, then the targeted (or selected) tokens' — never an area's. */
+function itemPickerTargets(actor) {
+  return [...new Map([actor, ...getTargets(actor)].filter(Boolean).map(other => [other.uuid, other])).values()];
+}
+
 /** Abilities a consumable can restore: any, only physical or only mental. */
 export const ABILITY_GROUPS = { physical: ['str', 'end', 'agi'], mental: ['cha', 'aur', 'tho'] };
 
@@ -669,8 +674,9 @@ export async function useItem(item) {
   // Purges other consumables, every time
   if (use.purge) restores.push({ kind: 'purge', usedItem: item.uuid });
   // A replenisher: pick the item it recharges (none that fits: nothing is used up)
+  const pickTargets = itemPickerTargets(actor);
   if (use.replenishes) {
-    const picked = await pickReplenished(item, use.replenishes, targets);
+    const picked = await pickReplenished(item, use.replenishes, pickTargets);
     if (!picked) return;
     restores.push({ kind: 'replenish', itemUuid: picked.uuid, name: picked.name });
   }
@@ -686,7 +692,7 @@ export async function useItem(item) {
   );
   // Goes on an item (oil on a blade): its effects change one item picked now, not the targets
   if (use.onto && effects.length) {
-    const picked = await pickItemOfKind(item, use.onto, targets);
+    const picked = await pickItemOfKind(item, use.onto, pickTargets);
     if (!picked) return;
     restores.push({ kind: 'onItem', itemUuid: picked.uuid, name: picked.name, effects, source: item.name });
     effects = [];
@@ -748,6 +754,17 @@ export async function useItem(item) {
     if (message) await requestAreaSaves(message);
   }
 
+  // An item picked then (recharged, or with the effects put on it): done once, to its bearer — it
+  // isn't one of the Use's targets (the token inside an area may not be the one holding it)
+  for (const restore of restores.filter(r => r.kind === 'replenish' || r.kind === 'onItem')) {
+    const owner = fromUuidSync(restore.itemUuid ?? '')?.actor;
+    if (!owner) continue;
+    const payload = { actorUuid: owner.uuid, restores: [restore], effects: [] };
+    if (owner.isOwner) await applyToActor(payload);
+    else if (game.users.activeGM) game.socket.emit(CHANNEL, { action: APPLY_ACTION, payload });
+    else ui.notifications.warn($l10n('SDM.ErrorNoActiveGM'));
+  }
+
   // Applied after the card, so the chat reads: use → healing
   for (const target of targets) {
     // In an area: harm less its reduction (Bystander); a save area's harm is on its card
@@ -756,7 +773,9 @@ export async function useItem(item) {
       : areaTargets
         ? restores.map(r => (r.kind === 'harm' ? { ...r, amount: Math.max(r.amount - areaDamageReduction(target), 0) } : r))
         : restores;
-    const payload = { actorUuid: target.uuid, restores: own, effects };
+    // The recharged / oiled item went above, to its own bearer
+    const perTarget = own.filter(r => r.kind !== 'replenish' && r.kind !== 'onItem');
+    const payload = { actorUuid: target.uuid, restores: perTarget, effects };
     if (target.isOwner) await applyToActor(payload);
     else if (game.users.activeGM) game.socket.emit(CHANNEL, { action: APPLY_ACTION, payload });
     else ui.notifications.warn($l10n('SDM.ErrorNoActiveGM'));
@@ -811,7 +830,7 @@ function replenishable(item, kind) {
   return true;
 }
 
-/** Which item a replenisher recharges: the targets' items that fit, picked in a dialog (null: none or closed). */
+/** Which item a replenisher recharges: the user's own first, then the targets' items that fit, picked in a dialog (null: none or closed). */
 async function pickReplenished(item, kind, targets) {
   const candidates = targets.flatMap(actor => (actor.items?.contents ?? []).filter(other => other !== item && replenishable(other, kind)));
   if (!candidates.length) {
@@ -840,7 +859,11 @@ async function pickReplenished(item, kind, targets) {
     ok: { label: 'SDM.Use.ReplenishGo', icon: 'fa-solid fa-battery-full', callback: (event, button) => button.form.elements.picked.value },
     rejectClose: false
   });
-  return uuid ? candidates.find(c => c.uuid === uuid) ?? null : null;
+  if (!uuid) return null;
+  const picked = candidates.find(c => c.uuid === uuid);
+  // A pick that matches nothing (a stale dialog): say so instead of ending in silence
+  if (!picked) ui.notifications.warn($fmt('SDM.Use.ReplenishNone', { item: item.name }));
+  return picked ?? null;
 }
 
 /** Remove from the actor the effects that consumables copied onto it (not those of `except`). */

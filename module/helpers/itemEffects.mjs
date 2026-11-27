@@ -40,11 +40,15 @@ export async function pickItemOfKind(source, kind, actors) {
   const options = candidates.map(c => `<option value="${esc(c.uuid)}">${esc(several ? `${c.actor.name}: ${c.name}` : c.name)}</option>`).join('');
   const uuid = await foundry.applications.api.DialogV2.prompt({
     window: { title: source.name },
-    content: `<div class="form-group"><label>${esc($l10n('SDM.OnItem.Pick'))}</label><select name="item">${options}</select></div>`,
-    ok: { label: 'SDM.OnItem.Go', icon: 'fa-solid fa-wand-magic-sparkles', callback: (event, button) => button.form.elements.item.value },
+    content: `<div class="form-group"><label>${esc($l10n('SDM.OnItem.Pick'))}</label><select name="picked">${options}</select></div>`,
+    ok: { label: 'SDM.OnItem.Go', icon: 'fa-solid fa-wand-magic-sparkles', callback: (event, button) => button.form.elements.picked.value },
     rejectClose: false
   });
-  return uuid ? (candidates.find(c => c.uuid === uuid) ?? null) : null;
+  if (!uuid) return null;
+  const picked = candidates.find(c => c.uuid === uuid);
+  // A pick that matches nothing (a stale dialog): say so instead of ending in silence
+  if (!picked) ui.notifications.warn($fmt('SDM.OnItem.None', { item: source.name }));
+  return picked ?? null;
 }
 
 /** When an effect with this duration ends (null: until removed). Rounds outside combat: until removed. */
