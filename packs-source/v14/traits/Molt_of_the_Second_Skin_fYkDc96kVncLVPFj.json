@@ -10,7 +10,7 @@
     "resources": "",
     "cost": 0,
     "cost_frequency": "",
-    "description": "<p>Shed your skin and step out as something with claws. Take the Second Skin form: strength and agility 3 + rank, claws with +rank damage, and 1d6 + rank temporary life. Your gear is set aside, and the form ends when that life runs out.</p>",
+    "description": "<p>Shed your skin and step out as something with claws. Take the Second Skin form: strength and agility 2 + rank (3, 4, 5), claws with +rank damage, and 1d6 + rank temporary life. Your gear is set aside, and the form ends when that life runs out.</p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -84,9 +84,9 @@
           "defense": "",
           "speed": 2,
           "abilities": {
-            "str": "3 + @rank",
+            "str": "2 + @rank",
             "end": "",
-            "agi": "3 + @rank",
+            "agi": "2 + @rank",
             "cha": "",
             "aur": "",
             "tho": ""
@@ -119,7 +119,7 @@
         "expiry": null,
         "expired": false
       },
-      "description": "Take the Second Skin: claws (+rank damage), strength and agility 3 + rank, 1d6 + rank temporary life. Your gear is set aside.",
+      "description": "Take the Second Skin: claws (+rank damage), strength and agility 2 + rank (3, 4, 5), 1d6 + rank temporary life. Your gear is set aside.",
       "tint": "#ffffff",
       "transfer": true,
       "statuses": [],
