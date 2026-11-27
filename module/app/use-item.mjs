@@ -733,12 +733,17 @@ export async function useItem(item) {
   const fired = itemRollTriggers(item, 'use', { total: 0, dice: [] });
   // The Use's own actions (the same list as triggers'), as if a trigger of this item fired
   const useActions = hasUseActions(use.actions) ? [{ item, trigger: { ...use.actions, text: '' } }] : [];
+  // The item picked then is what the card is about (a recharge, effects on an item): it names who
+  // holds it, not the tokens the Use happened to have targeted
+  const pickedOnly = restores.length > 0 && restores.every(r => r.kind === 'replenish' || r.kind === 'onItem');
+  const pickedOwner = pickedOnly ? fromUuidSync(restores[0].itemUuid ?? '')?.actor : null;
+  const cardTargets = pickedOwner ? [pickedOwner] : targets;
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<p><i class="fa-solid fa-hand-holding-medical"></i> ${$fmt('SDM.Use.Chat', {
       actor: esc(actor.name),
       item: esc(item.name),
-      targets: targets.map(t => esc(t.name)).join(', ')
+      targets: cardTargets.map(t => esc(t.name)).join(', ')
     })}</p>${what.length ? `<p>${what.join('<br>')}</p>` : ''}${rollHtml}${renderTriggers(fired, { targets })}`
   });
 
