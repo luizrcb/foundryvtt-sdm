@@ -161,7 +161,7 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
         skip: new fields.ArrayField(new fields.StringField({ required: true, blank: false })),
         uses: new fields.StringField({ required: true, blank: false, initial: 'fresh', choices: ['fresh', 'remembered'] }),
         // What of its own the user keeps: everything, the mind only (gear set aside, but pets,
-        // afflictions and powers), nothing
+        // afflictions, powers and shapebound gear), nothing
         keeps: new fields.StringField({ required: true, blank: false, initial: 'mind', choices: ['everything', 'mind', 'nothing'] }),
         powers: new fields.StringField({ required: true, blank: false, initial: 'usable', choices: ['usable', 'off'] }),
         // Temporary life (a formula on the user); ends when it runs out

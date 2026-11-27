@@ -603,6 +603,7 @@ SDM.baseFeatures = [
   { value: 'vorpal', label: 'SDM.ItemFeature.vorpal' },
   { value: 'range', label: 'SDM.ItemFeature.range' },
   { value: 'animated', label: 'SDM.ItemFeature.animated' },
+  { value: 'shapebound', label: 'SDM.ItemFeature.shapebound' },
 ];
 
 SDM.wardFeatures = [

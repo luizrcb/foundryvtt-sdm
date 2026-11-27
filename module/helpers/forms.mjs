@@ -14,8 +14,8 @@ import { VISION_SENSES } from './vision.mjs';
  *   when it runs out.
  * - Granted items (claws, bite, a trait): copies added while it lasts, marked with the form, no slots;
  *   their uses fresh each time or remembered.
- * - Keeps: everything, the mind only (own gear set aside, but pets, afflictions and powers) or
- *   nothing (all own gear set aside). Set-aside items stay in the inventory, unreadied.
+ * - Keeps: everything, the mind only (own gear set aside, but pets, afflictions, powers and
+ *   shapebound gear) or nothing (all own gear set aside). Set-aside items stay in the inventory, unreadied.
  * - One form at a time: a new one ends the old one. The Referee's game does the work.
  */
 
@@ -24,6 +24,7 @@ const GRANT_FLAG = 'fromForm';
 const SET_ASIDE_FLAG = 'formSetAside';
 const USES_FLAG = 'formUses';
 const TEMP_LIFE_FLAG = 'formTempLife';
+const SHAPEBOUND = 'shapebound'; // gear feature: the form leaves it readied
 
 const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
 const isActiveGM = () => game.user.isGM && game.users.activeGM?.isSelf;
@@ -135,6 +136,8 @@ function itemsToSetAside(actor, form, source = null) {
     // The item the form comes from stays: unreadying it switches its effect (the form) off
     if (item === source) return false;
     if (item.getFlag('sdm', GRANT_FLAG) || item.type !== ItemType.GEAR || !item.system?.readied) return false;
+    // Shapebound gear stays with its bearer
+    if (item.system.features?.has?.(SHAPEBOUND)) return false;
     if (keeps === 'nothing') return true;
     // Mind only: every piece of gear goes; pets and afflictions stay, and so do powers (and their
     // albums) unless the form says they can't be used
