@@ -481,8 +481,9 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
 
   /**
    * Referee: give the item to every selected token's actor. The dialog shows who gets what (the
-   * tokens' and the item's images and names) and asks whether to charge it (the item's cost,
-   * editable; each one pays, and those who can't are skipped).
+   * tokens' and the item's images and names), how many to add and whether to charge it (the unit
+   * price, editable, and the total it makes with the quantity; each one pays the total, and those
+   * who can't are skipped).
    */
   static async #addToSelectedToken(uuid) {
     // One entry per actor (two tokens of the same linked actor get one copy)
@@ -499,7 +500,7 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
     const source = await fromUuid(uuid);
     if (source?.documentName !== 'Item') return;
     const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
-    const price = (Number(source.system?.cost) || 0) * (Number(source.system?.quantity) || 1);
+    const unitPrice = Number(source.system?.cost) || 0;
     const who = recipients
       .map(r => `<div class="sdm-give-who"><img src="${esc(r.img)}" alt="" /><span>${esc(r.actor.name)}</span></div>`)
       .join('');
@@ -509,10 +510,16 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
         <i class="fa-solid fa-arrow-left sdm-give-arrow"></i>
         <div class="sdm-give-who"><img src="${esc(source.img)}" alt="" /><span>${esc(source.name)}</span></div>
       </div>
+      <div class="form-group sdm-give-quantity">
+        <label>${esc($l10n('SDM.ItemQuantity'))}</label>
+        <input type="number" name="quantity" min="1" step="1" value="1" />
+      </div>
       <div class="form-group sdm-give-charge">
         <label><input type="checkbox" name="charge" /> ${esc($l10n('SDM.CompendiumBrowser.Charge'))}</label>
-        <input type="number" name="price" min="0" step="any" value="${price || ''}" />
         <span>${esc($l10n('SDM.CashSymbol'))}</span>
+        <input type="number" name="price" min="0" step="any" value="${unitPrice || ''}" data-tooltip="SDM.UnitPrice" />
+        <span class="sdm-give-eq">=</span>
+        <strong class="sdm-give-total" id="sdm-give-total" data-tooltip="SDM.TotalToCharge">${esc($l10n('SDM.CashSymbol'))}${formatNumber(unitPrice)}</strong>
       </div>`;
     const result = await foundry.applications.api.DialogV2.prompt({
       window: { title: 'SDM.CompendiumBrowser.AddToToken', icon: 'fa-solid fa-user-plus' },
@@ -521,32 +528,43 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
         label: 'SDM.CompendiumBrowser.Add',
         callback: (event, button) => {
           const form = button.form.elements;
-          return { charge: form.charge.checked, price: Number(form.price.value) || 0 };
+          return {
+            charge: form.charge.checked,
+            price: Math.max(0, Number(form.price.value) || 0),
+            quantity: Math.max(1, Math.floor(Number(form.quantity.value) || 1))
+          };
         }
       },
-      rejectClose: false
+      rejectClose: false,
+      // A DialogV2 has no render callback: the total is wired through the renderDialogV2 hook
+      giveItemTotal: ({ unitPrice, quantity }) => `${$l10n('SDM.CashSymbol')}${formatNumber(unitPrice * quantity)}`
     });
     if (!result) return;
 
-    const priceText = `${$l10n('SDM.CashSymbol')}${formatNumber(result.price)}`;
+    const total = result.price * result.quantity;
+    const priceText = `${$l10n('SDM.CashSymbol')}${formatNumber(total)}`;
     const given = [];
     const skipped = [];
     for (const { actor } of recipients) {
-      if (result.charge && result.price > 0) {
-        const paid = await removeCashFromActor(actor, result.price);
+      if (result.charge && total > 0) {
+        const paid = await removeCashFromActor(actor, total);
         if (paid === false) {
           skipped.push(actor.name);
           continue;
         }
       }
-      const [created] = await actor.createEmbeddedDocuments('Item', [game.items.fromCompendium(source)]);
+      // One stack: what the total above charges is what arrives on the sheet
+      const data = game.items.fromCompendium(source);
+      foundry.utils.setProperty(data, 'system.quantity', result.quantity);
+      const [created] = await actor.createEmbeddedDocuments('Item', [data]);
       if (created) given.push(actor.name);
     }
     if (skipped.length) {
       ui.notifications.warn(game.i18n.format('SDM.CompendiumBrowser.NotEnoughCash', { actor: skipped.join(', '), price: priceText }));
     }
     if (given.length) {
-      ui.notifications.info(game.i18n.format('SDM.CompendiumBrowser.Added', { item: source.name, actor: given.join(', ') }));
+      const key = result.quantity > 1 ? 'SDM.CompendiumBrowser.AddedMany' : 'SDM.CompendiumBrowser.Added';
+      ui.notifications.info(game.i18n.format(key, { item: source.name, count: result.quantity, actor: given.join(', ') }));
     }
   }
 

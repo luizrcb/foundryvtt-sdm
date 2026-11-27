@@ -2191,21 +2191,33 @@ input[type=radio]::after {
   opacity: 0.6;
 }
 
-.sdm-give-charge {
+.sdm-give-charge,
+.sdm-give-quantity {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.sdm-give-charge label {
+.sdm-give-charge label,
+.sdm-give-quantity label {
   flex: 1 1 auto;
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.sdm-give-charge input[type=number] {
+.sdm-give-charge input[type=number],
+.sdm-give-quantity input[type=number] {
   flex: 0 0 90px;
+}
+
+.sdm-give-total {
+  white-space: nowrap;
+  opacity: 0.9;
+}
+
+.sdm-give-eq {
+  opacity: 0.6;
 }
 
 .sdm-single-use-mark {

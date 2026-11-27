@@ -11,6 +11,7 @@
   "SDM.CompendiumBrowser.Add": "Adicionar",
   "SDM.CompendiumBrowser.AddToToken": "Adicionar ao token selecionado",
   "SDM.CompendiumBrowser.Added": "{item} adicionado a {actor}.",
+  "SDM.CompendiumBrowser.AddedMany": "{item} ×{count} adicionado a {actor}.",
   "SDM.CompendiumBrowser.Charge": "Cobrar o preço",
   "SDM.CompendiumBrowser.NoToken": "Selecione um token primeiro.",
   "SDM.CompendiumBrowser.NotEnoughCash": "Dinheiro insuficiente para {price}: {actor}.",

@@ -425,6 +425,22 @@ Hooks.on('renderDialogV2', (dialog, html) => {
       }
     });
   }
+  // Compendium Browser, "Add to selected token": the total follows the unit price and the quantity
+  if (typeof dialog.options?.giveItemTotal === 'function') {
+    const qty = html.querySelector('input[name="quantity"]');
+    const unit = html.querySelector('input[name="price"]');
+    const totalEl = html.querySelector('#sdm-give-total');
+    if (qty && unit && totalEl) {
+      const recalc = () => {
+        totalEl.textContent = dialog.options.giveItemTotal({
+          unitPrice: Math.max(0, Number(unit.value) || 0),
+          quantity: Math.max(1, Math.floor(Number(qty.value) || 1))
+        });
+      };
+      qty.addEventListener('input', recalc);
+      unit.addEventListener('input', recalc);
+    }
+  }
   if (typeof rollPreview === 'function' && previewBox && previewForm) {
     const updatePreview = () => {
       try {

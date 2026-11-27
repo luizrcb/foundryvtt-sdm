@@ -2194,7 +2194,8 @@ input[type='radio']::after {
   }
 }
 
-.sdm-give-charge {
+.sdm-give-charge,
+.sdm-give-quantity {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -2209,6 +2210,16 @@ input[type='radio']::after {
   input[type='number'] {
     flex: 0 0 90px;
   }
+}
+
+// The total the unit price makes with the quantity (follows both as they are typed)
+.sdm-give-total {
+  white-space: nowrap;
+  opacity: 0.9;
+}
+
+.sdm-give-eq {
+  opacity: 0.6;
 }
 
 // Single-use power mark on chat cards (cast, or an attack made with it)
