@@ -127,11 +127,13 @@ async function grantedSources(form, creature) {
   return sources;
 }
 
-/** The user's own items the form sets aside (unreadied while it lasts). */
-function itemsToSetAside(actor, form) {
+/** The user's own items the form sets aside (unreadied while it lasts), `source` being the item it comes from. */
+function itemsToSetAside(actor, form, source = null) {
   const keeps = form.keeps || 'mind';
   if (keeps === 'everything') return [];
   return actor.items.filter(item => {
+    // The item the form comes from stays: unreadying it switches its effect (the form) off
+    if (item === source) return false;
     if (item.getFlag('sdm', GRANT_FLAG) || item.type !== ItemType.GEAR || !item.system?.readied) return false;
     if (keeps === 'nothing') return true;
     // Mind only: every piece of gear goes; pets and afflictions stay, and so do powers (and their
@@ -195,8 +197,8 @@ async function startForm(effect) {
     actorUpdate.img = look.img;
   }
 
-  // Own gear set aside (unreadied: their effects off, out of the attack lists)
-  const aside = itemsToSetAside(actor, form);
+  // Own gear set aside (unreadied: their effects off, out of the attack lists); not the item it comes from
+  const aside = itemsToSetAside(actor, form, item);
   if (aside.length) await actor.updateEmbeddedDocuments('Item', aside.map(item => ({ _id: item.id, 'system.readied': false, [`flags.sdm.${SET_ASIDE_FLAG}`]: true })));
 
   // Granted items: copies marked with the form (uses fresh or remembered)
