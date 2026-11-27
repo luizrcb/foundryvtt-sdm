@@ -83,7 +83,7 @@
     "use": {
       "life": "1d4",
       "cures": [
-        "poisoned",
+        "poison",
         "nauseated"
       ],
       "purge": true,

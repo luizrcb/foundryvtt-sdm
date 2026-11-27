@@ -10,7 +10,7 @@
     "resources": "",
     "cost": 0,
     "cost_frequency": "",
-    "description": "<p>Shed your skin and step out as something with claws. Take the Second Skin form: +1 strength and agility, two claw items, and 1d6 temporary life. Your gear is set aside, and the form ends when that life runs out.</p>",
+    "description": "<p>Shed your skin and step out as something with claws. Take the Second Skin form: strength and agility 5, two claw items, and 1d6 temporary life. Your gear is set aside, and the form ends when that life runs out.</p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -117,7 +117,7 @@
         "expiry": null,
         "expired": false
       },
-      "description": "Take the Second Skin: claws, +1 strength and agility, 1d6 temporary life. Your gear is set aside.",
+      "description": "Take the Second Skin: claws, strength and agility 5, 1d6 temporary life. Your gear is set aside.",
       "tint": "#ffffff",
       "transfer": true,
       "statuses": [],
