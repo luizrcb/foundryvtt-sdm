@@ -8,14 +8,15 @@
     "readied": false,
     "cost": 180,
     "cost_frequency": "",
-    "description": "<p>A conductive kite that discharges in a hard save or stuns. It holds two charges; each use spends one, and they return two rounds after the last.</p>",
+    "description": "<p>A conductive kite that bursts in a small circle. Each enemy inside makes a hard save or is stunned for 1 round. Two charges; they return two rounds after a use.</p>",
     "quantity": 1,
     "size": {
       "value": 1,
       "unit": "stones"
     },
     "features": [
-      "consumable"
+      "consumable",
+      "area"
     ],
     "attributes": {
       "initiative": "",
@@ -77,6 +78,7 @@
     "is_supply": false,
     "supply_type": "",
     "categories": [
+      "area",
       "stun",
       "recharge"
     ],
@@ -108,6 +110,11 @@
         "status_duration": 1,
         "status_duration_units": "rounds"
       }
+    },
+    "area": {
+      "value": "small",
+      "shape": "circle",
+      "affects": "enemies"
     }
   },
   "effects": [],
