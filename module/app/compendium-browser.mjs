@@ -1,6 +1,6 @@
 import { $l10n, capitalizeFirstLetter, formatNumber } from '../helpers/globalUtils.mjs';
 import { convertSizeUnit } from '../helpers/itemUtils.mjs';
-import { SizeUnit } from '../helpers/constants.mjs';
+import { ActorType, SizeUnit } from '../helpers/constants.mjs';
 import { bindingLabel, currentBinding } from '../helpers/keybindingSettings.mjs';
 import { removeCashFromActor } from '../macros/gm/giveCash.mjs';
 
@@ -480,36 +480,50 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
   }
 
   /**
-   * Referee: give the item to every selected token's actor. The dialog shows who gets what (the
-   * tokens' and the item's images and names), how many to add and whether to charge it (the unit
-   * price, editable, and the total it makes with the quantity; each one pays the total, and those
-   * who can't are skipped).
+   * Referee: give the item to the chosen actors. The dialog shows the item and the actors who can
+   * take it — the selected tokens' actors come ticked, and with nothing selected the characters and
+   * caravans are there to tick — plus how many to add and whether to charge it (the unit price,
+   * editable, and the total it makes with the quantity; each one pays the total, and those who
+   * can't are skipped).
    */
   static async #addToSelectedToken(uuid) {
-    // One entry per actor (two tokens of the same linked actor get one copy)
-    const recipients = [];
+    // The selected tokens' actors, ticked (two tokens of the same linked actor share one entry); an
+    // NPC token still gets a say even though NPCs are not in the list below
+    const ticked = new Map();
     for (const token of canvas?.tokens?.controlled ?? []) {
       const actor = token.actor;
-      if (!actor || recipients.some(r => r.actor === actor)) continue;
-      recipients.push({ actor, img: token.document?.texture?.src || actor.img });
+      if (!actor || ticked.has(actor.uuid)) continue;
+      ticked.set(actor.uuid, { actor, img: token.document?.texture?.src || actor.img });
     }
-    if (!recipients.length) {
-      ui.notifications.warn($l10n('SDM.CompendiumBrowser.NoToken'));
+    // Everyone else who carries gear: characters and caravans, as the Give Cash dialog lists them
+    const others = game.actors
+      .filter(a => [ActorType.CHARACTER, ActorType.CARAVAN].includes(a.type) && !ticked.has(a.uuid))
+      .sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang))
+      .map(actor => ({ actor, img: actor.img }));
+    const choices = [...ticked.values(), ...others];
+    if (!choices.length) {
+      ui.notifications.warn($l10n('SDM.CompendiumBrowser.NoActor'));
       return;
     }
     const source = await fromUuid(uuid);
     if (source?.documentName !== 'Item') return;
     const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
     const unitPrice = Number(source.system?.cost) || 0;
-    const who = recipients
-      .map(r => `<div class="sdm-give-who"><img src="${esc(r.img)}" alt="" /><span>${esc(r.actor.name)}</span></div>`)
+    const actorChoices = choices
+      .map(
+        ({ actor, img }) => `
+        <label class="sdm-give-actor">
+          <input type="checkbox" name="actors" value="${esc(actor.uuid)}"${ticked.has(actor.uuid) ? ' checked' : ''} />
+          <img src="${esc(img)}" alt="" />
+          <span>${esc(actor.name)}</span>
+        </label>`
+      )
       .join('');
     const content = `
       <div class="sdm-give-item">
-        <div class="sdm-give-recipients">${who}</div>
-        <i class="fa-solid fa-arrow-left sdm-give-arrow"></i>
         <div class="sdm-give-who"><img src="${esc(source.img)}" alt="" /><span>${esc(source.name)}</span></div>
       </div>
+      <div class="sdm-give-actors">${actorChoices}</div>
       <div class="form-group sdm-give-quantity">
         <label>${esc($l10n('SDM.ItemQuantity'))}</label>
         <input type="number" name="quantity" min="1" step="1" value="1" />
@@ -527,11 +541,12 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
       ok: {
         label: 'SDM.CompendiumBrowser.Add',
         callback: (event, button) => {
-          const form = button.form.elements;
+          const form = button.form;
           return {
-            charge: form.charge.checked,
-            price: Math.max(0, Number(form.price.value) || 0),
-            quantity: Math.max(1, Math.floor(Number(form.quantity.value) || 1))
+            actors: [...form.querySelectorAll('input[name="actors"]:checked')].map(input => input.value),
+            charge: form.elements.charge.checked,
+            price: Math.max(0, Number(form.elements.price.value) || 0),
+            quantity: Math.max(1, Math.floor(Number(form.elements.quantity.value) || 1))
           };
         }
       },
@@ -541,11 +556,13 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
     });
     if (!result) return;
 
+    const chosen = choices.filter(({ actor }) => result.actors.includes(actor.uuid));
+    if (!chosen.length) return;
     const total = result.price * result.quantity;
     const priceText = `${$l10n('SDM.CashSymbol')}${formatNumber(total)}`;
     const given = [];
     const skipped = [];
-    for (const { actor } of recipients) {
+    for (const { actor } of chosen) {
       if (result.charge && total > 0) {
         const paid = await removeCashFromActor(actor, total);
         if (paid === false) {

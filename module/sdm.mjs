@@ -425,7 +425,8 @@ Hooks.on('renderDialogV2', (dialog, html) => {
       }
     });
   }
-  // Compendium Browser, "Add to selected token": the total follows the unit price and the quantity
+  // Compendium Browser, "Add to selected token": the total follows the unit price and the quantity,
+  // and Add is only usable while at least one actor is ticked
   if (typeof dialog.options?.giveItemTotal === 'function') {
     const qty = html.querySelector('input[name="quantity"]');
     const unit = html.querySelector('input[name="price"]');
@@ -439,6 +440,14 @@ Hooks.on('renderDialogV2', (dialog, html) => {
       };
       qty.addEventListener('input', recalc);
       unit.addEventListener('input', recalc);
+    }
+    const recipients = [...html.querySelectorAll('input[name="actors"]')];
+    const addButton =
+      html.querySelector('.form-footer button[data-action="ok"]') ?? html.querySelector('.form-footer button');
+    if (recipients.length && addButton) {
+      const sync = () => (addButton.disabled = !recipients.some(input => input.checked));
+      recipients.forEach(input => input.addEventListener('change', sync));
+      sync();
     }
   }
   if (typeof rollPreview === 'function' && previewBox && previewForm) {

@@ -2144,12 +2144,11 @@ input[type='radio']::after {
   color: #5fb3e8;
 }
 
-// Compendium Browser: give an item to the selected token (who gets what, charge or not)
+// Compendium Browser: give an item to actors (the item, who gets it, how many, charge or not)
 .sdm-give-item {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
   margin-bottom: 8px;
 
   .sdm-give-who {
@@ -2168,29 +2167,33 @@ input[type='radio']::after {
       border: none;
     }
   }
+}
 
-  .sdm-give-recipients {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    max-width: 320px;
-  }
+// The actors who can take it: ticked rows, scrollable when there are many
+.sdm-give-actors {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 200px;
+  overflow-y: auto;
+  margin-bottom: 8px;
+  padding: 4px;
+  border: 1px solid var(--color-border-light-tertiary);
+  border-radius: 4px;
+}
 
-  // Several recipients: smaller portraits
-  .sdm-give-recipients .sdm-give-who:not(:only-child) {
-    max-width: 72px;
-    font-size: 12px;
+.sdm-give-actor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px;
+  cursor: pointer;
 
-    img {
-      width: 48px;
-      height: 48px;
-    }
-  }
-
-  .sdm-give-arrow {
-    font-size: 18px;
-    opacity: 0.6;
+  img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    border: none;
   }
 }
 

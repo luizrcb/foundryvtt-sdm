@@ -2147,7 +2147,6 @@ input[type=radio]::after {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
   margin-bottom: 8px;
 }
 
@@ -2168,27 +2167,31 @@ input[type=radio]::after {
   border: none;
 }
 
-.sdm-give-item .sdm-give-recipients {
+.sdm-give-actors {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 200px;
+  overflow-y: auto;
+  margin-bottom: 8px;
+  padding: 4px;
+  border: 1px solid var(--color-border-light-tertiary);
+  border-radius: 4px;
+}
+
+.sdm-give-actor {
+  display: flex;
+  align-items: center;
   gap: 8px;
-  max-width: 320px;
+  padding: 2px 4px;
+  cursor: pointer;
 }
 
-.sdm-give-item .sdm-give-recipients .sdm-give-who:not(:only-child) {
-  max-width: 72px;
-  font-size: 12px;
-}
-
-.sdm-give-item .sdm-give-recipients .sdm-give-who:not(:only-child) img {
-  width: 48px;
-  height: 48px;
-}
-
-.sdm-give-item .sdm-give-arrow {
-  font-size: 18px;
-  opacity: 0.6;
+.sdm-give-actor img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  border: none;
 }
 
 .sdm-give-charge,
