@@ -18,6 +18,24 @@ function excerpt(html) {
   return `<em>${foundry.utils.escapeHTML(cut)}</em>`;
 }
 
+/** A number with its sign, for a change's total. */
+function signedNumber(value) {
+  return `${value > 0 ? '+' : ''}${formatNumber(value)}`;
+}
+
+/** A short label for a change key: its own label when short, else the key itself. */
+function changeLabel(key) {
+  const actorKey = `SDM.ActorEffectsLabel.${key}`;
+  const itemKey = `SDM.ItemEffectsLabel.${key}`;
+  let label = game.i18n.localize(actorKey);
+  if (!label || label === actorKey) {
+    label = game.i18n.localize(itemKey);
+    if (!label || label === itemKey) label = '';
+  }
+  if (label && label.length <= 32) return label;
+  return (key.replace(/^system\./, '').replace(/[._]+/g, ' ').trim() || key).replace(/\b\w/g, letter => letter.toUpperCase());
+}
+
 /**
  * A small HUD next to the sidebar listing the temporary effects and conditions of the
  * controlled token's actor (or the user's assigned character), with their remaining duration, and
@@ -121,6 +139,7 @@ export default class SdmEffectsPanel extends HandlebarsApplicationMixin(Applicat
       remaining,
       expired,
       tooltip,
+      values: [],
       aura: isAura(effect) && !copy,
       auraSelf: onSelf && !copy,
       // The Referee's right-click: effects stored on the actor, not received auras
@@ -151,10 +170,10 @@ export default class SdmEffectsPanel extends HandlebarsApplicationMixin(Applicat
     // Click and right-click act on one copy: the first the Referee may remove, else the first
     const action = group.find(item => item.entry.canDelete) ?? group[0];
     // An expired effect no longer applies: its copies show how many there are, not a value
-    const value = display.entry.expired ? '' : SdmEffectsPanel.totalValue(group.map(item => item.effect));
+    const values = display.entry.expired ? [] : SdmEffectsPanel.changeTotals(group.map(item => item.effect));
     const extras = [
       game.i18n.format('SDM.EffectsPanel.Copies', { count: group.length }),
-      value ? game.i18n.format('SDM.EffectsPanel.TotalValue', { value }) : ''
+      ...values.map(change => game.i18n.format('SDM.EffectsPanel.ChangeTotal', { label: change.label, value: change.value }))
     ]
       .filter(Boolean)
       .join('<br>');
@@ -163,7 +182,7 @@ export default class SdmEffectsPanel extends HandlebarsApplicationMixin(Applicat
       uuid: action.entry.uuid,
       canDelete: action.entry.canDelete,
       countLabel: game.i18n.format('SDM.EffectsPanel.Count', { count: group.length }),
-      value,
+      values,
       tooltip: [display.entry.tooltip, extras].filter(Boolean).join('<br>')
     };
   }
@@ -201,22 +220,26 @@ export default class SdmEffectsPanel extends HandlebarsApplicationMixin(Applicat
     return Number.isFinite(duration.remaining) ? duration.remaining : Infinity;
   }
 
-  /** The copies' total value (a simple sum of numeric additions), or '' when it cannot be added up. */
-  static totalValue(effects) {
-    let total = 0;
-    let any = false;
+  /** The copies' total for each distinct change key (a sum of its numeric additions). */
+  static changeTotals(effects) {
+    const totals = new Map();
     for (const effect of effects) {
       for (const change of effect.system?.changes ?? []) {
-        if ((change.type ?? 'add') !== 'add') return '';
-        if (change.value === null || change.value === undefined || change.value === '') return '';
-        const value = Number(change.value);
-        if (!Number.isFinite(value)) return '';
-        total += value;
-        any = true;
+        const key = change.key ?? '';
+        const entry = totals.get(key) ?? { key, label: changeLabel(key), value: 0, valid: true };
+        if ((change.type ?? 'add') !== 'add' || change.value === null || change.value === undefined || change.value === '') {
+          entry.valid = false;
+        } else {
+          const value = Number(change.value);
+          if (!Number.isFinite(value)) entry.valid = false;
+          else entry.value += value;
+        }
+        totals.set(key, entry);
       }
     }
-    if (!any || total === 0) return '';
-    return `${total > 0 ? '+' : ''}${formatNumber(total)}`;
+    return [...totals.values()]
+      .filter(entry => entry.valid && entry.value !== 0)
+      .map(entry => ({ key: entry.key, label: entry.label, value: signedNumber(entry.value) }));
   }
 
   /** Counters cooling down (the actor's and its items'): what is back in how many rounds or turns. */

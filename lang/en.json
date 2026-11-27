@@ -1434,7 +1434,7 @@
   "SDM.Effect.Expired": "Expired",
   "SDM.EffectsPanel.Copies": "{count} copies",
   "SDM.EffectsPanel.Count": "×{count}",
-  "SDM.EffectsPanel.TotalValue": "Total: {value}",
+  "SDM.EffectsPanel.ChangeTotal": "{label}: {value}",
   "SDM.EffectInactive": "Inactive Effects",
   "SDM.EffectPassive": "Passive Effects",
   "SDM.EffectSource": "Source",

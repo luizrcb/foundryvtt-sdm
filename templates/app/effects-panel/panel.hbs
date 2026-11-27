@@ -10,7 +10,13 @@
   >
     {{#if effect.remaining}}<span class="sdm-effects-panel-duration">{{effect.remaining}}</span>{{/if}}
     {{#if effect.countLabel}}<span class="sdm-effects-panel-count">{{effect.countLabel}}</span>{{/if}}
-    {{#if effect.value}}<span class="sdm-effects-panel-value">{{effect.value}}</span>{{/if}}
+    {{#if effect.values.length}}
+    <span class="sdm-effects-panel-values">
+      {{#each effect.values as |change|}}
+      <span class="sdm-effects-panel-value">{{change.label}} {{change.value}}</span>
+      {{/each}}
+    </span>
+    {{/if}}
     <img src="{{effect.img}}" alt="{{effect.name}}" />
   </li>
   {{/each}}

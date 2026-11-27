@@ -7799,6 +7799,13 @@ a.sdm-proto-link.warn {
   color: var(--color-warm-1, #ff6400);
 }
 
+#sdm-effects-panel .sdm-effects-panel-values {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
 #sdm-effects-panel .expired .sdm-effects-panel-duration {
   color: #c9c9c9;
   font-style: italic;
