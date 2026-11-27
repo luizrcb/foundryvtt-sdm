@@ -3400,6 +3400,7 @@
   "SDM.AreaAttackTotal": "Attack {total}",
   "SDM.AreaEmpty": "Nobody inside.",
   "SDM.AreaPreview": "Area: {area}, placed from the card",
+  "SDM.AreaPreviewRoll": "Area: {area}, placed before the roll",
   "SDM.RoundDamage.Formula": "Damage each round",
   "SDM.RoundDamage.FormulaHint": "At the start of each combat round, e.g. @actor.level or 1d6.",
   "SDM.RoundDamage.Target": "To",

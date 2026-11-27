@@ -3400,6 +3400,7 @@
   "SDM.AreaAttackTotal": "Ataque {total}",
   "SDM.AreaEmpty": "Ninguém dentro.",
   "SDM.AreaPreview": "{area}, posicionada pelo card",
+  "SDM.AreaPreviewRoll": "Área: {area}, posicionada antes da rolagem",
   "SDM.RoundDamage.Formula": "Dano a cada rodada",
   "SDM.RoundDamage.FormulaHint": "No início de cada rodada de combate, ex.: @actor.level ou 1d6.",
   "SDM.RoundDamage.Target": "Em",

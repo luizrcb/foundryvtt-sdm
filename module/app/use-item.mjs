@@ -582,7 +582,7 @@ export function describeUse(item) {
   if (use.purge) always.push($l10n('SDM.Use.ChatPurge'));
   if (use.self) always.push($l10n('SDM.Use.SelfLabel'));
   if (use.keep) always.push($l10n('SDM.Use.KeepLabel'));
-  if (use.replenishes) always.push($l10n(`SDM.Use.Replenishes.${use.replenishes}`));
+  if (use.replenishes) always.push($fmt('SDM.Use.ChatReplenish', { item: $l10n(`SDM.Use.Replenishes.${use.replenishes}`) }));
   if (use.overdose?.status || use.overdose?.effect) always.push($l10n('SDM.Use.Tip.Overdose'));
   if (use.for?.trim()) always.push($fmt('SDM.Use.For', { for: esc(use.for.trim()) }));
   if (use.table) {

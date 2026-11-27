@@ -693,6 +693,13 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
           rows.push(`<div class="sdm-roll-preview-row"><i class="fa-solid fa-bullseye"></i> ${foundry.utils.escapeHTML($fmt('SDM.AreaPreview', { area }))}</div>`);
         }
       }
+      // A damage roll of an item with an area: the area is placed before the roll
+      if (isDamage && item) {
+        const damageArea = areaLabel(item);
+        if (damageArea) {
+          rows.push(`<div class="sdm-roll-preview-row"><i class="fa-solid fa-bullseye"></i> ${foundry.utils.escapeHTML($fmt('SDM.AreaPreviewRoll', { area: damageArea }))}</div>`);
+        }
+      }
       // Optional: the target's zone and whether the weapon or power reaches it (no penalty applied)
       const weaponRange = item?.system?.weapon?.range ?? '';
       if (isAttack || isPowerRoll || (isDamage && weaponRange)) {
@@ -802,8 +809,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     // (not for a power rolled from an area attack's card: its area is placed already)
     // A damage roll places the item's area too (its attack does); an area resolved by a save keeps
     // that on its attack / Use card, which knows who passed, so a bare damage roll doesn't place it.
-    const damageArea = isDamage && !!item && !itemArea(item)?.save;
-    if (canvas?.ready && canvas.scene && !`${areaTargets ?? ''}` && (isAttack || isPower || isPowerAlbum || damageArea)) {
+    const damageAreaRoll = isDamage && !!item && !itemArea(item)?.save;
+    if (canvas?.ready && canvas.scene && !`${areaTargets ?? ''}` && (isAttack || isPower || isPowerAlbum || damageAreaRoll)) {
       const areaItem = isAttack ? this.actor.items.get(plan.attackItem?.itemId ?? plan.attackItem?.id ?? '') : item;
       const areaKind = isAttack ? plan.attackItem?.kind ?? '' : isPowerAlbum ? 'album' : isPower ? 'power' : '';
       if (areaItem && itemArea(areaItem, areaKind)) {
