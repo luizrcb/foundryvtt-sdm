@@ -3598,7 +3598,7 @@
   "SDM.Form.Uses.remembered": "lembrados",
   "SDM.Form.KeepsLabel": "Mantém",
   "SDM.Form.Keeps.everything": "tudo",
-  "SDM.Form.Keeps.mind": "só a mente (armas, armaduras, proteções de lado)",
+  "SDM.Form.Keeps.mind": "só a mente (equipamento de lado; companheiros, aflições e poderes ficam)",
   "SDM.Form.Keeps.nothing": "nada (todo o equipamento de lado)",
   "SDM.Form.PowersLabel": "Poderes próprios",
   "SDM.Form.Powers.usable": "usáveis",

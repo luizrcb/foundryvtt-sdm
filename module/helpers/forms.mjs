@@ -14,8 +14,8 @@ import { VISION_SENSES } from './vision.mjs';
  *   when it runs out.
  * - Granted items (claws, bite, a trait): copies added while it lasts, marked with the form, no slots;
  *   their uses fresh each time or remembered.
- * - Keeps: everything, the mind only (own weapons, armor and wards set aside; powers usable or not)
- *   or nothing (all own gear set aside). Set-aside items stay in the inventory, unreadied.
+ * - Keeps: everything, the mind only (own gear set aside, but pets, afflictions and powers) or
+ *   nothing (all own gear set aside). Set-aside items stay in the inventory, unreadied.
  * - One form at a time: a new one ends the old one. The Referee's game does the work.
  */
 
@@ -134,10 +134,12 @@ function itemsToSetAside(actor, form) {
   return actor.items.filter(item => {
     if (item.getFlag('sdm', GRANT_FLAG) || item.type !== ItemType.GEAR || !item.system?.readied) return false;
     if (keeps === 'nothing') return true;
+    // Mind only: every piece of gear goes; pets and afflictions stay, and so do powers (and their
+    // albums) unless the form says they can't be used
     const type = item.system?.type;
-    if ([GearType.WEAPON, GearType.ARMOR, GearType.WARD].includes(type)) return true;
-    // Mind only: powers too when the form says they can't be used
-    return form.powers === 'off' && [GearType.POWER, GearType.POWER_ALBUM].includes(type);
+    if ([GearType.PET, GearType.AFFLICTION].includes(type)) return false;
+    if ([GearType.POWER, GearType.POWER_ALBUM].includes(type)) return form.powers === 'off';
+    return true;
   });
 }
 

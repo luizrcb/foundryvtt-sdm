@@ -3598,7 +3598,7 @@
   "SDM.Form.Uses.remembered": "remembered",
   "SDM.Form.KeepsLabel": "Keeps",
   "SDM.Form.Keeps.everything": "everything",
-  "SDM.Form.Keeps.mind": "the mind only (weapons, armor, wards set aside)",
+  "SDM.Form.Keeps.mind": "the mind only (gear set aside; pets, afflictions and powers stay)",
   "SDM.Form.Keeps.nothing": "nothing (all gear set aside)",
   "SDM.Form.PowersLabel": "Own powers",
   "SDM.Form.Powers.usable": "usable",
