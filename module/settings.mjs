@@ -1380,6 +1380,41 @@ export const CHROMATYPE_COLORS = {
   }
 };
 
+let chromatypeAccent = null;
+let chromatypeAccentHook = false;
+
+/** Put the chosen chromatype on a themed scope (inline wins over the theme's own values). */
+function setChromatypeVars(element, { hex, rgb }, important = true) {
+  if (!element?.style) return;
+  const priority = important ? 'important' : '';
+  element.style.setProperty('--sdm-c-accent', hex, priority);
+  element.style.setProperty('--sdm-c-highlight', hex, priority);
+  element.style.setProperty('--sdm-scrollbar-thumb', hex, priority);
+  element.style.setProperty('--sdm-item-hover', rgb, priority);
+  element.style.setProperty('--button-focus-outline-color', rgb, priority);
+  element.style.setProperty('--button-hover-background-color', rgb, priority);
+}
+
+/** Apply the chosen chromatype to every dark scope below `root` (and `root` itself when themed). */
+function applyChromatypeScopes(root, accent) {
+  if (!root) return;
+  const scopes = new Set();
+  if (root.nodeType === 1 && root.classList?.contains('theme-dark')) scopes.add(root);
+  for (const scope of root.querySelectorAll?.('.theme-dark') ?? []) scopes.add(scope);
+  for (const scope of scopes) setChromatypeVars(scope, accent, true);
+}
+
+/** Re-apply the chromatype when a new application brings its own dark scope. */
+function setupChromatypeAccentHook() {
+  if (chromatypeAccentHook) return;
+  chromatypeAccentHook = true;
+  const apply = element => {
+    if (chromatypeAccent) applyChromatypeScopes(element, chromatypeAccent);
+  };
+  Hooks.on('renderApplicationV2', (_app, element) => apply(element));
+  Hooks.on('renderApplicationV1', (_app, html) => apply(html?.[0] ?? html));
+}
+
 export function configurePlayerChromatype() {
   const color = game.settings.get('sdm', 'chromatype');
   const dsnColor = game.settings.get('sdm', 'diceSoNiceChromatype');
@@ -1697,11 +1732,7 @@ export function configurePlayerChromatype() {
   document.documentElement.style.setProperty('--sdm-scrollbar-thumb', hexColor);
   document.documentElement.style.setProperty('--sdm-item-hover', rgbColor);
   document.documentElement.style.setProperty('--button-focus-outline-color', rgbColor, 'important');
-  document.documentElement.style.setProperty(
-    '--button-hover-background-color:',
-    rgbColor,
-    'important'
-  );
+  document.documentElement.style.setProperty('--button-hover-background-color', rgbColor, 'important');
   document.documentElement.style.setProperty('--color-warm-2', rgbColor, 'important');
   document.documentElement.style.setProperty(
     'scrollbar-color',
@@ -1709,15 +1740,12 @@ export function configurePlayerChromatype() {
     'important'
   );
 
-  const darkRoot = document.querySelector('.theme-dark') || document;
-  if (!darkRoot) return;
-  // Dark theme scope (nearest ancestor wins over :root)
-  darkRoot.style?.setProperty('--sdm-c-accent', hexColor, 'important');
-  darkRoot.style?.setProperty('--sdm-c-highlight', hexColor, 'important');
-  darkRoot.style?.setProperty('--sdm-scrollbar-thumb', hexColor, 'important');
-  darkRoot.style?.setProperty('--sdm-item-hover', rgbColor, 'important');
-  darkRoot.style?.setProperty('--button-focus-outline-color', rgbColor, 'important');
-  darkRoot.style?.setProperty('--button-hover-background-color', rgbColor, 'important');
+  // The theme's own dark scopes would otherwise win over :root. Put the chosen accent on the body
+  // (so theme switches keep it) and on every dark scope, including the ones rendered later.
+  chromatypeAccent = { hex: hexColor, rgb: rgbColor };
+  if (document.body) setChromatypeVars(document.body, chromatypeAccent, true);
+  applyChromatypeScopes(document, chromatypeAccent);
+  setupChromatypeAccentHook();
 }
 
 export function updateBonusHeroDiceDisplay() {
