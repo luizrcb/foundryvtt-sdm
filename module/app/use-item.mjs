@@ -698,7 +698,11 @@ export async function useItem(item) {
     effects = [];
   }
   const table = use.table ? await fromUuid(use.table) : null;
-  if (!restores.length && !effects.length && !hasUseActions(use.actions) && !(areaSave && lingerEffects(item).length) && table?.documentName !== 'RollTable') {
+  // A lingering area that gives the item's effects (a halo) or hurts those inside (a trap) is a Use
+  // of its own, even with nothing to restore, no effects copied and no Use actions
+  const area = areaTargets ? itemArea(item) : null;
+  const areaDoesSomething = !!area?.linger && (lingerEffects(item).length > 0 || !!area.round);
+  if (!restores.length && !effects.length && !hasUseActions(use.actions) && !(areaSave && lingerEffects(item).length) && !areaDoesSomething && table?.documentName !== 'RollTable') {
     ui.notifications.warn($fmt('SDM.Use.Nothing', { item: item.name }));
     return;
   }
