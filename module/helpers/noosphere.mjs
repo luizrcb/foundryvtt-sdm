@@ -280,11 +280,13 @@ function resolveToken(value) {
   return null;
 }
 
-/** Move the view to a level when this client controlled the token (its placeable goes away on the move). */
-async function viewWithToken(scene, token, levelId, controlled) {
-  if (!controlled || canvas?.scene !== scene) return;
-  if (scene._view === levelId) return;
-  await scene.view({ level: levelId, controlledTokens: [token.id] });
+/** One token, a selection of tokens, or a set of tokens → their Token documents. */
+function resolveTokens(value) {
+  if (!value) return [];
+  if (Array.isArray(value)) return value.map(resolveToken).filter(Boolean);
+  if (value instanceof Set) return [...value].map(resolveToken).filter(Boolean);
+  const token = resolveToken(value);
+  return token ? [token] : [];
 }
 
 /** The token in the same scene was controlled on this client. */
@@ -292,47 +294,76 @@ function wasControlled(token) {
   return (canvas?.tokens?.controlled ?? []).some(object => object.document.id === token.id);
 }
 
-/** Enter the Noosphere: the echo of the token's floor (or the scene's shared echo). */
+/** Move the view to a level and keep the tokens that moved on that level controlled. */
+async function viewWithTokens(scene, levelId, controlled) {
+  if (!controlled.length || canvas?.scene !== scene) return;
+  if (scene._view === levelId) return;
+  await scene.view({ level: levelId, controlledTokens: controlled });
+}
+
+/**
+ * Enter the Noosphere: every token of the primary's floor goes to the same echo (the scene's shared
+ * echo). A player moves only the tokens whose effect opens the way; the Referee moves anyone.
+ */
 export async function enterNoosphere(value, { level = null } = {}) {
-  const token = resolveToken(value);
-  const scene = token?.parent;
-  if (!token || !scene) return null;
-  if (isNoosphereToken(token)) return scene.levels.get(token.level);
+  const tokens = resolveTokens(value);
+  const primary = tokens[0];
+  const scene = primary?.parent;
+  if (!primary || !scene) return null;
+  if (isNoosphereToken(primary)) return scene.levels.get(primary.level);
   const target = level
     ? scene.levels.get(level)
-    : noosphereLevelFor(scene, token.level) ?? sharedNoosphereLevel(scene);
+    : noosphereLevelFor(scene, primary.level) ?? sharedNoosphereLevel(scene);
   if (!target || !isNoosphereLevel(target)) {
     ui.notifications.warn($l10n(level ? 'SDM.Noosphere.NoLevel' : 'SDM.Noosphere.NoEcho'));
     return null;
   }
-  // The way in: an active effect that opens the plane (the Referee moves anyone)
-  if (!game.user.isGM && !hasNoosphereAccess(token.actor)) {
+  // One floor's tokens move together, into one echo
+  const group = tokens.filter(token => token.parent === scene && token.level === primary.level && !isNoosphereToken(token));
+  if (!group.length) return target;
+  const allowed = game.user.isGM ? group : group.filter(token => hasNoosphereAccess(token.actor));
+  if (!allowed.length) {
     ui.notifications.warn($l10n('SDM.Noosphere.NoAccess'));
     return null;
   }
-  const controlled = wasControlled(token);
-  await token.update({ level: target.id, [`flags.sdm.${FROM_FLAG}`]: token.level });
-  await viewWithToken(scene, token, target.id, controlled);
+  if (allowed.length < group.length) ui.notifications.warn($l10n('SDM.Noosphere.NoAccess'));
+  const controlled = allowed.filter(wasControlled).map(token => token.id);
+  await scene.updateEmbeddedDocuments(
+    'Token',
+    allowed.map(token => ({ _id: token.id, level: target.id, [`flags.sdm.${FROM_FLAG}`]: token.level }))
+  );
+  await viewWithTokens(scene, target.id, controlled);
   return target;
 }
 
-/** Leave the Noosphere: back to the floor the echo mirrors, or to the one it came from. */
+/** Leave the Noosphere: every token of the echo goes back to its floor (the mirrored one, or its own). */
 export async function leaveNoosphere(value) {
-  const token = resolveToken(value);
-  const scene = token?.parent;
-  if (!token || !scene || !isNoosphereToken(token)) return null;
-  const target = materialLevelFor(scene.levels.get(token.level), token);
-  if (!target) return null;
-  const controlled = wasControlled(token);
-  await token.update({ level: target.id, [`flags.sdm.${FROM_FLAG}`]: new foundry.data.operators.ForcedDeletion() });
-  await viewWithToken(scene, token, target.id, controlled);
-  return target;
+  const tokens = resolveTokens(value);
+  const primary = tokens[0];
+  const scene = primary?.parent;
+  if (!primary || !scene || !isNoosphereToken(primary)) return null;
+  const group = tokens.filter(token => token.parent === scene && token.level === primary.level && isNoosphereToken(token));
+  if (!group.length) return null;
+  const targets = new Map();
+  const updates = [];
+  for (const token of group) {
+    const target = materialLevelFor(scene.levels.get(token.level), token);
+    if (!target) continue;
+    targets.set(token.id, target);
+    updates.push({ _id: token.id, level: target.id, [`flags.sdm.${FROM_FLAG}`]: new foundry.data.operators.ForcedDeletion() });
+  }
+  if (!updates.length) return null;
+  const controlled = group.filter(wasControlled).map(token => token.id);
+  await scene.updateEmbeddedDocuments('Token', updates);
+  const primaryTarget = targets.get(primary.id) ?? [...targets.values()][0];
+  await viewWithTokens(scene, primaryTarget.id, controlled);
+  return primaryTarget;
 }
 
-/** Enter or leave, by where the token is now. */
+/** Enter or leave, by where the first token is now. */
 export async function toggleNoosphere(value) {
-  const token = resolveToken(value);
-  return isNoosphereToken(token) ? leaveNoosphere(token) : enterNoosphere(token);
+  const tokens = resolveTokens(value);
+  return isNoosphereToken(tokens[0]) ? leaveNoosphere(tokens) : enterNoosphere(tokens);
 }
 
 /** The Referee's one-click view switch: this floor's echo, or back to the floor it mirrors. */
@@ -461,8 +492,11 @@ function onRenderTokenHUD(hud, html) {
     event.preventDefault();
     event.stopPropagation();
     hud.close?.();
-    if (inPlane) await leaveNoosphere(token);
-    else await enterNoosphere(token);
+    // Every selected token of the same level moves together (the one whose HUD this is first)
+    const selected = (canvas?.tokens?.controlled ?? []).map(object => object.document);
+    const group = [token, ...selected.filter(other => other.id !== token.id)];
+    if (inPlane) await leaveNoosphere(group);
+    else await enterNoosphere(group);
   });
   (root.querySelector('.col.left') ?? root).append(button);
 }
