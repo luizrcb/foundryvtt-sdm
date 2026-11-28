@@ -1,7 +1,9 @@
-import { crossPlaneVisible, isOtherPlane } from '../helpers/noosphere.mjs';
+import { crossPlaneVisible, isNoosphereToken, isOtherPlane } from '../helpers/noosphere.mjs';
 
 /** The tint tokens of the other plane take (the material image keeps its own, multiplied by this). */
 const PLANE_TINT = '#b7a8ff';
+// Bar attributes that show the physical defense (the mind's defense replaces it in the plane)
+const DEFENSE_BARS = ['defense', 'system.defense'];
 
 /**
  * Token classes for the Noosphere (H14, helpers/noosphere.mjs): the document decides which tokens of
@@ -14,6 +16,7 @@ const PLANE_TINT = '#b7a8ff';
 
 let SdmTokenDocument = null;
 let SdmToken = null;
+let SdmTokenHUD = null;
 
 /** A level passed by id, or the Level itself. */
 function levelDoc(token, level) {
@@ -69,6 +72,27 @@ export function registerNoosphereTokenClasses() {
     }
   };
   CONFIG.Token.objectClass = SdmToken;
+
+  // The Token HUD shows the mind's defense in place of the body's while the token is in the plane
+  const BaseHUD = CONFIG.Token.hudClass;
+  SdmTokenHUD = class extends BaseHUD {
+    /** @inheritDoc */
+    async _prepareContext(options) {
+      const context = await super._prepareContext(options);
+      const token = this.document;
+      if (!isNoosphereToken(token)) return context;
+      const mental = Number(token.actor?.system?.mental_defense);
+      if (!Number.isFinite(mental)) return context;
+      for (const key of ['bar1Data', 'bar2Data']) {
+        const bar = context[key];
+        if (!bar || bar.type === 'none' || !DEFENSE_BARS.includes(bar.attribute)) continue;
+        // Read only: the mental defense is derived (the HUD input cannot change it)
+        context[key] = { ...bar, value: mental, editable: false };
+      }
+      return context;
+    }
+  };
+  CONFIG.Token.hudClass = SdmTokenHUD;
 }
 
-export { SdmToken, SdmTokenDocument };
+export { SdmToken, SdmTokenDocument, SdmTokenHUD };
