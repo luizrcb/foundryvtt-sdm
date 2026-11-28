@@ -1,9 +1,10 @@
 import { templatePath } from '../helpers/templates.mjs';
+import { isNoosphereLevel } from '../helpers/noosphere.mjs';
 
 /**
- * The Level sheet with the Noosphere checkbox (H14, helpers/noosphere.mjs): a level marked as the
- * mental plane of the scene. Its own background (a tinted copy of the material one, by default for a
- * Noosphere) is the color filter that sets the plane apart; its walls, lights and regions are its own.
+ * The Level sheet with the Noosphere checkbox (H14, helpers/noosphere.mjs): a level marked as a
+ * mental echo, over the floor it mirrors (or over any floor, when none is picked). Its own background
+ * (a tinted copy of that floor's, by default), walls, lights and regions are its own.
  */
 const Base = foundry.applications.sheets.LevelConfig;
 
@@ -17,6 +18,17 @@ export class SdmLevelConfig extends Base {
   /** @inheritDoc */
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    return Object.assign(context, { noosphere: !!this.document.getFlag('sdm', 'noosphere') });
+    const document = this.document;
+    const scene = document.parent;
+    const noosphere = !!document.getFlag('sdm', 'noosphere');
+    const stored = document.getFlag('sdm', 'noosphereFrom');
+    const viewed = canvas?.scene === scene && canvas?.level && !isNoosphereLevel(canvas.level) ? canvas.level.id : '';
+    return Object.assign(context, {
+      noosphere,
+      materialLevels: Object.fromEntries(
+        (scene?.levels?.filter(level => !isNoosphereLevel(level)) ?? []).map(level => [level.id, level.name])
+      ),
+      mirroredLevel: stored ?? viewed
+    });
   }
 }

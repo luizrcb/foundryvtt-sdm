@@ -1,9 +1,17 @@
-{{! A Level's Noosphere mark (H14, helpers/noosphere.mjs): the mental plane, over the same room }}
+{{! A Level's Noosphere mark (H14, helpers/noosphere.mjs): a mental echo over a floor (or over any floor) }}
 <fieldset class="sdm-level-noosphere">
   <legend>{{localize 'SDM.Noosphere.Title'}}</legend>
   <label class="checkbox">
     <input type="checkbox" name="flags.sdm.noosphere" {{checked noosphere}} />
     {{localize 'SDM.Noosphere.Level'}}
   </label>
-  <p class="hint">{{localize 'SDM.Noosphere.LevelHint'}}</p>
+  {{#if noosphere}}
+  <div class="form-group">
+    <label>{{localize 'SDM.Noosphere.Mirrors'}}</label>
+    <select name="flags.sdm.noosphereFrom">
+      {{selectOptions materialLevels selected=mirroredLevel blank=(localize 'SDM.Noosphere.AnyFloor')}}
+    </select>
+    <p class="hint">{{localize 'SDM.Noosphere.MirrorsHint'}}</p>
+  </div>
+  {{/if}}
 </fieldset>

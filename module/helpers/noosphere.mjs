@@ -40,16 +40,43 @@ export function isNoosphereLevel(level) {
   return !!level?.getFlag?.('sdm', LEVEL_FLAG);
 }
 
-/** The scene's Noosphere level, if it has one. */
+/** The scene's first Noosphere level, if it has one. */
 export function noosphereLevelOf(scene) {
   return scene?.levels?.find(level => isNoosphereLevel(level)) ?? null;
 }
 
-/** Where a token of the plane goes back to: where the Noosphere level was copied from, else the scene's own level. */
+/** The echo of a material level, if the scene has one. */
+export function noosphereLevelFor(scene, levelId) {
+  if (!scene || !levelId) return null;
+  return scene.levels?.find(level => isNoosphereLevel(level) && level.getFlag('sdm', FROM_FLAG) === levelId) ?? null;
+}
+
+/** A Noosphere level with no mirrored floor: one echo for the whole scene. */
+export function sharedNoosphereLevel(scene) {
+  return scene?.levels?.find(level => isNoosphereLevel(level) && !level.getFlag('sdm', FROM_FLAG)) ?? null;
+}
+
+/** The material level an echo sits over, or null when it serves any floor. */
+export function pairedMaterialLevel(level) {
+  const scene = level?.parent;
+  if (!scene || !isNoosphereLevel(level)) return null;
+  const stored = scene.levels?.get(level.getFlag('sdm', FROM_FLAG));
+  return stored && !isNoosphereLevel(stored) ? stored : null;
+}
+
+/** A token's way back out of a Noosphere level: the floor it echoes, else where it came from. */
+export function materialLevelFor(level, token = null) {
+  const scene = level?.parent;
+  const stored = scene?.levels?.get(token?.getFlag?.('sdm', FROM_FLAG));
+  return pairedMaterialLevel(level) ?? (stored && !isNoosphereLevel(stored) ? stored : null) ?? materialLevelOf(scene);
+}
+
+/** The scene's own level: the first echo's floor, else the initial/first material level. */
 export function materialLevelOf(scene) {
   if (!scene) return null;
-  const stored = scene.levels?.get(noosphereLevelOf(scene)?.getFlag('sdm', FROM_FLAG));
-  if (stored && !isNoosphereLevel(stored)) return stored;
+  const echo = noosphereLevelOf(scene);
+  const paired = echo ? pairedMaterialLevel(echo) : null;
+  if (paired) return paired;
   const initial = scene.initialLevel;
   if (initial && !isNoosphereLevel(initial)) return initial;
   return scene.levels?.find(level => !isNoosphereLevel(level)) ?? scene.firstLevel ?? null;
@@ -69,7 +96,9 @@ export function samePlane(actorA, actorB) {
   const planeA = isNoosphereToken(tokenA);
   const planeB = isNoosphereToken(tokenB);
   if (!planeA && !planeB) return true;
-  return planeA === planeB;
+  if (planeA !== planeB) return false;
+  // Two echoes are two planes: only the same one meets
+  return tokenA.level === tokenB.level;
 }
 
 /** The actor is in the Noosphere: its flag, or one of its tokens on a Noosphere level. */
@@ -179,6 +208,10 @@ export function crossPlaneVisible(token, level) {
   const viewedPlane = isNoosphereLevel(level);
   const tokenPlane = isNoosphereLevel(tokenLevel);
   if (viewedPlane === tokenPlane) return false;
+  // An echo with a mirrored floor shows only that floor (a shared echo: any)
+  const echo = viewedPlane ? level : tokenLevel;
+  const mirrored = echo.getFlag('sdm', FROM_FLAG);
+  if (mirrored && mirrored !== (viewedPlane ? token.level : level.id)) return false;
   if (game.user.isGM) return true;
   // The viewer is in one plane and the token in the other: the matching sense shows it
   return senseReaches(level, token, tokenPlane ? 'seesNoosphere' : 'seesMaterial');
@@ -259,17 +292,19 @@ function wasControlled(token) {
   return (canvas?.tokens?.controlled ?? []).some(object => object.document.id === token.id);
 }
 
-/** Enter the Noosphere: the token changes level (its body stays on the scene, in the plane). */
+/** Enter the Noosphere: the echo of the token's floor (or the scene's shared echo). */
 export async function enterNoosphere(value, { level = null } = {}) {
   const token = resolveToken(value);
   const scene = token?.parent;
   if (!token || !scene) return null;
-  const target = level ? scene.levels.get(level) : noosphereLevelOf(scene);
+  if (isNoosphereToken(token)) return scene.levels.get(token.level);
+  const target = level
+    ? scene.levels.get(level)
+    : noosphereLevelFor(scene, token.level) ?? sharedNoosphereLevel(scene);
   if (!target || !isNoosphereLevel(target)) {
-    ui.notifications.warn($l10n('SDM.Noosphere.NoLevel'));
+    ui.notifications.warn($l10n(level ? 'SDM.Noosphere.NoLevel' : 'SDM.Noosphere.NoEcho'));
     return null;
   }
-  if (isNoosphereToken(token)) return target;
   // The way in: an active effect that opens the plane (the Referee moves anyone)
   if (!game.user.isGM && !hasNoosphereAccess(token.actor)) {
     ui.notifications.warn($l10n('SDM.Noosphere.NoAccess'));
@@ -281,14 +316,12 @@ export async function enterNoosphere(value, { level = null } = {}) {
   return target;
 }
 
-/** Leave the Noosphere: back to the level it came from (no position kept: the planes share the room). */
+/** Leave the Noosphere: back to the floor the echo mirrors, or to the one it came from. */
 export async function leaveNoosphere(value) {
   const token = resolveToken(value);
   const scene = token?.parent;
   if (!token || !scene || !isNoosphereToken(token)) return null;
-  const stored = token.getFlag('sdm', FROM_FLAG);
-  const storedLevel = scene.levels.get(stored);
-  const target = storedLevel && !isNoosphereLevel(storedLevel) ? storedLevel : materialLevelOf(scene);
+  const target = materialLevelFor(scene.levels.get(token.level), token);
   if (!target) return null;
   const controlled = wasControlled(token);
   await token.update({ level: target.id, [`flags.sdm.-=${FROM_FLAG}`]: null });
@@ -302,17 +335,19 @@ export async function toggleNoosphere(value) {
   return isNoosphereToken(token) ? leaveNoosphere(token) : enterNoosphere(token);
 }
 
-/** The Referee's one-click view switch: the Noosphere level, or back to the material one. */
+/** The Referee's one-click view switch: this floor's echo, or back to the floor it mirrors. */
 export async function switchPlaneView() {
   const scene = canvas?.scene;
-  if (!scene) return null;
-  const noosphere = noosphereLevelOf(scene);
-  const material = materialLevelOf(scene);
-  if (!noosphere || !material) {
-    ui.notifications.warn($l10n('SDM.Noosphere.NoLevel'));
+  const current = canvas?.level;
+  if (!scene || !current) return null;
+  const echo = isNoosphereLevel(current)
+    ? current
+    : noosphereLevelFor(scene, current.id) ?? sharedNoosphereLevel(scene);
+  const target = isNoosphereLevel(current) ? materialLevelFor(current) : echo;
+  if (!target) {
+    ui.notifications.warn($l10n('SDM.Noosphere.NoEcho'));
     return null;
   }
-  const target = scene._view === noosphere.id ? material : noosphere;
   const controlled = (canvas.tokens?.controlled ?? [])
     .map(token => token.document)
     .filter(token => token.level === target.id)
@@ -375,18 +410,23 @@ const scheduleRefresh = foundry.utils.debounce(refreshPlaneTokens, 50);
 /*  Level sheet: the color filter                */
 /* -------------------------------------------- */
 
-/** A level turned into the Noosphere gets the material background tinted, until the Referee chooses one. */
-async function copyMaterialLook(level) {
+/** A new echo pairs with the floor being viewed (the mirror can be changed or left as "any floor"). */
+async function pairEcho(level) {
   const scene = level?.parent;
   if (!scene || !isNoosphereLevel(level)) return;
-  const material = materialLevelOf(scene);
+  const stored = foundry.utils.getProperty(level._source, `flags.sdm.${FROM_FLAG}`);
+  const viewed = canvas?.scene === scene && canvas.level && !isNoosphereLevel(canvas.level) ? canvas.level : null;
   const update = {};
-  if (!level.getFlag('sdm', FROM_FLAG) && material && material.id !== level.id) {
-    update[`flags.sdm.${FROM_FLAG}`] = material.id;
-  }
-  if (!level.background?.src && material && material.id !== level.id && material.background?.src) {
+  // The flag is absent: pair with the viewed floor. '' (any floor) is a choice already made.
+  if (stored === undefined && viewed) update[`flags.sdm.${FROM_FLAG}`] = viewed.id;
+  const mirror = update[`flags.sdm.${FROM_FLAG}`] ?? stored;
+  const material = mirror ? scene.levels.get(mirror) : materialLevelOf(scene);
+  // Copy the look when the level has none, or while it still shows one of the scene's own levels
+  const src = level.background?.src;
+  const stillSceneLook = !src || (material?.background?.src !== src && scene.levels.some(other => other !== level && other.background?.src === src));
+  if (material && material.id !== level.id && material.background?.src && stillSceneLook) {
     update['background.src'] = material.background.src;
-    update['background.tint'] = DEFAULT_TINT;
+    if (!src) update['background.tint'] = DEFAULT_TINT;
   }
   if (Object.keys(update).length) await level.update(update);
 }
@@ -473,8 +513,9 @@ export function setupNoosphere() {
     if (foundry.utils.hasProperty(changes, 'flags.sdm.form')) scheduleRefresh();
   });
   Hooks.on('updateLevel', (level, changes, options, userId) => {
-    if (foundry.utils.hasProperty(changes, `flags.sdm.${LEVEL_FLAG}`)) {
-      if (userId === game.user.id) copyMaterialLook(level).catch(error => console.error('SDM | Noosphere level look failed', error));
+    const pairChanged = foundry.utils.hasProperty(changes, `flags.sdm.${FROM_FLAG}`);
+    if (foundry.utils.hasProperty(changes, `flags.sdm.${LEVEL_FLAG}`) || pairChanged) {
+      if (userId === game.user.id) pairEcho(level).catch(error => console.error('SDM | Noosphere level look failed', error));
       resyncScene(level.parent).catch(error => console.error('SDM | Noosphere flags failed', error));
       if (level.parent?.isView) scheduleRefresh();
     }
@@ -492,9 +533,12 @@ export function setupNoosphere() {
   });
 }
 
-/** game.sdm.api.noosphere: the plane's level, tokens, state, entry points and the way in. */
+/** game.sdm.api.noosphere: the planes, their floors, tokens, entry points and the way in. */
 export const noosphereApi = {
   level: scene => noosphereLevelOf(scene ?? canvas?.scene ?? null),
+  forLevel: (level, scene = canvas?.scene) => noosphereLevelFor(scene, typeof level === 'string' ? level : level?.id),
+  shared: scene => sharedNoosphereLevel(scene ?? canvas?.scene ?? null),
+  materialOf: echo => pairedMaterialLevel(echo),
   isLevel: isNoosphereLevel,
   isInPlane: inNoosphere,
   token: tokenForActor,
