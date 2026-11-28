@@ -324,7 +324,7 @@ export async function leaveNoosphere(value) {
   const target = materialLevelFor(scene.levels.get(token.level), token);
   if (!target) return null;
   const controlled = wasControlled(token);
-  await token.update({ level: target.id, [`flags.sdm.-=${FROM_FLAG}`]: null });
+  await token.update({ level: target.id, [`flags.sdm.${FROM_FLAG}`]: new foundry.data.operators.ForcedDeletion() });
   await viewWithToken(scene, token, target.id, controlled);
   return target;
 }

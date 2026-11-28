@@ -463,6 +463,11 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         : null;
     // The cost box shows the cost: the title keeps only the power's name
     const dialogTitle = powerCost ? `${title}`.replace(/\s*\([^()]*:\s*\d+\)\s*$/, '') : title;
+    // The Noosphere offers the mind's abilities only ({ key: labelKey }, as selectOptions reads it)
+    const orderedAbilities = CONFIG.SDM.getOrderedAbilities(language);
+    const dialogAbilities = inPlane
+      ? Object.fromEntries(Object.entries(orderedAbilities).filter(([key]) => PLANE_ABILITIES.includes(key)))
+      : orderedAbilities;
 
     const template = await renderTemplate(templatePath('custom-roll-dialog'), {
       boost,
@@ -473,7 +478,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       rollTitlePrefix,
       rollPreview: true,
       title: dialogTitle,
-      abilities: CONFIG.SDM.getOrderedAbilities(language).filter(key => !inPlane || PLANE_ABILITIES.includes(key)),
+      abilities: dialogAbilities,
       ability: selectedAbility,
       attack,
       availableSkills,
