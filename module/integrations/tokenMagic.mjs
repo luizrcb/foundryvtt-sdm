@@ -18,9 +18,24 @@ const FILTERS = {
   confused: { id: 'confused', preset: 'distortion' },
   mad: { id: 'confused', preset: 'distortion' },
   burning: { id: 'burning', preset: 'fire' },
-  poison: { id: 'poison', preset: 'fumes' },
-  nauseated: { id: 'poison', preset: 'fumes' },
-  bleeding: { id: 'bleeding', preset: 'glow', params: { color: 0xff3333 } }
+  poison: { id: 'poison', preset: 'fumes', params: { color: 0x7c9a3a } },
+  nauseated: { id: 'poison', preset: 'fumes', params: { color: 0x7c9a3a } },
+  bleeding: {
+    id: 'bleeding',
+    preset: 'glow',
+    params: {
+      color: 0xff3333,
+      animated: {
+        color: {
+          active: true,
+          loopDuration: 2000,
+          animType: 'colorOscillation',
+          val1: 0x330000,
+          val2: 0xff3333
+        }
+      }
+    }
+  }
 };
 
 const FILTER_IDS = [...new Set(Object.values(FILTERS).map(def => FILTER_ID(def.id)))];
