@@ -3685,6 +3685,7 @@
   "SDM.Noosphere.Leave": "Sair da Noosfera",
   "SDM.Noosphere.NoLevel": "Esta cena não tem nível de Noosfera: marque um nível como a Noosfera primeiro.",
   "SDM.Noosphere.NoToken": "Nenhum token para mover.",
+  "SDM.Noosphere.NoAccess": "Você não tem como entrar na Noosfera: ative um efeito que a abra.",
   "SDM.Noosphere.TargetOtherPlane": "Esse token está no outro plano: a Noosfera fica separada do mundo material.",
   "SDM.Noosphere.Panel": "Noosfera",
   "SDM.Noosphere.PanelLevel": "Noosfera · {level}",

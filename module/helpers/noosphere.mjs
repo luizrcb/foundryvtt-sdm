@@ -18,6 +18,7 @@ import { PLANE_SENSES } from './vision.mjs';
 
 const LEVEL_FLAG = 'noosphere'; // on the Level: the plane
 const ACTOR_FLAG = 'noosphere'; // on the actor: it is in the Noosphere (the mind's rules apply)
+const ACCESS_FLAG = 'noosphereAccess'; // on an active effect: it opens the way into the plane (traits, gear, powers)
 const FROM_FLAG = 'noosphereFrom'; // on the token (left in the material world) and the level (where it was copied from)
 const DEFAULT_TINT = '#9f8bff'; // the color filter over the material background, until the Referee picks another
 const DREAMWALKER = 'Compendium.sdm.traits.Item.yc8D0CVgW7enfxRX';
@@ -211,6 +212,18 @@ export function isDreamwalker(actor) {
 }
 
 /**
+ * The way in: an active effect on the actor marked flags.sdm.noosphereAccess (a trait's, a readied
+ * item's, a power's or a form's). No sheet field yet: the flag is set in the content (or by a macro).
+ */
+export function hasNoosphereAccess(actor) {
+  for (const effect of actor?.allApplicableEffects?.() ?? []) {
+    if (!effect.active) continue;
+    if (effect.getFlag?.('sdm', ACCESS_FLAG)) return true;
+  }
+  return false;
+}
+
+/**
  * The value of an ability for a roll or a defense while in the Noosphere: a Dreamwalker takes the
  * better of CHA/STR, AUR/END, THO/AGI; anyone else keeps the score. Outside the plane (or for NPCs),
  * the plain score.
@@ -257,6 +270,11 @@ export async function enterNoosphere(value, { level = null } = {}) {
     return null;
   }
   if (isNoosphereToken(token)) return target;
+  // The way in: an active effect that opens the plane (the Referee moves anyone)
+  if (!game.user.isGM && !hasNoosphereAccess(token.actor)) {
+    ui.notifications.warn($l10n('SDM.Noosphere.NoAccess'));
+    return null;
+  }
   const controlled = wasControlled(token);
   await token.update({ level: target.id, [`flags.sdm.${FROM_FLAG}`]: token.level });
   await viewWithToken(scene, token, target.id, controlled);
@@ -474,7 +492,7 @@ export function setupNoosphere() {
   });
 }
 
-/** game.sdm.api.noosphere: the plane's level, tokens, state and entry points. */
+/** game.sdm.api.noosphere: the plane's level, tokens, state, entry points and the way in. */
 export const noosphereApi = {
   level: scene => noosphereLevelOf(scene ?? canvas?.scene ?? null),
   isLevel: isNoosphereLevel,
@@ -484,5 +502,10 @@ export const noosphereApi = {
   enter: enterNoosphere,
   leave: leaveNoosphere,
   toggle: toggleNoosphere,
-  switchView: switchPlaneView
+  switchView: switchPlaneView,
+  // The way in: an effect's flags.sdm.noosphereAccess (content or a macro; no sheet field yet)
+  hasAccess: hasNoosphereAccess,
+  accessFlag: ACCESS_FLAG,
+  grantAccess: effect => effect?.setFlag?.('sdm', ACCESS_FLAG, true),
+  revokeAccess: effect => effect?.unsetFlag?.('sdm', ACCESS_FLAG)
 };

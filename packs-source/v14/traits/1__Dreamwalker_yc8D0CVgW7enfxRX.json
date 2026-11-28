@@ -95,7 +95,11 @@
       "transfer": true,
       "statuses": [],
       "sort": 0,
-      "flags": {},
+      "flags": {
+        "sdm": {
+          "noosphereAccess": true
+        }
+      },
       "_stats": {
         "compendiumSource": null,
         "duplicateSource": null,

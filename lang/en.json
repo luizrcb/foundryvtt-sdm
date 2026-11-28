@@ -3685,6 +3685,7 @@
   "SDM.Noosphere.Leave": "Leave the Noosphere",
   "SDM.Noosphere.NoLevel": "This scene has no Noosphere level: mark a level as the Noosphere first.",
   "SDM.Noosphere.NoToken": "No token to move.",
+  "SDM.Noosphere.NoAccess": "You have no way into the Noosphere: activate an effect that opens it.",
   "SDM.Noosphere.TargetOtherPlane": "That token is on the other plane: the Noosphere is apart from the material world.",
   "SDM.Noosphere.Panel": "Noosphere",
   "SDM.Noosphere.PanelLevel": "Noosphere · {level}",

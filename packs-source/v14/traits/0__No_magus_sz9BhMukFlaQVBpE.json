@@ -67,7 +67,50 @@
       "noosphere"
     ]
   },
-  "effects": [],
+  "effects": [
+    {
+      "name": "Noosphere access",
+      "origin": "Compendium.sdm.traits.Item.sz9BhMukFlaQVBpE",
+      "img": "icons/magic/light/orb-hands-humanoid-yellow.webp",
+      "_id": "NoosAccessNoomag",
+      "type": "base",
+      "system": {
+        "changes": []
+      },
+      "disabled": false,
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "<p>Opens the way into the noösphere.</p>",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {
+        "sdm": {
+          "noosphereAccess": true
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "createdTime": 1796100000000,
+        "modifiedTime": 1796100000000,
+        "lastModifiedBy": null
+      },
+      "showIcon": 1,
+      "folder": null,
+      "start": null,
+      "_key": "!items.effects!sz9BhMukFlaQVBpE.NoosAccessNoomag"
+    }
+  ],
   "sort": 0,
   "ownership": {
     "default": 0,
