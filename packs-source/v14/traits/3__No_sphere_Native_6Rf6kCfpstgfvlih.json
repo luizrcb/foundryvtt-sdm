@@ -109,11 +109,7 @@
       "transfer": true,
       "statuses": [],
       "sort": 0,
-      "flags": {
-        "sdm": {
-          "noosphereAccess": true
-        }
-      },
+      "flags": {},
       "_stats": {
         "compendiumSource": null,
         "duplicateSource": null,
@@ -129,6 +125,48 @@
       "folder": null,
       "start": null,
       "_key": "!items.effects!6Rf6kCfpstgfvlih.DbaovJERpHYiw96h"
+    },
+    {
+      "name": "Noösphere access",
+      "origin": "Compendium.sdm.traits.Item.6Rf6kCfpstgfvlih",
+      "img": "icons/magic/light/explosion-star-glow-silhouette.webp",
+      "_id": "NoosAccessNative",
+      "type": "base",
+      "system": {
+        "changes": []
+      },
+      "disabled": false,
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "<p>Opens the way into the noösphere.</p>",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {
+        "sdm": {
+          "noosphereAccess": true
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "createdTime": 1796100000000,
+        "modifiedTime": 1796100000000,
+        "lastModifiedBy": null
+      },
+      "showIcon": 1,
+      "folder": null,
+      "start": null,
+      "_key": "!items.effects!6Rf6kCfpstgfvlih.NoosAccessNative"
     }
   ],
   "sort": 0,
