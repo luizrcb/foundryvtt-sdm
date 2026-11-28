@@ -1,5 +1,6 @@
 import { isAura, isAuraCopy, auraDistance } from '../helpers/auras.mjs';
 import {
+  effectAsset,
   guessVisualTheme,
   MOMENT_ASSETS,
   MOMENT_SOUNDS,
@@ -21,6 +22,7 @@ import { effectIntensity, lastingEffectsOn, psfxActive, visualsOn } from './visu
 
 const areaLoops = new Map();
 const auraRings = new Map();
+const effectLoops = new Map();
 
 function intensity() {
   return effectIntensity();
@@ -282,6 +284,84 @@ function updateAuraRings(effect, canPlay = true) {
 }
 
 /* -------------------------------------------- */
+/*  Lasting effects on a token                  */
+/* -------------------------------------------- */
+
+/** An effect that works each round (damage or healing) gets a loop on its tokens. */
+function lastingEffect(effect) {
+  const system = effect?.system ?? {};
+  return !!(system.roundDamage?.formula || system.turnHeal?.formula);
+}
+
+function effectLoopPath(effect) {
+  return effectAsset(effect?.name)?.loop || themeAssets(auraTheme(effect)).loop;
+}
+
+function effectLoopTint(effect, path) {
+  return effectAsset(effect?.name)?.tint || tintFor(path, auraTheme(effect));
+}
+
+function playEffectLoop(effect, token) {
+  if (!lastingEffectsOn() || intensity() !== 'full') return;
+  if (!lastingEffect(effect) || isAuraCopy(effect) || !effect.active) return;
+  const key = `${effect.uuid}|${token.id}`;
+  if (effectLoops.has(key)) return;
+  const path = effectLoopPath(effect);
+  const name = `sdm-effect-${effect.uuid}-${token.id}`;
+  effectLoops.set(key, name);
+  looping(path, { token, tint: effectLoopTint(effect, path), name });
+}
+
+function updateEffectLoops(effect, canPlay = true) {
+  if (!effect) return;
+  const prefix = `sdm-effect-${effect.uuid}-`;
+  for (const [key, name] of effectLoops) {
+    if (!name.startsWith(prefix)) continue;
+    effectLoops.delete(key);
+    endAuraRing(name);
+  }
+  if (!canPlay || !lastingEffect(effect) || isAuraCopy(effect) || !effect.active) return;
+  const actor =
+    effect.parent?.documentName === 'Actor' ? effect.parent : (effect.parent?.actor ?? null);
+  const tokens = (actor?.getActiveTokens?.(false, false) ?? []).filter(
+    token => token.document?.parent === canvas?.scene
+  );
+  for (const token of tokens) playEffectLoop(effect, token);
+}
+
+function syncEffectLoops() {
+  for (const name of effectLoops.values()) endAuraRing(name);
+  effectLoops.clear();
+  if (!lastingEffectsOn() || intensity() !== 'full' || !canvas?.ready) return;
+  for (const token of canvas.tokens?.placeables ?? []) {
+    const actor = token.actor;
+    if (!actor) continue;
+    let effects = [];
+    try {
+      effects = [...(actor.allApplicableEffects?.() ?? [])];
+    } catch {
+      effects = [];
+    }
+    for (const effect of effects) playEffectLoop(effect, token);
+  }
+}
+
+/** A lasting effect applied: its sound, once (the creating client's game). */
+function onEffectCreated(effect, data, userId) {
+  if (game.user?.id !== userId || isAuraCopy(effect)) return;
+  if (!isAura(effect) && !lastingEffect(effect)) return;
+  if (!soundOn() || intensity() === 'off') return;
+  const actor =
+    effect.parent?.documentName === 'Actor' ? effect.parent : (effect.parent?.actor ?? null);
+  const token = actor
+    ?.getActiveTokens?.(false, false)
+    ?.find(placeable => placeable.document?.parent === canvas?.scene);
+  if (!token) return;
+  const sound = effectAsset(effect.name)?.sound || themeSounds(auraTheme(effect)).cast;
+  playSound(sound, { token });
+}
+
+/* -------------------------------------------- */
 /*  Moments                                     */
 /* -------------------------------------------- */
 
@@ -442,6 +522,7 @@ function refreshPersistent() {
   }
   for (const region of canvas?.scene?.regions ?? []) playAreaLoop(region);
   syncAuraRings();
+  syncEffectLoops();
 }
 
 export function setupSequencerEffects() {
@@ -469,10 +550,20 @@ export function setupSequencerEffects() {
     playAreaLoop(region);
   });
 
-  // Aura rings: when an aura is on, changed or gone
-  Hooks.on('createActiveEffect', effect => updateAuraRings(effect, true));
-  Hooks.on('updateActiveEffect', effect => updateAuraRings(effect, true));
-  Hooks.on('deleteActiveEffect', effect => updateAuraRings(effect, false));
+  // Aura rings and lasting effect loops: on, changed or gone
+  Hooks.on('createActiveEffect', (effect, data, userId) => {
+    updateAuraRings(effect, true);
+    updateEffectLoops(effect, true);
+    onEffectCreated(effect, data, userId);
+  });
+  Hooks.on('updateActiveEffect', effect => {
+    updateAuraRings(effect, true);
+    updateEffectLoops(effect, true);
+  });
+  Hooks.on('deleteActiveEffect', effect => {
+    updateAuraRings(effect, false);
+    updateEffectLoops(effect, false);
+  });
   Hooks.on('canvasReady', refreshPersistent);
   Hooks.on('sdm.visualsChanged', refreshPersistent);
   if (canvas?.ready) refreshPersistent();

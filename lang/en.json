@@ -1700,6 +1700,8 @@
   "SDM.SettingsEnableVisualEffectsHint": "Attacks, powers, areas, consumables, hazards and auras animate with Sequencer and Automated Animations when those modules are installed; the preset pack matches the compendium's items. PSFX adds sounds (Sequencer's own sound settings control them). Off: nothing plays (the system keeps working without any module too).",
   "SDM.SettingsPlayMisses": "Play misses",
   "SDM.SettingsPlayMissesHint": "A missed attack plays Automated Animations' miss version.",
+  "SDM.SettingsConditionFilters": "Condition filters",
+  "SDM.SettingsConditionFiltersHint": "Token Magic FX filters for a few conditions (outline for invisible/hidden, distortion for confused/mad, flames for burning, fumes for poisoned, red glow for bleeding). Off by default; needs Token Magic FX.",
   "SDM.SettingsLastingEffects": "Lasting effects",
   "SDM.SettingsLastingEffectsHint": "Loops for lingering areas and rings for visible auras, on this client (heavier on weak machines).",
   "SDM.SettingsEffectIntensity": "Effect intensity",

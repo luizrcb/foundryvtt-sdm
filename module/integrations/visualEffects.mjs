@@ -99,6 +99,16 @@ export function registerVisualSettings() {
     default: true
   });
 
+  game.settings.register('sdm', 'enableConditionFilters', {
+    name: 'SDM.SettingsConditionFilters',
+    hint: 'SDM.SettingsConditionFiltersHint',
+    scope: 'world',
+    restricted: true,
+    type: Boolean,
+    default: false,
+    onChange: () => Hooks.callAll('sdm.visualsChanged')
+  });
+
   game.settings.register('sdm', LASTING_SETTING, {
     name: 'SDM.SettingsLastingEffects',
     hint: 'SDM.SettingsLastingEffectsHint',
@@ -173,6 +183,10 @@ export function setupVisualEffects() {
       const { setupAutomatedAnimations } = await import('./automatedAnimations.mjs');
       setupAutomatedAnimations();
       if (game.user.isGM) await promptPack();
+    }
+    if (game.modules.get('tokenmagic')?.active) {
+      const { setupTokenMagic } = await import('./tokenMagic.mjs');
+      setupTokenMagic();
     }
   });
 }

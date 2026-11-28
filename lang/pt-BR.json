@@ -3411,6 +3411,8 @@
   "SDM.SettingsEnableVisualEffectsHint": "Ataques, poderes, áreas, consumíveis, perigos e auras se animam com o Sequencer e o Automated Animations quando esses módulos estão instalados; o pacote de presets casa com os itens do compêndio. O PSFX acrescenta os sons (as configurações de som do próprio Sequencer controlam). Desligado: nada toca (o sistema funciona sem nenhum módulo também).",
   "SDM.SettingsPlayMisses": "Tocar erros",
   "SDM.SettingsPlayMissesHint": "Um ataque errado toca a versão de erro do Automated Animations.",
+  "SDM.SettingsConditionFilters": "Filtros de condição",
+  "SDM.SettingsConditionFiltersHint": "Filtros do Token Magic FX para algumas condições (contorno para invisível/oculto, distorção para confuso/insano, chamas para em chamas, fumaça para envenenado, brilho vermelho para sangrando). Desligado por padrão; precisa do Token Magic FX.",
   "SDM.SettingsLastingEffects": "Efeitos duradouros",
   "SDM.SettingsLastingEffectsHint": "Laços para áreas persistentes e anéis para auras visíveis, neste cliente (mais pesado em máquinas fracas).",
   "SDM.SettingsEffectIntensity": "Intensidade dos efeitos",

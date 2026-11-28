@@ -255,6 +255,52 @@ export const MOMENT_SOUNDS = {
   heal: 'psfx.casting.on-token.001'
 };
 
+/**
+ * Hand-picked effects with a lasting visual: auras that show their reach and effects that damage or
+ * heal each round (Radiant Bones, Burning Aura, Bad Air…). `loop` is a Sequencer path; `sound` plays
+ * once when the effect is applied.
+ */
+export const EFFECT_ASSETS = {
+  "Warden's Pall": {
+    loop: 'jb2a.aura_themed.01.outward.loop.metal.01.grey',
+    tint: '#6b4fbf',
+    sound: 'psfx.casting.generic.001'
+  },
+  'Empathy Link': {
+    loop: 'jb2a.aura_themed.01.outward.loop.nature.01.green',
+    sound: 'psfx.casting.on-token.001'
+  },
+  'Ally Defense Bonus': { sound: 'psfx.casting.on-token.001' },
+  'Bad Air': {
+    loop: 'jb2a.fumes.04.loop.grey.0',
+    tint: '#7c9a3a',
+    sound: 'psfx.casting.earth.001'
+  },
+  'Burning Aura': {
+    loop: 'jb2a.fireball.loop_no_debris.orange',
+    sound: 'psfx.casting.fire.001'
+  },
+  'Radiant Bones (unclothed)': {
+    loop: 'jb2a.fumes.04.loop.grey.0',
+    tint: '#cfe8a8',
+    sound: 'psfx.casting.generic.001'
+  },
+  Irresistible: {
+    loop: 'jb2a.energy_field.01.blue',
+    sound: 'psfx.casting.generic-v2.001.01'
+  },
+  Regenerates: {
+    loop: 'jb2a.healing_generic.loop.greenorange',
+    sound: 'psfx.casting.on-token.001'
+  },
+  'Hive Link': { loop: 'jb2a.energy_strands.overlay.blue.01', sound: 'psfx.casting.generic.001' }
+};
+
+/** A named effect's hand-picked visual and sound, or null. */
+export function effectAsset(name) {
+  return EFFECT_ASSETS[`${name ?? ''}`.trim()] ?? null;
+}
+
 /** A theme's sounds (a known theme, else physical). */
 export function themeSounds(theme) {
   return THEME_SOUNDS[theme] ?? THEME_SOUNDS.physical;
