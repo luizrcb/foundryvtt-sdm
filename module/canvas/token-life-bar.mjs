@@ -1,4 +1,5 @@
 import { ActorType } from '../helpers/constants.mjs';
+import { hidesLife } from '../helpers/lifeVisibility.mjs';
 
 const TEMP_LIFE_COLOR = 0x5fb3e8;
 
@@ -15,6 +16,11 @@ export function tokenTemporaryLife(actor) {
 export class SdmToken extends foundry.canvas.placeables.Token {
   /** @override */
   _drawBar(index, bar, data) {
+    // Unowned actors (a shared screen): no life bar, so the pool stays hidden
+    if (data?.attribute === 'life' && hidesLife(this.actor)) {
+      bar.clear();
+      return;
+    }
     const temp = data?.attribute === 'life' ? tokenTemporaryLife(this.actor) : 0;
     if (!temp) return super._drawBar(index, bar, data);
 
@@ -57,6 +63,12 @@ function onRenderCombatTracker(app, html) {
   if (!combat) return;
   for (const row of html.querySelectorAll('.combatant[data-combatant-id]')) {
     const combatant = combat.combatants.get(row.dataset.combatantId);
+    // Unowned actors (a shared screen): no life bar or number in the tracker either
+    if (hidesLife(combatant?.actor)) {
+      row.querySelector('.token-resource')?.remove();
+      row.querySelector('.token-bar')?.remove();
+      continue;
+    }
     const temp = tokenTemporaryLife(combatant?.actor);
     const resource = row.querySelector('.token-resource .resource');
     if (!temp || !resource || resource.querySelector('.sdm-temp-life')) continue;
@@ -81,7 +93,7 @@ function hasTemporaryLife(actor) {
  */
 function onRenderTokenHUD(hud, html) {
   const actor = hud.document?.actor;
-  if (!hasTemporaryLife(actor)) return;
+  if (hidesLife(actor) || !hasTemporaryLife(actor)) return;
   const root = html instanceof HTMLElement ? html : html?.[0];
   for (const barKey of ['bar1', 'bar2']) {
     if (hud.document.getBarAttribute(barKey)?.attribute !== 'life') continue;

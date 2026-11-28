@@ -165,6 +165,21 @@ export function registerSystemSettings() {
     onChange: () => game.sdm.effectsPanel?.render({ force: true })
   });
 
+  // On a screen shared with the table: the life bar and number of actors no player owns are hidden
+  game.settings.register('sdm', 'hideUnownedLife', {
+    name: 'SDM.SettingsHideUnownedLife',
+    hint: 'SDM.SettingsHideUnownedLifeHint',
+    scope: 'client',
+    config: true,
+    type: Boolean,
+    default: false,
+    onChange: () => {
+      for (const token of canvas?.tokens?.placeables ?? []) token.renderFlags.set({ refreshBars: true });
+      if (canvas?.tokens?.hud?.object) canvas.tokens.hud.render();
+      ui.combat?.render();
+    }
+  });
+
   game.settings.register('sdm', 'reverseShiftKey', {
     name: 'SDM.SettingsReverseShiftKey',
     hint: 'SDM.SettingsReverseShiftKeyHint',

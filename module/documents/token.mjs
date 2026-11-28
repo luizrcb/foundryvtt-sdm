@@ -1,4 +1,5 @@
 import { crossPlaneVisible, isNoosphereToken, isOtherPlane } from '../helpers/noosphere.mjs';
+import { hidesLife } from '../helpers/lifeVisibility.mjs';
 import { $l10n } from '../helpers/globalUtils.mjs';
 
 /** The tint tokens of the other plane take (the material image keeps its own, multiplied by this). */
@@ -89,6 +90,11 @@ export function registerNoosphereTokenClasses() {
     async _prepareContext(options) {
       const context = await super._prepareContext(options);
       const token = this.document;
+      // Unowned actors (a shared screen): the HUD shows no life number either
+      if (hidesLife(token.actor)) {
+        if (context.bar1Data?.attribute === 'life') context.displayBar1 = false;
+        if (context.bar2Data?.attribute === 'life') context.displayBar2 = false;
+      }
       if (!isNoosphereToken(token)) return context;
       const mental = Number(token.actor?.system?.mental_defense);
       if (!Number.isFinite(mental)) return context;

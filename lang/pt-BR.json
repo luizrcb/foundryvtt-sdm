@@ -2749,6 +2749,8 @@
   "SDM.SettingsEffectExpiryActionDelete": "Excluir o efeito",
   "SDM.SettingsShowEffectsPanel": "Mostrar Painel de Efeitos",
   "SDM.SettingsShowEffectsPanelHint": "Mostra os efeitos temporários e condições do token selecionado (ou do seu personagem) ao lado da barra lateral, com a duração restante. Clique em um efeito para abri-lo; clique com o botão direito para removê-lo.",
+  "SDM.SettingsHideUnownedLife": "Ocultar a vida de atores sem dono",
+  "SDM.SettingsHideUnownedLifeHint": "Oculta a barra e o número de vida nos tokens de atores que nenhum jogador possui, no token e no rastreador de combate (útil numa tela compartilhada com a mesa). Só no seu cliente.",
   "SDM.SettingsReverseShiftKey": "Tecla Shift reversa",
   "SDM.SettingsReverseShiftKeyHint": "Reverte o funcionamento da tecla Shift em botões de rolagem.\n Marcar esta opção exigirá Shift+click para abrir diálogos de rolagem personalizados",
   "SDM.SettingsSavingThrowBaseRollFormula": "Fórmula base para Salvaguardas",
