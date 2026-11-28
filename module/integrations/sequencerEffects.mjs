@@ -1,6 +1,14 @@
 import { isAura, isAuraCopy, auraDistance } from '../helpers/auras.mjs';
-import { guessVisualTheme, MOMENT_ASSETS, themeAssets } from '../helpers/visualThemes.mjs';
-import { effectIntensity, lastingEffectsOn, visualsOn } from './visualEffects.mjs';
+import {
+  guessVisualTheme,
+  MOMENT_ASSETS,
+  MOMENT_SOUNDS,
+  themeAssets,
+  themeSounds,
+  weaponKind,
+  weaponSound
+} from '../helpers/visualThemes.mjs';
+import { effectIntensity, lastingEffectsOn, psfxActive, visualsOn } from './visualEffects.mjs';
 
 /**
  * Sequencer effects for the moments Automated Animations doesn't cover: lingering areas, hazards,
@@ -16,6 +24,24 @@ const auraRings = new Map();
 
 function intensity() {
   return effectIntensity();
+}
+
+/** Sounds need PSFX (Peri's Sound Effects, free): without it, everything stays silent. */
+function soundOn() {
+  return visualsOn() && psfxActive();
+}
+
+/** A sound at a token / point, played through Sequencer (its own per-player volume and sound switch). */
+function playSound(file, { token = null, point = null } = {}) {
+  if (!file || !soundOn()) return null;
+  const at = point ?? pointOf(token);
+  if (!at) return null;
+  try {
+    return new Sequence({ moduleName: 'sdm' }).sound().file(file).atLocation(at).volume(0.6).play();
+  } catch (error) {
+    console.warn(`SDM | The sound ${file} could not play`, error);
+    return null;
+  }
 }
 
 function themeOfItem(item, kind = '') {
@@ -78,7 +104,10 @@ function tintFor(path, theme) {
 }
 
 /** One shot at a token or a point. */
-function oneShot(path, { token = null, point = null, tint = '', size = null, below = false } = {}) {
+function oneShot(
+  path,
+  { token = null, point = null, tint = '', size = null, below = false, sound = '' } = {}
+) {
   if (!visualsOn() || !path || intensity() === 'off') return null;
   const at = point ?? pointOf(token);
   if (!at) return null;
@@ -89,6 +118,7 @@ function oneShot(path, { token = null, point = null, tint = '', size = null, bel
     if (size) effect.size(size);
     else if (token) effect.scaleToObject(1.15);
     if (below) effect.belowTokens(true);
+    if (sound) sequence.sound().file(sound).atLocation(at).volume(0.6);
     return effect.play();
   } catch (error) {
     console.warn(`SDM | The effect ${path} could not play`, error);
@@ -264,30 +294,32 @@ function onHazard({ token, damage = 0, condition = '' } = {}) {
 function onDamage({ token, amount = 0, healing = false, source = '' } = {}) {
   // Reduced: no damage flashes (the aura rings go too)
   if (intensity() !== 'full' || !(amount > 0)) return;
-  if (healing) return oneShot(themeAssets('healing').cast, { token });
+  if (healing) return oneShot(themeAssets('healing').cast, { token, sound: MOMENT_SOUNDS.heal });
   const theme = guessVisualTheme(source ?? '', '', [], { fallback: 'physical' });
-  oneShot(themeAssets(theme).impact, { token });
+  oneShot(themeAssets(theme).impact, { token, sound: themeSounds(theme).impact });
 }
 
 function onDeploy({ token } = {}) {
-  oneShot(MOMENT_ASSETS.deploy, { token });
+  oneShot(MOMENT_ASSETS.deploy, { token, sound: MOMENT_SOUNDS.deploy });
 }
 
 function onRecall({ token } = {}) {
-  oneShot(MOMENT_ASSETS.recall, { token });
+  oneShot(MOMENT_ASSETS.recall, { token, sound: MOMENT_SOUNDS.recall });
 }
 
 function onLightLeft({ token, light = null } = {}) {
   oneShot(MOMENT_ASSETS.light, {
     token,
-    point: light?.x != null ? { x: light.x, y: light.y } : null
+    point: light?.x != null ? { x: light.x, y: light.y } : null,
+    sound: MOMENT_SOUNDS.light
   });
 }
 
 function onLightPickedUp({ token, light = null } = {}) {
   oneShot(MOMENT_ASSETS.light, {
     token,
-    point: light?.x != null ? { x: light.x, y: light.y } : null
+    point: light?.x != null ? { x: light.x, y: light.y } : null,
+    sound: MOMENT_SOUNDS.light
   });
 }
 
@@ -295,7 +327,7 @@ function onAuraEnter({ token, effect, source = '' } = {}) {
   if (intensity() === 'off') return;
   const theme = guessVisualTheme(source || effect?.name || '', '', [], { fallback: 'psychic' });
   const path = themeAssets(theme).burst;
-  oneShot(path, { token, tint: tintFor(path, theme) });
+  oneShot(path, { token, tint: tintFor(path, theme), sound: MOMENT_SOUNDS.sparkle });
 }
 
 /** Splash: a burst on each token the weapon reached, after the attack's own animation. */
@@ -304,7 +336,10 @@ function onSplash({ item, hits = [] } = {}) {
   const theme = themeOfItem(item);
   for (const actor of hits)
     oneShot(themeAssets(theme).burst, {
-      token: actor?.getActiveTokens?.(false, false)?.find(t => t.document?.parent === canvas?.scene)
+      token: actor
+        ?.getActiveTokens?.(false, false)
+        ?.find(t => t.document?.parent === canvas?.scene),
+      sound: MOMENT_SOUNDS.splash
     });
 }
 
@@ -313,10 +348,21 @@ function onSplash({ item, hits = [] } = {}) {
 const SEQUENCER_SHAPES = ['cone', 'line', 'emanation'];
 
 function onAreaPlaced({ region, item, shape } = {}) {
-  if (!region || !SEQUENCER_SHAPES.includes(shape)) return;
-  const size = sizeOfRegion(region);
-  if (!size || intensity() === 'off' || !visualsOn()) return;
+  // Drawn areas (no item) stay silent; an item's area bursts once
+  if (!item || !region || intensity() === 'off' || !visualsOn()) return;
   const theme = themeOfItem(item);
+  // Every item area makes its burst sound; the circle/square/ring visual is AA's, the cone/line one is here
+  playSound(themeSounds(theme).impact, {
+    point: region.bounds
+      ? {
+          x: region.bounds.x + region.bounds.width / 2,
+          y: region.bounds.y + region.bounds.height / 2
+        }
+      : null
+  });
+  if (!SEQUENCER_SHAPES.includes(shape)) return;
+  const size = sizeOfRegion(region);
+  if (!size) return;
   const path = themeAssets(theme).burst;
   try {
     const effect = new Sequence({ moduleName: 'sdm' })
@@ -331,6 +377,55 @@ function onAreaPlaced({ region, item, shape } = {}) {
   } catch (error) {
     console.warn(`SDM | The area effect ${path} could not play`, error);
   }
+}
+
+/* -------------------------------------------- */
+/*  Action sounds (PSFX)                        */
+/* -------------------------------------------- */
+
+function rangedWeapon(item) {
+  const range = `${item?.system?.weapon?.range ?? ''}`.trim().toLowerCase();
+  return !!range && range !== 'close';
+}
+
+const sounded = new Map();
+function soundOnce(message, key) {
+  const id = message?.id ?? key;
+  const stamp = `${id}|${key}`;
+  if (sounded.has(stamp)) return false;
+  sounded.set(stamp, Date.now());
+  for (const [entry, time] of sounded) if (Date.now() - time > 60_000) sounded.delete(entry);
+  return true;
+}
+
+/** An attack: the weapon's swing or shot; a power's cast (once, also for an attack made with a power). */
+function onAttackSound({ item, power = '', token, message } = {}) {
+  if (!item || !soundOn() || intensity() === 'off') return;
+  if (!soundOnce(message, 'cast')) return;
+  if (power || item.system?.type === 'power') {
+    return playSound(themeSounds(themeOfItem(item, power ? 'power' : '')).cast, { token });
+  }
+  const kind = weaponKind(item.name, [...(item.system?.features ?? [])]);
+  const ranged = rangedWeapon(item);
+  playSound(weaponSound(kind, ranged), { token });
+}
+
+/** A power cast: its theme's cast sound (the attack's own hook already did it for an attack with a power). */
+function onPowerSound({ item, token, message } = {}) {
+  if (!item || !soundOn() || intensity() === 'off') return;
+  if (!soundOnce(message, 'cast')) return;
+  playSound(themeSounds(themeOfItem(item, item.system?.powers?.length ? 'album' : 'power')).cast, {
+    token
+  });
+}
+
+/** A consumable used: a healing shimmer or the theme's impact (an area's burst sounds once on placement). */
+function onUseSound({ item, token, region = null } = {}) {
+  if (!item || region || !soundOn() || intensity() === 'off') return;
+  const theme = themeOfItem(item);
+  const heals =
+    `${item.system?.use?.life ?? ''}`.trim() || `${item.system?.use?.ability ?? ''}`.trim();
+  playSound(heals ? MOMENT_SOUNDS.heal : themeSounds(theme).impact, { token });
 }
 
 /* -------------------------------------------- */
@@ -359,6 +454,9 @@ export function setupSequencerEffects() {
   Hooks.on('sdm.auraEnter', onAuraEnter);
   Hooks.on('sdm.splash', onSplash);
   Hooks.on('sdm.areaPlaced', onAreaPlaced);
+  Hooks.on('sdm.attack', onAttackSound);
+  Hooks.on('sdm.power', onPowerSound);
+  Hooks.on('sdm.use', onUseSound);
 
   // Lingering areas: every client plays its own loop (each one's "Lasting effects")
   Hooks.on('createRegion', region => playAreaLoop(region));

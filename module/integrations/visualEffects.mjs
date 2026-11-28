@@ -72,6 +72,11 @@ export function jb2aActive() {
   return !!game.modules.get('JB2A_DnD5e')?.active || !!game.modules.get('jb2a_patreon')?.active;
 }
 
+/** PSFX (Peri's Sound Effects, free) provides the sounds; without it everything is silent. */
+export function psfxActive() {
+  return !!game.modules.get('psfx')?.active;
+}
+
 /** The settings: one optional feature, plus per-client intensity and AA's miss version. */
 export function registerVisualSettings() {
   game.settings.register('sdm', VISUAL_SETTING, {
@@ -154,7 +159,8 @@ export function setupVisualEffects() {
     installed: () => ({
       sequencer: visualsOn(),
       automatedAnimations: automatedAnimationsActive(),
-      jb2a: jb2aActive()
+      jb2a: jb2aActive(),
+      psfx: psfxActive()
     })
   };
 

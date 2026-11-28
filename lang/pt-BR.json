@@ -3408,7 +3408,7 @@
   "SDM.SettingsEnableAuras": "Auras",
   "SDM.SettingsEnableAurasHint": "Efeitos com aura se irradiam dos tokens do ator para os tokens no alcance (aliados, inimigos ou todos), como a defesa de aliado do Soldado. Desligado: auras não fazem nada (nem no próprio ator); as configurações ficam. Sempre desligado enquanto o módulo Aura Effects estiver ativo.",
   "SDM.SettingsEnableVisualEffects": "Efeitos visuais",
-  "SDM.SettingsEnableVisualEffectsHint": "Ataques, poderes, áreas, consumíveis, perigos e auras se animam com o Sequencer e o Automated Animations quando esses módulos estão instalados; o pacote de presets casa com os itens do compêndio. Desligado: nada toca (o sistema funciona sem nenhum módulo também).",
+  "SDM.SettingsEnableVisualEffectsHint": "Ataques, poderes, áreas, consumíveis, perigos e auras se animam com o Sequencer e o Automated Animations quando esses módulos estão instalados; o pacote de presets casa com os itens do compêndio. O PSFX acrescenta os sons (as configurações de som do próprio Sequencer controlam). Desligado: nada toca (o sistema funciona sem nenhum módulo também).",
   "SDM.SettingsPlayMisses": "Tocar erros",
   "SDM.SettingsPlayMissesHint": "Um ataque errado toca a versão de erro do Automated Animations.",
   "SDM.SettingsLastingEffects": "Efeitos duradouros",

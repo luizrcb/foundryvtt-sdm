@@ -1697,7 +1697,7 @@
   "SDM.SettingsEnableItemLights": "Item lights",
   "SDM.SettingsEnableItemLightsHint": "Gear with the light category or glowing can light its bearer's token, and powers can create light. Off: lighting is hidden everywhere (Token HUD, menus, item and power settings, light presets) and lights that are on go out; settings on items are kept.",
   "SDM.SettingsEnableVisualEffects": "Visual effects",
-  "SDM.SettingsEnableVisualEffectsHint": "Attacks, powers, areas, consumables, hazards and auras animate with Sequencer and Automated Animations when those modules are installed; the preset pack matches the compendium's items. Off: nothing plays (the system keeps working without any module too).",
+  "SDM.SettingsEnableVisualEffectsHint": "Attacks, powers, areas, consumables, hazards and auras animate with Sequencer and Automated Animations when those modules are installed; the preset pack matches the compendium's items. PSFX adds sounds (Sequencer's own sound settings control them). Off: nothing plays (the system keeps working without any module too).",
   "SDM.SettingsPlayMisses": "Play misses",
   "SDM.SettingsPlayMissesHint": "A missed attack plays Automated Animations' miss version.",
   "SDM.SettingsLastingEffects": "Lasting effects",

@@ -175,6 +175,97 @@ export const MOMENT_ASSETS = {
   ring: 'jb2a.aura_themed.01.outward.loop.nature.01.green'
 };
 
+/**
+ * PSFX (Peri's Sound Effects, free) paths, by theme: the cast (a spell leaving the hand), the impact
+ * (a burst or a hit) and the weapon sounds. PSFX registers its files as Sequencer entries, so these
+ * paths pick a random variant of the recorded group. Empty when PSFX isn't installed: the visual
+ * integrations only add sounds then (visualThemes has no Foundry dependency).
+ */
+export const THEME_SOUNDS = {
+  fire: { cast: 'psfx.casting.fire.001', impact: 'psfx.impacts.magicaleffects.fire' },
+  cold: { cast: 'psfx.casting.water.001', impact: 'psfx.impacts.magicaleffects.cold' },
+  acid: {
+    cast: 'psfx.casting.earth.001',
+    impact: 'psfx.impacts.magicaleffects.generic.002.001'
+  },
+  poison: {
+    cast: 'psfx.casting.earth.001',
+    impact: 'psfx.impacts.magicaleffects.generic.002.001'
+  },
+  electric: {
+    cast: 'psfx.3rd-level-spells.call-lightning.v1.cast',
+    impact: 'psfx.impacts.magicaleffects.lightning'
+  },
+  radiant: {
+    cast: 'psfx.casting.generic.001',
+    impact: 'psfx.impacts.magicaleffects.generic.002.001'
+  },
+  necrotic: {
+    cast: 'psfx.casting.generic.002.001',
+    impact: 'psfx.impacts.magicaleffects.necrotic'
+  },
+  psychic: {
+    cast: 'psfx.casting.generic-v2.001.01',
+    impact: 'psfx.impacts.magicaleffects.psychic'
+  },
+  void: { cast: 'psfx.casting.generic.001', impact: 'psfx.impacts.magicaleffects.necrotic' },
+  healing: { cast: 'psfx.casting.on-token.001', impact: 'psfx.casting.on-token.001' },
+  physical: { cast: 'psfx.casting.generic.001', impact: 'psfx.impacts.bludgeoning.v1' },
+  tech: {
+    cast: 'psfx.casting.sound.001',
+    impact: 'psfx.impacts.magicaleffects.lightning'
+  },
+  nature: { cast: 'psfx.casting.earth.001', impact: 'psfx.impacts.slashing.v1' }
+};
+
+/** Weapon sounds by what the weapon is; melee swings and ranged shots. */
+export const WEAPON_SOUNDS = {
+  melee: {
+    sword: 'psfx.weapon-attacks.sword.v1',
+    spear: 'psfx.weapon-attacks.spear.v1',
+    dagger: 'psfx.weapon-attacks.sword.v1',
+    axe: 'psfx.weapon-swooshes.heavy.v1.group01',
+    hammer: 'psfx.weapon-swooshes.heavy.v1.group01',
+    mace: 'psfx.weapon-swooshes.heavy.v1.group01',
+    club: 'psfx.weapon-swooshes.heavy.v1.group01',
+    staff: 'psfx.weapon-swooshes.light.v1.group01',
+    unarmed: 'psfx.weapon-swooshes.light.v1.group01',
+    claw: 'psfx.weapon-swooshes.light.v1.group01',
+    fist: 'psfx.weapon-swooshes.light.v1.group01',
+    slash: 'psfx.weapon-swooshes.light.v1.group01'
+  },
+  ranged: {
+    gun: 'psfx.ranged-weapons.guns.single-fire.revolver',
+    arrow: 'psfx.ranged-weapons.longbow.v1.30ft',
+    laser: 'psfx.ranged-weapons.guns.single-fire.revolver',
+    bomb: 'psfx.weapon-swooshes.heavy.v1.group01',
+    flask: 'psfx.weapon-swooshes.light.v1.group01',
+    thrown: 'psfx.weapon-swooshes.light.v1.group01',
+    generic: 'psfx.weapon-swooshes.light.v1.group01'
+  }
+};
+
+/** The PSFX moments no item drives: a splash, deploy, recall, a light, an aura sparkle. */
+export const MOMENT_SOUNDS = {
+  splash: 'psfx.impacts.bludgeoning.v1',
+  deploy: 'psfx.casting.generic.001',
+  recall: 'psfx.casting.generic.001',
+  light: 'psfx.casting.on-token.001',
+  sparkle: 'psfx.casting.on-token.001',
+  heal: 'psfx.casting.on-token.001'
+};
+
+/** A theme's sounds (a known theme, else physical). */
+export function themeSounds(theme) {
+  return THEME_SOUNDS[theme] ?? THEME_SOUNDS.physical;
+}
+
+/** A weapon's PSFX path, melee or ranged, by what it is. */
+export function weaponSound(kind, ranged = false) {
+  const table = ranged ? WEAPON_SOUNDS.ranged : WEAPON_SOUNDS.melee;
+  return table[kind] ?? table[ranged ? 'generic' : 'slash'];
+}
+
 const HTML = /<[^>]*>/g;
 
 /** The item's text, without HTML tags. */
