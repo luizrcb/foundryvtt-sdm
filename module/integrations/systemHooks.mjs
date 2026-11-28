@@ -20,7 +20,9 @@
 export function tokenOf(actor) {
   if (!actor) return null;
   try {
-    return actor.getActiveTokens?.(false, true)?.find(token => token.parent === canvas?.scene) ?? null;
+    return (
+      actor.getActiveTokens?.(false, true)?.find(token => token.parent === canvas?.scene) ?? null
+    );
   } catch {
     return null;
   }
@@ -67,7 +69,11 @@ export function announce(name, payload = {}, { by = null } = {}) {
 export function actorsOf(values = []) {
   const actors = [];
   for (const value of values ?? []) {
-    const actor = value?.actor ?? value?.document?.actor ?? (typeof value === 'string' ? fromUuidSync(value) : null) ?? value;
+    const actor =
+      value?.actor ??
+      value?.document?.actor ??
+      (typeof value === 'string' ? fromUuidSync(value) : null) ??
+      value;
     if (actor?.documentName === 'Actor' && !actors.includes(actor)) actors.push(actor);
   }
   return actors;

@@ -45,7 +45,11 @@ export function effectIntensity() {
 /** Lasting effects (area loops, aura rings) on this client. */
 export function lastingEffectsOn() {
   try {
-    return visualsOn() && game.settings.get('sdm', LASTING_SETTING) !== false && effectIntensity() !== 'off';
+    return (
+      visualsOn() &&
+      game.settings.get('sdm', LASTING_SETTING) !== false &&
+      effectIntensity() !== 'off'
+    );
   } catch {
     return false;
   }
@@ -147,7 +151,11 @@ export function setupVisualEffects() {
   game.sdm.api.visuals = {
     importPresets: () => importPresets({ silent: false }),
     isOn: visualsOn,
-    installed: () => ({ sequencer: visualsOn(), automatedAnimations: automatedAnimationsActive(), jb2a: jb2aActive() })
+    installed: () => ({
+      sequencer: visualsOn(),
+      automatedAnimations: automatedAnimationsActive(),
+      jb2a: jb2aActive()
+    })
   };
 
   Hooks.once('ready', async () => {
@@ -200,7 +208,10 @@ export async function promptPack() {
 }
 
 function countPack(pack) {
-  return Object.values(pack.entries ?? {}).reduce((count, entries) => count + (entries?.length ?? 0), 0);
+  return Object.values(pack.entries ?? {}).reduce(
+    (count, entries) => count + (entries?.length ?? 0),
+    0
+  );
 }
 
 /** The entries whose animation exists in the installed JB2A (nothing points to a missing file). */
@@ -265,7 +276,10 @@ export async function importPresets({ silent = false } = {}) {
   try {
     await manager.mergeMenus(data, options);
   } catch (error) {
-    console.error('SDM | The animation presets could not be merged into Automated Animations', error);
+    console.error(
+      'SDM | The animation presets could not be merged into Automated Animations',
+      error
+    );
     if (!silent) ui.notifications.error($l10n('SDM.Visual.Import.Missing'));
     return false;
   }
@@ -282,7 +296,11 @@ export class WtfAnimationsMenu extends foundry.applications.api.ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: 'sdm-wtf-animations',
     classes: ['sdm-wtf-animations'],
-    window: { title: 'SDM.Visual.Import.Title', icon: 'fa-solid fa-wand-magic-sparkles', resizable: true },
+    window: {
+      title: 'SDM.Visual.Import.Title',
+      icon: 'fa-solid fa-wand-magic-sparkles',
+      resizable: true
+    },
     position: { width: 560, height: 'auto' }
   };
 

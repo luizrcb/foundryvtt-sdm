@@ -185,8 +185,40 @@ export function plainText(value) {
 // Keywords, strongest first. The first theme whose word appears wins; categories are checked before
 // the free text (a power filed under "healing" is healing even when its text mentions fire).
 const THEME_WORDS = [
-  ['necrotic', ['necro', 'undead', 'death', 'dead', 'corpse', 'bone', 'skeleton', 'grave', 'ghost', 'wraith', 'soul', 'vampire']],
-  ['fire', ['fire', 'flame', 'pyre', 'burn', 'ember', 'inferno', 'blaze', 'lava', 'magma', 'furnace', 'solar', 'scorch']],
+  [
+    'necrotic',
+    [
+      'necro',
+      'undead',
+      'death',
+      'dead',
+      'corpse',
+      'bone',
+      'skeleton',
+      'grave',
+      'ghost',
+      'wraith',
+      'soul',
+      'vampire'
+    ]
+  ],
+  [
+    'fire',
+    [
+      'fire',
+      'flame',
+      'pyre',
+      'burn',
+      'ember',
+      'inferno',
+      'blaze',
+      'lava',
+      'magma',
+      'furnace',
+      'solar',
+      'scorch'
+    ]
+  ],
   ['cold', ['ice', 'frost', 'cold', 'snow', 'freeze', 'glacial', 'cryo', 'chill']],
   ['electric', ['lightning', 'thunder', 'electric', 'shock', 'spark', 'voltaic', 'storm']],
   ['acid', ['acid', 'corrosive', 'corrode', 'dissolve', 'melt']],
@@ -195,8 +227,39 @@ const THEME_WORDS = [
   ['psychic', ['psychic', 'mind', 'mental', 'dream', 'illusion', 'brain', 'thought', 'nightmare']],
   ['void', ['void', 'daemon', 'abyss', 'dimensional', 'gate', 'gravity', 'nothing']],
   ['healing', ['heal', 'cure', 'mend', 'restorative', 'regeneration', 'regen', 'salve', 'bandage']],
-  ['tech', ['tech', 'machine', 'laser', 'cyber', 'plasma', 'robot', 'mech', 'electronic', 'magielectronic', 'circuit']],
-  ['nature', ['nature', 'plant', 'leaf', 'leaves', 'vine', 'thorn', 'wood', 'forest', 'moss', 'earth', 'stone', 'rock', 'root']]
+  [
+    'tech',
+    [
+      'tech',
+      'machine',
+      'laser',
+      'cyber',
+      'plasma',
+      'robot',
+      'mech',
+      'electronic',
+      'magielectronic',
+      'circuit'
+    ]
+  ],
+  [
+    'nature',
+    [
+      'nature',
+      'plant',
+      'leaf',
+      'leaves',
+      'vine',
+      'thorn',
+      'wood',
+      'forest',
+      'moss',
+      'earth',
+      'stone',
+      'rock',
+      'root'
+    ]
+  ]
 ];
 
 const CATEGORY_THEMES = {
@@ -230,7 +293,12 @@ const CATEGORY_THEMES = {
  * Guess a theme from an item's name, description and categories. `fallback` is returned when
  * nothing matches (weapons default to physical, powers to their arcane look).
  */
-export function guessVisualTheme(name = '', description = '', categories = [], { fallback = 'physical' } = {}) {
+export function guessVisualTheme(
+  name = '',
+  description = '',
+  categories = [],
+  { fallback = 'physical' } = {}
+) {
   for (const category of categories ?? []) {
     const theme = CATEGORY_THEMES[`${category ?? ''}`.trim().toLowerCase()];
     if (theme) return theme;
@@ -249,17 +317,36 @@ export function weaponKind(name = '', features = []) {
   if (has('unarmed') || has('fist')) return 'unarmed';
   if (has('claw') || has('pincer')) return 'claw';
   if (has('bite') || has('jaw') || has('teeth')) return 'claw';
-  if (has('pistol') || has('rifle') || has('revolver') || has('shotgun') || has('smg') || has('musket') || has('carbine') || has('machine gun')) return 'gun';
+  if (
+    has('pistol') ||
+    has('rifle') ||
+    has('revolver') ||
+    has('shotgun') ||
+    has('smg') ||
+    has('musket') ||
+    has('carbine') ||
+    has('machine gun')
+  )
+    return 'gun';
   if (has('bow')) return 'arrow';
   if (has('laser') || has('beam') || has('ray') || has('blaster')) return 'laser';
   if (has('grenade') || has('bomb') || has('explosive') || has('mine')) return 'bomb';
   if (has('flask') || has('vial') || has('bottle')) return 'flask';
   if (has('dagger') || has('knife') || has('shiv')) return 'dagger';
-  if (has('sword') || has('blade') || has('saber') || has('sabre') || has('katana') || has('machete')) return 'sword';
+  if (
+    has('sword') ||
+    has('blade') ||
+    has('saber') ||
+    has('sabre') ||
+    has('katana') ||
+    has('machete')
+  )
+    return 'sword';
   if (has('axe')) return 'axe';
   if (has('hammer') || has('maul') || has('mallet')) return 'hammer';
   if (has('mace') || has('flail') || has('morningstar')) return 'mace';
-  if (has('spear') || has('lance') || has('javelin') || has('pike') || has('harpoon')) return 'spear';
+  if (has('spear') || has('lance') || has('javelin') || has('pike') || has('harpoon'))
+    return 'spear';
   if (has('staff') || has('quarterstaff') || has('rod')) return 'staff';
   if (has('whip') || has('chain') || has('flail')) return 'slash';
   if (has('club') || has('cudgel') || has('baton')) return 'club';
@@ -273,5 +360,8 @@ export function themeAssets(theme) {
 
 /** The select's options for the item and effect sheets ('' = guess from the name). */
 export function visualThemeChoices() {
-  return Object.fromEntries([['', ''], ...VISUAL_THEMES.map(theme => [theme, `SDM.Visual.Theme.${theme}`])]);
+  return Object.fromEntries([
+    ['', ''],
+    ...VISUAL_THEMES.map(theme => [theme, `SDM.Visual.Theme.${theme}`])
+  ]);
 }

@@ -17,13 +17,22 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { guessVisualTheme, themeAssets, WEAPON_ASSETS, weaponKind } from '../module/helpers/visualThemes.mjs';
+import {
+  guessVisualTheme,
+  themeAssets,
+  WEAPON_ASSETS,
+  weaponKind
+} from '../module/helpers/visualThemes.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = path.join(ROOT, 'packs-source', 'v14');
 const OUT = path.join(ROOT, 'module', 'integrations', 'presets', 'wtf-autorec.json');
-const OVERRIDES = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'animation-presets.json'), 'utf8'));
-const PT_BR = process.env.SDM_PT_BR || path.join(os.homedir(), 'Documents', 'projects', 'sdm-pt-br', 'compendium');
+const OVERRIDES = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'tools', 'animation-presets.json'), 'utf8')
+);
+const PT_BR =
+  process.env.SDM_PT_BR ||
+  path.join(os.homedir(), 'Documents', 'projects', 'sdm-pt-br', 'compendium');
 
 const PACKS = ['weapons', 'powers', 'consumables', 'gadgets', 'trait_items'];
 const PACK_FILES = {
@@ -52,7 +61,11 @@ function readTranslations(pack) {
   if (!pathToFile || !fs.existsSync(pathToFile)) return new Map();
   try {
     const data = JSON.parse(fs.readFileSync(pathToFile, 'utf8'));
-    return new Map(Object.entries(data.entries ?? {}).map(([name, entry]) => [name, entry.name]).filter(([, translated]) => !!translated));
+    return new Map(
+      Object.entries(data.entries ?? {})
+        .map(([name, entry]) => [name, entry.name])
+        .filter(([, translated]) => !!translated)
+    );
   } catch {
     return new Map();
   }
@@ -66,7 +79,8 @@ const area = item => {
   const power = isPower(item) ? item.system?.power : null;
   if (power?.area) return { shape: power.area_shape || 'circle', linger: !!power.area_linger };
   const gear = item.system?.area;
-  if (gear?.value && has(item, 'area')) return { shape: gear.shape || 'circle', linger: !!gear.linger };
+  if (gear?.value && has(item, 'area'))
+    return { shape: gear.shape || 'circle', linger: !!gear.linger };
   return null;
 };
 
@@ -111,13 +125,20 @@ function entry(item, label, menu, pathToAnimation, { playOn = 'target', shape = 
 
 /** The override (hand-picked) or the generated animation for an item. */
 function animationFor(item) {
-  const override = OVERRIDES.items?.[item.name] ?? (isPower(item) ? OVERRIDES.powers?.[item.name] : null);
+  const override =
+    OVERRIDES.items?.[item.name] ?? (isPower(item) ? OVERRIDES.powers?.[item.name] : null);
   const shape = area(item)?.shape ?? 'circle';
-  if (override) return { menu: override.menu, path: override.path, playOn: override.playOn ?? 'target', shape };
+  if (override)
+    return { menu: override.menu, path: override.path, playOn: override.playOn ?? 'target', shape };
   const zone = area(item);
-  const theme = guessVisualTheme(item.name, item.system?.description ?? '', [...(item.system?.categories ?? [])], {
-    fallback: isPower(item) ? 'psychic' : 'physical'
-  });
+  const theme = guessVisualTheme(
+    item.name,
+    item.system?.description ?? '',
+    [...(item.system?.categories ?? [])],
+    {
+      fallback: isPower(item) ? 'psychic' : 'physical'
+    }
+  );
   const assets = themeAssets(theme);
   if (zone) return { menu: 'templatefx', path: assets.burst, playOn: 'target', shape: zone.shape };
 
@@ -126,7 +147,8 @@ function animationFor(item) {
     const roll = `${power.roll_formula ?? ''}`.trim();
     const target = `${power.target ?? ''}`.toLowerCase();
     const self = /\bself\b|yourself|caster|you\b/.test(target);
-    if (roll) return { menu: 'range', path: assets.projectile, playOn: self ? 'source' : 'target', shape };
+    if (roll)
+      return { menu: 'range', path: assets.projectile, playOn: self ? 'source' : 'target', shape };
     return { menu: 'ontoken', path: assets.cast, playOn: self ? 'source' : 'target', shape };
   }
 
@@ -134,21 +156,43 @@ function animationFor(item) {
     const range = `${item.system?.weapon?.range ?? ''}`.trim().toLowerCase();
     const kind = weaponKind(item.name, features(item));
     if (!range || range === 'close') {
-      if (has(item, 'throwing') && kind !== 'unarmed') return { menu: 'range', path: WEAPON_ASSETS.ranged.thrown, playOn: 'target', shape };
-      return { menu: 'melee', path: WEAPON_ASSETS.melee[kind] ?? WEAPON_ASSETS.melee.slash, playOn: 'target', shape };
+      if (has(item, 'throwing') && kind !== 'unarmed')
+        return { menu: 'range', path: WEAPON_ASSETS.ranged.thrown, playOn: 'target', shape };
+      return {
+        menu: 'melee',
+        path: WEAPON_ASSETS.melee[kind] ?? WEAPON_ASSETS.melee.slash,
+        playOn: 'target',
+        shape
+      };
     }
-    if (has(item, 'throwing')) return { menu: 'range', path: WEAPON_ASSETS.ranged.thrown, playOn: 'target', shape };
+    if (has(item, 'throwing'))
+      return { menu: 'range', path: WEAPON_ASSETS.ranged.thrown, playOn: 'target', shape };
     if (has(item, 'oldtech') || has(item, 'fantascience')) {
-      return { menu: 'range', path: kind === 'laser' ? WEAPON_ASSETS.ranged.laser : WEAPON_ASSETS.ranged.gun, playOn: 'target', shape };
+      return {
+        menu: 'range',
+        path: kind === 'laser' ? WEAPON_ASSETS.ranged.laser : WEAPON_ASSETS.ranged.gun,
+        playOn: 'target',
+        shape
+      };
     }
-    return { menu: 'range', path: WEAPON_ASSETS.ranged[kind] ?? WEAPON_ASSETS.ranged.generic, playOn: 'target', shape };
+    return {
+      menu: 'range',
+      path: WEAPON_ASSETS.ranged[kind] ?? WEAPON_ASSETS.ranged.generic,
+      playOn: 'target',
+      shape
+    };
   }
 
   // Consumables and gadgets: healing lands on the targets, a thrown / harmful one bursts on them
   const use = item.system?.use ?? {};
   const harmful = !!`${use.harm ?? ''}`.trim() || !!use.actions;
   if (harmful) return { menu: 'ontoken', path: assets.cast, playOn: 'target', shape };
-  return { menu: 'ontoken', path: themeAssets('healing').cast, playOn: use.self ? 'source' : 'target', shape };
+  return {
+    menu: 'ontoken',
+    path: themeAssets('healing').cast,
+    playOn: use.self ? 'source' : 'target',
+    shape
+  };
 }
 
 /** Whether an item gets a preset at all (the compendium has far more than it needs animations for). */
@@ -157,7 +201,13 @@ function wantsPreset(item, pack) {
   if (area(item)) return true;
   if (pack === 'consumables') return has(item, 'consumable');
   const use = item.system?.use ?? {};
-  return !!(has(item, 'consumable') || use.actions || `${use.harm ?? ''}`.trim() || `${use.life ?? ''}`.trim() || `${use.ability ?? ''}`.trim());
+  return !!(
+    has(item, 'consumable') ||
+    use.actions ||
+    `${use.harm ?? ''}`.trim() ||
+    `${use.life ?? ''}`.trim() ||
+    `${use.ability ?? ''}`.trim()
+  );
 }
 
 const entries = {};
@@ -167,11 +217,21 @@ function add(item, label, pack, translations) {
   if (added.has(key)) return;
   const animation = animationFor(item);
   const menus = entries[animation.menu] ?? (entries[animation.menu] = []);
-  menus.push(entry(item, label, animation.menu, animation.path, { playOn: animation.playOn, shape: animation.shape }));
+  menus.push(
+    entry(item, label, animation.menu, animation.path, {
+      playOn: animation.playOn,
+      shape: animation.shape
+    })
+  );
   added.add(key);
   const translated = translations.get(item.name);
   if (translated && translated !== label) {
-    menus.push(entry(item, translated, animation.menu, animation.path, { playOn: animation.playOn, shape: animation.shape }));
+    menus.push(
+      entry(item, translated, animation.menu, animation.path, {
+        playOn: animation.playOn,
+        shape: animation.shape
+      })
+    );
   }
 }
 

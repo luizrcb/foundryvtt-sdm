@@ -38,7 +38,8 @@ function aaItem(item, power = '') {
   if (!item) return null;
   const name = `${power ?? ''}`.trim();
   if (!name || name === item.name) return item;
-  const albumPower = (item.system?.powers ?? []).find(entry => `${entry.name ?? ''}`.trim() === name) ?? null;
+  const albumPower =
+    (item.system?.powers ?? []).find(entry => `${entry.name ?? ''}`.trim() === name) ?? null;
   return {
     name,
     img: albumPower?.img || item.system?.power?.img || item.img,
@@ -88,7 +89,17 @@ function cancelPendingArea(item) {
  * Play one action: `targets` are the tokens it went for, `hits` those it hit (misses play AA's miss
  * version when the setting is on), `region` the placed area (AA's template).
  */
-async function play({ actor, item, power = '', kind = '', targets = [], hits = [], region = null, message = null, key = '' }) {
+async function play({
+  actor,
+  item,
+  power = '',
+  kind = '',
+  targets = [],
+  hits = [],
+  region = null,
+  message = null,
+  key = ''
+}) {
   if (!visualsOn() || !automatedAnimationsActive()) return;
   const sourceToken = canvasToken(actor);
   // A sheet roll with no token has nowhere to play from
@@ -98,7 +109,9 @@ async function play({ actor, item, power = '', kind = '', targets = [], hits = [
   const targetTokens = tokensOf(targets);
   const hitTokens = tokensOf(hits);
   if (!once(message, key || animationItem.name)) return;
-  const overrideNames = [...new Set([animationItem.name, item.name, `${power ?? ''}`.trim()].filter(Boolean))];
+  const overrideNames = [
+    ...new Set([animationItem.name, item.name, `${power ?? ''}`.trim()].filter(Boolean))
+  ];
   try {
     await globalThis.AutomatedAnimations.playAnimation(sourceToken, animationItem, {
       targets: targetTokens,
@@ -139,7 +152,12 @@ function onPower(payload) {
   const power = payload.item?.system?.power ?? {};
   const roll = `${power.roll_formula ?? ''}`.trim();
   const targetText = `${power.target ?? ''}`.toLowerCase();
-  const theme = guessVisualTheme(payload.item?.name ?? payload.power ?? '', payload.item?.system?.description ?? '', [], { fallback: 'psychic' });
+  const theme = guessVisualTheme(
+    payload.item?.name ?? payload.power ?? '',
+    payload.item?.system?.description ?? '',
+    [],
+    { fallback: 'psychic' }
+  );
   // Healing and buffs land on the targets, or on the caster with none
   const onSelf = !roll || theme === 'healing' || /\bself\b|yourself|caster/.test(targetText);
   const targets = payload.targets?.length ? payload.targets : onSelf ? [payload.actor] : [];
@@ -201,7 +219,9 @@ export function setupAutomatedAnimations() {
   };
   for (const menu of MENUS) {
     Hooks.on(`sdm.${menu}`, payload => {
-      Promise.resolve(handlers[menu](payload ?? {})).catch(error => console.error(`SDM | Animation (${menu}) failed`, error));
+      Promise.resolve(handlers[menu](payload ?? {})).catch(error =>
+        console.error(`SDM | Animation (${menu}) failed`, error)
+      );
     });
   }
 }

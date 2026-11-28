@@ -22,17 +22,31 @@ function themeOfItem(item, kind = '') {
   if (!item) return 'physical';
   const chosen = `${item.system?.visualTheme ?? ''}`.trim();
   if (chosen) return chosen;
-  const power = kind === 'album' ? (item.system?.powers?.[item.system?.powers_current_index] ?? item.system?.powers?.[0]) : null;
+  const power =
+    kind === 'album'
+      ? (item.system?.powers?.[item.system?.powers_current_index] ?? item.system?.powers?.[0])
+      : null;
   const name = power?.name ? `${item.name} ${power.name}` : item.name;
-  return guessVisualTheme(name, item.system?.description ?? power?.description ?? '', [...(item.system?.categories ?? [])], {
-    fallback: item.system?.type === 'power' || kind === 'power' || kind === 'album' ? 'psychic' : 'physical'
-  });
+  return guessVisualTheme(
+    name,
+    item.system?.description ?? power?.description ?? '',
+    [...(item.system?.categories ?? [])],
+    {
+      fallback:
+        item.system?.type === 'power' || kind === 'power' || kind === 'album'
+          ? 'psychic'
+          : 'physical'
+    }
+  );
 }
 
 /** A lingering area's animation: its own (item / power), else its theme's loop. */
 function areaAnimation(item, kind = '') {
   if (!item) return MOMENT_ASSETS.deploy;
-  const power = kind === 'album' ? (item.system?.powers?.[item.system?.powers_current_index] ?? item.system?.powers?.[0]) : null;
+  const power =
+    kind === 'album'
+      ? (item.system?.powers?.[item.system?.powers_current_index] ?? item.system?.powers?.[0])
+      : null;
   const own =
     power?.area_animation ||
     (item.system?.type === 'power' ? item.system?.power?.area_animation : '') ||
@@ -46,7 +60,10 @@ function pointOf(token) {
   if (!token) return null;
   if (token.center) return token.center;
   const size = token.parent?.grid?.size ?? canvas?.scene?.grid?.size ?? 100;
-  return { x: (token.x ?? 0) + ((token.width ?? 1) * size) / 2, y: (token.y ?? 0) + ((token.height ?? 1) * size) / 2 };
+  return {
+    x: (token.x ?? 0) + ((token.width ?? 1) * size) / 2,
+    y: (token.y ?? 0) + ((token.height ?? 1) * size) / 2
+  };
 }
 
 function sizeOfRegion(region) {
@@ -79,7 +96,12 @@ function looping(path, { region = null, token = null, tint = '', name = '', size
   if (!path || !lastingEffectsOn()) return null;
   try {
     const sequence = new Sequence({ moduleName: 'sdm' }).local();
-    const effect = sequence.effect().file(path).name(name || path).opacity(0.8).belowTokens(true);
+    const effect = sequence
+      .effect()
+      .file(path)
+      .name(name || path)
+      .opacity(0.8)
+      .belowTokens(true);
     if (region) {
       const regionSize = size ?? sizeOfRegion(region);
       effect.attachTo(region, { bindElevation: false });
@@ -107,7 +129,9 @@ function playAreaLoop(region) {
   const flag = region.getFlag?.('sdm', AREA_FLAG);
   if (!flag?.linger || !lastingEffectsOn() || areaLoops.has(region.id)) return;
   const item = flag.item ? fromUuidSync(flag.item) : null;
-  const kind = flag.kind ?? (item?.system?.powers?.length ? 'album' : item?.system?.type === 'power' ? 'power' : '');
+  const kind =
+    flag.kind ??
+    (item?.system?.powers?.length ? 'album' : item?.system?.type === 'power' ? 'power' : '');
   const path = areaAnimation(item, kind);
   const theme = themeAssets(themeOfItem(item, kind));
   const name = `sdm-area-loop-${region.id}`;
@@ -131,7 +155,9 @@ function endAreaLoop(region) {
 /* -------------------------------------------- */
 
 function auraTheme(effect) {
-  return guessVisualTheme(effect?.name ?? '', effect?.description ?? '', [], { fallback: 'psychic' });
+  return guessVisualTheme(effect?.name ?? '', effect?.description ?? '', [], {
+    fallback: 'psychic'
+  });
 }
 
 function auraRingPath(effect) {
@@ -151,11 +177,18 @@ function playAuraRing(effect, token) {
   const scene = token.parent ?? canvas?.scene;
   if (!scene) return;
   const radius = auraDistance(effect, scene);
-  const pixelsPerUnit = (scene.dimensions?.distancePixels ?? scene.grid?.size ?? 100) / (Number(scene.grid?.distance) || 1);
+  const pixelsPerUnit =
+    (scene.dimensions?.distancePixels ?? scene.grid?.size ?? 100) /
+    (Number(scene.grid?.distance) || 1);
   const size = Math.max(radius * pixelsPerUnit * 2, scene.grid?.size ?? 100);
   const name = `sdm-aura-${effect.id}-${token.id}`;
   auraRings.set(key, name);
-  looping(auraRingPath(effect), { token, tint: auraColor(effect) || themeAssets(auraTheme(effect)).tint, name, size: { width: size, height: size } });
+  looping(auraRingPath(effect), {
+    token,
+    tint: auraColor(effect) || themeAssets(auraTheme(effect)).tint,
+    name,
+    size: { width: size, height: size }
+  });
 }
 
 function endAuraRing(name) {
@@ -175,7 +208,9 @@ function endAuraRings() {
 /** The aura effects the actor radiates (not the copies it received). */
 function sourceAuras(actor) {
   try {
-    return [...(actor.allApplicableEffects?.() ?? [])].filter(effect => isAura(effect) && effect.active && !isAuraCopy(effect));
+    return [...(actor.allApplicableEffects?.() ?? [])].filter(
+      effect => isAura(effect) && effect.active && !isAuraCopy(effect)
+    );
   } catch {
     return [];
   }
@@ -194,7 +229,8 @@ function syncAuraRings() {
 /** One aura changed: start, move or end its rings (not a full rescan on every update). */
 function updateAuraRings(effect, canPlay = true) {
   if (!effect) return;
-  const actor = effect.parent?.documentName === 'Actor' ? effect.parent : effect.parent?.actor ?? null;
+  const actor =
+    effect.parent?.documentName === 'Actor' ? effect.parent : (effect.parent?.actor ?? null);
   const prefix = `sdm-aura-${effect.id}-`;
   for (const [key, name] of auraRings) {
     if (!name.startsWith(prefix)) continue;
@@ -202,7 +238,9 @@ function updateAuraRings(effect, canPlay = true) {
     endAuraRing(name);
   }
   if (!canPlay || !isAura(effect) || isAuraCopy(effect) || !effect.active) return;
-  const tokens = (actor?.getActiveTokens?.(false, false) ?? []).filter(token => token.document?.parent === canvas?.scene);
+  const tokens = (actor?.getActiveTokens?.(false, false) ?? []).filter(
+    token => token.document?.parent === canvas?.scene
+  );
   for (const token of tokens) playAuraRing(effect, token);
 }
 
@@ -233,11 +271,17 @@ function onRecall({ token } = {}) {
 }
 
 function onLightLeft({ token, light = null } = {}) {
-  oneShot(MOMENT_ASSETS.light, { token, point: light?.x != null ? { x: light.x, y: light.y } : null });
+  oneShot(MOMENT_ASSETS.light, {
+    token,
+    point: light?.x != null ? { x: light.x, y: light.y } : null
+  });
 }
 
 function onLightPickedUp({ token, light = null } = {}) {
-  oneShot(MOMENT_ASSETS.light, { token, point: light?.x != null ? { x: light.x, y: light.y } : null });
+  oneShot(MOMENT_ASSETS.light, {
+    token,
+    point: light?.x != null ? { x: light.x, y: light.y } : null
+  });
 }
 
 function onAuraEnter({ token, effect, source = '' } = {}) {
@@ -250,7 +294,10 @@ function onAuraEnter({ token, effect, source = '' } = {}) {
 function onSplash({ item, hits = [] } = {}) {
   if (intensity() === 'off') return;
   const theme = themeOfItem(item);
-  for (const actor of hits) oneShot(themeAssets(theme).burst, { token: actor?.getActiveTokens?.(false, false)?.find(t => t.document?.parent === canvas?.scene) });
+  for (const actor of hits)
+    oneShot(themeAssets(theme).burst, {
+      token: actor?.getActiveTokens?.(false, false)?.find(t => t.document?.parent === canvas?.scene)
+    });
 }
 
 /* -------------------------------------------- */
@@ -284,7 +331,8 @@ export function setupSequencerEffects() {
   Hooks.on('deleteRegion', region => endAreaLoop(region));
   Hooks.on('updateRegion', (region, changes) => {
     // Repositioned or moved with its user: the size follows
-    if (!areaLoops.has(region.id) || !(changes?.shapes || changes?.attachment || changes?.bounds)) return;
+    if (!areaLoops.has(region.id) || !(changes?.shapes || changes?.attachment || changes?.bounds))
+      return;
     endAreaLoop(region);
     playAreaLoop(region);
   });
