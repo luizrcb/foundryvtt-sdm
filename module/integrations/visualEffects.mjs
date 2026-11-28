@@ -166,6 +166,7 @@ export function setupVisualEffects() {
   game.sdm.api.visuals = {
     importPresets: () => importPresets({ silent: false }),
     resetPresets: () => resetPresetPack(),
+    status: () => visualStatus(),
     isOn: visualsOn,
     installed: () => ({
       sequencer: visualsOn(),
@@ -190,6 +191,49 @@ export function setupVisualEffects() {
       setupTokenMagic();
     }
   });
+}
+
+/** A one-glance report of what the visual layer has (modules, settings, imported entries). */
+export function visualStatus() {
+  const manager = globalThis.AutomatedAnimations?.AutorecManager;
+  const menus = ['melee', 'range', 'ontoken', 'templatefx', 'aefx', 'aura', 'preset'];
+  const entries = {};
+  if (manager?.getMenu) {
+    for (const menu of menus) {
+      entries[menu] = (manager.getMenu(menu) ?? []).filter(entry => isOurEntry(entry)).length;
+    }
+  }
+  const total = Object.values(entries).reduce((sum, count) => sum + count, 0);
+  return {
+    modules: {
+      sequencer: !!game.modules.get('sequencer')?.active,
+      automatedAnimations: automatedAnimationsActive(),
+      jb2a: jb2aActive(),
+      psfx: psfxActive(),
+      tokenMagic: !!game.modules.get('tokenmagic')?.active
+    },
+    settings: {
+      visualEffects: visualsOn(),
+      intensity: effectIntensity(),
+      lastingEffects: lastingEffectsOn(),
+      misses: playsMisses()
+    },
+    pack: {
+      version: game.settings.get('sdm', PACK_SETTING) || '',
+      prompted: game.settings.get('sdm', PROMPT_SETTING) || ''
+    },
+    aa: (() => {
+      try {
+        return {
+          enabled: game.settings.get('autoanimations', 'killAllAnim') !== 'off',
+          autoRec: !game.settings.get('autoanimations', 'disableAutoRec')
+        };
+      } catch {
+        return { enabled: null, autoRec: null };
+      }
+    })(),
+    imported: { total, byMenu: entries }
+  };
 }
 
 /** The generated preset pack (tools/build-animations.mjs), or null. */

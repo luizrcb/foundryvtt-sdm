@@ -506,6 +506,29 @@ function onDismiss({ tokens = [], raised = false } = {}) {
   });
 }
 
+/** An item's own damage roll (not the damage that follows an attack): an impact on its targets. */
+function onDirectDamage({ item, targets = [], source = '' } = {}) {
+  if (intensity() === 'off') return;
+  const theme = guessVisualTheme(
+    source || item?.name || '',
+    item?.system?.description ?? '',
+    [...(item?.system?.categories ?? [])],
+    { fallback: 'physical' }
+  );
+  const path = themeAssets(theme).impact;
+  targets.forEach((actor, index) => {
+    const token = actor
+      ?.getActiveTokens?.(false, false)
+      ?.find(placeable => placeable.document?.parent === canvas?.scene);
+    oneShot(path, {
+      token,
+      tint: tintFor(path, theme),
+      sound: index === 0 ? themeSounds(theme).impact : '',
+      soundFallbacks: ['psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1']
+    });
+  });
+}
+
 /** Splash: a burst on each token the weapon reached, after the attack's own animation. */
 function onSplash({ item, hits = [] } = {}) {
   if (intensity() === 'off') return;
@@ -658,6 +681,7 @@ export function setupSequencerEffects() {
   Hooks.on('sdm.auraEnter', onAuraEnter);
   Hooks.on('sdm.splash', onSplash);
   Hooks.on('sdm.areaPlaced', onAreaPlaced);
+  Hooks.on('sdm.damage', onDirectDamage);
   Hooks.on('sdm.noosphereEnter', payload => onNoosphere(payload, 'enter'));
   Hooks.on('sdm.noosphereLeave', payload => onNoosphere(payload, 'leave'));
   Hooks.on('sdm.summon', onSummon);

@@ -512,6 +512,10 @@ export default class SDMRoll {
     if (isPower || isPowerAlbum) {
       announce('power', this.#powerHookPayload(rollMessage, { success: true, areaPlacedBlock }));
     }
+    // Damage rolled directly from an item (not the damage that follows an attack, which already animated)
+    if (isDamage && this.item && !this.targetFromCard && !this.areaTargets.length) {
+      announce('damage', this.#damageHookPayload(rollMessage));
+    }
     // What follows the roll (damage applied, a trigger's condition or save) comes after its card: wait
     // for its 3D dice (Dice So Nice) to land
     if ((autoShares.length || firedTriggers.length) && rollMessage?.id) await game.dice3d?.waitFor3DAnimationByMessageID?.(rollMessage.id);
@@ -587,6 +591,25 @@ export default class SDMRoll {
       message,
       region,
       areaId: area?.areaId ?? ''
+    };
+  }
+
+  /** What sdm.damage says: an item's own damage (not the damage that follows an attack). */
+  #damageHookPayload(message) {
+    const actor = this.actor ?? null;
+    const item = this.item?.id ? actor?.items?.get(this.item.id) ?? this.item : this.item ?? null;
+    const targets = this.targetFromCard && this.targetActor
+      ? [this.targetActor]
+      : [...new Set([...(game.user?.targets ?? [])].map(token => token.actor).filter(Boolean))];
+    return {
+      actor,
+      token: tokenDocumentOf(actor),
+      item,
+      targets: targets.length ? targets : [actor].filter(Boolean),
+      amount: Number(this.roll?.total) || 0,
+      healing: false,
+      message,
+      source: `${item?.name ?? this.from ?? ''}`
     };
   }
 
