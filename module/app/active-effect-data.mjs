@@ -183,7 +183,19 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
         blockedBy: new fields.SetField(new fields.StringField({ blank: false }), { label: $l10n('SDM.TurnHeal.BlockedBy'), hint: $l10n('SDM.TurnHeal.BlockedByHint') })
       }),
       // Only while its actor is hurt, below half life or at 0 life (Rockblood): otherwise it is off
-      activeWhile: new fields.StringField({ required: true, blank: true, initial: '', choices: ACTIVE_WHILE, label: $l10n('SDM.ActiveWhile.Label'), hint: $l10n('SDM.ActiveWhile.Hint') })
+      activeWhile: new fields.StringField({ required: true, blank: true, initial: '', choices: ACTIVE_WHILE, label: $l10n('SDM.ActiveWhile.Label'), hint: $l10n('SDM.ActiveWhile.Hint') }),
+      // The Noosphere (helpers/noosphere.mjs): an active effect that opens the way in, and one that is
+      // switched on only while its bearer is in the plane
+      noosphereAccess: new fields.BooleanField({
+        initial: false,
+        label: $l10n('SDM.Noosphere.AccessEffect'),
+        hint: $l10n('SDM.Noosphere.AccessEffectHint')
+      }),
+      noosphereOnly: new fields.BooleanField({
+        initial: false,
+        label: $l10n('SDM.Noosphere.OnlyEffect'),
+        hint: $l10n('SDM.Noosphere.OnlyEffectHint')
+      })
     };
   }
 

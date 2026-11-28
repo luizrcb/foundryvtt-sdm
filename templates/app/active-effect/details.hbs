@@ -67,6 +67,14 @@
     {{/if}}
     {{/if}}
 
+    {{#if canNoosphere}}
+    <fieldset class="sdm-noosphere-fields">
+      <legend>{{localize 'SDM.Noosphere.Title'}}</legend>
+      {{formGroup fields.noosphereAccess value=source.system.noosphereAccess rootId=rootId}}
+      {{formGroup fields.noosphereOnly value=source.system.noosphereOnly rootId=rootId}}
+    </fieldset>
+    {{/if}}
+
     {{#if isActorEffect}}
     {{formGroup fields.origin value=source.origin rootId=rootId disabled=true}}
     {{else if isItemEffect}}

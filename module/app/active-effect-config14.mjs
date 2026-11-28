@@ -164,7 +164,14 @@ export default class SdmActiveEffectConfig14 extends ActiveEffectConfig {
       context.fields.roundDamage = this.document.system.schema.fields.roundDamage?.fields;
       context.fields.turnHeal = this.document.system.schema.fields.turnHeal?.fields;
       context.fields.activeWhile = this.document.system.schema.fields.activeWhile;
+      // The Noosphere: effects that open the way in or only belong to the plane
+      context.fields.noosphereAccess = this.document.system.schema.fields.noosphereAccess;
+      context.fields.noosphereOnly = this.document.system.schema.fields.noosphereOnly;
       const parent = this.document.parent;
+      context.canNoosphere =
+        !this.document.getFlag('sdm', 'fromAura') &&
+        !this.document.system?.isItemMod &&
+        (parent?.documentName === 'Actor' || !!this.document.transfer);
       context.canAura = !!context.fields.aura && !this.document.getFlag('sdm', 'fromAura') && (parent?.documentName === 'Actor' || this.document.transfer);
       context.itemModTypes = Object.entries(CONFIG.SDM.itemModType).map(([k, value]) => ({
         value: k,

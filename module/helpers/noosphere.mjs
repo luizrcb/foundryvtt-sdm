@@ -251,9 +251,31 @@ export function isDreamwalker(actor) {
 export function hasNoosphereAccess(actor) {
   for (const effect of actor?.allApplicableEffects?.() ?? []) {
     if (!effect.active) continue;
-    if (effect.getFlag?.('sdm', ACCESS_FLAG)) return true;
+    if (effect.getFlag?.('sdm', ACCESS_FLAG) || effect.system?.noosphereAccess) return true;
   }
   return false;
+}
+
+/** The actor an effect reaches (its own, or the bearer of a transferred item effect). */
+function effectActor(effect) {
+  const parent = effect?.parent;
+  if (parent?.documentName === 'Actor') return parent;
+  if (parent?.documentName === 'Item' && effect.transfer) return parent.actor ?? null;
+  return null;
+}
+
+/**
+ * The effects marked "only in the Noösphere" follow the plane: on while the actor is in it, off
+ * outside (the Referee's game switches them, so everyone sees the same).
+ */
+export async function syncPlaneEffects(actor) {
+  if (!isActiveGM() || !actor) return;
+  const inPlane = inNoosphere(actor);
+  for (const effect of actor.allApplicableEffects?.() ?? []) {
+    if (!effect.system?.noosphereOnly) continue;
+    const disabled = !inPlane;
+    if (!!effect.disabled !== disabled) await effect.update({ disabled });
+  }
 }
 
 /**
@@ -399,6 +421,7 @@ async function syncPlaneFlag(token) {
   const should = tokenDocsOf(actor).some(isNoosphereToken) || (isNoosphereToken(token) && !token.actorLink);
   const has = !!actor.getFlag?.('sdm', ACTOR_FLAG);
   if (should !== has) await actor.update({ [`flags.sdm.${ACTOR_FLAG}`]: should });
+  await syncPlaneEffects(actor);
 }
 
 /** A linked actor's flag after one of its tokens went (the last one in the plane clears it). */
@@ -408,6 +431,7 @@ async function clearPlaneFlag(token) {
   if (!actor) return;
   const should = tokenDocsOf(actor).some(isNoosphereToken);
   if (!should && actor.getFlag?.('sdm', ACTOR_FLAG)) await actor.update({ [`flags.sdm.${ACTOR_FLAG}`]: false });
+  await syncPlaneEffects(actor);
 }
 
 async function resyncScene(scene) {
@@ -418,6 +442,8 @@ async function resyncScene(scene) {
 async function resyncAll() {
   if (!isActiveGM()) return;
   for (const scene of game.scenes.contents) await resyncScene(scene);
+  // Actors with no token at all: their plane-only effects stay off
+  for (const actor of game.actors) await syncPlaneEffects(actor);
 }
 
 /* -------------------------------------------- */
@@ -548,6 +574,22 @@ export function setupNoosphere() {
   for (const hook of ['createActiveEffect', 'updateActiveEffect', 'deleteActiveEffect', 'createItem', 'updateItem', 'deleteItem']) {
     Hooks.on(hook, scheduleRefresh);
   }
+  // An effect marked "only in the Noösphere" (or opening it) just changed: follow the plane now
+  Hooks.on('createActiveEffect', effect => {
+    if (effect.system?.noosphereOnly) {
+      const actor = effectActor(effect);
+      if (actor) syncPlaneEffects(actor).catch(logPlaneError);
+    }
+  });
+  Hooks.on('updateActiveEffect', (effect, changes) => {
+    if (!foundry.utils.hasProperty(changes, 'system.noosphereOnly')) return;
+    const actor = effectActor(effect);
+    if (actor) syncPlaneEffects(actor).catch(logPlaneError);
+  });
+  Hooks.on('createItem', item => {
+    if (!item.actor || !item.effects?.some?.(effect => effect.system?.noosphereOnly)) return;
+    syncPlaneEffects(item.actor).catch(logPlaneError);
+  });
   Hooks.on('updateActor', (actor, changes) => {
     if (foundry.utils.hasProperty(changes, 'flags.sdm.form')) scheduleRefresh();
   });
