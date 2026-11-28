@@ -19,7 +19,6 @@
 import { ActorType, GearType, ItemType, RollMode } from './constants.mjs';
 import { UnarmedDamageItem } from './itemUtils.mjs';
 import { bindingLabel, currentBinding, registerKeybindingSetting } from './keybindingSettings.mjs';
-import { isNoosphereLevel } from './noosphere.mjs';
 
 /**
  * Where close, short and medium end, in the world's distance unit (feet or meters, a world setting).
@@ -906,18 +905,9 @@ function registerZoneRuler() {
 /* -------------------------------------------- */
 
 /** Close, short, medium; long is left uncolored. */
-const ZONE_COLORS = [0x3fb950, 0xd29922, 0xe8731c];
-const ZONE_ALPHA = 0.22;
-// The Noosphere's violet tint washes those out: cooler, brighter colors and more presence
-const NOOSPHERE_ZONE_COLORS = [0x2ee6ff, 0xffe14a, 0x9dff6b];
-const NOOSPHERE_ZONE_ALPHA = 0.34;
-
-/** The zone palette for the level in view (the Noosphere's tint calls for its own colors). */
-function zonePalette() {
-  return isNoosphereLevel(canvas?.level)
-    ? { colors: NOOSPHERE_ZONE_COLORS, alpha: NOOSPHERE_ZONE_ALPHA }
-    : { colors: ZONE_COLORS, alpha: ZONE_ALPHA };
-}
+// Green / amber / orange, bright enough to read over any background (and over the Noosphere tint)
+const ZONE_COLORS = [0x2ee85f, 0xffc21a, 0xff6d1f];
+const ZONE_ALPHA = 0.32;
 // Above this many grid cells the zones are drawn as shapes instead (huge scales, e.g. sea / air)
 const MAX_CELLS = 20000;
 const shown = new Map(); // token id → PIXI.Graphics | null (grid highlight layer)
@@ -956,7 +946,8 @@ function drawZones(token) {
   shown.set(id, null);
 
   const grid = canvas.grid;
-  const { colors, alpha } = zonePalette();
+  const colors = ZONE_COLORS;
+  const alpha = ZONE_ALPHA;
   const limits = sceneZoneLimits();
   const perUnit = metersPerUnit();
   // Measured edge to edge (like attacks): a big token reaches further
