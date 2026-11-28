@@ -178,6 +178,16 @@ export function registerSystemSettings() {
     onChange: () => refreshLifeHiding()
   });
 
+  // Attack cards against non-allies leave out the target's defense and the hit/miss margin
+  game.settings.register('sdm', 'hideFoeDefense', {
+    name: 'SDM.SettingsHideFoeDefense',
+    hint: 'SDM.SettingsHideFoeDefenseHint',
+    scope: 'world',
+    config: false,
+    type: Boolean,
+    default: false
+  });
+
   // The Referee's own screen can follow the same hiding while it is shared with the table
   game.settings.register('sdm', 'tableView', {
     name: 'SDM.SettingsTableView',

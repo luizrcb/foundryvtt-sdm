@@ -17,6 +17,7 @@ import { numberValue } from '../helpers/formulas.mjs';
 import { applyStatusToTargets, changeLifeOf } from '../app/use-item.mjs';
 import { clearSplashPreview, showSplashPreview, splashTokens, tieButtons, weaponSplash } from '../helpers/areas.mjs';
 import { saveAgainst, saveDifficultyValue } from '../app/save-against.mjs';
+import { hidesFoeDefense } from '../helpers/attackVisibility.mjs';
 
 /**
  * Features that put a condition on whoever is hit: [feature, condition, rounds (0: until removed),
@@ -267,12 +268,21 @@ export function bindAttackFeatures(html) {
     const roll = rolled;
     const amount = rolled ? (splash.damage === 'half' ? Math.ceil(rolled.total / 2) : rolled.total) : 0;
     const lines = results
-      .map(r =>
-        game.i18n.format(r.hit ? 'SDM.AttackFeature.SplashHit' : r.tie ? 'SDM.AttackFeature.SplashTie' : 'SDM.AttackFeature.SplashMiss', {
-          name: r.token.name,
-          defense: r.defense
-        })
-      )
+      .map(r => {
+        const hidden = hidesFoeDefense(attacker, r.token.actor);
+        if (hidden) {
+          const key = r.hit
+            ? 'SDM.AttackFeature.SplashHitNoDefense'
+            : r.tie
+              ? 'SDM.AttackFeature.SplashTieNoDefense'
+              : 'SDM.AttackFeature.SplashMissNoDefense';
+          return game.i18n.format(key, { name: r.token.name });
+        }
+        return game.i18n.format(
+          r.hit ? 'SDM.AttackFeature.SplashHit' : r.tie ? 'SDM.AttackFeature.SplashTie' : 'SDM.AttackFeature.SplashMiss',
+          { name: r.token.name, defense: r.defense }
+        );
+      })
       .join(', ');
     const flavor = game.i18n.format('SDM.AttackFeature.SplashFlavor', { item, target: targetActor.name, total: attackTotal, names: lines || '—' });
     const speaker = ChatMessage.getSpeaker({ actor: attacker ?? undefined });

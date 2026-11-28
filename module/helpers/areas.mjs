@@ -8,6 +8,7 @@ import { getItemIdentifier, resolveFormulaReferences } from './effectReferences.
 import { buildChanges, getLightPreset, lightConfig } from './lights.mjs';
 import { bandForMeters, metersForWorldUnits, metersPerUnit, sceneUnitsForMeters, sceneZoneLimits, worldUnit, worldUnitsForMeters, ZONE_BANDS } from './zones.mjs';
 import { deleteEffects } from './deleteEffects.mjs';
+import { hidesFoeDefense } from './attackVisibility.mjs';
 
 /**
  * Areas (H7): an item with an area (small, medium, large) is placed on the map as a region, and the
@@ -1497,21 +1498,23 @@ export function areaBlock(state) {
     }
   } else if (state.mode === 'attack') {
     // The attack against each defense inside
+    const attacker = state.actor ? fromUuidSync(state.actor) : null;
     for (const token of tokens) {
       const target = token.actor;
       // NPCs too: their mental and social defenses are the typed one plus those bonuses
       const field = DEFENSE_FIELD[state.attackTarget] ?? 'defense';
       const defense = Number(target.system?.[field] ?? target.system?.defense) || 0;
       const result = outcomeFor(total, defense, state.isNat1, state.isNat20);
+      const hiddenDefense = hidesFoeDefense(attacker, target);
       if (result.hit) hits.push(token);
       rows.push(
         resultStrip({
           tone: result.tone,
           img: token.texture?.src || target.img,
           name: token.name,
-          sub: `${esc($l10n('SDM.FieldDefense'))} ${defense}`,
+          sub: hiddenDefense ? '' : `${esc($l10n('SDM.FieldDefense'))} ${defense}`,
           outcome: result.word.toUpperCase(),
-          margin: result.tone === 'good' || (result.tone === 'bad' && !state.isNat1) ? marginText(total - defense) : ''
+          margin: hiddenDefense || !(result.tone === 'good' || (result.tone === 'bad' && !state.isNat1)) ? '' : marginText(total - defense)
         })
       );
       // Bystander: less damage from areas, by its level (taken off when the damage is applied)

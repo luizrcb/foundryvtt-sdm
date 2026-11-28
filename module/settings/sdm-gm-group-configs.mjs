@@ -127,7 +127,7 @@ const WORLD_TABS = [
     id: 'combat',
     icon: 'fa-solid fa-crosshairs',
     sections: [
-      { legend: 'SDM.Menu.Combat.Name', keys: ['initiativeTieBreak', 'groupPlayersToFriendlyTokens', 'rerollInitiativeEveryRound', 'initiativeFormula', 'effectExpiryAction', 'automateConditions', 'autoApplyDamage'] },
+      { legend: 'SDM.Menu.Combat.Name', keys: ['initiativeTieBreak', 'groupPlayersToFriendlyTokens', 'rerollInitiativeEveryRound', 'initiativeFormula', 'effectExpiryAction', 'automateConditions', 'autoApplyDamage', 'hideFoeDefense'] },
       { legend: 'SDM.Menu.Zones.Name', keys: ['distanceUnit', 'defaultZoneScale', 'zoneRangeCheck', 'freeAttackRulerWarning', 'freeAttackReminder', 'zoneRuler', 'zoneHighlight'] }
     ]
   },
