@@ -204,6 +204,16 @@ export function visualStatus() {
     }
   }
   const total = Object.values(entries).reduce((sum, count) => sum + count, 0);
+  const ours = manager?.getMenu
+    ? menus
+        .flatMap(menu => (manager.getMenu(menu) ?? []).filter(entry => isOurEntry(entry)))
+        .map(entry => ({
+          label: entry.label,
+          path: entry.primary?.video?.customPath ?? '',
+          custom: entry.primary?.video?.enableCustom === true
+        }))
+    : [];
+  const broken = ours.filter(entry => !entry.path || !entry.custom);
   return {
     modules: {
       sequencer: !!game.modules.get('sequencer')?.active,
@@ -232,7 +242,7 @@ export function visualStatus() {
         return { enabled: null, autoRec: null };
       }
     })(),
-    imported: { total, byMenu: entries }
+    imported: { total, byMenu: entries, broken: broken.length, sample: ours.slice(0, 3) }
   };
 }
 
@@ -259,7 +269,27 @@ export async function promptPack() {
   } catch {
     /* first load */
   }
-  if (prompted === pack.version) return;
+  if (prompted === pack.version) {
+    // Self-heal an older/partial import (untagged entries from before the metadata, or an import
+    // that stopped halfway): only when this world already imported the pack.
+    const manager = globalThis.AutomatedAnimations?.AutorecManager;
+    const imported = manager?.getMenu
+      ? ['melee', 'range', 'ontoken', 'templatefx', 'aefx', 'aura', 'preset']
+          .flatMap(menu => manager.getMenu(menu) ?? [])
+          .filter(entry => isOurEntry(entry)).length
+      : 0;
+    const expected = countPack(pack);
+    let stored = '';
+    try {
+      stored = game.settings.get('sdm', PACK_SETTING) || '';
+    } catch {
+      /* not imported yet */
+    }
+    if (imported < expected && (imported > 0 || stored === pack.version)) {
+      await importPresets({ silent: true });
+    }
+    return;
+  }
   const add = await DialogV2.confirm({
     window: { title: $l10n('SDM.VisualImportTitle'), icon: 'fa-solid fa-wand-magic-sparkles' },
     content: `<p>${$fmt('SDM.VisualImportPrompt', { count: countPack(pack) })}</p>`,
@@ -371,13 +401,15 @@ async function syncOwnedEntries(manager, data, version) {
       const sameMenu = found.menu === menu;
       const currentHash = entryHash(found.entry, found.menu);
       if (!isOurEntry(found.entry)) {
-        // An entry from our earlier, untagged import: adopt it only when it is exactly what we
-        // would import now, so a GM's own entry is never touched.
-        if (
+        // An entry from our earlier, untagged import: it has one of our labels and a JB2A custom
+        // path. Adopt it (and bring it up to date) instead of leaving a stale copy behind.
+        const video = found.entry.primary?.video;
+        const legacyOurs =
           sameMenu &&
-          currentHash === entryHash(incoming, menu) &&
-          found.entry.primary?.video?.enableCustom
-        ) {
+          video?.enableCustom === true &&
+          `${video.customPath ?? ''}`.startsWith('jb2a.');
+        if (legacyOurs) {
+          if (applyOwnedFields(found.entry, incoming, menu)) updated++;
           stampEntry(found.entry, menu, version);
           dirty.add(found.menu);
           skip.add(`${menu}|${key}`);

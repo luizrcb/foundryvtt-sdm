@@ -179,14 +179,17 @@ async function play({
   if (!sourceToken || !item) return;
   const animationItem = aaItem(item, power);
   if (!animationItem) return;
-  const targetTokens = tokensOf(targets);
+  let targetTokens = tokensOf(targets);
+  // An attack or power with nothing targeted still shows at the source (a swing, a cast) instead
+  // of silently doing nothing: AA's melee/range animations need at least one target.
+  if (!targetTokens.length) targetTokens = [sourceToken];
   const hitTokens = tokensOf(hits);
   if (!once(message, key || animationItem.name)) return;
   const overrideNames = [
     ...new Set([animationItem.name, item.name, `${power ?? ''}`.trim()].filter(Boolean))
   ];
   try {
-    await globalThis.AutomatedAnimations.playAnimation(sourceToken, animationItem, {
+    const handler = await globalThis.AutomatedAnimations.playAnimation(sourceToken, animationItem, {
       targets: targetTokens,
       hitTargets: hitTokens,
       playOnMiss: playsMisses(),
@@ -194,6 +197,9 @@ async function play({
       overrideNames,
       extraNames: [powerOf(item, kind)?.name].filter(Boolean)
     });
+    if (!handler) {
+      console.warn(`SDM | Automated Animations has no preset for ${animationItem.name}`);
+    }
     markAnimated(message);
   } catch (error) {
     console.error(`SDM | Automatic Animations could not play ${animationItem.name}`, error);
