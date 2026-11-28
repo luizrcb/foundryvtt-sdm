@@ -199,6 +199,7 @@ function animationFor(item) {
 function wantsPreset(item, pack) {
   if (isWeapon(item) || isPower(item)) return true;
   if (area(item)) return true;
+  if (item.system?.powers?.length) return true;
   if (pack === 'consumables') return has(item, 'consumable');
   const use = item.system?.use ?? {};
   return !!(
@@ -235,12 +236,40 @@ function add(item, label, pack, translations) {
   }
 }
 
+/** An album's powers are entries inside an item: each one gets its own preset by name. */
+function addAlbumPower(item, power, pack) {
+  const label = `${power?.name ?? ''}`.trim();
+  if (!label) return;
+  const key = `${pack}|album|${item.name}|${label}`;
+  if (added.has(key)) return;
+  const fake = {
+    name: label,
+    system: {
+      type: 'power',
+      power,
+      description: power.description ?? item.system?.description ?? '',
+      categories: item.system?.categories ?? []
+    },
+    features: []
+  };
+  const animation = animationFor(fake);
+  const menus = entries[animation.menu] ?? (entries[animation.menu] = []);
+  menus.push(
+    entry(fake, label, animation.menu, animation.path, {
+      playOn: animation.playOn,
+      shape: animation.shape
+    })
+  );
+  added.add(key);
+}
+
 for (const pack of PACKS) {
   const items = readItems(pack);
   const translations = readTranslations(pack);
   for (const item of items) {
     if (!wantsPreset(item, pack)) continue;
     add(item, item.name, pack, translations);
+    for (const power of item.system?.powers ?? []) addAlbumPower(item, power, pack);
   }
 }
 
