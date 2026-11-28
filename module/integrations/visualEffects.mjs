@@ -301,20 +301,22 @@ async function syncOwnedEntries(manager, data, version) {
   const current = new Map();
   const byLabel = new Map();
   const dirty = new Set();
-  for (const menu of Object.keys(data)) {
-    const list = foundry.utils.deepClone(manager.getMenu(menu) ?? []);
-    current.set(menu, list);
-    for (const entry of list) {
+  // `data` also carries AA's schema version (a number): only menu arrays are entries
+  const menus = Object.entries(data).filter(([, list]) => Array.isArray(list));
+  for (const [menu, list] of menus) {
+    const rows = foundry.utils.deepClone(manager.getMenu(menu) ?? []);
+    current.set(menu, rows);
+    for (const entry of rows) {
       const key = rinsedLabel(entry.label);
       if (!key || byLabel.has(key)) continue;
-      byLabel.set(key, { menu, entry, list });
+      byLabel.set(key, { menu, entry, list: rows });
     }
   }
   let updated = 0;
   let added = 0;
   let kept = 0;
   const skip = new Set();
-  for (const [menu, list] of Object.entries(data)) {
+  for (const [menu, list] of menus) {
     for (const incoming of list) {
       const key = rinsedLabel(incoming.label);
       const found = byLabel.get(key);
@@ -364,7 +366,7 @@ async function syncOwnedEntries(manager, data, version) {
     }
   }
   for (const menu of dirty) await manager.setMenu(menu, current.get(menu));
-  for (const [menu, list] of Object.entries(data)) {
+  for (const [menu, list] of menus) {
     data[menu] = list.filter(entry => !skip.has(`${menu}|${rinsedLabel(entry.label)}`));
   }
   return { added, updated, kept };
