@@ -249,7 +249,11 @@ export function bindAttackFeatures(html) {
       let go = false;
       try {
         const rows = results
-          .map(r => `<li><b>${esc(r.token.name)}</b> (${esc(game.i18n.localize('SDM.FieldDefense'))} ${r.defense}): ${esc(game.i18n.localize(r.hit ? 'SDM.AttackFeature.SplashPreviewHit' : r.tie ? 'SDM.AttackFeature.SplashPreviewTie' : 'SDM.AttackFeature.SplashPreviewMiss'))}</li>`)
+          .map(r => {
+            const hidden = hidesFoeDefense(attacker, r.token.actor);
+            const defense = hidden ? '' : ` (${esc(game.i18n.localize('SDM.FieldDefense'))} ${r.defense})`;
+            return `<li><b>${esc(r.token.name)}</b>${defense}: ${esc(game.i18n.localize(r.hit ? 'SDM.AttackFeature.SplashPreviewHit' : r.tie ? 'SDM.AttackFeature.SplashPreviewTie' : 'SDM.AttackFeature.SplashPreviewMiss'))}</li>`;
+          })
           .join('');
         go = await foundry.applications.api.DialogV2.confirm({
           window: { title: game.i18n.format('SDM.AttackFeature.SplashPreviewTitle', { item }) },

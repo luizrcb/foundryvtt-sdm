@@ -8,6 +8,7 @@ import { criticalMultiplier } from '../../sdmRoll.mjs';
 import { recheckTriggersAfterHeroDice, renderTriggers, runTriggerActions } from '../../triggers.mjs';
 import { recheckSaveAgainst, saveAgainstHtml, saveOutcome } from '../../../app/save-against.mjs';
 import { createChatMessage } from '../../../helpers/chatUtils.mjs';
+import { hidesDefenseOn, hidesFoeDefense } from '../../../helpers/attackVisibility.mjs';
 import { alteredRoll } from '../core/alteredRoll.mjs';
 import { $fmt, $l10n, capitalizeFirstLetter } from '../../../helpers/globalUtils.mjs';
 import { templatePath } from '../../../helpers/templates.mjs';
@@ -196,13 +197,16 @@ export class HeroDiceUI {
       // The attack's target, as on the attack's card (this card takes its place)
       const target = check.targetUuid ? fromUuidSync(check.targetUuid) : null;
       const token = target?.getActiveTokens?.()[0]?.document;
+      const attacker = check.actor ? fromUuidSync(check.actor) : null;
+      // A non-ally (or a targetless check, with the setting on): the defense and margin are left out
+      const hiddenDefense = hidesFoeDefense(attacker, target) || (hidesDefenseOn() && !target);
       strip = resultStrip({
         tone: hit(total) ? 'good' : 'bad',
         img: target ? token?.texture?.src || target.img : '',
-        name: target ? target.name : `${$l10n('SDM.FieldDefense')} ${check.defense}`,
-        sub: target ? `<i class="fa-solid fa-shield-halved"></i> ${foundry.utils.escapeHTML($l10n('SDM.FieldDefense'))} ${check.defense}` : '',
+        name: target ? target.name : hiddenDefense ? $l10n('SDM.Attack') : `${$l10n('SDM.FieldDefense')} ${check.defense}`,
+        sub: hiddenDefense || !target ? '' : `<i class="fa-solid fa-shield-halved"></i> ${foundry.utils.escapeHTML($l10n('SDM.FieldDefense'))} ${check.defense}`,
         outcomeHtml: before === after ? foundry.utils.escapeHTML(after) : `<span class="was">${before}</span> → ${after}`,
-        margin: marginText(total - check.defense)
+        margin: hiddenDefense ? '' : marginText(total - check.defense)
       });
     }
     // An area attack: every target inside checked again against the new total (the card takes the place

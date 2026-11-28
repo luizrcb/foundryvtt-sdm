@@ -10,13 +10,18 @@ function tokenOf(actor) {
   return actor?.getActiveTokens?.(false, true)?.[0] ?? null;
 }
 
-/** Is this attack against a non-ally (a different disposition)? */
-export function hidesFoeDefense(attacker, target) {
+/** Is the setting on (for cards that have no target to compare)? */
+export function hidesDefenseOn() {
   try {
-    if (!game.settings.get('sdm', 'hideFoeDefense')) return false;
+    return !!game.settings.get('sdm', 'hideFoeDefense');
   } catch {
     return false;
   }
+}
+
+/** Is this attack against a non-ally (a different disposition)? */
+export function hidesFoeDefense(attacker, target) {
+  if (!hidesDefenseOn()) return false;
   if (!attacker || !target || attacker === target) return false;
   const targetToken = tokenOf(target);
   const attackerToken = targetToken
