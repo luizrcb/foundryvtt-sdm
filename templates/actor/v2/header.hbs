@@ -165,7 +165,7 @@
   {{! Abilities }}
   <div class="v2-abilities">
     {{#each system.abilities as |ability key|}}
-    <div class="v2-ability ab-{{key}} {{lookup @root.config.abilityColors @index}}">
+    <div class="v2-ability ab-{{key}} {{lookup @root.config.abilityColors @index}}{{#if (and @root.inNoosphere (or (eq key 'str') (eq key 'end') (eq key 'agi')))}} is-plane-faded{{/if}}">
       <div class="v2-ability-head">
         {{#if (or @root.isEditMode (not @root.editable))}}
         <span class="v2-ability-code" data-tooltip="{{localize (lookup @root.config.abilities key)}}">

@@ -441,9 +441,14 @@ function onRenderTokenHUD(hud, html) {
   const scene = token?.parent;
   if (!token || !scene || !noosphereLevelOf(scene)) return;
   if (!token.actor || (!token.isOwner && !game.user.isGM)) return;
+  const inPlane = isNoosphereToken(token);
+  // The way in is only offered to a player whose token has it, on a floor with an echo
+  if (!inPlane && !game.user.isGM) {
+    if (!hasNoosphereAccess(token.actor)) return;
+    if (!noosphereLevelFor(scene, token.level) && !sharedNoosphereLevel(scene)) return;
+  }
   const root = html?.querySelectorAll ? html : html?.[0];
   if (!root || root.querySelector('.sdm-noosphere-hud')) return;
-  const inPlane = isNoosphereToken(token);
   const label = $l10n(inPlane ? 'SDM.Noosphere.Leave' : 'SDM.Noosphere.Enter');
   const button = document.createElement('button');
   button.type = 'button';

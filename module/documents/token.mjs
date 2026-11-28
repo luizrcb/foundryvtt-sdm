@@ -1,5 +1,8 @@
 import { crossPlaneVisible, isOtherPlane } from '../helpers/noosphere.mjs';
 
+/** The tint tokens of the other plane take (the material image keeps its own, multiplied by this). */
+const PLANE_TINT = '#b7a8ff';
+
 /**
  * Token classes for the Noosphere (H14, helpers/noosphere.mjs): the document decides which tokens of
  * the other plane are drawn (the controlled token's senses), and the placeable draws those tokens as
@@ -53,8 +56,16 @@ export function registerNoosphereTokenClasses() {
     /** @override The Referee's view: the other plane's tokens are fainter, so the plane in front is clear. */
     _getTargetAlpha() {
       const alpha = super._getTargetAlpha();
-      if (this.controlled || !game.user.isGM) return alpha;
-      return isOtherPlane(this.document) ? Math.min(alpha, 0.55) : alpha;
+      if (this.controlled) return alpha;
+      return isOtherPlane(this.document) ? Math.min(alpha, 0.6) : alpha;
+    }
+
+    /** @override A token of the other plane is dreamt, not there: ghosted and violet. */
+    _refreshMesh() {
+      super._refreshMesh();
+      if (!isOtherPlane(this.document)) return;
+      const own = this.document.texture?.tint ?? '#ffffff';
+      if (this.mesh) this.mesh.tint = Color.multiply(Color.from(own), Color.from(PLANE_TINT));
     }
   };
   CONFIG.Token.objectClass = SdmToken;

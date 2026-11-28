@@ -2567,3 +2567,8 @@ $v2-wide: 1100px;
     opacity: 0.45;
   }
 }
+
+// The Noosphere (helpers/noosphere.mjs): the body's ability scores are set aside in the plane
+.is-plane-faded {
+  opacity: 0.45;
+}

@@ -1133,6 +1133,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         : this.actor.system.experience;
     context.xpToNextLevel = getXpToNextLevel(xpBase);
     context.isToken = this.document.isToken;
+    // The mind's rules are on (H14): the sheet fades the body's ability scores
+    context.inNoosphere = inNoosphere(this.actor);
     // Speed in zones per round (shown on character and NPC sheets)
     context.speed = [ActorType.CHARACTER, ActorType.NPC].includes(this.actor.type) ? speedContext(this.actor) : null;
     // A summoned creature's sheet says so, next to its name
