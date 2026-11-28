@@ -407,20 +407,21 @@ function onHazard({ token, damage = 0, condition = '' } = {}) {
 }
 
 function onDamage({ token, amount = 0, healing = false, source = '' } = {}) {
-  // Reduced: no damage flashes (the aura rings go too)
-  if (intensity() !== 'full' || !(amount > 0)) return;
-  if (healing) {
-    return oneShot(themeAssets('healing').cast, {
-      token,
-      sound: MOMENT_SOUNDS.heal,
-      soundFallbacks: ['psfx.casting.generic.001']
-    });
-  }
+  if (intensity() === 'off' || !(amount > 0)) return;
   const theme = guessVisualTheme(source ?? '', '', [], { fallback: 'physical' });
-  oneShot(themeAssets(theme).impact, {
+  const sound = healing ? MOMENT_SOUNDS.heal : themeSounds(theme).impact;
+  const soundFallbacks = healing
+    ? ['psfx.casting.generic.001', 'psfx.casting.on-token.001']
+    : ['psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1'];
+  // Reduced: no damage flashes (the aura rings go too), but the sound still plays
+  if (intensity() !== 'full') {
+    playSound(sound, { token, fallbacks: soundFallbacks });
+    return;
+  }
+  oneShot(healing ? themeAssets('healing').cast : themeAssets(theme).impact, {
     token,
-    sound: themeSounds(theme).impact,
-    soundFallbacks: ['psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1']
+    sound,
+    soundFallbacks
   });
 }
 
@@ -479,10 +480,10 @@ function onAuraEnter({ token, effect, source = '' } = {}) {
 function onNoosphere({ tokens = [] } = {}, direction = 'enter') {
   const token = tokens[0];
   if (!token || !soundOn() || intensity() === 'off') return;
-  playSound(
-    direction === 'leave' ? MOMENT_SOUNDS.noosphereLeave : MOMENT_SOUNDS.noosphereEnter,
-    { token, fallbacks: ['psfx.casting.generic.001'] }
-  );
+  playSound(direction === 'leave' ? MOMENT_SOUNDS.noosphereLeave : MOMENT_SOUNDS.noosphereEnter, {
+    token,
+    fallbacks: ['psfx.casting.generic.001']
+  });
 }
 
 /** A creature summoned or raised: a cast / necrotic impact at the new token. */

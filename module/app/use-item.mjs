@@ -329,7 +329,20 @@ async function applyToActor({ actorUuid, restores = [], restore, effects }) {
       continue;
     }
     if (restore?.full) {
+      const before = restore.kind === 'life' ? Number(actor.system.life?.value) || 0 : null;
       await restoreAll(actor, restore.kind, restore.group);
+      if (before !== null) {
+        const after = Number(actor.system.life?.value) || 0;
+        if (after > before) {
+          announce('damageApplied', {
+            token: tokenDocumentOf(actor),
+            actor,
+            amount: after - before,
+            healing: true,
+            source: ''
+          });
+        }
+      }
       continue;
     }
     // Harm: life lost by whoever takes it (temporary life first, like damage)
