@@ -47,6 +47,7 @@ export class SDMClientSettingsConfig extends GroupBase {
     'oracle_dice_style',
     'shouldPlayLevelUpSoundFx',
     'zoneHoldKeyBinding',
+    'measureHoldKeyBinding',
     'compendiumBrowserKeyBinding'
   ];
 

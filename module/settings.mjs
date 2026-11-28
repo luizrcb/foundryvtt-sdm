@@ -3,6 +3,7 @@ import { registerAuraSettings } from './helpers/auras.mjs';
 import { onCurrencyChanged } from './helpers/currency.mjs';
 import { LIGHT_PRESETS, putOutAllLights } from './helpers/lights.mjs';
 import { registerZoneSettings } from './helpers/zones.mjs';
+import { registerMeasureSettings } from './helpers/measure.mjs';
 import { registerKeybindingSetting } from './helpers/keybindingSettings.mjs';
 import CompendiumBrowser from './app/compendium-browser.mjs';
 import { DEFAULT_CASH_ICON, DiceType } from './helpers/constants.mjs';
@@ -543,6 +544,9 @@ export function registerSystemSettings() {
 
   // Movement and range zones (scales, range check, free attack reminder, ruler); edited in the Zones menu
   registerZoneSettings();
+
+  // Measuring from a token to its targets (hold key); edited in the Client Settings menu
+  registerMeasureSettings();
 
   // Token light presets (torch, lantern, candle, glow) for light items and powers; edited in the Baselines menu
   game.settings.register('sdm', 'lightPresets', {

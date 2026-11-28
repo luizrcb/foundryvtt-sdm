@@ -81,6 +81,7 @@ import { setupItemPiles } from './integrations/itemPiles.mjs';
 import { setupNpcVariability } from './helpers/npcVariability.mjs';
 import { configureConditions, localizeConditions, setupConditions } from './helpers/conditions.mjs';
 import { setupZones } from './helpers/zones.mjs';
+import { setupMeasure } from './helpers/measure.mjs';
 import { setupAuras } from './helpers/auras.mjs';
 import { setupTurnHeal } from './helpers/turn-heal.mjs';
 import { setupEffectDice } from './helpers/effect-dice.mjs';
@@ -910,6 +911,7 @@ Hooks.once('init', function () {
   setupNpcVariability();
   setupConditions();
   setupZones();
+  setupMeasure();
   setupAuras();
   setupTurnHeal();
   setupEffectDice();

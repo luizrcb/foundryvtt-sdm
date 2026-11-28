@@ -8,6 +8,7 @@
 /** Client setting → keybinding action (namespace sdm). */
 export const KEYBINDING_SETTINGS = {
   zoneHoldKeyBinding: 'showZonesHold',
+  measureHoldKeyBinding: 'measureHold',
   compendiumBrowserKeyBinding: 'openCompendiumBrowser'
 };
 
