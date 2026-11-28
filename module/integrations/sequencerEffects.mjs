@@ -172,6 +172,8 @@ function auraColor(effect) {
 
 function playAuraRing(effect, token) {
   if (!lastingEffectsOn() || intensity() !== 'full') return;
+  // Only auras marked visible draw their reach; the others stay in the Regions layer for the Referee
+  if (!effect.system?.aura?.showRadius) return;
   const key = `${effect.uuid}|${token.id}`;
   if (auraRings.has(key)) return;
   const scene = token.parent ?? canvas?.scene;
