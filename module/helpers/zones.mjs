@@ -940,11 +940,11 @@ function clearAllZones() {
   for (const id of [...shown.keys()]) clearZones(id);
 }
 
-/** The grid cell's outline (square, hex, …) at its top-left. */
-function cellShape(grid, x, y) {
+/** The grid cell's outline (square, hex, …) at its top-left, as points. */
+function cellPoints(grid, x, y) {
   const cx = x + grid.sizeX / 2;
   const cy = y + grid.sizeY / 2;
-  return new PIXI.Polygon(grid.getShape().map(point => ({ x: point.x + cx, y: point.y + cy })));
+  return grid.getShape().map(point => ({ x: point.x + cx, y: point.y + cy }));
 }
 
 /** Draw the zones around a token: grid cells (measured like attacks) or, if too many, shapes. */
@@ -980,17 +980,34 @@ function drawZones(token) {
         const band = bandForMeters(units * perUnit, limits);
         if (band > 2) continue;
         const { x, y } = grid.getTopLeftPoint({ i, j });
-        cells.push({ x, y, band });
+        cells.push({ i, j, x, y, band });
       }
     }
     if (!cells.length) return;
+    const bands = new Map(cells.map(cell => [`${cell.i},${cell.j}`, cell.band]));
     const graphics = new PIXI.Graphics();
     for (const { x, y, band } of cells) {
-      graphics.beginFill(colors[band], alpha).drawShape(cellShape(grid, x, y)).endFill();
+      graphics.beginFill(colors[band], alpha).drawShape(new PIXI.Polygon(cellPoints(grid, x, y))).endFill();
     }
+    // Only the frontier: an edge between two cells of different bands (or the outside)
     const width = Math.max(1, 2 * (canvas.dimensions?.uiScale ?? 1));
+    const nudge = grid.size * 0.2;
     graphics.lineStyle(width, 0x000000, 0.9);
-    for (const { x, y } of cells) graphics.drawShape(cellShape(grid, x, y));
+    for (const { x, y, band } of cells) {
+      const points = cellPoints(grid, x, y);
+      const cx = x + grid.sizeX / 2;
+      const cy = y + grid.sizeY / 2;
+      for (let k = 0; k < points.length; k++) {
+        const a = points[k];
+        const b = points[(k + 1) % points.length];
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        const length = Math.hypot(mx - cx, my - cy) || 1;
+        const neighbor = grid.getOffset({ x: mx + ((mx - cx) / length) * nudge, y: my + ((my - cy) / length) * nudge });
+        if (bands.get(`${neighbor.i},${neighbor.j}`) === band) continue;
+        graphics.moveTo(a.x, a.y).lineTo(b.x, b.y);
+      }
+    }
     canvas.interface.addChild(graphics);
     shown.set(id, graphics);
     return;
