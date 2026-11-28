@@ -248,15 +248,27 @@ export async function importPresets({ silent = false } = {}) {
     if (!silent) ui.notifications.warn($l10n('SDM.Visual.Import.NeedJB2A'));
     return false;
   }
-  // AA's own schema version: our entries are completed by it on import
+  // AA's own schema version: our entries are completed by it on import (checkVersion brings an
+  // older world up to it first)
+  await manager.checkVersion?.();
   const version = manager.getAutorecEntries()?.version;
+  if (!version) {
+    if (!silent) ui.notifications.warn($l10n('SDM.Visual.Import.NeedAAVersion'));
+    return false;
+  }
   const data = { version, ...foundry.utils.deepClone(entries) };
   for (const list of Object.values(data)) {
     if (!Array.isArray(list)) continue;
     for (const entry of list) delete entry.path;
   }
   const options = Object.fromEntries(Object.keys(entries).map(menu => [menu, true]));
-  await manager.mergeMenus(data, options);
+  try {
+    await manager.mergeMenus(data, options);
+  } catch (error) {
+    console.error('SDM | The animation presets could not be merged into Automated Animations', error);
+    if (!silent) ui.notifications.error($l10n('SDM.Visual.Import.Missing'));
+    return false;
+  }
   await game.settings.set('sdm', PACK_SETTING, pack.version);
   if (!silent) ui.notifications.info($fmt('SDM.Visual.Import.Done', { count }));
   return true;

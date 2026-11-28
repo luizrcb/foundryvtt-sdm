@@ -246,6 +246,13 @@ function onAuraEnter({ token, effect, source = '' } = {}) {
   oneShot(themeAssets(theme).burst, { token, tint: themeAssets(theme).tint });
 }
 
+/** Splash: a burst on each token the weapon reached, after the attack's own animation. */
+function onSplash({ item, hits = [] } = {}) {
+  if (intensity() === 'off') return;
+  const theme = themeOfItem(item);
+  for (const actor of hits) oneShot(themeAssets(theme).burst, { token: actor?.getActiveTokens?.(false, false)?.find(t => t.document?.parent === canvas?.scene) });
+}
+
 /* -------------------------------------------- */
 /*  Wiring                                      */
 /* -------------------------------------------- */
@@ -270,6 +277,7 @@ export function setupSequencerEffects() {
   Hooks.on('sdm.lightLeft', onLightLeft);
   Hooks.on('sdm.lightPickedUp', onLightPickedUp);
   Hooks.on('sdm.auraEnter', onAuraEnter);
+  Hooks.on('sdm.splash', onSplash);
 
   // Lingering areas: every client plays its own loop (each one's "Lasting effects")
   Hooks.on('createRegion', region => playAreaLoop(region));

@@ -87,7 +87,7 @@ function primaryOptions(menu, playOn = 'target') {
 /** One autorec entry: label, menu, custom JB2A path (AA fills the rest of its schema on import). */
 function entry(item, label, menu, pathToAnimation, { playOn = 'target', shape = 'circle' } = {}) {
   const kind = menu === 'melee' ? weaponKind(label, features(item)) : 'custom';
-  return {
+  const data = {
     label,
     menu,
     path: pathToAnimation,
@@ -104,6 +104,9 @@ function entry(item, label, menu, pathToAnimation, { playOn = 'target', shape = 
       options: primaryOptions(menu, playOn)
     }
   };
+  // Melee: never switch to a range animation (the path is custom and has no return file)
+  if (menu === 'melee') data.meleeSwitch = { options: { switchType: 'off' } };
+  return data;
 }
 
 /** The override (hand-picked) or the generated animation for an item. */

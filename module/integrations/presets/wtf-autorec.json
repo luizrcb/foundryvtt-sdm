@@ -1,6 +1,6 @@
 {
-  "version": "2026-11-28-5461d115",
-  "generated": "2026-11-28T20:48:53.333Z",
+  "version": "2026-11-28-467a523f",
+  "generated": "2026-11-28T20:49:29.798Z",
   "entries": {
     "melee": [
       {
@@ -19,6 +19,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -39,6 +44,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -57,6 +67,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -77,6 +92,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -95,6 +115,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -115,6 +140,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -133,6 +163,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -153,6 +188,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -171,6 +211,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -191,6 +236,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -209,6 +259,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -229,6 +284,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -247,6 +307,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -267,6 +332,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -285,6 +355,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -305,6 +380,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -323,6 +403,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -343,6 +428,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -361,6 +451,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -381,6 +476,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -399,6 +499,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -419,6 +524,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -437,6 +547,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -457,6 +572,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -475,6 +595,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -495,6 +620,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -513,6 +643,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -533,6 +668,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -551,6 +691,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -571,6 +716,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -589,6 +739,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -609,6 +764,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -627,6 +787,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -647,6 +812,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -665,6 +835,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -685,6 +860,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -703,6 +883,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -723,6 +908,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -741,6 +931,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -761,6 +956,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -779,6 +979,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -799,6 +1004,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -817,6 +1027,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -837,6 +1052,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -855,6 +1075,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -875,6 +1100,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -893,6 +1123,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -913,6 +1148,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -931,6 +1171,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -951,6 +1196,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -969,6 +1219,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -989,6 +1244,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1007,6 +1267,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -1027,6 +1292,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1045,6 +1315,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -1065,6 +1340,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1083,6 +1363,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -1103,6 +1388,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1121,6 +1411,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -1141,6 +1436,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1159,6 +1459,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -1179,6 +1484,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1197,6 +1507,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -1217,6 +1532,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1235,6 +1555,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -1255,6 +1580,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1273,6 +1603,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -1293,6 +1628,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1311,6 +1651,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -1331,6 +1676,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1349,6 +1699,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -1369,6 +1724,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1387,6 +1747,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -1407,6 +1772,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1425,6 +1795,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -1445,6 +1820,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1463,6 +1843,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -1483,6 +1868,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1501,6 +1891,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -1521,6 +1916,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1539,6 +1939,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -1559,6 +1964,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1577,6 +1987,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -1597,6 +2012,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1615,6 +2035,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -1635,6 +2060,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1653,6 +2083,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -1673,6 +2108,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1691,6 +2131,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -1711,6 +2156,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1729,6 +2179,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       },
@@ -1749,6 +2204,11 @@
           "options": {
             "size": 1
           }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
         }
       },
       {
@@ -1767,6 +2227,11 @@
           },
           "options": {
             "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
           }
         }
       }

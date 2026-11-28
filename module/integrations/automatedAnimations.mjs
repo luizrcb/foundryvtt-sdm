@@ -12,7 +12,7 @@ import { automatedAnimationsActive, playsMisses, visualsOn } from './visualEffec
  * is rolled: the system announces both, and the area's own moment is the one with a shape to fill.
  */
 
-const MENUS = ['attack', 'power', 'use', 'areaPlaced', 'splash'];
+const MENUS = ['attack', 'power', 'use', 'areaPlaced'];
 // An area placed before the roll (Area first) is announced before the attack: let the roll take over
 const pendingAreas = new Map();
 const played = new Map();
@@ -192,25 +192,12 @@ function onAreaPlaced(payload) {
   pendingAreas.set(key, timer);
 }
 
-/** Splash: a second burst on the tokens the weapon reached (after the attack's own animation). */
-function onSplash(payload) {
-  return play({
-    actor: payload.actor,
-    item: payload.item,
-    targets: payload.targets,
-    hits: payload.hits,
-    message: payload.message,
-    key: `splash:${payload.item?.uuid ?? ''}`
-  });
-}
-
 export function setupAutomatedAnimations() {
   const handlers = {
     attack: onAttack,
     power: onPower,
     use: onUse,
-    areaPlaced: onAreaPlaced,
-    splash: onSplash
+    areaPlaced: onAreaPlaced
   };
   for (const menu of MENUS) {
     Hooks.on(`sdm.${menu}`, payload => {
