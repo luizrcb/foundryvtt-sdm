@@ -1,8 +1,8 @@
 /**
  * Hold a key (M by default) to measure from the selected token (or the main character's token) to
- * each targeted token: a straight line from center to center, with its distance. No targets, no
- * lines. The key is a client setting ("Measure to targets (hold)"), stored in Configure Controls
- * like the other hold keys.
+ * each targeted token: a straight line from center to center, with the distance the ruler gives for
+ * those two points (the grid's own diagonal rule). No targets, no lines. The key is a client
+ * setting ("Measure to targets (hold)"), stored in Configure Controls like the other hold keys.
  */
 import { registerKeybindingSetting } from './keybindingSettings.mjs';
 
@@ -29,16 +29,20 @@ function clearLines() {
   layer = null;
 }
 
-/** Straight-line distance between two points, in the scene's grid units (center to center). */
+/** The distance the ruler shows between the two token centers (per square, with the grid's diagonal rule). */
 function distanceUnits(a, b) {
   const grid = canvas.grid;
+  if (grid?.measurePath) return grid.measurePath([a, b])?.distance ?? 0;
+  // No grid API at all: a straight line in the scene's units
   const sizeX = Number(grid?.sizeX) || Number(grid?.size) || 1;
   const sizeY = Number(grid?.sizeY) || Number(grid?.size) || 1;
   return Math.hypot((b.x - a.x) / sizeX, (b.y - a.y) / sizeY) * (Number(grid?.distance) || 0);
 }
 
+/** The number and unit as the ruler writes them (0.01, in the user's language). */
 function distanceLabel(units) {
-  const shown = Math.round(units * 10) / 10;
+  const rounded = units.toNearest?.(0.01) ?? Math.round(units * 100) / 100;
+  const shown = Number(rounded).toLocaleString(game.i18n.lang);
   const label = canvas.scene?.grid?.units ?? '';
   return `${shown}${label ? ` ${label}` : ''}`;
 }
@@ -52,14 +56,16 @@ function textStyle() {
 
 function drawLines() {
   clearLines();
-  if (!active || !canvas?.ready || !canvas.interface) return false;
+  if (!active || !canvas?.ready || !canvas.controls) return false;
   const source = sourceToken();
   if (!source) return false;
   const targets = targetTokens(source);
   if (!targets.length) return false;
 
+  // The controls layer (top of the interface group): over the grid, tokens, lighting and drawings
   layer = new PIXI.Container();
-  canvas.interface.addChild(layer);
+  layer.eventMode = 'none';
+  canvas.controls.addChild(layer);
   const graphics = new PIXI.Graphics();
   layer.addChild(graphics);
   const color = game.user?.color?.rgb ?? 0xffffff;
