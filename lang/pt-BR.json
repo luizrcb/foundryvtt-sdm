@@ -3018,7 +3018,7 @@
   "SDM.Condition.mad.Name": "Louco",
   "SDM.Condition.mad.Hint": "Enlouquecido: um personagem fica injogável até ser tratado ou reiniciado.",
   "SDM.Condition.nauseated.Name": "Nauseado",
-  "SDM.Condition.nauseated.Hint": "Penalidade (desvantagem) em ações físicas: rolagens de força, resistência e agilidade.",
+  "SDM.Condition.nauseated.Hint": "Penalidade (desvantagem) em ações físicas: rolagens de força, resistência e rapidez.",
   "SDM.Condition.slowed.Name": "Lento",
   "SDM.Condition.slowed.Hint": "Metade do movimento (velocidade −1: 1 zona a cada 2 rodadas) e −2 de defesa.",
   "SDM.Condition.weakened.Name": "Enfraquecido",
