@@ -8141,6 +8141,11 @@ a.sdm-proto-link.warn {
   color: #8a5d00;
 }
 
+.sdm-card .sdm-result-strip.sdm-foe-hidden .sdm-result-who span,
+.sdm-card .sdm-result-strip.sdm-foe-hidden .sdm-result-word small {
+  display: none;
+}
+
 .sdm-card .sdm-result-img {
   width: 28px;
   height: 28px;

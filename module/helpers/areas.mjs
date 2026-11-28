@@ -1512,9 +1512,10 @@ export function areaBlock(state) {
           tone: result.tone,
           img: token.texture?.src || target.img,
           name: token.name,
-          sub: hiddenDefense ? '' : `${esc($l10n('SDM.FieldDefense'))} ${defense}`,
+          sub: `${esc($l10n('SDM.FieldDefense'))} ${defense}`,
           outcome: result.word.toUpperCase(),
-          margin: hiddenDefense || !(result.tone === 'good' || (result.tone === 'bad' && !state.isNat1)) ? '' : marginText(total - defense)
+          margin: result.tone === 'good' || (result.tone === 'bad' && !state.isNat1) ? marginText(total - defense) : '',
+          foe: hiddenDefense
         })
       );
       // Bystander: less damage from areas, by its level (taken off when the damage is applied)

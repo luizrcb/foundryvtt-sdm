@@ -198,15 +198,16 @@ export class HeroDiceUI {
       const target = check.targetUuid ? fromUuidSync(check.targetUuid) : null;
       const token = target?.getActiveTokens?.()[0]?.document;
       const attacker = check.actor ? fromUuidSync(check.actor) : null;
-      // A non-ally (or a targetless check, with the setting on): the defense and margin are left out
+      // A non-ally (or a targetless check, with the setting on): players don't see the defense or margin
       const hiddenDefense = hidesFoeDefense(attacker, target) || (hidesDefenseOn() && !target);
       strip = resultStrip({
         tone: hit(total) ? 'good' : 'bad',
         img: target ? token?.texture?.src || target.img : '',
-        name: target ? target.name : hiddenDefense ? $l10n('SDM.Attack') : `${$l10n('SDM.FieldDefense')} ${check.defense}`,
-        sub: hiddenDefense || !target ? '' : `<i class="fa-solid fa-shield-halved"></i> ${foundry.utils.escapeHTML($l10n('SDM.FieldDefense'))} ${check.defense}`,
+        name: target ? target.name : $l10n('SDM.Attack'),
+        sub: `<i class="fa-solid fa-shield-halved"></i> ${foundry.utils.escapeHTML($l10n('SDM.FieldDefense'))} ${check.defense}`,
         outcomeHtml: before === after ? foundry.utils.escapeHTML(after) : `<span class="was">${before}</span> → ${after}`,
-        margin: hiddenDefense ? '' : marginText(total - check.defense)
+        margin: marginText(total - check.defense),
+        foe: hiddenDefense
       });
     }
     // An area attack: every target inside checked again against the new total (the card takes the place

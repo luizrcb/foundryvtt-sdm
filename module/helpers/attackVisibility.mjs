@@ -5,6 +5,8 @@
  * attacker has none on the scene).
  */
 
+import { isTableView } from './lifeVisibility.mjs';
+
 /** The actor's token on the scene (or any active scene), else null. */
 function tokenOf(actor) {
   return actor?.getActiveTokens?.(false, true)?.[0] ?? null;
@@ -31,4 +33,24 @@ export function hidesFoeDefense(attacker, target) {
   const t = targetToken?.disposition ?? target.prototypeToken?.disposition;
   if (a === undefined || t === undefined) return false;
   return a !== t;
+}
+
+/** Does the current viewer hide a foe's defense (players, and the Referee in table view)? */
+export function hidesFoeDefenseForViewer(attacker, target) {
+  return hidesFoeDefense(attacker, target) && (!game.user.isGM || isTableView());
+}
+
+/**
+ * On a chat card's first render: a foe strip's defense and margin stay hidden for players (and for
+ * the Referee in table view); otherwise the Referee sees them. (The values stay in the message, as
+ * with the life cards.)
+ */
+export function setupDefenseHiding() {
+  Hooks.on('renderChatMessageHTML', (message, html) => {
+    if (!hidesDefenseOn()) return;
+    if (game.user.isGM && !isTableView()) return;
+    for (const strip of html?.querySelectorAll?.('.sdm-result-strip[data-foe]') ?? []) {
+      strip.classList.add('sdm-foe-hidden');
+    }
+  });
 }

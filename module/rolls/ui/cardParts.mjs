@@ -82,9 +82,9 @@ export async function rollBox(roll, { tone = '', formula = null, note = '' } = {
  * The outcome strip. tone: good | bad | crit | mid. who: { name, img } (a target) or a title line;
  * sub: a second line (defense, save target, what it's against); outcome: the big word; margin: small.
  */
-export function resultStrip({ tone = 'good', img = '', name = '', sub = '', outcome = '', margin = '', outcomeHtml = '' } = {}) {
+export function resultStrip({ tone = 'good', img = '', name = '', sub = '', outcome = '', margin = '', outcomeHtml = '', foe = false } = {}) {
   return (
-    `<div class="sdm-result-strip ${esc(tone)}">` +
+    `<div class="sdm-result-strip ${esc(tone)}"${foe ? ' data-foe="1"' : ''}>` +
     (img ? `<img class="sdm-result-img" src="${esc(img)}" alt="" />` : '') +
     `<div class="sdm-result-who"><b>${esc(name)}</b>${sub ? `<span>${sub}</span>` : ''}</div>` +
     `<div class="sdm-result-word${String(outcome).length > 12 ? ' long' : ''}">${outcomeHtml || esc(outcome)}${margin ? `<small>${esc(margin)}</small>` : ''}</div>` +

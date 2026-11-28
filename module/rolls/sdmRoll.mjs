@@ -269,15 +269,16 @@ export default class SDMRoll {
         rollTone = 'force';
       }
       const token = this.targetActor.getActiveTokens?.()[0]?.document;
-      // A non-ally (a foe): the card leaves out its defense and the margin
+      // A non-ally (a foe): players don't see its defense or the margin (the Referee does)
       const hiddenDefense = hidesFoeDefense(this.actor, this.targetActor);
       resultHtml = resultStrip({
         tone,
         img: token?.texture?.src || this.targetActor.img,
         name: this.targetActor.name,
-        sub: hiddenDefense ? '' : `${icon} ${foundry.utils.escapeHTML($l10n('SDM.FieldDefense'))} ${targetDefense}`,
+        sub: `${icon} ${foundry.utils.escapeHTML($l10n('SDM.FieldDefense'))} ${targetDefense}`,
         outcome: outcome.toUpperCase(),
-        margin: hiddenDefense || forceOrFail || isNat1 || isNat20 ? '' : marginText(attackResult - targetDefense)
+        margin: forceOrFail || isNat1 || isNat20 ? '' : marginText(attackResult - targetDefense),
+        foe: hiddenDefense
       });
       if (targetResistances.length > 0) {
         tags.push(cardTag(`${$l10n('SDM.Resistances')}: ${targetResistances.join(', ')}`, { tone: 'info' }));

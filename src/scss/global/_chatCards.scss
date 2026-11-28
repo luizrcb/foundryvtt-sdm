@@ -204,6 +204,14 @@
     }
   }
 
+  // Players (world setting): a foe's defense and margin are hidden; the Referee still sees them
+  .sdm-result-strip.sdm-foe-hidden {
+    .sdm-result-who span,
+    .sdm-result-word small {
+      display: none;
+    }
+  }
+
   .sdm-result-img {
     width: 28px;
     height: 28px;

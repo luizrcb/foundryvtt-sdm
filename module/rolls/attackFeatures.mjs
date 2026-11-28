@@ -17,7 +17,7 @@ import { numberValue } from '../helpers/formulas.mjs';
 import { applyStatusToTargets, changeLifeOf } from '../app/use-item.mjs';
 import { clearSplashPreview, showSplashPreview, splashTokens, tieButtons, weaponSplash } from '../helpers/areas.mjs';
 import { saveAgainst, saveDifficultyValue } from '../app/save-against.mjs';
-import { hidesFoeDefense } from '../helpers/attackVisibility.mjs';
+import { hidesFoeDefense, hidesFoeDefenseForViewer } from '../helpers/attackVisibility.mjs';
 
 /**
  * Features that put a condition on whoever is hit: [feature, condition, rounds (0: until removed),
@@ -250,7 +250,7 @@ export function bindAttackFeatures(html) {
       try {
         const rows = results
           .map(r => {
-            const hidden = hidesFoeDefense(attacker, r.token.actor);
+            const hidden = hidesFoeDefenseForViewer(attacker, r.token.actor);
             const defense = hidden ? '' : ` (${esc(game.i18n.localize('SDM.FieldDefense'))} ${r.defense})`;
             return `<li><b>${esc(r.token.name)}</b>${defense}: ${esc(game.i18n.localize(r.hit ? 'SDM.AttackFeature.SplashPreviewHit' : r.tie ? 'SDM.AttackFeature.SplashPreviewTie' : 'SDM.AttackFeature.SplashPreviewMiss'))}</li>`;
           })
