@@ -221,6 +221,11 @@ function onAreaPlaced(payload) {
 }
 
 export function setupAutomatedAnimations() {
+  // AA also watches chat messages for item ids (our cards carry them on their buttons): a WTF card
+  // was already announced by the system, so its generic detection stops here.
+  Hooks.on('AutomatedAnimations-WorkflowStart', data => {
+    if (data?.workflow?.flags?.sdm) data.stopWorkflow = true;
+  });
   const handlers = {
     attack: onAttack,
     power: onPower,
