@@ -250,9 +250,19 @@ export const MOMENT_SOUNDS = {
   splash: 'psfx.impacts.bludgeoning.v1',
   deploy: 'psfx.casting.generic.001',
   recall: 'psfx.casting.generic.001',
+  deployRide: 'psfx.creature.movement.footsteps.outdoors.001.single',
+  recallRide: 'psfx.creature.movement.footsteps.outdoors.001.single',
+  deployVehicle: 'psfx.ranged-weapons.guns.prepare.revolver',
+  recallVehicle: 'psfx.ranged-weapons.guns.prepare.revolver',
   light: 'psfx.casting.on-token.001',
   sparkle: 'psfx.casting.on-token.001',
-  heal: 'psfx.casting.on-token.001'
+  heal: 'psfx.casting.on-token.001',
+  noosphereEnter: 'psfx.casting.generic-v2.001.01',
+  noosphereLeave: 'psfx.casting.generic.001',
+  summon: 'psfx.casting.on-token.001',
+  raise: 'psfx.impacts.magicaleffects.necrotic',
+  dismiss: 'psfx.casting.generic.002.001',
+  dismissRaised: 'psfx.impacts.magicaleffects.necrotic'
 };
 
 /**

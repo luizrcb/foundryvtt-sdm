@@ -2,6 +2,7 @@ import TokenPlacement from '../canvas/token-placement.mjs';
 import { ActorType } from './constants.mjs';
 import { rollAmount } from './formulas.mjs';
 import { $fmt, $l10n } from './globalUtils.mjs';
+import { announce } from '../integrations/systemHooks.mjs';
 
 /**
  * Summoning: the Summon trigger action (on a roll, a power's cast, a consumable's Use) brings creatures
@@ -469,6 +470,12 @@ async function createSummons({ sceneId, summonerUuid, summonerTokenId, itemUuid,
       console.error('SDM | The corpse could not be replaced', error);
     }
   }
+  announce('summon', {
+    tokens: created,
+    actor: summoner,
+    item: itemUuid ? fromUuidSync(itemUuid) : null,
+    raised: !!corpse
+  });
   return { id, tokens: created.map(token => token.uuid), names: created.map(token => token.name), rounds, until, endsAtZero: !!endsAtZero, raised: !!corpse };
 }
 
@@ -538,6 +545,7 @@ async function raiseFallen({ sceneId, tokenId, summonerUuid, summonerTokenId, it
       console.error('SDM | The raised creature could not join the combat', error);
     }
   }
+  announce('summon', { tokens: [token], actor: summoner, item: itemUuid ? fromUuidSync(itemUuid) : null, raised: true });
   return { id, tokens: [token.uuid], names: [token.name], rounds, until, endsAtZero: !!endsAtZero };
 }
 
@@ -600,6 +608,7 @@ async function removeSummons({ tokenUuids = [], userId }, { silent = false } = {
   // down takes its summon mark off)
   const raised = tokens.filter(t => summonOf(t)?.raised);
   const leaving = tokens.filter(t => !summonOf(t)?.raised);
+  if (raised.length) announce('dismiss', { tokens: raised, raised: true });
   for (const token of raised) await layDown(token);
   const byScene = new Map();
   for (const token of leaving) {
@@ -607,6 +616,7 @@ async function removeSummons({ tokenUuids = [], userId }, { silent = false } = {
     byScene.get(token.parent).push(token);
   }
   for (const [scene, sceneTokens] of byScene) {
+    announce('dismiss', { tokens: sceneTokens, raised: false });
     const ids = sceneTokens.map(token => token.id);
     // Creatures that rose from a corpse leave it back where it lay
     const corpses = sceneTokens.map(token => summonOf(token)?.corpse).filter(Boolean);

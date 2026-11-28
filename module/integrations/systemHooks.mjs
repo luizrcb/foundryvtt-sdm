@@ -14,6 +14,9 @@
  * - sdm.auraEnter / sdm.auraLeave { token, effect, source }
  * - sdm.deploy / sdm.recall { item, actor, token }
  * - sdm.lightLeft / sdm.lightPickedUp { item, token, light }
+ * - sdm.noosphereEnter / sdm.noosphereLeave { tokens, scene, level }
+ * - sdm.summon { tokens, actor, item, raised }
+ * - sdm.dismiss { tokens, raised }
  */
 
 /** The actor's token on the viewed scene, or null (a sheet roll with no token). */

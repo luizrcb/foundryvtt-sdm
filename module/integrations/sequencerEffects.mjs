@@ -11,6 +11,7 @@ import {
 } from '../helpers/visualThemes.mjs';
 import { effectIntensity, lastingEffectsOn, psfxActive, visualsOn } from './visualEffects.mjs';
 import { UnarmedDamageItem } from '../helpers/itemUtils.mjs';
+import { isNoosphereToken } from '../helpers/noosphere.mjs';
 
 /**
  * Sequencer effects for the moments Automated Animations doesn't cover: lingering areas, hazards,
@@ -424,12 +425,32 @@ function onDamage({ token, amount = 0, healing = false, source = '' } = {}) {
   });
 }
 
-function onDeploy({ token } = {}) {
-  oneShot(MOMENT_ASSETS.deploy, { token, sound: MOMENT_SOUNDS.deploy });
+function onDeploy({ item, token } = {}) {
+  const sound =
+    item?.type === 'mount'
+      ? MOMENT_SOUNDS.deployRide
+      : item?.type === 'vehicle'
+        ? MOMENT_SOUNDS.deployVehicle
+        : MOMENT_SOUNDS.deploy;
+  oneShot(MOMENT_ASSETS.deploy, {
+    token,
+    sound,
+    soundFallbacks: ['psfx.casting.generic.001']
+  });
 }
 
-function onRecall({ token } = {}) {
-  oneShot(MOMENT_ASSETS.recall, { token, sound: MOMENT_SOUNDS.recall });
+function onRecall({ item, token } = {}) {
+  const sound =
+    item?.type === 'mount'
+      ? MOMENT_SOUNDS.recallRide
+      : item?.type === 'vehicle'
+        ? MOMENT_SOUNDS.recallVehicle
+        : MOMENT_SOUNDS.recall;
+  oneShot(MOMENT_ASSETS.recall, {
+    token,
+    sound,
+    soundFallbacks: ['psfx.casting.generic.001']
+  });
 }
 
 function onLightLeft({ token, light = null } = {}) {
@@ -453,6 +474,37 @@ function onAuraEnter({ token, effect, source = '' } = {}) {
   const theme = guessVisualTheme(source || effect?.name || '', '', [], { fallback: 'psychic' });
   const path = themeAssets(theme).burst;
   oneShot(path, { token, tint: tintFor(path, theme), sound: MOMENT_SOUNDS.sparkle });
+}
+
+/** Entering or leaving the Noosphere: a mental shimmer. */
+function onNoosphere({ tokens = [] } = {}) {
+  const token = tokens[0];
+  if (!token || !soundOn() || intensity() === 'off') return;
+  const entering = isNoosphereToken(token);
+  playSound(entering ? MOMENT_SOUNDS.noosphereEnter : MOMENT_SOUNDS.noosphereLeave, {
+    token,
+    fallbacks: ['psfx.casting.generic.001']
+  });
+}
+
+/** A creature summoned or raised: a cast / necrotic impact at the new token. */
+function onSummon({ tokens = [], raised = false } = {}) {
+  const token = tokens[0];
+  if (!token || !soundOn() || intensity() === 'off') return;
+  playSound(raised ? MOMENT_SOUNDS.raise : MOMENT_SOUNDS.summon, {
+    token,
+    fallbacks: ['psfx.casting.generic.001']
+  });
+}
+
+/** A summon dismissed (or a raised body laid down): a teleport / necrotic sound at the token. */
+function onDismiss({ tokens = [], raised = false } = {}) {
+  const token = tokens[0];
+  if (!token || !soundOn() || intensity() === 'off') return;
+  playSound(raised ? MOMENT_SOUNDS.dismissRaised : MOMENT_SOUNDS.dismiss, {
+    token,
+    fallbacks: ['psfx.casting.generic.001']
+  });
 }
 
 /** Splash: a burst on each token the weapon reached, after the attack's own animation. */
@@ -607,6 +659,10 @@ export function setupSequencerEffects() {
   Hooks.on('sdm.auraEnter', onAuraEnter);
   Hooks.on('sdm.splash', onSplash);
   Hooks.on('sdm.areaPlaced', onAreaPlaced);
+  Hooks.on('sdm.noosphereEnter', onNoosphere);
+  Hooks.on('sdm.noosphereLeave', onNoosphere);
+  Hooks.on('sdm.summon', onSummon);
+  Hooks.on('sdm.dismiss', onDismiss);
   Hooks.on('sdm.attack', onAttackSound);
   Hooks.on('sdm.power', onPowerSound);
   Hooks.on('sdm.use', onUseSound);

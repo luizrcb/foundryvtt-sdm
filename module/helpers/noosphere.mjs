@@ -1,5 +1,6 @@
 import { $fmt, $l10n } from './globalUtils.mjs';
 import { PLANE_SENSES } from './vision.mjs';
+import { announce } from '../integrations/systemHooks.mjs';
 
 /**
  * The Noosphere (H14): a mental plane that lives on the scene as a special Scene Level (its sheet has
@@ -358,6 +359,7 @@ export async function enterNoosphere(value, { level = null } = {}) {
     allowed.map(token => ({ _id: token.id, level: target.id, [`flags.sdm.${FROM_FLAG}`]: token.level }))
   );
   await viewWithTokens(scene, target.id, controlled);
+  announce('noosphereEnter', { tokens: allowed, scene, level: target });
   return target;
 }
 
@@ -382,6 +384,7 @@ export async function leaveNoosphere(value) {
   await scene.updateEmbeddedDocuments('Token', updates);
   const primaryTarget = targets.get(primary.id) ?? [...targets.values()][0];
   await viewWithTokens(scene, primaryTarget.id, controlled);
+  announce('noosphereLeave', { tokens: group, scene, level: primaryTarget });
   return primaryTarget;
 }
 
