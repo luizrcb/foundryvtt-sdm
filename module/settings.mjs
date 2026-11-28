@@ -194,6 +194,20 @@ export function registerSystemSettings() {
     default: true
   });
 
+  game.settings.register('sdm', 'canPlayerDrawAreas', {
+    name: 'SDM.SettingsCanPlayerDrawAreas',
+    hint: 'SDM.SettingsCanPlayerDrawAreasHint',
+    scope: 'world',
+    restricted: true,
+    type: Boolean,
+    default: true,
+    // Hide (or show) the buttons now: the WTF tab and the token controls
+    onChange: () => {
+      globalThis.ui?.wtf?.render();
+      if (globalThis.ui?.controls) globalThis.ui.controls.render({ reset: true });
+    }
+  });
+
   /** game world settings */
 
   game.settings.register('sdm', 'currencyName', {

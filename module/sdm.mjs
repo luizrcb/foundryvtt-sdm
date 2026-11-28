@@ -83,7 +83,7 @@ import { setupAuras } from './helpers/auras.mjs';
 import { setupTurnHeal } from './helpers/turn-heal.mjs';
 import { setupEffectDice } from './helpers/effect-dice.mjs';
 import { setupLifeEvents } from './helpers/life-events.mjs';
-import { bindAreaButtons, drawArea, setupAreas } from './helpers/areas.mjs';
+import { bindAreaButtons, canDrawAreas, drawArea, setupAreas } from './helpers/areas.mjs';
 import HazardBehaviorData from './data/hazard-behavior.mjs';
 import { bindAttackFollowup } from './rolls/attackFollowup.mjs';
 import { bindAttackFeatures } from './rolls/attackFeatures.mjs';
@@ -264,6 +264,7 @@ Hooks.on('getSceneControlButtons', function (controls) {
     name: 'sdm-area',
     title: 'SDM.AreaDraw',
     button: true,
+    visible: canDrawAreas(),
     onChange: async (event, active) => {
       if (active) await drawArea();
     }

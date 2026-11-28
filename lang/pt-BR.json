@@ -2691,6 +2691,8 @@
   "SDM.SettingsCalendarIntegrationHint": "Integração da ficha da Caravana com o módulo Calendaria ou Seasons & Stars",
   "SDM.SettingsCanPlayerDropPetOnCanvas": "Pode Arrastar Itens de Pet para a Cena",
   "SDM.SettingsCanPlayerDropPetOnCanvasHint": "Permite jogadores a arrastar e soltar itens de pet de suas fichas no canvas da cena ativa",
+  "SDM.SettingsCanPlayerDrawAreas": "Pode Desenhar Áreas",
+  "SDM.SettingsCanPlayerDrawAreasHint": "Mostra o botão Desenhar área aos jogadores na aba WTF e nos controles de token",
   "SDM.SettingsCanPlayerRerollCharacter": "Pode Rerolar Personagem",
   "SDM.SettingsCanPlayerRerollCharacterHint": "Permite com que jogadores rerolem seus personagens",
   "SDM.SettingsChromatype": "Cromatipo",

@@ -2691,6 +2691,8 @@
   "SDM.SettingsCalendarIntegrationHint": "Integration of Caravan sheet with Calendaria or Seasons & Stars modules",
   "SDM.SettingsCanPlayerDropPetOnCanvas": "Can drag pet items to scene",
   "SDM.SettingsCanPlayerDropPetOnCanvasHint": "Allow players to drag and drop pet items from their sheet to the active scene canvas",
+  "SDM.SettingsCanPlayerDrawAreas": "Can draw areas",
+  "SDM.SettingsCanPlayerDrawAreasHint": "Show the Draw an area button to players in the WTF tab and in the token controls",
   "SDM.SettingsCanPlayerRerollCharacter": "Can reroll character",
   "SDM.SettingsCanPlayerRerollCharacterHint": "Allow players to reroll their characters",
   "SDM.SettingsChromatype": "Chromatype",

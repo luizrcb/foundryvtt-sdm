@@ -1,6 +1,6 @@
 import { featureEnabled } from '../helpers/features.mjs';
 import { $l10n } from '../helpers/globalUtils.mjs';
-import { drawArea } from '../helpers/areas.mjs';
+import { canDrawAreas, drawArea } from '../helpers/areas.mjs';
 import { newDay, newSession, newWeek } from '../helpers/onceAbilities.mjs';
 import { GroupCheckDialog } from './group-check/index.mjs';
 
@@ -46,6 +46,7 @@ export default class WtfTab extends HandlebarsApplicationMixin(AbstractSidebarTa
     const context = await super._prepareContext(options);
     context.isGM = game.user.isGM;
     context.counters = featureEnabled('counters');
+    context.canDrawAreas = canDrawAreas();
     return context;
   }
 

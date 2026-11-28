@@ -119,7 +119,7 @@ const WORLD_TABS = [
     icon: 'fa-solid fa-user',
     sections: [
       { legend: 'SDM.Menu.Baselines.Name', keys: ['defaultSaveValue', 'baseDefense', 'baseMentalDefense', 'baseSocialDefense', 'baseItemSlots', 'baseTraitSlots', 'baseBurdenSlots'] },
-      { legend: 'SDM.Menu.PlayerPermissions.Name', keys: ['canPlayerRerollCharacter', 'canPlayerDropPetOnCanvas'] },
+      { legend: 'SDM.Menu.PlayerPermissions.Name', keys: ['canPlayerRerollCharacter', 'canPlayerDropPetOnCanvas', 'canPlayerDrawAreas'] },
       { legend: 'SDM.Menu.AudioGM.Name', keys: ['levelUpSoundFx'] }
     ]
   },

@@ -916,6 +916,11 @@ async function onAreaDeleted(region) {
 // The user's last shape and size in "Draw an area" (a flag on the user: the same on every device)
 const DRAW_AREA_FLAG = 'drawArea';
 
+/** The Draw area buttons: the Referee always has them; players when the world setting allows. */
+export function canDrawAreas() {
+  return game.user.isGM || game.settings.get('sdm', 'canPlayerDrawAreas');
+}
+
 export async function drawArea() {
   if (!canvas?.ready || !canvas.scene) return ui.notifications.warn($l10n('SDM.AreaNoScene'));
   const option = (value, label, selected) => `<option value="${value}"${selected ? ' selected' : ''}>${esc($l10n(label))}</option>`;
