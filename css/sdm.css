@@ -6651,6 +6651,26 @@ a.sdm-proto-link.warn {
   color: #c9a227;
 }
 
+.application.sheet.sdm.sheet-v2 .v2-item-header .v2-visual-theme {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 2px solid var(--v2-line);
+  border-radius: 999px;
+  background: var(--v2-panel);
+  color: var(--v2-muted);
+}
+
+.application.sheet.sdm.sheet-v2 .v2-item-header .v2-visual-theme select {
+  flex: 1;
+  min-width: 90px;
+  border: none;
+  background: transparent;
+  font-size: 12px;
+  color: var(--v2-ink);
+}
+
 .application.sheet.sdm.sheet-v2 .v2-item-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));

@@ -92,6 +92,10 @@
       <span class="v2-label">{{localize 'SDM.AreaLight'}}</span>
       <select name="system.power.area_light">{{selectOptions @root.areaLights localize=true selected=system.power.area_light}}</select>
     </label>
+    <label class="v2-field" data-tooltip="{{localize 'SDM.Visual.AnimationHint'}}">
+      <span class="v2-label">{{localize 'SDM.Visual.Animation'}}</span>
+      <input type="text" name="system.power.area_animation" value="{{system.power.area_animation}}" />
+    </label>
     {{/if}}
     <label class="v2-field" data-tooltip="{{localize 'SDM.AreaAcrossHint'}}">
       <span class="v2-label">{{localize 'SDM.AreaAcross'}}</span>

@@ -24,6 +24,12 @@
         <span>{{localize 'SDM.HallmarkItem'}}</span>
       </button>
       {{/if}}
+      {{#if @root.visualsOn}}{{#if (or (eq item.type 'gear') (eq item.type 'trait'))}}
+      <label class="v2-visual-theme" data-tooltip="{{localize 'SDM.Visual.ThemeHint'}}">
+        <i class="fa-solid fa-wand-magic-sparkles" inert></i>
+        <select name="system.visualTheme">{{selectOptions @root.visualThemes localize=true selected=system.visualTheme}}</select>
+      </label>
+      {{/if}}{{/if}}
     </div>
   </div>
 

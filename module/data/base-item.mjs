@@ -39,6 +39,16 @@ export default class SdmItemBase extends foundry.abstract.TypeDataModel {
       new fields.StringField({ required: true, blank: false, nullable: false })
     );
 
+    // Its visual theme (fire, cold, healing…): empty = guessed from its name, description and
+    // categories (helpers/visualThemes.mjs)
+    schema.visualTheme = new fields.StringField({
+      required: true,
+      blank: true,
+      initial: '',
+      choices: ['', 'fire', 'cold', 'acid', 'poison', 'electric', 'radiant', 'necrotic', 'psychic', 'void', 'healing', 'physical', 'tech', 'nature'],
+      label: $l10n('SDM.Visual.Theme')
+    });
+
     schema.status = new fields.StringField({
       required: false,
       nullable: true,
@@ -127,7 +137,9 @@ export default class SdmItemBase extends foundry.abstract.TypeDataModel {
       round_condition_rounds: new fields.NumberField({ required: true, nullable: false, integer: true, min: 0, initial: 1 }),
       // A lingering area's light (none, its reach, a light preset): an ambient light in it, or the user's
       // token when it follows the user
-      light: new fields.StringField({ required: true, blank: false, initial: 'none', choices: ['none', 'reach', 'torch', 'lantern', 'candle', 'glow'] })
+      light: new fields.StringField({ required: true, blank: false, initial: 'none', choices: ['none', 'reach', 'torch', 'lantern', 'candle', 'glow'] }),
+      // Its animation (a Sequencer database path): empty = the item's theme (helpers/visualThemes.mjs)
+      animation: new fields.StringField({ required: true, blank: true, initial: '', label: $l10n('SDM.Visual.Animation') })
     });
 
     schema.range = new fields.SchemaField({
