@@ -359,7 +359,6 @@ export async function enterNoosphere(value, { level = null } = {}) {
     allowed.map(token => ({ _id: token.id, level: target.id, [`flags.sdm.${FROM_FLAG}`]: token.level }))
   );
   await viewWithTokens(scene, target.id, controlled);
-  announce('noosphereEnter', { tokens: allowed, scene, level: target });
   return target;
 }
 
@@ -384,7 +383,6 @@ export async function leaveNoosphere(value) {
   await scene.updateEmbeddedDocuments('Token', updates);
   const primaryTarget = targets.get(primary.id) ?? [...targets.values()][0];
   await viewWithTokens(scene, primaryTarget.id, controlled);
-  announce('noosphereLeave', { tokens: group, scene, level: primaryTarget });
   return primaryTarget;
 }
 
@@ -561,6 +559,36 @@ export function noospherePanelEntry() {
 
 const logPlaneError = error => console.error('SDM | Noosphere', error);
 
+// Entering/leaving the plane from any route (HUD, API, trigger, a Change Level region): the token's
+// level changes. Batch the updates of one move, then announce it once (one sound for a group).
+const planeBefore = new Map();
+let planeBatch = null;
+let planeTimer = null;
+
+function queuePlaneMove(token, direction, level) {
+  if (!planeBatch || planeBatch.direction !== direction || planeBatch.scene !== token.parent) {
+    flushPlaneMoves();
+    planeBatch = { direction, scene: token.parent, level, tokens: [] };
+  }
+  if (!planeBatch.tokens.includes(token)) planeBatch.tokens.push(token);
+  clearTimeout(planeTimer);
+  planeTimer = setTimeout(flushPlaneMoves, 120);
+}
+
+function flushPlaneMoves() {
+  const batch = planeBatch;
+  planeBatch = null;
+  clearTimeout(planeTimer);
+  planeTimer = null;
+  if (!batch?.tokens.length) return;
+  announce(batch.direction === 'enter' ? 'noosphereEnter' : 'noosphereLeave', {
+    tokens: batch.tokens,
+    scene: batch.scene,
+    level: batch.level
+  });
+}
+
+
 /** Hooks, keybinding handlers and the API. */
 export function setupNoosphere() {
   Hooks.on('renderTokenHUD', onRenderTokenHUD);
@@ -568,9 +596,22 @@ export function setupNoosphere() {
     syncPlaneFlag(token).catch(logPlaneError);
     scheduleRefresh();
   });
-  Hooks.on('updateToken', (token, changes) => {
+  Hooks.on('preUpdateToken', (token, changes) => {
+    if ('level' in changes) planeBefore.set(token.uuid, token.level);
+  });
+  Hooks.on('updateToken', (token, changes, options, userId) => {
     if (!('level' in changes) && !('hidden' in changes)) return;
-    if ('level' in changes) syncPlaneFlag(token).catch(logPlaneError);
+    if ('level' in changes) {
+      const before = planeBefore.get(token.uuid);
+      planeBefore.delete(token.uuid);
+      syncPlaneFlag(token).catch(logPlaneError);
+      if (before !== undefined && before !== token.level && userId === game.user.id) {
+        const beforeLevel = token.parent?.levels?.get(before);
+        const wasInPlane = isNoosphereLevel(beforeLevel);
+        const isInPlane = isNoosphereToken(token);
+        if (wasInPlane !== isInPlane) queuePlaneMove(token, isInPlane ? 'enter' : 'leave', token.level);
+      }
+    }
     scheduleRefresh();
   });
   Hooks.on('deleteToken', token => clearPlaneFlag(token).catch(logPlaneError));

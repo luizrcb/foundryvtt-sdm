@@ -11,7 +11,6 @@ import {
 } from '../helpers/visualThemes.mjs';
 import { effectIntensity, lastingEffectsOn, psfxActive, visualsOn } from './visualEffects.mjs';
 import { UnarmedDamageItem } from '../helpers/itemUtils.mjs';
-import { isNoosphereToken } from '../helpers/noosphere.mjs';
 
 /**
  * Sequencer effects for the moments Automated Animations doesn't cover: lingering areas, hazards,
@@ -477,14 +476,13 @@ function onAuraEnter({ token, effect, source = '' } = {}) {
 }
 
 /** Entering or leaving the Noosphere: a mental shimmer. */
-function onNoosphere({ tokens = [] } = {}) {
+function onNoosphere({ tokens = [] } = {}, direction = 'enter') {
   const token = tokens[0];
   if (!token || !soundOn() || intensity() === 'off') return;
-  const entering = isNoosphereToken(token);
-  playSound(entering ? MOMENT_SOUNDS.noosphereEnter : MOMENT_SOUNDS.noosphereLeave, {
-    token,
-    fallbacks: ['psfx.casting.generic.001']
-  });
+  playSound(
+    direction === 'leave' ? MOMENT_SOUNDS.noosphereLeave : MOMENT_SOUNDS.noosphereEnter,
+    { token, fallbacks: ['psfx.casting.generic.001'] }
+  );
 }
 
 /** A creature summoned or raised: a cast / necrotic impact at the new token. */
@@ -659,8 +657,8 @@ export function setupSequencerEffects() {
   Hooks.on('sdm.auraEnter', onAuraEnter);
   Hooks.on('sdm.splash', onSplash);
   Hooks.on('sdm.areaPlaced', onAreaPlaced);
-  Hooks.on('sdm.noosphereEnter', onNoosphere);
-  Hooks.on('sdm.noosphereLeave', onNoosphere);
+  Hooks.on('sdm.noosphereEnter', payload => onNoosphere(payload, 'enter'));
+  Hooks.on('sdm.noosphereLeave', payload => onNoosphere(payload, 'leave'));
   Hooks.on('sdm.summon', onSummon);
   Hooks.on('sdm.dismiss', onDismiss);
   Hooks.on('sdm.attack', onAttackSound);
