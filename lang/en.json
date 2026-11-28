@@ -2751,6 +2751,8 @@
   "SDM.SettingsShowEffectsPanelHint": "Shows the temporary effects and conditions of the selected token (or your character) next to the sidebar, with their remaining duration. Click an effect to open it; right-click to remove it.",
   "SDM.SettingsHideUnownedLife": "Hide unowned actors' life from players",
   "SDM.SettingsHideUnownedLifeHint": "Players don't see the life bar and number of actors no player owns — on the token, in the HUD, in the combat tracker and in the damage/healing cards. The Referee still sees them.",
+  "SDM.SettingsTableView": "Table view (hide player-hidden life)",
+  "SDM.SettingsTableViewHint": "While on, your screen also hides the life bars and numbers of actors no player owns — for a screen shared with the table. The Referee's client only.",
   "SDM.SettingsReverseShiftKey": "Reverse Shift Key",
   "SDM.SettingsReverseShiftKeyHint": "Reverse Shift+Click behavior in roll buttons.\nWhen enabled, using Shift+Click will be required to open custom roll dialogs.",
   "SDM.SettingsSavingThrowBaseRollFormula": "Base saving throw roll formula",

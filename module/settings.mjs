@@ -9,6 +9,7 @@ import { DEFAULT_CASH_ICON, DiceType } from './helpers/constants.mjs';
 import { $fmt, $l10n } from './helpers/globalUtils.mjs';
 import { handleHeroDice } from './rolls/hero_dice/index.mjs';
 import { canSpendOnInitiative, initiativeData, INITIATIVE_HERO_CLASS } from './helpers/initiativeHeroDice.mjs';
+import { refreshLifeHiding } from './helpers/lifeVisibility.mjs';
 
 export const BASE_REACTION_FORMULA = '2d6';
 export const BASE_DEFEAT_FORMULA = '2d6';
@@ -174,10 +175,27 @@ export function registerSystemSettings() {
     config: false,
     type: Boolean,
     default: false,
-    onChange: () => {
-      for (const token of canvas?.tokens?.placeables ?? []) token.renderFlags.set({ refreshBars: true });
-      if (canvas?.tokens?.hud?.object) canvas.tokens.hud.render();
-      ui.combat?.render();
+    onChange: () => refreshLifeHiding()
+  });
+
+  // The Referee's own screen can follow the same hiding while it is shared with the table
+  game.settings.register('sdm', 'tableView', {
+    name: 'SDM.SettingsTableView',
+    hint: 'SDM.SettingsTableViewHint',
+    scope: 'client',
+    config: false,
+    type: Boolean,
+    default: false,
+    onChange: () => refreshLifeHiding()
+  });
+  game.keybindings.register('sdm', 'toggleTableView', {
+    name: 'SDM.SettingsTableView',
+    hint: 'SDM.SettingsTableViewHint',
+    editable: [],
+    onDown: async () => {
+      if (!game.user.isGM) return true;
+      await game.settings.set('sdm', 'tableView', !game.settings.get('sdm', 'tableView'));
+      return true;
     }
   });
 

@@ -2751,6 +2751,8 @@
   "SDM.SettingsShowEffectsPanelHint": "Mostra os efeitos temporários e condições do token selecionado (ou do seu personagem) ao lado da barra lateral, com a duração restante. Clique em um efeito para abri-lo; clique com o botão direito para removê-lo.",
   "SDM.SettingsHideUnownedLife": "Ocultar dos jogadores a vida de atores sem dono",
   "SDM.SettingsHideUnownedLifeHint": "Os jogadores não veem a barra e o número de vida dos atores que nenhum jogador possui — no token, no HUD, no rastreador de combate e nos cards de dano/cura. O Mediador continua vendo.",
+  "SDM.SettingsTableView": "Visão da mesa (ocultar a vida escondida dos jogadores)",
+  "SDM.SettingsTableViewHint": "Enquanto ativo, sua tela também oculta a barra e o número de vida de atores que nenhum jogador possui — para uma tela compartilhada com a mesa. Só no cliente do Mediador.",
   "SDM.SettingsReverseShiftKey": "Tecla Shift reversa",
   "SDM.SettingsReverseShiftKeyHint": "Reverte o funcionamento da tecla Shift em botões de rolagem.\n Marcar esta opção exigirá Shift+click para abrir diálogos de rolagem personalizados",
   "SDM.SettingsSavingThrowBaseRollFormula": "Fórmula base para Salvaguardas",
