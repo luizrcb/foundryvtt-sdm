@@ -9,7 +9,7 @@
   "download": "https://github.com/luizrcb/foundryvtt-sdm/releases/download/v1.11.0/sdm-1.11.0.zip",
   "compatibility": {
     "minimum": "14",
-    "verified": "14.370"
+    "verified": "14.371"
   },
   "authors": [
     {
