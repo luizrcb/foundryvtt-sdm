@@ -973,7 +973,7 @@ function drawZones(token) {
         const band = bandForMeters(units * perUnit, limits);
         if (band > 2) continue;
         const { x, y } = grid.getTopLeftPoint({ i, j });
-        canvas.interface.grid.highlightPosition(name, { x, y, color: colors[band], alpha });
+        canvas.interface.grid.highlightPosition(name, { x, y, color: colors[band], border: 0x000000, alpha });
       }
     }
     return;
@@ -982,10 +982,14 @@ function drawZones(token) {
   // Gridless or huge: rings (medium, short, close; each drawn over the larger one)
   const pxPerUnit = grid.size / grid.distance;
   const graphics = new PIXI.Graphics();
+  const rim = 3 * (canvas.dimensions?.uiScale ?? 1);
   for (let band = 2; band >= 0; band--) {
     const units = limits[LIMITS[band]] / perUnit + reach;
-    graphics.lineStyle(3, colors[band], 0.8).beginFill(colors[band], alpha / 2);
-    graphics.drawCircle(center.x, center.y, units * pxPerUnit + grid.size / 2);
+    const radius = units * pxPerUnit + grid.size / 2;
+    // A black rim under the band's line, so the ring reads over any background
+    graphics.lineStyle(rim + 3, 0x000000, 0.9).drawCircle(center.x, center.y, radius);
+    graphics.lineStyle(rim, colors[band], 0.9).beginFill(colors[band], alpha / 2);
+    graphics.drawCircle(center.x, center.y, radius);
     graphics.endFill();
   }
   canvas.interface.addChild(graphics);
