@@ -145,7 +145,7 @@ function auraColor(effect) {
 }
 
 function playAuraRing(effect, token) {
-  if (!lastingEffectsOn() || intensity() === 'off') return;
+  if (!lastingEffectsOn() || intensity() !== 'full') return;
   const key = `${effect.uuid}|${token.id}`;
   if (auraRings.has(key)) return;
   const scene = token.parent ?? canvas?.scene;
@@ -183,7 +183,7 @@ function sourceAuras(actor) {
 
 function syncAuraRings() {
   endAuraRings();
-  if (!lastingEffectsOn() || intensity() === 'off' || !canvas?.ready) return;
+  if (!lastingEffectsOn() || intensity() !== 'full' || !canvas?.ready) return;
   for (const token of canvas.tokens?.placeables ?? []) {
     const actor = token.actor;
     if (!actor) continue;

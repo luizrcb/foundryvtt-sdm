@@ -177,7 +177,7 @@ export async function loadPresetPack() {
 
 /** "Add WTF animations" on the GM's first load with AA (and again when the pack changes). */
 export async function promptPack() {
-  if (!game.user.isGM || !visualsOn() || !automatedAnimationsActive()) return;
+  if (!game.user.isGM || !visualsOn() || !automatedAnimationsActive() || !jb2aActive()) return;
   const pack = await loadPresetPack();
   if (!pack?.version) return;
   let prompted = '';
