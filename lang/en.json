@@ -3694,6 +3694,7 @@
   "SDM.Noosphere.Panel": "Noösphere",
   "SDM.Noosphere.PanelLevel": "Noösphere · {level}",
   "SDM.Noosphere.PanelHint": "This token is on the Noösphere: mental attacks, Charisma, Aura and Thought; a Dreamwalker uses the better of CHA/STR, AUR/END, THO/AGI.",
+  "SDM.Noosphere.LeaveHint": "Right-click to leave",
   "SDM.Noosphere.SwitchView": "Switch plane (Noösphere / material)",
   "SDM.Noosphere.SwitchViewHint": "The Referee's view: the Noösphere level, or back to the material world.",
   "SDM.Form.TakeVision": "vision",

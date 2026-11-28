@@ -4,6 +4,7 @@
     class="sdm-effects-panel-entry{{#if effect.expired}} expired{{/if}}{{#if effect.aura}} aura{{/if}}{{#if effect.auraSelf}} self{{/if}}{{#if effect.cooldown}} cooldown{{/if}}"
     data-uuid="{{effect.uuid}}"
     {{#if effect.canDelete}}data-can-delete{{/if}}
+    {{#if effect.noosphere}}data-noosphere{{/if}}
     data-action="openEffect"
     data-tooltip="{{effect.tooltip}}"
     data-tooltip-direction="LEFT"

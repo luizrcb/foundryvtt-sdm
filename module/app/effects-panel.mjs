@@ -1,6 +1,6 @@
 import { conditionTooltip } from '../helpers/conditions.mjs';
 import { auraSourceName, isAura, isAuraCopy, listedEffects } from '../helpers/auras.mjs';
-import { noospherePanelEntry } from '../helpers/noosphere.mjs';
+import { leaveNoosphere, noospherePanelEntry } from '../helpers/noosphere.mjs';
 import { formatNumber } from '../helpers/globalUtils.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { isSummonedEffect, summonedLabel } from '../helpers/summons.mjs';
@@ -292,6 +292,16 @@ export default class SdmEffectsPanel extends HandlebarsApplicationMixin(Applicat
         event.preventDefault();
         const effect = await fromUuid(li.dataset.uuid);
         await effect?.delete();
+      });
+    }
+    // Right-click the plane entry: leave the Noosphere with every selected token
+    for (const li of this.element.querySelectorAll('[data-noosphere]')) {
+      li.addEventListener('contextmenu', async event => {
+        event.preventDefault();
+        event.stopPropagation();
+        const tokens = (canvas?.tokens?.controlled ?? []).map(object => object.document);
+        await leaveNoosphere(tokens);
+        this.refresh();
       });
     }
   }

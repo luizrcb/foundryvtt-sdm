@@ -523,7 +523,7 @@ export function noospherePanelEntry() {
     name: level?.name ? $fmt('SDM.Noosphere.PanelLevel', { level: level.name }) : $l10n('SDM.Noosphere.Panel'),
     img: PANEL_ICON,
     noosphere: true,
-    tooltip: $l10n('SDM.Noosphere.PanelHint')
+    tooltip: `${$l10n('SDM.Noosphere.PanelHint')}<br>${$l10n('SDM.Noosphere.LeaveHint')}`
   };
 }
 
