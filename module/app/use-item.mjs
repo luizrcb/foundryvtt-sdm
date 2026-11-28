@@ -329,32 +329,17 @@ async function applyToActor({ actorUuid, restores = [], restore, effects }) {
       continue;
     }
     if (restore?.full) {
-      const before = restore.kind === 'life' ? Number(actor.system.life?.value) || 0 : null;
       await restoreAll(actor, restore.kind, restore.group);
-      if (before !== null) {
-        const after = Number(actor.system.life?.value) || 0;
-        if (after > before) {
-          announce('damageApplied', {
-            token: tokenDocumentOf(actor),
-            actor,
-            amount: after - before,
-            healing: true,
-            source: ''
-          });
-        }
-      }
       continue;
     }
     // Harm: life lost by whoever takes it (temporary life first, like damage)
     if (restore?.kind === 'harm' && restore.amount > 0) {
       await actor.applyDamage(restore.amount, 1, false, true, { reason: restore.reason ?? '' });
-      announce('damageApplied', { token: tokenDocumentOf(actor), actor, amount: restore.amount, healing: false, source: restore.reason ?? '' });
       continue;
     }
     // Healing (undoing damage applied automatically)
     if (restore?.kind === 'heal' && restore.amount > 0) {
       await actor.applyDamage(restore.amount, -1, false, true, { reason: restore.reason ?? '' });
-      announce('damageApplied', { token: tokenDocumentOf(actor), actor, amount: restore.amount, healing: true, source: restore.reason ?? '' });
       continue;
     }
     // Temporary life: an effect for as long as the item's effects last (actors without temporary life get none)
@@ -364,7 +349,6 @@ async function applyToActor({ actorUuid, restores = [], restore, effects }) {
     }
     if (restore?.kind === 'life' && restore.amount > 0) {
       await actor.applyDamage(restore.amount, -1, false, true);
-      announce('damageApplied', { token: tokenDocumentOf(actor), actor, amount: restore.amount, healing: true, source: '' });
     } else if (restore?.kind === 'ability' && restore.amount > 0 && actor.system.abilities?.[restore.ability]) {
       const ability = actor.system.abilities[restore.ability];
       const full = ability.full ?? (ability.base ?? 0) + (ability.bonus ?? 0);

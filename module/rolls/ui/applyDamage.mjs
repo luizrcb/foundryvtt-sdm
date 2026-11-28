@@ -3,7 +3,6 @@
  * double, or as healing. The same as the card's right-click menu.
  */
 import { changeLifeOf } from '../../app/use-item.mjs';
-import { announce } from '../../integrations/systemHooks.mjs';
 
 const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
 
@@ -42,19 +41,7 @@ export async function applyToTokens(amount, multiplier = 1) {
   const owned = tokens.filter(token => token.actor?.isOwner);
   const skipped = tokens.length - owned.length;
   if (skipped) ui.notifications.warn(game.i18n.format('SDM.ApplyNotOwned', { count: skipped }));
-  await Promise.all(
-    owned.map(async token => {
-      await token.actor.applyDamage(amount, multiplier);
-      // The card's damage / healing: its flash and sound, once the life changed
-      announce('damageApplied', {
-        token: token.document,
-        actor: token.actor,
-        amount,
-        healing: multiplier < 0,
-        source: ''
-      });
-    })
-  );
+  await Promise.all(owned.map(token => token.actor.applyDamage(amount, multiplier)));
 }
 
 /**

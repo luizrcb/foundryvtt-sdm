@@ -79,6 +79,7 @@ import { setupPetDropSocket } from './items/petItem.mjs';
 import { setupPetLinks } from './items/petLinks.mjs';
 import { setupItemPiles } from './integrations/itemPiles.mjs';
 import { registerVisualSettings, setupVisualEffects } from './integrations/visualEffects.mjs';
+import { setupLifeHooks } from './integrations/systemHooks.mjs';
 import { setupNpcVariability } from './helpers/npcVariability.mjs';
 import { configureConditions, localizeConditions, setupConditions } from './helpers/conditions.mjs';
 import { setupZones } from './helpers/zones.mjs';
@@ -912,6 +913,7 @@ Hooks.once('init', function () {
   setupItemPiles();
   setupNpcVariability();
   setupConditions();
+  setupLifeHooks();
   setupVisualEffects();
   setupZones();
   setupMeasure();

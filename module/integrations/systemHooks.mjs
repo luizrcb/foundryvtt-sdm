@@ -68,6 +68,49 @@ export function announce(name, payload = {}, { by = null } = {}) {
   }
 }
 
+// Every way life changes (cards, conditions, power cost, enrichers, turn heal, drains…) ends in an
+// actor update; watching it here announces sdm.damageApplied for all of them, without needing
+// Sequencer or any visual module.
+const lifeBefore = new Map();
+const lifeSound = new Map();
+
+function onPreUpdateActor(actor, changes) {
+  if (!foundry.utils.hasProperty(changes, 'system.life.value')) return;
+  lifeBefore.set(actor.uuid, Number(actor.system?.life?.value) || 0);
+}
+
+function onUpdateActor(actor, changes, options, userId) {
+  const before = lifeBefore.get(actor.uuid);
+  if (before === undefined) return;
+  lifeBefore.delete(actor.uuid);
+  // One game emits: the one whose change landed (the Referee's for a socket-applied change)
+  if (userId !== game.user.id) return;
+  const after = Number(actor.system?.life?.value) || 0;
+  const diff = after - before;
+  if (!diff) return;
+  const healing = diff > 0;
+  const amount = Math.abs(diff);
+  // Some changes update life in two steps (temporary life first): one sound per change
+  const last = lifeSound.get(actor.uuid);
+  if (last && last.healing === healing && last.amount === amount && Date.now() - last.at < 300) {
+    return;
+  }
+  lifeSound.set(actor.uuid, { at: Date.now(), healing, amount });
+  announce('damageApplied', {
+    token: tokenDocumentOf(actor),
+    actor,
+    amount,
+    healing,
+    source: ''
+  });
+}
+
+/** Listen for life changes (called once at init). */
+export function setupLifeHooks() {
+  Hooks.on('preUpdateActor', onPreUpdateActor);
+  Hooks.on('updateActor', onUpdateActor);
+}
+
 /** The actors among a list of tokens / actors / uuids (hook payloads carry actors). */
 export function actorsOf(values = []) {
   const actors = [];
