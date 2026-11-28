@@ -34,6 +34,7 @@ import {
   RollType,
 } from '../helpers/constants.mjs';
 import { prepareActiveEffectCategories } from '../helpers/effects.mjs';
+import { inNoosphere, planeAbility, planeAbilityKey, PLANE_ABILITIES, samePlane } from '../helpers/noosphere.mjs';
 import {
   $fmt,
   $l10n,
@@ -299,6 +300,10 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     const isPower = type === RollType.POWER;
     const isCharacter = this.actor.type === ActorType.CHARACTER;
     const isPowerAlbum = type === RollType.POWER_ALBUM;
+    // The Noosphere (H14): the mind's rules — mental attacks, CHA/AUR/THO; the body's twins stand in
+    const inPlane = inNoosphere(this.actor);
+    const planeKey = key => (inPlane ? planeAbilityKey(key) : key);
+    const attackTargetDefault = inPlane ? AttackTarget.MENTAL : AttackTarget.PHYSICAL;
     // NPCs have a single attack (their sheet's button says "melee", the Token Action HUD "attack"):
     // it is no melee attack, so no melee-only range rule, melee triggers or "Melee attack" title
     if (isAttack && !isCharacter) attack = 'attack';
@@ -311,6 +316,11 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     }
     const followed = targetUuid ? fromUuidSync(targetUuid) : null;
     if (followed instanceof Actor) targetActor = followed;
+    // In the Noosphere a token reaches only tokens of its own plane
+    if (targetActor && !samePlane(this.actor, targetActor)) {
+      ui.notifications.warn($l10n('SDM.Noosphere.TargetOtherPlane'));
+      targetActor = null;
+    }
 
     if (isDamage) rollTitlePrefix = $l10n('SDM.Damage');
     if (isAttack) rollTitlePrefix = $l10n('SDM.Attack');
@@ -335,7 +345,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     const language = game.i18n.lang;
     let selectedSkill = isAttack ? actorAttack?.favorite_skill : '';
     let shouldExplode = !isDamage && !isPower && !isPowerAlbum;
-    let selectedAbility = isAttack ? actorAttack?.default_ability : ability;
+    let selectedAbility = isAttack ? planeKey(actorAttack?.default_ability) : planeKey(ability);
 
     const baseRollMode =
       isAttack && isCharacter
@@ -350,7 +360,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     const conditionMode = combineRollModes(
       conditionRollMode(this.actor, {
         attack,
-        ability: isAttack ? actorAttack?.default_ability ?? '' : ability,
+        ability: planeKey(isAttack ? actorAttack?.default_ability ?? '' : ability),
         target: targetActor,
         isAttack,
         isAbility
@@ -441,12 +451,14 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
             unpaid: !!unpaidOnAttack,
             hidden: attackCasts && !(suggestedAttackItem in attackPowerCosts),
             life: Number(this.actor.system.life?.value) || 0,
-            abilities: Object.keys(CONFIG.SDM.getOrderedAbilities(game.i18n.lang)).map(key => ({
-              key,
-              abbr: $l10n(CONFIG.SDM.abilityAbbreviations[key] ?? key),
-              label: $l10n(CONFIG.SDM.abilities[key] ?? key),
-              current: Number(this.actor.system.abilities?.[key]?.current) || 0
-            }))
+            abilities: Object.keys(CONFIG.SDM.getOrderedAbilities(game.i18n.lang))
+              .filter(key => !inPlane || PLANE_ABILITIES.includes(key))
+              .map(key => ({
+                key,
+                abbr: $l10n(CONFIG.SDM.abilityAbbreviations[key] ?? key),
+                label: $l10n(CONFIG.SDM.abilities[key] ?? key),
+                current: Number(this.actor.system.abilities?.[key]?.current) || 0
+              }))
           }
         : null;
     // The cost box shows the cost: the title keeps only the power's name
@@ -461,8 +473,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       rollTitlePrefix,
       rollPreview: true,
       title: dialogTitle,
-      abilities: CONFIG.SDM.getOrderedAbilities(language),
-      ability: isAttack ? actorAttack?.default_ability : ability,
+      abilities: CONFIG.SDM.getOrderedAbilities(language).filter(key => !inPlane || PLANE_ABILITIES.includes(key)),
+      ability: selectedAbility,
       attack,
       availableSkills,
       selectedSkill,
@@ -473,7 +485,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       presetModifier: nextRoll.modifier,
       type,
       isCharacterActor,
-      attackTargetChoices: CONFIG.SDM.attackTarget,
+      attackTargetChoices: inPlane ? { [AttackTarget.MENTAL]: CONFIG.SDM.attackTarget[AttackTarget.MENTAL] } : CONFIG.SDM.attackTarget,
+      attackTargetDefault,
       attackItemOptions,
       selectedAttackItem: suggestedAttackItem,
       selectedAttackItemImg: attackItemImage(suggestedAttackItem),
@@ -552,7 +565,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         shouldExplode: explodeValue,
         multiplier = suggestedMultiplier,
         selectedSkill: skillValue,
-        attackTarget = AttackTarget.PHYSICAL,
+        attackTarget = attackTargetDefault,
         powerIndex: powerIndexValue,
         attackItem = suggestedAttackItem
       } = values ?? {};
@@ -570,7 +583,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       };
       if (powerIndexValue !== undefined) {
         plan.powerIndex = parseInt(powerIndexValue, 10);
-        plan.selectedAbility = powerOptions[plan.powerIndex].default_ability;
+        plan.selectedAbility = planeKey(powerOptions[plan.powerIndex].default_ability);
       }
       if (skillValue !== undefined) plan.selectedSkill = skillValue;
       if (explodeValue !== undefined) plan.shouldExplode = explodeValue;
@@ -587,7 +600,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       if (isPowerAlbum) {
         const power = powerOptions[plan.powerIndex];
         plan.title = power.name;
-        plan.selectedAbility = power.default_ability;
+        plan.selectedAbility = planeKey(power.default_ability);
         plan.formula = power.formula;
       }
       plan.modPart = modifierPart(modifier);
@@ -2661,7 +2674,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         ? this.actor.system.abilities[ability]
         : { current: this.actor.system.bonus };
 
-    const finalAbility = abilityData?.current;
+    // The Noosphere: a Dreamwalker's mental abilities take the better of their pair
+    const finalAbility = ability !== ActorType.NPC ? planeAbility(this.actor, ability) : abilityData?.current;
     const ward = this.actor?.system?.ward || 0;
     const burdenPenalty = this.actor.system?.burden_penalty || 0;
     const saveBonus = abilityData?.save_bonus || 0;

@@ -117,7 +117,10 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
           feelTremor: new fields.BooleanField({ initial: false }),
           senseInvisibility: new fields.BooleanField({ initial: false }),
           seeAll: new fields.BooleanField({ initial: false }),
-          senseAll: new fields.BooleanField({ initial: false })
+          senseAll: new fields.BooleanField({ initial: false }),
+          // The other plane of the Noosphere (helpers/noosphere.mjs)
+          seesNoosphere: new fields.BooleanField({ initial: false }),
+          seesMaterial: new fields.BooleanField({ initial: false })
         })
       }),
       // A form (shapeshifting, helpers/forms.mjs): while on, its actor takes its look, its granted items

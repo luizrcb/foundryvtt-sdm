@@ -171,6 +171,8 @@ export function defineTriggerSchema() {
       // Animate or deanimate an animated item ('@self' or an identifier)
       animate: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'animate', 'deanimate'] }),
       animate_item: new fields.StringField({ required: true, blank: true, initial: '@self' }),
+      // The Noosphere (helpers/noosphere.mjs): enter it, leave it or toggle it
+      noosphere: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'enter', 'leave', 'toggle'] }),
       // Charges: spend, add or set an item's charges (or the uses of its uses counter)
       charges_mode: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'spend', 'add', 'set'] }),
       charges_amount: new fields.StringField({ required: true, blank: true, initial: '1' }),

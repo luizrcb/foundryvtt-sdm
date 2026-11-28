@@ -312,6 +312,12 @@ export function triggerEditorContext(item, triggers = []) {
         animate: 'SDM.Trigger.AnimateMode.animate',
         deanimate: 'SDM.Trigger.AnimateMode.deanimate'
       },
+      triggerNoosphereModes: {
+        '': 'SDM.Trigger.WearNone',
+        enter: 'SDM.Trigger.NoosphereMode.enter',
+        leave: 'SDM.Trigger.NoosphereMode.leave',
+        toggle: 'SDM.Trigger.NoosphereMode.toggle'
+      },
       triggerSummonPlaces: { auto: 'SDM.Trigger.SummonPlace.auto', manual: 'SDM.Trigger.SummonPlace.manual' },
       // The creature or table each Summon action names (by uuid), for the editor
       triggerSummonNames: Object.fromEntries(

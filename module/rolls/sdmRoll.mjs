@@ -5,6 +5,7 @@ import { attackFeatureHtml } from './attackFeatures.mjs';
 import { reachFirstNote } from '../helpers/zones.mjs';
 import { areaApplyButtonsHtml, areaAttackButton, areaBlock, areaPowerButton, areaShares, areaState, requestAreaSaves, setTargets } from '../helpers/areas.mjs';
 import { hasLastFoeDamage } from '../helpers/auras.mjs';
+import { planeAbility } from '../helpers/noosphere.mjs';
 import { actorTriggers, attackTriggers, damageTriggers, itemRollTriggers, renderTriggers, runTriggerActions } from './triggers.mjs';
 import { createChatMessage } from '../helpers/chatUtils.mjs';
 import { getUsesCounter } from '../helpers/itemUses.mjs';
@@ -567,7 +568,8 @@ export default class SDMRoll {
         this.actor.type === ActorType.NPC
           ? { current: this.actor.system.bonus || 0 }
           : this.actor.system.abilities?.[this.ability] || { current: 0 };
-      const finalAbility = abilityData.current || 0;
+      // The Noosphere: a Dreamwalker's mental abilities take the better of their pair
+      const finalAbility = this.actor.type === ActorType.NPC ? abilityData.current || 0 : planeAbility(this.actor, this.ability);
       const ward = this.actor.system?.ward || 0;
       const burdenPenalty = this.actor.system?.burden_penalty || 0;
       const saveBonus = abilityData?.save_bonus || 0;
@@ -596,7 +598,8 @@ export default class SDMRoll {
       abilityMod = 0;
       this.ability = '';
     } else if (this.actor?.type === ActorType.CHARACTER) {
-      abilityMod = actorData?.abilities[this.ability]?.current ?? 0;
+      // In the Noosphere a Dreamwalker's mental abilities take the better of their pair
+      abilityMod = planeAbility(this.actor, this.ability);
       const rollBonus = actorData?.abilities[this.ability]?.roll_bonus ?? 0;
       abilityMod += rollBonus;
     } else if (

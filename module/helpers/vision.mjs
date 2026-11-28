@@ -10,6 +10,8 @@
 const OWN_FLAG = 'ownVision';
 // Extra senses an effect can give (Foundry's detection modes)
 export const VISION_SENSES = ['feelTremor', 'senseInvisibility', 'seeAll', 'senseAll'];
+// The Noosphere's senses (helpers/noosphere.mjs): the other plane's tokens, anywhere in range
+export const PLANE_SENSES = ['seesNoosphere', 'seesMaterial'];
 // The vision modes offered (blindness is the Blind condition's)
 export const VISION_MODES = ['basic', 'darkvision', 'monochromatic', 'tremorsense', 'lightAmplification'];
 // Senses with no range of their own reach the whole scene
@@ -25,7 +27,9 @@ export function visionModeChoices() {
 
 /** Senses for the effect sheet: [{ id, label }]. */
 export function visionSenseChoices() {
-  return VISION_SENSES.filter(id => CONFIG.Canvas.detectionModes?.[id]).map(id => ({ id, label: CONFIG.Canvas.detectionModes[id].label }));
+  const foundrySenses = VISION_SENSES.filter(id => CONFIG.Canvas.detectionModes?.[id]).map(id => ({ id, label: CONFIG.Canvas.detectionModes[id].label }));
+  const planeSenses = PLANE_SENSES.map(id => ({ id, label: `SDM.Vision.${id}` }));
+  return [...foundrySenses, ...planeSenses];
 }
 
 // Senses that perceive the invisible and the hidden (feeling tremors doesn't: flying or still creatures)

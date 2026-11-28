@@ -114,6 +114,9 @@ import { SdmItemSheetV2 } from './sheets/item-sheet-v2.mjs';
 import { SdmCaravanSheetV2 } from './sheets/caravan-sheet-v2.mjs';
 import { SdmCaravanSheet } from './sheets/caravan-sheet.mjs';
 import { SdmItemSheet } from './sheets/item-sheet.mjs';
+import { SdmLevelConfig } from './sheets/level-config.mjs';
+import { registerNoosphereTokenClasses } from './documents/token.mjs';
+import { noosphereApi, noosphereLevelOf, setupNoosphere, switchPlaneView } from './helpers/noosphere.mjs';
 
 import CompendiumBrowser from './app/compendium-browser.mjs';
 import {
@@ -189,6 +192,8 @@ globalThis.sdm = {
       take: effect => takeOneForm(effect ? [effect] : [], ''),
       end: dismissForm
     },
+    // The Noosphere (helpers/noosphere.mjs): its level, tokens, state and enter/leave
+    noosphere: noosphereApi,
     // Token light from items (light category / glowing) and powers
     lights: {
       items: getLightItems,
@@ -215,6 +220,17 @@ globalThis.sdm = {
 
 Hooks.on('getSceneControlButtons', function (controls) {
   if (game.user.isGM) {
+    // Switch the Referee's view between the material world and the Noosphere (H14)
+    controls.tokens.tools['sdm-switch-plane'] = {
+      icon: 'fa-solid fa-brain',
+      name: 'sdm-switch-plane',
+      title: 'SDM.Noosphere.SwitchView',
+      button: true,
+      visible: !!noosphereLevelOf(canvas?.scene),
+      onChange: async () => {
+        await switchPlaneView();
+      }
+    };
     controls.tokens.tools['sdm-hero-dice'] = {
       icon: 'fa fa-dice-d6',
       name: 'sdm-hero-dice',
@@ -861,6 +877,11 @@ Hooks.once('init', function () {
   DocumentSheetConfig.registerSheet(ActiveEffect, 'sdm', SdmActiveEffectConfig14, {
     makeDefault: true
   });
+  // Scene levels: the Noosphere checkbox (H14)
+  DocumentSheetConfig.registerSheet(CONFIG.Level.documentClass, 'sdm', SdmLevelConfig, {
+    makeDefault: true,
+    label: 'SDM.SheetLabels.Level'
+  });
 
   registerSystemSettings();
   registerSDMGMSettingMenus();
@@ -907,11 +928,14 @@ Hooks.once('init', function () {
   setupRest();
   setupHeroDieOnNat20();
   setupTokenLifeBar();
+  // After the life bar's token class (it replaces CONFIG.Token.objectClass): the Noosphere's own
+  registerNoosphereTokenClasses();
   setupOnceAbilities();
   setupSummons();
   setupInitiativeHeroDice();
   setupForms();
   setupVision();
+  setupNoosphere();
   setupEffectExpiry();
   setupTriggers();
   setupEscalatorDiePositionBroadcast();

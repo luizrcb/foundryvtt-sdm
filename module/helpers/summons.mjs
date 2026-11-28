@@ -408,6 +408,10 @@ async function createSummons({ sceneId, summonerUuid, summonerTokenId, itemUuid,
         rotation,
         actorLink: false,
         disposition,
+        // On the summoner's plane (the Noosphere stays apart): the corpse's, when one is replaced
+        ...(scene.tokens.get(replaceTokenId)?.level ?? summonerToken?.level
+          ? { level: scene.tokens.get(replaceTokenId)?.level ?? summonerToken?.level }
+          : {}),
         // Risen from a corpse (Animate Corpse): the creature that takes its place is tinted like a raised body
         ...(replaceTokenId && !tokensData.length ? { texture: { tint: RAISED_TINT } } : {}),
         flags: { sdm: { [FLAG]: { id, item: itemUuid, itemName, summoner: summonerUuid, summonerName: summoner.name, until, endsAtZero: !!endsAtZero } } }

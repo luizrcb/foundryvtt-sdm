@@ -1,5 +1,6 @@
 import { conditionTooltip } from '../helpers/conditions.mjs';
 import { auraSourceName, isAura, isAuraCopy, listedEffects } from '../helpers/auras.mjs';
+import { noospherePanelEntry } from '../helpers/noosphere.mjs';
 import { formatNumber } from '../helpers/globalUtils.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { isSummonedEffect, summonedLabel } from '../helpers/summons.mjs';
@@ -97,6 +98,9 @@ export default class SdmEffectsPanel extends HandlebarsApplicationMixin(Applicat
     }
     context.effects.push(...SdmEffectsPanel.groupEntries(entries));
     context.effects.push(...SdmEffectsPanel.coolingDown(actor));
+    // The plane the controlled token is in (H14)
+    const plane = noospherePanelEntry();
+    if (plane) context.effects.push(plane);
     return context;
   }
 
@@ -341,6 +345,10 @@ export default class SdmEffectsPanel extends HandlebarsApplicationMixin(Applicat
     for (const hook of ['controlToken', 'canvasReady', 'updateCombat', 'deleteCombat', 'updateWorldTime']) {
       Hooks.on(hook, refresh);
     }
+    // A token entering or leaving the Noosphere (a level change) changes what the panel shows
+    Hooks.on('updateToken', (token, changes) => {
+      if ('level' in changes) refresh();
+    });
     for (const hook of ['createActiveEffect', 'updateActiveEffect', 'deleteActiveEffect']) {
       Hooks.on(hook, refreshIfRelevant);
     }

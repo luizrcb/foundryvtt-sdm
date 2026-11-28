@@ -8,6 +8,7 @@ import { canRefillUses, refillUsesUpdate } from '../helpers/itemUses.mjs';
 import { empowerItem, getBoost, isEmpowered } from '../rolls/boost.mjs';
 import { resolveEffectReferences } from '../helpers/effectReferences.mjs';
 import { skipsItsActor } from '../helpers/auras.mjs';
+import { planeAbility } from '../helpers/noosphere.mjs';
 import {
   BASE_DEFENSE_VALUE,
   getLevel,
@@ -580,12 +581,12 @@ export class SdmActor extends Actor {
     }
 
     const agility = data.abilities['agi'];
-    const thought = data.abilities['tho'];
     const charisma = data.abilities['cha'];
 
     const calculatedDefense = baseDefense + agility.current + data.armor + bonusDefense;
+    // In the Noosphere the mind defends: a Dreamwalker's Thought takes the better of THO/AGI
     const calculatedMentalDefense =
-      baseMentalDefense + thought.current + data.ward + mentalDefenseBonus;
+      baseMentalDefense + planeAbility(this, 'tho') + data.ward + mentalDefenseBonus;
     const calculatedSocialDefense =
       baseSocialDefense + charisma.current + data.prestige + socialDefenseBonus;
 

@@ -787,6 +787,8 @@ function areaSquares(area, region, scene, exclude = new Set(), from = null) {
 async function finishPlacement({ area, scene, placed, sourceToken, fromToken, origin, areaId, squares: picked = null, free = false, hazard = null }) {
   const candidates = scene.tokens.filter(token => {
     if (token.hidden && !game.user.isGM) return false;
+    // The area is placed on the viewed level: only the tokens of that plane are inside
+    if (canvas.level?.id && token.level !== canvas.level.id) return false;
     // The area starting at or surrounding its user leaves the user out
     if (fromToken && token === sourceToken) return false;
     // No friendly fire (or only allies): by the disposition of the one placing it
@@ -823,7 +825,7 @@ async function finishPlacement({ area, scene, placed, sourceToken, fromToken, or
 
   // Its hazard (damage, condition each round): those inside now aren't "entering" it (the area just hit them)
   if (hazard) {
-    const inside = squareGrid(scene) ? tokensOnSquares(regionSquares(regionData, scene), scene.tokens.contents) : tokens;
+    const inside = squareGrid(scene) ? tokensOnSquares(regionSquares(regionData, scene), scene.tokens.contents.filter(t => !canvas.level?.id || t.level === canvas.level.id)) : tokens;
     foundry.utils.setProperty(hazard, 'flags.sdm.hazard.initial', inside.map(t => t.uuid));
     regionData.behaviors = [hazard];
   }
@@ -1131,7 +1133,7 @@ export async function splashTokens({ splash, attackerToken, targetToken, name })
     if (!attackerToken || splash.affects === 'everyone') return true;
     return splash.affects === 'enemies' ? token.disposition !== attackerToken.disposition : token.disposition === attackerToken.disposition;
   };
-  const candidates = scene.tokens.filter(t => t !== targetToken && t !== attackerToken && t.actor && !(t.hidden && !game.user.isGM) && sides(t));
+  const candidates = scene.tokens.filter(t => t !== targetToken && t !== attackerToken && t.actor && !(t.hidden && !game.user.isGM) && sides(t) && (!canvas.level?.id || t.level === canvas.level.id));
   if (splash.shape === 'around') {
     // Next to the target, with no wall between them
     const clear = reaches(tokenCenter(targetToken));

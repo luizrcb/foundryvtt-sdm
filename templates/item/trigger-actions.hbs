@@ -1,5 +1,5 @@
 {{! A trigger's actions (or a consumable's Use actions). Params: trigger, index, prefix ("system.triggers.N." / "system.use.actions.") }}
-<details class="sdm-trigger-actions" data-index="{{index}}" {{#if (or trigger.cost_resource trigger.table trigger.effect trigger.wear trigger.counter_scope trigger.counter trigger.cast trigger.use trigger.light trigger.charges_mode trigger.status trigger.life_mode trigger.ability_damage trigger.purge trigger.roll_formula trigger.hero_dice trigger.animate)}}open{{/if}}>
+<details class="sdm-trigger-actions" data-index="{{index}}" {{#if (or trigger.cost_resource trigger.table trigger.effect trigger.wear trigger.counter_scope trigger.counter trigger.cast trigger.use trigger.light trigger.charges_mode trigger.status trigger.life_mode trigger.ability_damage trigger.purge trigger.roll_formula trigger.hero_dice trigger.animate trigger.noosphere)}}open{{/if}}>
   <summary>{{localize 'SDM.Trigger.Actions'}}</summary>
   <div class="sdm-counter-row">
     <label class="{{#if trigger.cost_resource}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.CostHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.Cost'}}</span>
@@ -182,6 +182,8 @@
       {{else}}
       <input type="hidden" name="{{prefix}}animate_item" value="{{trigger.animate_item}}" />
       {{/if}}</label>
+    <label class="{{#if trigger.noosphere}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.NoosphereHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.Noosphere'}}</span>
+      <select name="{{prefix}}noosphere">{{selectOptions @root.triggerNoosphereModes selected=trigger.noosphere localize=true}}</select></label>
     <label class="sdm-trigger-summon {{#if (or trigger.summon trigger.summon_raise)}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.SummonHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.Summon'}}</span>
       <input type="hidden" name="{{prefix}}summon" value="{{trigger.summon}}" />
       {{#if trigger.summon}}

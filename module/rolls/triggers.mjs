@@ -12,6 +12,7 @@ import { payCost, resourceLabel } from './boost.mjs';
 import { numberValue, resolveFormula, rollAmount } from '../helpers/formulas.mjs';
 import { isLightSource, isLit, lightItem, putOutLight, toggleLight } from '../helpers/lights.mjs';
 import { summonAction } from '../helpers/summons.mjs';
+import { noosphereAction } from '../helpers/noosphere.mjs';
 
 /**
  * Roll triggers of gear, highlighted on chat cards:
@@ -349,6 +350,7 @@ async function runActions(fired, { actor, targets = null } = {}) {
       if (`${trigger.roll_formula ?? ''}`.trim()) await rollAction(item, roller, trigger);
       if (`${trigger.hero_dice ?? ''}`.trim()) await heroDiceAction(item, roller, trigger, times);
       if (trigger.animate) await animateAction(item, roller, trigger);
+      if (trigger.noosphere) await noosphereAction(roller, trigger.noosphere);
       if (trigger.summon || trigger.summon_raise) await summonAction(item, roller, trigger);
     } catch (error) {
       console.error('SDM | Trigger action failed', error);
@@ -736,6 +738,7 @@ function actionSummary(item, trigger) {
     if (effect) parts.push(`${effect.name}${trigger.effect_save ? save : ''}`);
   }
   if (trigger.summon || trigger.summon_raise) parts.push(game.i18n.localize('SDM.Trigger.Summon'));
+  if (trigger.noosphere) parts.push(game.i18n.localize(`SDM.Trigger.NoosphereMode.${trigger.noosphere}`));
   return parts.join(', ');
 }
 
