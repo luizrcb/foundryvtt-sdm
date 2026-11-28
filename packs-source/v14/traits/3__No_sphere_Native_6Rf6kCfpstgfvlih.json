@@ -134,7 +134,8 @@
       "_id": "NoosAccessNative",
       "type": "base",
       "system": {
-        "changes": []
+        "changes": [],
+        "noosphereAccess": true
       },
       "disabled": false,
       "duration": {
@@ -148,11 +149,7 @@
       "transfer": true,
       "statuses": [],
       "sort": 0,
-      "flags": {
-        "sdm": {
-          "noosphereAccess": true
-        }
-      },
+      "flags": {},
       "_stats": {
         "compendiumSource": null,
         "duplicateSource": null,

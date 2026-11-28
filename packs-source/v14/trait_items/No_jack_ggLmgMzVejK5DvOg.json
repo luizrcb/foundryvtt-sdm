@@ -97,7 +97,8 @@
             "type": "add",
             "phase": "initial"
           }
-        ]
+        ],
+        "noosphereAccess": true
       },
       "disabled": false,
       "duration": {

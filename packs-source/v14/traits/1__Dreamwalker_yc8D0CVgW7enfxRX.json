@@ -81,7 +81,8 @@
             "priority": 20,
             "phase": "initial"
           }
-        ]
+        ],
+        "noosphereAccess": true
       },
       "disabled": false,
       "duration": {
@@ -95,11 +96,7 @@
       "transfer": true,
       "statuses": [],
       "sort": 0,
-      "flags": {
-        "sdm": {
-          "noosphereAccess": true
-        }
-      },
+      "flags": {},
       "_stats": {
         "compendiumSource": null,
         "duplicateSource": null,
