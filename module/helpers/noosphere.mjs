@@ -356,8 +356,10 @@ export async function enterNoosphere(value, { level = null } = {}) {
   const controlled = allowed.filter(wasControlled).map(token => token.id);
   await scene.updateEmbeddedDocuments(
     'Token',
-    allowed.map(token => ({ _id: token.id, level: target.id, [`flags.sdm.${FROM_FLAG}`]: token.level }))
+    allowed.map(token => ({ _id: token.id, level: target.id, [`flags.sdm.${FROM_FLAG}`]: token.level })),
+    { sdmNoosphereSound: true }
   );
+  announce('noosphereEnter', { tokens: allowed, scene, level: target });
   await viewWithTokens(scene, target.id, controlled);
   return target;
 }
@@ -380,8 +382,9 @@ export async function leaveNoosphere(value) {
   }
   if (!updates.length) return null;
   const controlled = group.filter(wasControlled).map(token => token.id);
-  await scene.updateEmbeddedDocuments('Token', updates);
+  await scene.updateEmbeddedDocuments('Token', updates, { sdmNoosphereSound: true });
   const primaryTarget = targets.get(primary.id) ?? [...targets.values()][0];
+  announce('noosphereLeave', { tokens: group, scene, level: primaryTarget });
   await viewWithTokens(scene, primaryTarget.id, controlled);
   return primaryTarget;
 }
@@ -605,11 +608,18 @@ export function setupNoosphere() {
       const before = planeBefore.get(token.uuid);
       planeBefore.delete(token.uuid);
       syncPlaneFlag(token).catch(logPlaneError);
-      if (before !== undefined && before !== token.level && userId === game.user.id) {
+      if (
+        before !== undefined &&
+        before !== token.level &&
+        userId === game.user.id &&
+        !options?.sdmNoosphereSound
+      ) {
         const beforeLevel = token.parent?.levels?.get(before);
+        const after = changes.level ?? token.level;
+        const afterLevel = token.parent?.levels?.get(after);
         const wasInPlane = isNoosphereLevel(beforeLevel);
-        const isInPlane = isNoosphereToken(token);
-        if (wasInPlane !== isInPlane) queuePlaneMove(token, isInPlane ? 'enter' : 'leave', token.level);
+        const isInPlane = isNoosphereLevel(afterLevel);
+        if (wasInPlane !== isInPlane) queuePlaneMove(token, isInPlane ? 'enter' : 'leave', after);
       }
     }
     scheduleRefresh();
