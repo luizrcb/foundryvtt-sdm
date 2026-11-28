@@ -75,7 +75,8 @@ export function registerNoosphereTokenClasses() {
     /** @override The small label above the token says it is in the other plane (with its elevation). */
     _getTooltipText() {
       const base = super._getTooltipText();
-      if (!isOtherPlane(this.document)) return base;
+      // Only a token of the Noosphere seen from the material world gets the label (not the reverse)
+      if (!isOtherPlane(this.document) || !isNoosphereToken(this.document)) return base;
       const plane = $l10n('SDM.Noosphere.TokenHint');
       return base ? `${base} · ${plane}` : plane;
     }
