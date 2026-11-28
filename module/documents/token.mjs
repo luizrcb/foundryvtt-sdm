@@ -1,4 +1,5 @@
 import { crossPlaneVisible, isNoosphereToken, isOtherPlane } from '../helpers/noosphere.mjs';
+import { $l10n } from '../helpers/globalUtils.mjs';
 
 /** The tint tokens of the other plane take (the material image keeps its own, multiplied by this). */
 const PLANE_TINT = '#b7a8ff';
@@ -69,6 +70,14 @@ export function registerNoosphereTokenClasses() {
       if (!isOtherPlane(this.document)) return;
       const own = this.document.texture?.tint ?? '#ffffff';
       if (this.mesh) this.mesh.tint = Color.multiply(Color.from(own), Color.from(PLANE_TINT));
+    }
+
+    /** @override The small label above the token says it is in the other plane (with its elevation). */
+    _getTooltipText() {
+      const base = super._getTooltipText();
+      if (!isOtherPlane(this.document)) return base;
+      const plane = $l10n('SDM.Noosphere.TokenHint');
+      return base ? `${base} · ${plane}` : plane;
     }
   };
   CONFIG.Token.objectClass = SdmToken;

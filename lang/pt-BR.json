@@ -3695,6 +3695,7 @@
   "SDM.Noosphere.PanelLevel": "Noosfera · {level}",
   "SDM.Noosphere.PanelHint": "Este token está na Noosfera: ataques mentais, Carisma, Aura e Inteligência; um Andarilho dos Sonhos usa o melhor de CAR/FOR, AUR/RES, INT/RAP.",
   "SDM.Noosphere.LeaveHint": "Clique com o botão direito para sair",
+  "SDM.Noosphere.TokenHint": "Noosfera",
   "SDM.Noosphere.SwitchView": "Trocar de plano (Noosfera / material)",
   "SDM.Noosphere.SwitchViewHint": "A visão do Mediador: o nível da Noosfera, ou de volta ao mundo material.",
   "SDM.Form.TakeVision": "visão",
