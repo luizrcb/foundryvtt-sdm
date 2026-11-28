@@ -3,6 +3,7 @@
  * double, or as healing. The same as the card's right-click menu.
  */
 import { changeLifeOf } from '../../app/use-item.mjs';
+import { announce } from '../../integrations/systemHooks.mjs';
 
 const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
 
@@ -27,7 +28,7 @@ export function applyDamageHtml(total) {
  */
 export function damageTokens() {
   const targeted = [...(game.user.targets ?? [])];
-  return targeted.length ? targeted : canvas.tokens?.controlled ?? [];
+  return targeted.length ? targeted : (canvas.tokens?.controlled ?? []);
 }
 
 /**
@@ -36,11 +37,24 @@ export function damageTokens() {
  */
 export async function applyToTokens(amount, multiplier = 1) {
   const tokens = damageTokens();
-  if (!tokens.length) return ui.notifications.warn(game.i18n.localize('SDM.ChatContextNoTokensSelected'));
+  if (!tokens.length)
+    return ui.notifications.warn(game.i18n.localize('SDM.ChatContextNoTokensSelected'));
   const owned = tokens.filter(token => token.actor?.isOwner);
   const skipped = tokens.length - owned.length;
   if (skipped) ui.notifications.warn(game.i18n.format('SDM.ApplyNotOwned', { count: skipped }));
-  await Promise.all(owned.map(token => token.actor.applyDamage(amount, multiplier)));
+  await Promise.all(
+    owned.map(async token => {
+      await token.actor.applyDamage(amount, multiplier);
+      // The card's damage / healing: its flash and sound, once the life changed
+      announce('damageApplied', {
+        token: token.document,
+        actor: token.actor,
+        amount,
+        healing: multiplier < 0,
+        source: ''
+      });
+    })
+  );
 }
 
 /**
@@ -50,11 +64,20 @@ export async function applyToTokens(amount, multiplier = 1) {
 export function addApplyToPlainRolls(message, html) {
   if (!message.rolls?.length || !message.isContentVisible) return;
   // Not an initiative roll (nor a hero dice result on one)
-  if (message.getFlag('sdm', 'hazardRoll') || message.getFlag('core', 'initiativeRoll') || message.getFlag('sdm', 'initiative') || message.getFlag('sdm', 'heroFlags')?.sdm?.initiative) return;
+  if (
+    message.getFlag('sdm', 'hazardRoll') ||
+    message.getFlag('core', 'initiativeRoll') ||
+    message.getFlag('sdm', 'initiative') ||
+    message.getFlag('sdm', 'heroFlags')?.sdm?.initiative
+  )
+    return;
   if (!(message.isAuthor || game.user.isGM)) return;
   if (html.querySelector('.sdm-card, .sdm-apply-damage')) return;
   const total = Math.round(Number(message.rolls[0]?.total) || 0);
-  const buttons = applyDamageHtml(total).replace('class="sdm-apply-damage"', 'class="sdm-apply-damage sdm-apply-plain"');
+  const buttons = applyDamageHtml(total).replace(
+    'class="sdm-apply-damage"',
+    'class="sdm-apply-damage sdm-apply-plain"'
+  );
   if (!buttons) return;
   // Right under the roll (above the hero dice button), as on the system's cards
   const rolls = html.querySelectorAll('.message-content .dice-roll');
@@ -115,7 +138,12 @@ export function bindUndoDamage(message, html) {
     button?.addEventListener('click', async event => {
       event.preventDefault();
       button.disabled = true;
-      if (await changeLifeOf(target, amount, { heal: !gaveBack, reason: gaveBack ? 'FixUndone' : 'DamageUndone' })) {
+      if (
+        await changeLifeOf(target, amount, {
+          heal: !gaveBack,
+          reason: gaveBack ? 'FixUndone' : 'DamageUndone'
+        })
+      ) {
         const done = message.getFlag('sdm', 'damageUndoneTargets') ?? [];
         await message.setFlag('sdm', 'damageUndoneTargets', [...done, target.uuid]);
       } else button.disabled = false;
@@ -149,17 +177,33 @@ export function bindAreaApply(message, html) {
     const target = fromUuidSync(done.uuid);
     const text = done.heal
       ? game.i18n.format('SDM.AreaHealApplied', { amount: done.amount, target: target?.name ?? '' })
-      : game.i18n.format('SDM.Card.DamageApplied', { amount: done.amount, target: target?.name ?? '' });
+      : game.i18n.format('SDM.Card.DamageApplied', {
+          amount: done.amount,
+          target: target?.name ?? ''
+        });
     share.innerHTML =
       `<span class="sdm-card-tag info"><i class="fa-solid fa-${done.heal ? 'heart' : 'heart-crack'}"></i> ${esc(text)}` +
-      (allowed ? ` <button type="button" data-action="sdmAreaUndo"><i class="fa-solid fa-rotate-left"></i> ${esc(game.i18n.localize('SDM.Card.Undo'))}</button>` : '') +
+      (allowed
+        ? ` <button type="button" data-action="sdmAreaUndo"><i class="fa-solid fa-rotate-left"></i> ${esc(game.i18n.localize('SDM.Card.Undo'))}</button>`
+        : '') +
       `</span>`;
     share.querySelector('[data-action="sdmAreaUndo"]')?.addEventListener('click', async event => {
       event.preventDefault();
       event.currentTarget.disabled = true;
-      if (target && !(await changeLifeOf(target, done.amount, { heal: !done.heal, reason: done.heal ? '' : 'DamageUndone' }))) return;
+      if (
+        target &&
+        !(await changeLifeOf(target, done.amount, {
+          heal: !done.heal,
+          reason: done.heal ? '' : 'DamageUndone'
+        }))
+      )
+        return;
       const now = message.getFlag('sdm', 'areaApplied') ?? [];
-      await message.setFlag('sdm', 'areaApplied', now.filter(entry => entry.uuid !== done.uuid));
+      await message.setFlag(
+        'sdm',
+        'areaApplied',
+        now.filter(entry => entry.uuid !== done.uuid)
+      );
     });
   }
   // Apply some: each share's damage (or heal), then the card keeps what was done
@@ -170,17 +214,31 @@ export function bindAreaApply(message, html) {
       if (!target || amount <= 0) continue;
       if (await changeLifeOf(target, amount, { heal })) done.push({ uuid, amount, heal });
     }
-    if (done.length) await message.setFlag('sdm', 'areaApplied', [...(message.getFlag('sdm', 'areaApplied') ?? []), ...done]);
+    if (done.length)
+      await message.setFlag('sdm', 'areaApplied', [
+        ...(message.getFlag('sdm', 'areaApplied') ?? []),
+        ...done
+      ]);
   };
   const shareOf = (share, heal) => {
-    const button = share.querySelector(`[data-action="sdmAreaApplyDamage"]${heal ? '[data-heal="1"]' : ':not([data-heal])'}`);
-    return button ? { uuid: share.dataset.targetUuid, amount: Number(button.dataset.amount) || 0, heal } : null;
+    const button = share.querySelector(
+      `[data-action="sdmAreaApplyDamage"]${heal ? '[data-heal="1"]' : ':not([data-heal])'}`
+    );
+    return button
+      ? { uuid: share.dataset.targetUuid, amount: Number(button.dataset.amount) || 0, heal }
+      : null;
   };
   box.querySelectorAll('[data-action="sdmAreaApplyDamage"]').forEach(button =>
     button.addEventListener('click', async event => {
       event.preventDefault();
       box.querySelectorAll('button').forEach(b => (b.disabled = true));
-      await apply([{ uuid: button.dataset.targetUuid, amount: Number(button.dataset.amount) || 0, heal: button.dataset.heal === '1' }]);
+      await apply([
+        {
+          uuid: button.dataset.targetUuid,
+          amount: Number(button.dataset.amount) || 0,
+          heal: button.dataset.heal === '1'
+        }
+      ]);
     })
   );
   const all = box.querySelector('.sdm-area-all');
@@ -219,7 +277,8 @@ export function bindHeroHeal(message, html) {
       undo.addEventListener('click', async event => {
         event.preventDefault();
         undo.disabled = true;
-        if (await changeLifeOf(actor, amount, { reason: 'HealUndone' })) await message.setFlag('sdm', 'heroHealUndone', true);
+        if (await changeLifeOf(actor, amount, { reason: 'HealUndone' }))
+          await message.setFlag('sdm', 'heroHealUndone', true);
         else undo.disabled = false;
       });
       line.append(undo);

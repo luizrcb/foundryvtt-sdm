@@ -34,13 +34,34 @@ function soundOn() {
   return visualsOn() && psfxActive();
 }
 
+/** A sound that exists in the installed PSFX: the requested one, else the first fallback. */
+function resolveSound(file, fallbacks = []) {
+  const db = globalThis.Sequencer?.Database;
+  for (const candidate of [file, ...fallbacks]) {
+    if (!candidate) continue;
+    try {
+      if (!db?.entryExists || db.entryExists(candidate)) return candidate;
+    } catch {
+      /* try the next one */
+    }
+  }
+  return '';
+}
+
 /** A sound at a token / point, played through Sequencer (its own per-player volume and sound switch). */
-function playSound(file, { token = null, point = null } = {}) {
-  if (!file || !soundOn()) return null;
+function playSound(file, { token = null, point = null, fallbacks = [] } = {}) {
+  if (!soundOn()) return null;
+  const sound = resolveSound(file, fallbacks);
+  if (!sound) return null;
   const at = point ?? pointOf(token);
   if (!at) return null;
   try {
-    return new Sequence({ moduleName: 'sdm' }).sound().file(file).atLocation(at).volume(0.6).play();
+    return new Sequence({ moduleName: 'sdm' })
+      .sound()
+      .file(sound)
+      .atLocation(at)
+      .volume(0.6)
+      .play();
   } catch (error) {
     console.warn(`SDM | The sound ${file} could not play`, error);
     return null;
@@ -109,7 +130,15 @@ function tintFor(path, theme) {
 /** One shot at a token or a point. */
 function oneShot(
   path,
-  { token = null, point = null, tint = '', size = null, below = false, sound = '' } = {}
+  {
+    token = null,
+    point = null,
+    tint = '',
+    size = null,
+    below = false,
+    sound = '',
+    soundFallbacks = []
+  } = {}
 ) {
   if (!visualsOn() || !path || intensity() === 'off') return null;
   const at = point ?? pointOf(token);
@@ -121,7 +150,8 @@ function oneShot(
     if (size) effect.size(size);
     else if (token) effect.scaleToObject(1.15);
     if (below) effect.belowTokens(true);
-    if (sound) sequence.sound().file(sound).atLocation(at).volume(0.6);
+    const resolvedSound = sound ? resolveSound(sound, soundFallbacks) : '';
+    if (resolvedSound) sequence.sound().file(resolvedSound).atLocation(at).volume(0.6);
     return effect.play();
   } catch (error) {
     console.warn(`SDM | The effect ${path} could not play`, error);
@@ -359,7 +389,7 @@ function onEffectCreated(effect, data, userId) {
     ?.find(placeable => placeable.document?.parent === canvas?.scene);
   if (!token) return;
   const sound = effectAsset(effect.name)?.sound || themeSounds(auraTheme(effect)).cast;
-  playSound(sound, { token });
+  playSound(sound, { token, fallbacks: ['psfx.casting.generic.001'] });
 }
 
 /* -------------------------------------------- */
@@ -369,15 +399,29 @@ function onEffectCreated(effect, data, userId) {
 function onHazard({ token, damage = 0, condition = '' } = {}) {
   if (intensity() === 'off' || !(damage > 0 || condition)) return;
   const theme = guessVisualTheme(condition ?? '', '', [], { fallback: 'physical' });
-  oneShot(themeAssets(theme).impact, { token });
+  oneShot(themeAssets(theme).impact, {
+    token,
+    sound: themeSounds(theme).impact,
+    soundFallbacks: ['psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1']
+  });
 }
 
 function onDamage({ token, amount = 0, healing = false, source = '' } = {}) {
   // Reduced: no damage flashes (the aura rings go too)
   if (intensity() !== 'full' || !(amount > 0)) return;
-  if (healing) return oneShot(themeAssets('healing').cast, { token, sound: MOMENT_SOUNDS.heal });
+  if (healing) {
+    return oneShot(themeAssets('healing').cast, {
+      token,
+      sound: MOMENT_SOUNDS.heal,
+      soundFallbacks: ['psfx.casting.generic.001']
+    });
+  }
   const theme = guessVisualTheme(source ?? '', '', [], { fallback: 'physical' });
-  oneShot(themeAssets(theme).impact, { token, sound: themeSounds(theme).impact });
+  oneShot(themeAssets(theme).impact, {
+    token,
+    sound: themeSounds(theme).impact,
+    soundFallbacks: ['psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1']
+  });
 }
 
 function onDeploy({ token } = {}) {
@@ -434,6 +478,7 @@ function onAreaPlaced({ region, item, shape } = {}) {
   const theme = themeOfItem(item);
   // Every item area makes its burst sound; the circle/square/ring visual is AA's, the cone/line one is here
   playSound(themeSounds(theme).impact, {
+    fallbacks: ['psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1'],
     point: region.bounds
       ? {
           x: region.bounds.x + region.bounds.width / 2,
@@ -527,7 +572,12 @@ function onUseSound({ item, token, region = null } = {}) {
   const theme = themeOfItem(item);
   const heals =
     `${item.system?.use?.life ?? ''}`.trim() || `${item.system?.use?.ability ?? ''}`.trim();
-  playSound(heals ? MOMENT_SOUNDS.heal : themeSounds(theme).impact, { token });
+  playSound(heals ? MOMENT_SOUNDS.heal : themeSounds(theme).impact, {
+    token,
+    fallbacks: heals
+      ? ['psfx.casting.generic.001']
+      : ['psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1']
+  });
 }
 
 /* -------------------------------------------- */
