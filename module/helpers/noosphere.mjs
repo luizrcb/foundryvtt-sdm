@@ -7,7 +7,8 @@ import { PLANE_SENSES } from './vision.mjs';
  * material world:
  * - Tokens are drawn per plane. A token of the other plane is drawn only when the controlled token's
  *   effects give the matching sense (Vision tab: "Sees the Noosphere" / "Sees the material world"),
- *   anywhere within that sense's range (blank: the whole plane). The Referee sees both planes at once.
+ *   anywhere within that sense's range (blank: the whole plane). The Referee sees both planes at
+ *   once until a token is selected: then it sees the planes through that token's senses, like a player.
  * - Interaction (targeting, attacks, areas) stays on one plane; the roll dialog uses the mind's rules
  *   while the token is there (mental attacks, Charisma/Aura/Thought), and a Dreamwalker uses the
  *   better of CHA/STR, AUR/END, THO/AGI.
@@ -197,7 +198,8 @@ function senseReaches(level, target, sense) {
 
 /**
  * Is this token drawn from the viewed level? Native same-level and visibility rules first; then the
- * other plane, for a viewer whose effects give the matching sense (the Referee sees both planes).
+ * other plane, for a viewer whose effects give the matching sense (the Referee, with no token
+ * selected, sees both planes).
  */
 export function crossPlaneVisible(token, level) {
   const scene = token?.parent;
@@ -212,7 +214,8 @@ export function crossPlaneVisible(token, level) {
   const echo = viewedPlane ? level : tokenLevel;
   const mirrored = echo.getFlag('sdm', FROM_FLAG);
   if (mirrored && mirrored !== (viewedPlane ? token.level : level.id)) return false;
-  if (game.user.isGM) return true;
+  // The Referee sees both planes only with no token selected: with one, the planes are its senses
+  if (game.user.isGM && !viewerTokens(level).length) return true;
   // The viewer is in one plane and the token in the other: the matching sense shows it
   return senseReaches(level, token, tokenPlane ? 'seesNoosphere' : 'seesMaterial');
 }
