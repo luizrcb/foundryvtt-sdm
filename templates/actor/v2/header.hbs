@@ -89,7 +89,7 @@
             {{> ($$ "actor/speed") edit=@root.isEditMode label=true}}
           </div>
           <div class="v2-defense-row">
-            <div class="v2-def" data-tooltip="{{localize 'SDM.FieldPhysicalDefense'}}">
+            <div class="v2-def{{#if @root.inNoosphere}} is-plane-faded{{/if}}" data-tooltip="{{localize 'SDM.FieldPhysicalDefense'}}">
               <i class="fa-solid fa-shield-halved"></i><span>{{system.defense}}</span>
             </div>
             <div class="v2-def" data-tooltip="{{localize 'SDM.FieldMentalDefense'}}">

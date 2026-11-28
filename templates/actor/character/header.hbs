@@ -230,7 +230,7 @@
               {{> ($$ "actor/speed") edit=@root.isEditMode label=true}}
             </div>
             <div class='resource-content flexrow align-center height-32'>
-              <div data-tooltip="{{localize 'SDM.FieldPhysicalDefense'}}">
+              <div{{#if @root.inNoosphere}} class="is-plane-faded"{{/if}} data-tooltip="{{localize 'SDM.FieldPhysicalDefense'}}">
                 <i class="fa-solid fa-shield-halved"></i>
                 <span id="system.defense">{{system.defense}}</span>
               </div>
@@ -764,7 +764,7 @@
               {{> ($$ "actor/speed") edit=@root.isEditMode label=true}}
             </div>
             <div class='resource-content flexrow align-center height-32'>
-              <div data-tooltip="{{localize 'SDM.FieldPhysicalDefense'}}">
+              <div{{#if @root.inNoosphere}} class="is-plane-faded"{{/if}} data-tooltip="{{localize 'SDM.FieldPhysicalDefense'}}">
                 <i class="fa-solid fa-shield-halved"></i>
                 <span id="system.defense">{{system.defense}}</span>
               </div>
