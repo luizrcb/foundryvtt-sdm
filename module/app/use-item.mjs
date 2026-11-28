@@ -335,11 +335,13 @@ async function applyToActor({ actorUuid, restores = [], restore, effects }) {
     // Harm: life lost by whoever takes it (temporary life first, like damage)
     if (restore?.kind === 'harm' && restore.amount > 0) {
       await actor.applyDamage(restore.amount, 1, false, true, { reason: restore.reason ?? '' });
+      announce('damageApplied', { token: tokenDocumentOf(actor), actor, amount: restore.amount, healing: false, source: restore.reason ?? '' });
       continue;
     }
     // Healing (undoing damage applied automatically)
     if (restore?.kind === 'heal' && restore.amount > 0) {
       await actor.applyDamage(restore.amount, -1, false, true, { reason: restore.reason ?? '' });
+      announce('damageApplied', { token: tokenDocumentOf(actor), actor, amount: restore.amount, healing: true, source: restore.reason ?? '' });
       continue;
     }
     // Temporary life: an effect for as long as the item's effects last (actors without temporary life get none)
@@ -349,6 +351,7 @@ async function applyToActor({ actorUuid, restores = [], restore, effects }) {
     }
     if (restore?.kind === 'life' && restore.amount > 0) {
       await actor.applyDamage(restore.amount, -1, false, true);
+      announce('damageApplied', { token: tokenDocumentOf(actor), actor, amount: restore.amount, healing: true, source: '' });
     } else if (restore?.kind === 'ability' && restore.amount > 0 && actor.system.abilities?.[restore.ability]) {
       const ability = actor.system.abilities[restore.ability];
       const full = ability.full ?? (ability.base ?? 0) + (ability.bonus ?? 0);
@@ -454,11 +457,8 @@ export async function changeLifeOf(actor, amount, { heal = false, reason = '' } 
   const value = Number(amount) || 0;
   if (!actor || value <= 0) return false;
   const payload = { actorUuid: actor.uuid, restores: [{ kind: heal ? 'heal' : 'harm', amount: value, ...(reason ? { reason } : {}) }], effects: [] };
-  if (actor.isOwner) {
-    await applyToActor(payload);
-    // Life changed: announce it where it was applied (damage / healing flash, macros)
-    announce('damageApplied', { token: tokenDocumentOf(actor), actor, amount: value, healing: !!heal, source: reason });
-  } else if (game.users.activeGM) game.socket.emit(CHANNEL, { action: APPLY_ACTION, payload });
+  if (actor.isOwner) await applyToActor(payload);
+  else if (game.users.activeGM) game.socket.emit(CHANNEL, { action: APPLY_ACTION, payload });
   else {
     ui.notifications.warn($l10n('SDM.ErrorNoActiveGM'));
     return false;

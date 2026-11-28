@@ -295,7 +295,5 @@ export function setupSequencerEffects() {
   Hooks.on('deleteActiveEffect', effect => updateAuraRings(effect, false));
   Hooks.on('canvasReady', refreshPersistent);
   Hooks.on('sdm.visualsChanged', refreshPersistent);
-  Hooks.once('ready', () => {
-    if (canvas?.ready) refreshPersistent();
-  });
+  if (canvas?.ready) refreshPersistent();
 }
