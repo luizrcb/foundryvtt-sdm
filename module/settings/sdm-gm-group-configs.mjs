@@ -46,6 +46,8 @@ export class SDMClientSettingsConfig extends GroupBase {
     'tourist_dice_style',
     'oracle_dice_style',
     'shouldPlayLevelUpSoundFx',
+    'lastingEffects',
+    'effectIntensity',
     'zoneHoldKeyBinding',
     'measureHoldKeyBinding',
     'compendiumBrowserKeyBinding'
@@ -144,7 +146,7 @@ const WORLD_TABS = [
     id: 'systems',
     icon: 'fa-solid fa-toggle-on',
     sections: [
-      { legend: 'SDM.Menu.CoreRules.Optional', keys: ['automatePowerCost', 'enableTriggers', 'enableCounters', 'enableDamageBoost', 'enableItemLights', 'enableAuras'] }
+      { legend: 'SDM.Menu.CoreRules.Optional', keys: ['automatePowerCost', 'enableTriggers', 'enableCounters', 'enableDamageBoost', 'enableItemLights', 'enableAuras', 'enableVisualEffects', 'playMisses'] }
     ]
   },
   {

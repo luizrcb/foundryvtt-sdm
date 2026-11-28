@@ -1,0 +1,220 @@
+import { itemArea } from '../helpers/areas.mjs';
+import { guessVisualTheme } from '../helpers/visualThemes.mjs';
+import { isUsable } from '../app/use-item.mjs';
+import { automatedAnimationsActive, playsMisses, visualsOn } from './visualEffects.mjs';
+
+/**
+ * Automated Animations support: at the moment each action resolves, the system hands AA the item,
+ * the roller's token and who was hit, once, on the roller's game. AA plays whatever its menus say
+ * for that item — our preset pack by default (presets/wtf-autorec.json), or the GM's own changes.
+ *
+ * Area items animate when their area is placed (the region is AA's template), not when the attack
+ * is rolled: the system announces both, and the area's own moment is the one with a shape to fill.
+ */
+
+const MENUS = ['attack', 'power', 'use', 'areaPlaced', 'splash'];
+// An area placed before the roll (Area first) is announced before the attack: let the roll take over
+const pendingAreas = new Map();
+const played = new Map();
+const PENDING_AREA_MS = 500;
+
+/** The actor's token on the viewed scene (what AA plays from and on), or null. */
+function canvasToken(actor) {
+  if (!actor) return null;
+  try {
+    const tokens = actor.getActiveTokens?.(false, false) ?? [];
+    return tokens.find(token => token.document?.parent === canvas?.scene) ?? tokens[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function tokensOf(actors = []) {
+  return (actors ?? []).map(canvasToken).filter(Boolean);
+}
+
+/** The item AA matches by name: an album power is passed as a temporary item named after the power. */
+function aaItem(item, power = '') {
+  if (!item) return null;
+  const name = `${power ?? ''}`.trim();
+  if (!name || name === item.name) return item;
+  const albumPower = (item.system?.powers ?? []).find(entry => `${entry.name ?? ''}`.trim() === name) ?? null;
+  return {
+    name,
+    img: albumPower?.img || item.system?.power?.img || item.img,
+    type: item.type,
+    system: item.system,
+    flags: {}
+  };
+}
+
+function areaKind(item, kind = '') {
+  if (kind) return kind;
+  if (item?.system?.type === 'power') return 'power';
+  if (item?.system?.powers?.length) return 'album';
+  return '';
+}
+
+/** Whether the action is one with an area (it waits for the region). */
+function hasArea(item, kind) {
+  if (!item) return false;
+  return !!itemArea(item, areaKind(item, kind));
+}
+
+function once(message, key) {
+  const id = message?.id ?? key;
+  const stamp = `${id}|${key}`;
+  if (played.has(stamp)) return false;
+  played.set(stamp, Date.now());
+  // Keep the list short: a minute is long enough for the same card to be announced twice
+  for (const [entry, time] of played) if (Date.now() - time > 60_000) played.delete(entry);
+  return true;
+}
+
+function markAnimated(message) {
+  if (message?.setFlag) message.setFlag('sdm', 'animated', true).catch(() => {});
+}
+
+function cancelPendingArea(item) {
+  const key = item?.uuid;
+  const timer = key ? pendingAreas.get(key) : null;
+  if (timer) {
+    clearTimeout(timer);
+    pendingAreas.delete(key);
+  }
+}
+
+/**
+ * Play one action: `targets` are the tokens it went for, `hits` those it hit (misses play AA's miss
+ * version when the setting is on), `region` the placed area (AA's template).
+ */
+async function play({ actor, item, power = '', kind = '', targets = [], hits = [], region = null, message = null, key = '' }) {
+  if (!visualsOn() || !automatedAnimationsActive()) return;
+  const sourceToken = canvasToken(actor);
+  // A sheet roll with no token has nowhere to play from
+  if (!sourceToken || !item) return;
+  const animationItem = aaItem(item, power);
+  if (!animationItem) return;
+  const targetTokens = tokensOf(targets);
+  const hitTokens = tokensOf(hits);
+  if (!once(message, key || animationItem.name)) return;
+  const overrideNames = [...new Set([animationItem.name, item.name, `${power ?? ''}`.trim()].filter(Boolean))];
+  try {
+    await globalThis.AutomatedAnimations.playAnimation(sourceToken, animationItem, {
+      targets: targetTokens,
+      hitTargets: hitTokens,
+      playOnMiss: playsMisses(),
+      templateData: region ?? undefined,
+      overrideNames,
+      extraNames: [item.system?.power?.name].filter(Boolean)
+    });
+    markAnimated(message);
+  } catch (error) {
+    console.error(`SDM | Automatic Animations could not play ${animationItem.name}`, error);
+  }
+}
+
+/** The attack: the weapon or power, its target(s) and those it hit; with its region when placed first. */
+function onAttack(payload) {
+  cancelPendingArea(payload.item);
+  const area = !!payload.region || hasArea(payload.item, payload.kind);
+  // An item with an area waits for the area to be placed (Place area on the card)
+  if (area && !payload.region) return;
+  return play({
+    actor: payload.actor,
+    item: payload.item,
+    power: payload.power,
+    kind: payload.kind,
+    targets: payload.targets,
+    hits: payload.hits,
+    region: payload.region,
+    message: payload.message
+  });
+}
+
+/** A power cast (with or without an attack): on the targets, or on the caster for a buff / a healing. */
+function onPower(payload) {
+  cancelPendingArea(payload.item);
+  if (hasArea(payload.item, payload.kind) && !payload.region) return;
+  const power = payload.item?.system?.power ?? {};
+  const roll = `${power.roll_formula ?? ''}`.trim();
+  const targetText = `${power.target ?? ''}`.toLowerCase();
+  const theme = guessVisualTheme(payload.item?.name ?? payload.power ?? '', payload.item?.system?.description ?? '', [], { fallback: 'psychic' });
+  // Healing and buffs land on the targets, or on the caster with none
+  const onSelf = !roll || theme === 'healing' || /\bself\b|yourself|caster/.test(targetText);
+  const targets = payload.targets?.length ? payload.targets : onSelf ? [payload.actor] : [];
+  return play({
+    actor: payload.actor,
+    item: payload.item,
+    power: payload.power,
+    kind: payload.kind,
+    targets,
+    hits: targets,
+    region: payload.region,
+    message: payload.message
+  });
+}
+
+/** A consumable used: drink / inject on its bearer, throw / use on the targets or the area. */
+function onUse(payload) {
+  cancelPendingArea(payload.item);
+  const targets = payload.targets?.length ? payload.targets : [payload.actor];
+  return play({
+    actor: payload.actor,
+    item: payload.item,
+    kind: '',
+    targets,
+    hits: targets,
+    region: payload.region,
+    message: payload.message
+  });
+}
+
+/** An area placed by an item that rolls nothing of its own (a grenade, a lingering area). */
+function onAreaPlaced(payload) {
+  const { item } = payload;
+  if (!item || isUsable(item)) return;
+  // Area first: the attack / power that follows plays it with its region
+  cancelPendingArea(item);
+  const key = item.uuid;
+  const timer = setTimeout(() => {
+    pendingAreas.delete(key);
+    play({
+      actor: payload.actor,
+      item,
+      kind: areaKind(item),
+      targets: payload.inside,
+      hits: payload.inside,
+      region: payload.region,
+      key: `area:${payload.region?.id ?? ''}`
+    });
+  }, PENDING_AREA_MS);
+  pendingAreas.set(key, timer);
+}
+
+/** Splash: a second burst on the tokens the weapon reached (after the attack's own animation). */
+function onSplash(payload) {
+  return play({
+    actor: payload.actor,
+    item: payload.item,
+    targets: payload.targets,
+    hits: payload.hits,
+    message: payload.message,
+    key: `splash:${payload.item?.uuid ?? ''}`
+  });
+}
+
+export function setupAutomatedAnimations() {
+  const handlers = {
+    attack: onAttack,
+    power: onPower,
+    use: onUse,
+    areaPlaced: onAreaPlaced,
+    splash: onSplash
+  };
+  for (const menu of MENUS) {
+    Hooks.on(`sdm.${menu}`, payload => {
+      Promise.resolve(handlers[menu](payload ?? {})).catch(error => console.error(`SDM | Animation (${menu}) failed`, error));
+    });
+  }
+}
