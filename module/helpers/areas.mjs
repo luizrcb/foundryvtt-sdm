@@ -701,7 +701,19 @@ export async function placeArea({ actor = null, item = null, kind = '', area: gi
     highlightMode: 'coverage',
     displayMeasurements: true,
     ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE, [game.user.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER },
-    flags: { sdm: { [AREA_FLAG]: { id: areaId, item: item?.uuid ?? '', actor: actor?.uuid ?? '', user: game.user.id, kind: kind || '', ...(free ? { free: true } : {}) } } }
+    flags: {
+      sdm: {
+        [AREA_FLAG]: {
+          id: areaId,
+          item: item?.uuid ?? '',
+          actor: actor?.uuid ?? '',
+          user: game.user.id,
+          kind: kind || '',
+          shape: area.shape,
+          ...(free ? { free: true } : {})
+        }
+      }
+    }
   };
   // Lingering: whoever stands in it has the item's effects (helpers/auras.mjs keeps them), for some rounds
   const effects = item && area.linger ? lingerEffects(item) : [];
@@ -781,14 +793,14 @@ function areaHookPayload(region) {
   const item = flag?.item ? fromUuidSync(flag.item) : null;
   const actor = flag?.actor ? fromUuidSync(flag.actor) : null;
   const token = flag?.sourceToken ? region.parent?.tokens?.get(flag.sourceToken) ?? null : null;
-  const area = item ? itemArea(item) : null;
+  const area = item ? itemArea(item, flag?.kind ?? '') : null;
   const inside = [...(region?.tokens ?? [])].map(insideToken => insideToken.actor).filter(Boolean);
   return {
     region,
     item,
     actor,
     token,
-    shape: area?.shape ?? region?.shapes?.[0]?.type ?? '',
+    shape: flag?.shape ?? area?.shape ?? region?.shapes?.[0]?.type ?? '',
     inside
   };
 }

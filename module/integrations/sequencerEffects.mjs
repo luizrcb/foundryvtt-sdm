@@ -308,6 +308,31 @@ function onSplash({ item, hits = [] } = {}) {
     });
 }
 
+// A cone or line is drawn as rows of squares: AA would play one effect per row, so these areas get
+// a single burst over their bounds from Sequencer.
+const SEQUENCER_SHAPES = ['cone', 'line', 'emanation'];
+
+function onAreaPlaced({ region, item, shape } = {}) {
+  if (!region || !SEQUENCER_SHAPES.includes(shape)) return;
+  const size = sizeOfRegion(region);
+  if (!size || intensity() === 'off' || !visualsOn()) return;
+  const theme = themeOfItem(item);
+  const path = themeAssets(theme).burst;
+  try {
+    const effect = new Sequence({ moduleName: 'sdm' })
+      .effect()
+      .file(path)
+      .atLocation(region)
+      .size(size)
+      .belowTokens(true);
+    const tint = tintFor(path, theme);
+    if (tint) effect.tint(tint);
+    effect.play();
+  } catch (error) {
+    console.warn(`SDM | The area effect ${path} could not play`, error);
+  }
+}
+
 /* -------------------------------------------- */
 /*  Wiring                                      */
 /* -------------------------------------------- */
@@ -333,6 +358,7 @@ export function setupSequencerEffects() {
   Hooks.on('sdm.lightPickedUp', onLightPickedUp);
   Hooks.on('sdm.auraEnter', onAuraEnter);
   Hooks.on('sdm.splash', onSplash);
+  Hooks.on('sdm.areaPlaced', onAreaPlaced);
 
   // Lingering areas: every client plays its own loop (each one's "Lasting effects")
   Hooks.on('createRegion', region => playAreaLoop(region));

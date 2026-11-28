@@ -72,6 +72,67 @@ function hasArea(item, kind) {
   return !!itemArea(item, areaKind(item, kind));
 }
 
+// Shapes AA can fill from one simple shape; a cone or line drawn as grid squares would make AA
+// play one effect per row, so those are left to Sequencer (one burst on the area).
+const SIMPLE_SHAPES = ['circle', 'square', 'ring'];
+
+function shapeOf(payload) {
+  const flag = payload.region?.getFlag?.('sdm', 'area');
+  if (flag?.shape) return flag.shape;
+  return itemArea(payload.item, areaKind(payload.item, payload.kind))?.shape ?? '';
+}
+
+/** A one-shape, unsaved region for AA: the area's bounds as a circle, square or ring. */
+function areaTemplate(region, shape) {
+  if (!region?.bounds || !SIMPLE_SHAPES.includes(shape)) return null;
+  const { x, y, width, height } = region.bounds;
+  const center = { x: x + width / 2, y: y + height / 2 };
+  const size = Math.max(width, height);
+  let areaShape;
+  if (shape === 'square') {
+    areaShape = {
+      type: 'rectangle',
+      x,
+      y,
+      width,
+      height,
+      anchorX: 0,
+      anchorY: 0,
+      rotation: 0,
+      gridBased: false
+    };
+  } else if (shape === 'ring') {
+    const wall = Math.max(size / 10, 1);
+    areaShape = {
+      type: 'ring',
+      x: center.x,
+      y: center.y,
+      radius: size / 2 - wall / 2,
+      innerWidth: wall / 2,
+      outerWidth: wall / 2,
+      gridBased: false
+    };
+  } else {
+    areaShape = { type: 'circle', x: center.x, y: center.y, radius: size / 2, gridBased: false };
+  }
+  try {
+    return new CONFIG.Region.documentClass(
+      {
+        name: region.name,
+        color: region.color,
+        shapes: [areaShape],
+        levels: region.levels ?? [],
+        elevation: region.elevation,
+        visibility: 0
+      },
+      { parent: region.parent }
+    );
+  } catch (error) {
+    console.warn('SDM | The area template could not be made for Automated Animations', error);
+    return null;
+  }
+}
+
 function once(message, key) {
   const id = message?.id ?? key;
   const stamp = `${id}|${key}`;
@@ -107,6 +168,7 @@ async function play({
   targets = [],
   hits = [],
   region = null,
+  template = null,
   message = null,
   key = ''
 }) {
@@ -127,7 +189,7 @@ async function play({
       targets: targetTokens,
       hitTargets: hitTokens,
       playOnMiss: playsMisses(),
-      templateData: region ?? undefined,
+      templateData: template ?? region ?? undefined,
       overrideNames,
       extraNames: [powerOf(item, kind)?.name].filter(Boolean)
     });
@@ -143,6 +205,9 @@ function onAttack(payload) {
   const area = !!payload.region || hasArea(payload.item, payload.kind);
   // An item with an area waits for the area to be placed (Place area on the card)
   if (area && !payload.region) return;
+  const template = areaTemplate(payload.region, shapeOf(payload));
+  // A cone or line (grid squares): Sequencer plays it as one burst instead of one effect per row
+  if (payload.region && !template) return;
   return play({
     actor: payload.actor,
     item: payload.item,
@@ -151,6 +216,7 @@ function onAttack(payload) {
     targets: payload.targets,
     hits: payload.hits,
     region: payload.region,
+    template,
     message: payload.message
   });
 }
@@ -159,6 +225,8 @@ function onAttack(payload) {
 function onPower(payload) {
   cancelPendingArea(payload.item);
   if (hasArea(payload.item, payload.kind) && !payload.region) return;
+  const template = areaTemplate(payload.region, shapeOf(payload));
+  if (payload.region && !template) return;
   const power = powerOf(payload.item, payload.kind);
   const roll = `${power.roll_formula ?? ''}`.trim();
   const targetText = `${power.target ?? ''}`.toLowerCase();
@@ -179,6 +247,7 @@ function onPower(payload) {
     targets,
     hits: targets,
     region: payload.region,
+    template,
     message: payload.message
   });
 }
@@ -186,6 +255,8 @@ function onPower(payload) {
 /** A consumable used: drink / inject on its bearer, throw / use on the targets or the area. */
 function onUse(payload) {
   cancelPendingArea(payload.item);
+  const template = areaTemplate(payload.region, shapeOf(payload));
+  if (payload.region && !template) return;
   const targets = payload.targets?.length ? payload.targets : [payload.actor];
   return play({
     actor: payload.actor,
@@ -194,6 +265,7 @@ function onUse(payload) {
     targets,
     hits: targets,
     region: payload.region,
+    template,
     message: payload.message
   });
 }
@@ -202,6 +274,10 @@ function onUse(payload) {
 function onAreaPlaced(payload) {
   const { item } = payload;
   if (!item || isUsable(item)) return;
+  const shape = payload.shape || shapeOf(payload);
+  const template = areaTemplate(payload.region, shape);
+  // A cone or line: one Sequencer burst on the whole area, not one effect per row of squares
+  if (!template) return;
   // Area first: the attack / power that follows plays it with its region
   cancelPendingArea(item);
   const key = item.uuid;
@@ -214,6 +290,7 @@ function onAreaPlaced(payload) {
       targets: payload.inside,
       hits: payload.inside,
       region: payload.region,
+      template,
       key: `area:${payload.region?.id ?? ''}`
     });
   }, PENDING_AREA_MS);
