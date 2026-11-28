@@ -99,7 +99,8 @@
             "feelTremor": false,
             "senseInvisibility": true,
             "seeAll": true,
-            "senseAll": true
+            "senseAll": true,
+            "seesNoosphere": true
           }
         }
       },
