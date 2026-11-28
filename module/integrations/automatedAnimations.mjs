@@ -56,6 +56,16 @@ function areaKind(item, kind = '') {
   return '';
 }
 
+/** The power an item carries: a power item's own, or an album's current one. */
+function powerOf(item, kind = '') {
+  if (!item) return {};
+  if (kind === 'album' || item.system?.powers?.length) {
+    const powers = item.system?.powers ?? [];
+    return powers[item.system?.powers_current_index] ?? powers[0] ?? {};
+  }
+  return item.system?.power ?? {};
+}
+
 /** Whether the action is one with an area (it waits for the region). */
 function hasArea(item, kind) {
   if (!item) return false;
@@ -119,7 +129,7 @@ async function play({
       playOnMiss: playsMisses(),
       templateData: region ?? undefined,
       overrideNames,
-      extraNames: [item.system?.power?.name].filter(Boolean)
+      extraNames: [powerOf(item, kind)?.name].filter(Boolean)
     });
     markAnimated(message);
   } catch (error) {
@@ -149,13 +159,13 @@ function onAttack(payload) {
 function onPower(payload) {
   cancelPendingArea(payload.item);
   if (hasArea(payload.item, payload.kind) && !payload.region) return;
-  const power = payload.item?.system?.power ?? {};
+  const power = powerOf(payload.item, payload.kind);
   const roll = `${power.roll_formula ?? ''}`.trim();
   const targetText = `${power.target ?? ''}`.toLowerCase();
   const theme = guessVisualTheme(
-    payload.item?.name ?? payload.power ?? '',
-    payload.item?.system?.description ?? '',
-    [],
+    `${payload.item?.name ?? ''} ${power.name ?? payload.power ?? ''}`,
+    `${payload.item?.system?.description ?? ''} ${power.description ?? ''}`,
+    [...(payload.item?.system?.categories ?? [])],
     { fallback: 'psychic' }
   );
   // Healing and buffs land on the targets, or on the caster with none
