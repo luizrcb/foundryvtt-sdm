@@ -1,0 +1,27 @@
+{
+  "powers": {
+    "Pyreball": { "menu": "templatefx", "path": "jb2a.fireball.explosion.orange" },
+    "Gem Bomb": { "menu": "templatefx", "path": "jb2a.explosion.08.orange" },
+    "Cut the Sky": { "menu": "templatefx", "path": "jb2a.lightning_strike.blue.0" },
+    "Sunset Engine": { "menu": "templatefx", "path": "jb2a.burning_hands.01.orange" },
+    "Thornstone Obelisk": { "menu": "templatefx", "path": "jb2a.spike_trap.10x05ft.top.holes.normal.01.01" },
+    "Verdant Collapse": { "menu": "templatefx", "path": "jb2a.entangle.green" },
+    "Yellow Cloud": { "menu": "templatefx", "path": "jb2a.fog_cloud.01.white" },
+    "Green Haven": { "menu": "templatefx", "path": "jb2a.plant_growth.03.round.4x4.complete.greenyellow" },
+    "Tragic Missile": { "menu": "range", "path": "jb2a.magic_missile.purple.30ft.0" },
+    "Red Mist": { "menu": "range", "path": "jb2a.fog_cloud.01.white" },
+    "Invoke Ub Dragon": { "menu": "range", "path": "jb2a.eldritch_blast.purple.30ft" },
+    "Nihil Est!": { "menu": "range", "path": "jb2a.disintegrate.green.30ft" },
+    "Big Wish": { "menu": "ontoken", "playOn": "source", "path": "jb2a.swirling_sparkles.01.blue" },
+    "Raise Dead": { "menu": "ontoken", "playOn": "target", "path": "jb2a.toll_the_dead.green.complete" },
+    "Animate Corpse": { "menu": "ontoken", "playOn": "target", "path": "jb2a.toll_the_dead.green.complete" },
+    "Recall Soul": { "menu": "ontoken", "playOn": "target", "path": "jb2a.toll_the_dead.green.complete" },
+    "Eyes of Akaula": { "menu": "ontoken", "playOn": "source", "path": "jb2a.cast_generic.03.blue.0" },
+    "Dancing In The Hail": { "menu": "ontoken", "playOn": "source", "path": "jb2a.snowball_toss.white.01.15ft" },
+    "Blue Lotus": { "menu": "ontoken", "playOn": "target", "path": "jb2a.sleep.cloud.01.pink" }
+  },
+  "items": {
+    "Flare Stick": { "menu": "range", "path": "jb2a.muzzle_flash.single.01.yellow.0" },
+    "Umbrella Gun": { "menu": "range", "path": "jb2a.bullet.01.orange.30ft" }
+  }
+}
