@@ -94,7 +94,7 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
         spend: new fields.StringField({ required: true, blank: true, initial: '', choices: AURA_SPENDS, label: $l10n('SDM.Aura.Spend'), hint: $l10n('SDM.Aura.SpendHint') }),
         showRadius: new fields.BooleanField({ required: true, initial: false, label: $l10n('SDM.Aura.ShowRadius'), hint: $l10n('SDM.Aura.ShowRadiusHint') }),
         // The ring's animation (a Sequencer path): empty = the effect's theme
-        animation: new fields.StringField({ required: true, blank: true, initial: '', label: $l10n('SDM.Visual.Animation') }),
+        animation: new fields.StringField({ required: true, blank: true, initial: '', label: $l10n('SDM.VisualAnimation') }),
         color: new fields.ColorField({ required: false, nullable: true, initial: null, label: $l10n('SDM.Aura.Color') }),
         // Light from the source token (not the copies): the aura's reach, a light preset, or one of its own
         // (bright / dim in grid spaces from the token's middle); its color is the aura's

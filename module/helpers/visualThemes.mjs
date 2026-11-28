@@ -362,6 +362,9 @@ export function themeAssets(theme) {
 export function visualThemeChoices() {
   return Object.fromEntries([
     ['', ''],
-    ...VISUAL_THEMES.map(theme => [theme, `SDM.Visual.Theme.${theme}`])
+    ...VISUAL_THEMES.map(theme => [
+      theme,
+      `SDM.VisualTheme${theme.charAt(0).toUpperCase()}${theme.slice(1)}`
+    ])
   ]);
 }

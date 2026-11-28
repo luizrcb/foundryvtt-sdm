@@ -111,16 +111,16 @@ export function registerVisualSettings() {
     config: false,
     type: String,
     choices: {
-      full: 'SDM.Visual.Intensity.full',
-      reduced: 'SDM.Visual.Intensity.reduced',
-      off: 'SDM.Visual.Intensity.off'
+      full: 'SDM.VisualIntensityFull',
+      reduced: 'SDM.VisualIntensityReduced',
+      off: 'SDM.VisualIntensityOff'
     },
     default: 'full',
     onChange: () => Hooks.callAll('sdm.visualsChanged')
   });
 
   game.settings.register('sdm', PACK_SETTING, {
-    name: 'SDM.Visual.PackVersion',
+    name: 'SDM.VisualPackVersion',
     scope: 'world',
     config: false,
     type: String,
@@ -128,7 +128,7 @@ export function registerVisualSettings() {
   });
 
   game.settings.register('sdm', PROMPT_SETTING, {
-    name: 'SDM.Visual.PromptedVersion',
+    name: 'SDM.VisualPromptedVersion',
     scope: 'world',
     config: false,
     type: String,
@@ -136,9 +136,9 @@ export function registerVisualSettings() {
   });
 
   game.settings.registerMenu('sdm', 'visualAnimations', {
-    name: 'SDM.Visual.Import.Name',
-    hint: 'SDM.Visual.Import.Hint',
-    label: 'SDM.Visual.Import.Label',
+    name: 'SDM.VisualImportName',
+    hint: 'SDM.VisualImportHint',
+    label: 'SDM.VisualImportLabel',
     icon: 'fa-solid fa-wand-magic-sparkles',
     type: WtfAnimationsMenu,
     restricted: true
@@ -196,10 +196,10 @@ export async function promptPack() {
   }
   if (prompted === pack.version) return;
   const add = await DialogV2.confirm({
-    window: { title: $l10n('SDM.Visual.Import.Title'), icon: 'fa-solid fa-wand-magic-sparkles' },
-    content: `<p>${$fmt('SDM.Visual.Import.Prompt', { count: countPack(pack) })}</p>`,
-    yes: { label: $l10n('SDM.Visual.Import.Add'), icon: 'fa-solid fa-wand-magic-sparkles' },
-    no: { label: $l10n('SDM.Visual.Import.Later') },
+    window: { title: $l10n('SDM.VisualImportTitle'), icon: 'fa-solid fa-wand-magic-sparkles' },
+    content: `<p>${$fmt('SDM.VisualImportPrompt', { count: countPack(pack) })}</p>`,
+    yes: { label: $l10n('SDM.VisualImportAdd'), icon: 'fa-solid fa-wand-magic-sparkles' },
+    no: { label: $l10n('SDM.VisualImportLater') },
     rejectClose: false
   });
   // Offered again next load when it couldn't be added (AA or JB2A missing, for instance)
@@ -236,27 +236,27 @@ function existingEntries(entries = {}) {
 export async function importPresets({ silent = false } = {}) {
   if (!game.user.isGM) return false;
   if (!automatedAnimationsActive()) {
-    if (!silent) ui.notifications.warn($l10n('SDM.Visual.Import.NeedAA'));
+    if (!silent) ui.notifications.warn($l10n('SDM.VisualImportNeedAA'));
     return false;
   }
   if (!jb2aActive()) {
-    if (!silent) ui.notifications.warn($l10n('SDM.Visual.Import.NeedJB2A'));
+    if (!silent) ui.notifications.warn($l10n('SDM.VisualImportNeedJB2A'));
     return false;
   }
   const manager = globalThis.AutomatedAnimations?.AutorecManager;
   if (!manager?.mergeMenus || !manager?.getAutorecEntries) {
-    if (!silent) ui.notifications.warn($l10n('SDM.Visual.Import.NeedAAVersion'));
+    if (!silent) ui.notifications.warn($l10n('SDM.VisualImportNeedAAVersion'));
     return false;
   }
   const pack = await loadPresetPack();
   if (!pack?.entries) {
-    if (!silent) ui.notifications.warn($l10n('SDM.Visual.Import.Missing'));
+    if (!silent) ui.notifications.warn($l10n('SDM.VisualImportMissing'));
     return false;
   }
   const entries = existingEntries(pack.entries);
   const count = Object.values(entries).reduce((total, list) => total + (list?.length ?? 0), 0);
   if (!count) {
-    if (!silent) ui.notifications.warn($l10n('SDM.Visual.Import.NeedJB2A'));
+    if (!silent) ui.notifications.warn($l10n('SDM.VisualImportNeedJB2A'));
     return false;
   }
   // AA's own schema version: our entries are completed by it on import (checkVersion brings an
@@ -264,7 +264,7 @@ export async function importPresets({ silent = false } = {}) {
   await manager.checkVersion?.();
   const version = manager.getAutorecEntries()?.version;
   if (!version) {
-    if (!silent) ui.notifications.warn($l10n('SDM.Visual.Import.NeedAAVersion'));
+    if (!silent) ui.notifications.warn($l10n('SDM.VisualImportNeedAAVersion'));
     return false;
   }
   const data = { version, ...foundry.utils.deepClone(entries) };
@@ -280,11 +280,11 @@ export async function importPresets({ silent = false } = {}) {
       'SDM | The animation presets could not be merged into Automated Animations',
       error
     );
-    if (!silent) ui.notifications.error($l10n('SDM.Visual.Import.Missing'));
+    if (!silent) ui.notifications.error($l10n('SDM.VisualImportMissing'));
     return false;
   }
   await game.settings.set('sdm', PACK_SETTING, pack.version);
-  if (!silent) ui.notifications.info($fmt('SDM.Visual.Import.Done', { count }));
+  if (!silent) ui.notifications.info($fmt('SDM.VisualImportDone', { count }));
   return true;
 }
 
@@ -297,7 +297,7 @@ export class WtfAnimationsMenu extends foundry.applications.api.ApplicationV2 {
     id: 'sdm-wtf-animations',
     classes: ['sdm-wtf-animations'],
     window: {
-      title: 'SDM.Visual.Import.Title',
+      title: 'SDM.VisualImportTitle',
       icon: 'fa-solid fa-wand-magic-sparkles',
       resizable: true
     },
@@ -311,10 +311,10 @@ export class WtfAnimationsMenu extends foundry.applications.api.ApplicationV2 {
     const count = pack ? countPack(pack) : 0;
     const version = pack?.version ?? '—';
     div.innerHTML =
-      `<p>${$l10n('SDM.Visual.Import.Body')}</p>` +
-      `<p class="notes">${$fmt('SDM.Visual.Import.Pack', { count, version })}</p>` +
+      `<p>${$l10n('SDM.VisualImportBody')}</p>` +
+      `<p class="notes">${$fmt('SDM.VisualImportPack', { count, version })}</p>` +
       `<div class="form-footer"><button type="button" class="bright" data-action="import"${pack ? '' : ' disabled'}>` +
-      `<i class="fa-solid fa-wand-magic-sparkles"></i> ${$l10n('SDM.Visual.Import.Add')}</button></div>`;
+      `<i class="fa-solid fa-wand-magic-sparkles"></i> ${$l10n('SDM.VisualImportAdd')}</button></div>`;
     return div;
   }
 

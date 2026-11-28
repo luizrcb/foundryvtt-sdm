@@ -46,7 +46,7 @@ export default class SdmItemBase extends foundry.abstract.TypeDataModel {
       blank: true,
       initial: '',
       choices: ['', 'fire', 'cold', 'acid', 'poison', 'electric', 'radiant', 'necrotic', 'psychic', 'void', 'healing', 'physical', 'tech', 'nature'],
-      label: $l10n('SDM.Visual.Theme')
+      label: $l10n('SDM.VisualTheme')
     });
 
     schema.status = new fields.StringField({
@@ -139,7 +139,7 @@ export default class SdmItemBase extends foundry.abstract.TypeDataModel {
       // token when it follows the user
       light: new fields.StringField({ required: true, blank: false, initial: 'none', choices: ['none', 'reach', 'torch', 'lantern', 'candle', 'glow'] }),
       // Its animation (a Sequencer database path): empty = the item's theme (helpers/visualThemes.mjs)
-      animation: new fields.StringField({ required: true, blank: true, initial: '', label: $l10n('SDM.Visual.Animation') })
+      animation: new fields.StringField({ required: true, blank: true, initial: '', label: $l10n('SDM.VisualAnimation') })
     });
 
     schema.range = new fields.SchemaField({
