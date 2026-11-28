@@ -940,6 +940,13 @@ function clearAllZones() {
   for (const id of [...shown.keys()]) clearZones(id);
 }
 
+/** The grid cell's outline (square, hex, …) at its top-left. */
+function cellShape(grid, x, y) {
+  const cx = x + grid.sizeX / 2;
+  const cy = y + grid.sizeY / 2;
+  return new PIXI.Polygon(grid.getShape().map(point => ({ x: point.x + cx, y: point.y + cy })));
+}
+
 /** Draw the zones around a token: grid cells (measured like attacks) or, if too many, shapes. */
 function drawZones(token) {
   const id = token.id;
@@ -962,8 +969,8 @@ function drawZones(token) {
   const radius = Math.ceil(maxUnits / grid.distance) + 1;
 
   if (!grid.isGridless && (2 * radius + 1) ** 2 <= MAX_CELLS) {
-    const name = layerName(id);
-    canvas.interface.grid.addHighlightLayer(name);
+    // Cells drawn from the document: fills first, borders after, so no fill covers another's edge
+    const cells = [];
     const origin = grid.getOffset(center);
     for (let i = origin.i - radius; i <= origin.i + radius; i++) {
       for (let j = origin.j - radius; j <= origin.j + radius; j++) {
@@ -973,9 +980,19 @@ function drawZones(token) {
         const band = bandForMeters(units * perUnit, limits);
         if (band > 2) continue;
         const { x, y } = grid.getTopLeftPoint({ i, j });
-        canvas.interface.grid.highlightPosition(name, { x, y, color: colors[band], border: 0x000000, alpha });
+        cells.push({ x, y, band });
       }
     }
+    if (!cells.length) return;
+    const graphics = new PIXI.Graphics();
+    for (const { x, y, band } of cells) {
+      graphics.beginFill(colors[band], alpha).drawShape(cellShape(grid, x, y)).endFill();
+    }
+    const width = Math.max(1, 2 * (canvas.dimensions?.uiScale ?? 1));
+    graphics.lineStyle(width, 0x000000, 0.9);
+    for (const { x, y } of cells) graphics.drawShape(cellShape(grid, x, y));
+    canvas.interface.addChild(graphics);
+    shown.set(id, graphics);
     return;
   }
 
