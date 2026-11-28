@@ -10,6 +10,7 @@ import {
   weaponSound
 } from '../helpers/visualThemes.mjs';
 import { effectIntensity, lastingEffectsOn, psfxActive, visualsOn } from './visualEffects.mjs';
+import { UnarmedDamageItem } from '../helpers/itemUtils.mjs';
 
 /**
  * Sequencer effects for the moments Automated Animations doesn't cover: lingering areas, hazards,
@@ -463,6 +464,14 @@ function onAreaPlaced({ region, item, shape } = {}) {
 /*  Action sounds (PSFX)                        */
 /* -------------------------------------------- */
 
+function isUnarmedItem(item) {
+  return (
+    item?._stats?.compendiumSource === UnarmedDamageItem ||
+    item?.getFlag?.('sdm', 'fromCompendium') === UnarmedDamageItem ||
+    item?.name === 'Unarmed Damage'
+  );
+}
+
 function rangedWeapon(item) {
   const range = `${item?.system?.weapon?.range ?? ''}`.trim().toLowerCase();
   return !!range && range !== 'close';
@@ -479,15 +488,28 @@ function soundOnce(message, key) {
 }
 
 /** An attack: the weapon's swing or shot; a power's cast (once, also for an attack made with a power). */
-function onAttackSound({ item, power = '', token, message } = {}) {
-  if (!item || !soundOn() || intensity() === 'off') return;
+function onAttackSound({ item, power = '', token, message, attack = '' } = {}) {
+  if (!soundOn() || intensity() === 'off') return;
   if (!soundOnce(message, 'cast')) return;
+  const generic = !item || isUnarmedItem(item);
+  if (generic) {
+    const type = `${attack || 'melee'}`.toLowerCase();
+    const ranged = type !== 'melee';
+    const shot =
+      type === 'oldtech'
+        ? 'gun'
+        : type === 'fantascience' || type === 'magitech'
+          ? 'laser'
+          : 'arrow';
+    playSound(weaponSound(ranged ? shot : 'slash', ranged), { token });
+    return;
+  }
   if (power || item.system?.type === 'power') {
     return playSound(themeSounds(themeOfItem(item, power ? 'power' : '')).cast, { token });
   }
-  const kind = weaponKind(item.name, [...(item.system?.features ?? [])]);
+  const kindOfWeapon = weaponKind(item.name, [...(item.system?.features ?? [])]);
   const ranged = rangedWeapon(item);
-  playSound(weaponSound(kind, ranged), { token });
+  playSound(weaponSound(kindOfWeapon, ranged), { token });
 }
 
 /** A power cast: its theme's cast sound (the attack's own hook already did it for an attack with a power). */

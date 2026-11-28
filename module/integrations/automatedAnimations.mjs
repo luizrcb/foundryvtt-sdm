@@ -1,6 +1,7 @@
 import { itemArea } from '../helpers/areas.mjs';
 import { guessVisualTheme } from '../helpers/visualThemes.mjs';
 import { isUsable } from '../app/use-item.mjs';
+import { UnarmedDamageItem } from '../helpers/itemUtils.mjs';
 import { automatedAnimationsActive, playsMisses, visualsOn } from './visualEffects.mjs';
 
 /**
@@ -199,18 +200,45 @@ async function play({
   }
 }
 
+/** An unarmed attack: the item every character starts with. */
+function isUnarmed(item) {
+  return (
+    item?._stats?.compendiumSource === UnarmedDamageItem ||
+    item?.getFlag?.('sdm', 'fromCompendium') === UnarmedDamageItem ||
+    item?.name === 'Unarmed Damage'
+  );
+}
+
+/** The item a generic attack uses (no weapon/power, or unarmed): named by attack type. */
+function genericAttackItem(attack = '') {
+  const type = `${attack || 'melee'}`.toLowerCase();
+  const name =
+    type === 'melee'
+      ? 'Generic Melee Attack'
+      : type === 'fantascience'
+        ? 'Generic Fantascience Attack'
+        : type === 'oldtech'
+          ? 'Generic Oldtech Attack'
+          : type === 'magitech'
+            ? 'Generic Magitech Attack'
+            : 'Generic Ranged Attack';
+  return { name, type: 'gear', system: { features: [] }, flags: {} };
+}
+
 /** The attack: the weapon or power, its target(s) and those it hit; with its region when placed first. */
 function onAttack(payload) {
   cancelPendingArea(payload.item);
-  const area = !!payload.region || hasArea(payload.item, payload.kind);
+  const generic = !payload.item || isUnarmed(payload.item);
+  const item = generic ? genericAttackItem(payload.attack) : payload.item;
+  const area = !!payload.region || hasArea(item, payload.kind);
   // An item with an area waits for the area to be placed (Place area on the card)
   if (area && !payload.region) return;
-  const template = areaTemplate(payload.region, shapeOf(payload));
+  const template = areaTemplate(payload.region, shapeOf({ ...payload, item }));
   // A cone or line (grid squares): Sequencer plays it as one burst instead of one effect per row
   if (payload.region && !template) return;
   return play({
     actor: payload.actor,
-    item: payload.item,
+    item,
     power: payload.power,
     kind: payload.kind,
     targets: payload.targets,

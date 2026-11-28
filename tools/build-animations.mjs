@@ -35,6 +35,14 @@ const PT_BR =
   path.join(os.homedir(), 'Documents', 'projects', 'sdm-pt-br', 'compendium');
 
 const PACKS = ['weapons', 'powers', 'consumables', 'gadgets', 'trait_items'];
+// NPC attacks with no weapon or power item (the attack dialog's own damage) get these generic look.
+const GENERIC_NPC = [
+  ['Generic Melee Attack', 'melee', 'jb2a.unarmed_strike.physical.01.blue'],
+  ['Generic Ranged Attack', 'range', 'jb2a.ranged.01.projectile.01.dark_orange.30ft'],
+  ['Generic Fantascience Attack', 'range', 'jb2a.energy_beam.normal.blue.01.30ft'],
+  ['Generic Oldtech Attack', 'range', 'jb2a.bullet.01.orange.30ft'],
+  ['Generic Magitech Attack', 'range', 'jb2a.lasershot.green.30ft']
+];
 const PACK_FILES = {
   weapons: 'sdm.weapons.json',
   powers: 'sdm.powers.json',
@@ -155,6 +163,13 @@ function animationFor(item) {
   if (isWeapon(item)) {
     const range = `${item.system?.weapon?.range ?? ''}`.trim().toLowerCase();
     const kind = weaponKind(item.name, features(item));
+    const magitech = [...(item.system?.categories ?? [])].includes('magielectronics');
+    if (magitech) {
+      if (!range || range === 'close') {
+        return { menu: 'melee', path: 'jb2a.energy_attack.01.blue.0', playOn: 'target', shape };
+      }
+      return { menu: 'range', path: 'jb2a.lasershot.green.30ft', playOn: 'target', shape };
+    }
     if (!range || range === 'close') {
       if (has(item, 'throwing') && kind !== 'unarmed')
         return { menu: 'range', path: WEAPON_ASSETS.ranged.thrown, playOn: 'target', shape };
@@ -299,6 +314,21 @@ for (const pack of PACKS) {
     add(item, item.name, pack, translations);
     for (const power of item.system?.powers ?? []) addAlbumPower(item, power, pack);
   }
+}
+
+for (const [label, menu, animationPath] of GENERIC_NPC) {
+  const fake = { name: label, system: { features: [] }, flags: {} };
+  const list = entries[menu] ?? (entries[menu] = []);
+  list.push(entry(fake, label, menu, animationPath, {}));
+  review.push({
+    pack: 'npcs',
+    item: label,
+    label,
+    menu,
+    animation: animationPath,
+    playOn: menu === 'melee' ? '' : 'target',
+    translated: false
+  });
 }
 
 for (const list of Object.values(entries)) list.sort((a, b) => a.label.localeCompare(b.label));

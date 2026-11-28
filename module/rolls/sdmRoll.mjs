@@ -578,6 +578,7 @@ export default class SDMRoll {
       item,
       power,
       kind: this.attackItem?.kind ?? '',
+      attack: this.attack || '',
       targets: area ? inside : target ? [target] : [],
       hits: area ? (areaHits.length ? areaHits : inside) : attackSuccess && target ? [target] : [],
       natural: isNat20 || isNat1,

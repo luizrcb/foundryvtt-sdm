@@ -1,6 +1,6 @@
 {
-  "version": "2026-11-28-6d7212e7",
-  "generated": "2026-11-28T21:35:43.692Z",
+  "version": "2026-11-28-bf0d15aa",
+  "generated": "2026-11-28T21:57:25.045Z",
   "entries": {
     "melee": [
       {
@@ -1024,6 +1024,30 @@
             "color": "white",
             "enableCustom": true,
             "customPath": "jb2a.quarterstaff.melee.01.white.0"
+          },
+          "options": {
+            "size": 1
+          }
+        },
+        "meleeSwitch": {
+          "options": {
+            "switchType": "off"
+          }
+        }
+      },
+      {
+        "label": "Generic Melee Attack",
+        "menu": "melee",
+        "path": "jb2a.unarmed_strike.physical.01.blue",
+        "primary": {
+          "video": {
+            "dbSection": "melee",
+            "menuType": "weapon",
+            "animation": "club",
+            "variant": "01",
+            "color": "white",
+            "enableCustom": true,
+            "customPath": "jb2a.unarmed_strike.physical.01.blue"
           },
           "options": {
             "size": 1
@@ -3168,6 +3192,74 @@
             "color": "white",
             "enableCustom": true,
             "customPath": "jb2a.bullet.01.orange.30ft"
+          },
+          "options": {}
+        }
+      },
+      {
+        "label": "Generic Fantascience Attack",
+        "menu": "range",
+        "path": "jb2a.energy_beam.normal.blue.01.30ft",
+        "primary": {
+          "video": {
+            "dbSection": "range",
+            "menuType": "spell",
+            "animation": "custom",
+            "variant": "01",
+            "color": "white",
+            "enableCustom": true,
+            "customPath": "jb2a.energy_beam.normal.blue.01.30ft"
+          },
+          "options": {}
+        }
+      },
+      {
+        "label": "Generic Magitech Attack",
+        "menu": "range",
+        "path": "jb2a.lasershot.green.30ft",
+        "primary": {
+          "video": {
+            "dbSection": "range",
+            "menuType": "spell",
+            "animation": "custom",
+            "variant": "01",
+            "color": "white",
+            "enableCustom": true,
+            "customPath": "jb2a.lasershot.green.30ft"
+          },
+          "options": {}
+        }
+      },
+      {
+        "label": "Generic Oldtech Attack",
+        "menu": "range",
+        "path": "jb2a.bullet.01.orange.30ft",
+        "primary": {
+          "video": {
+            "dbSection": "range",
+            "menuType": "spell",
+            "animation": "custom",
+            "variant": "01",
+            "color": "white",
+            "enableCustom": true,
+            "customPath": "jb2a.bullet.01.orange.30ft"
+          },
+          "options": {}
+        }
+      },
+      {
+        "label": "Generic Ranged Attack",
+        "menu": "range",
+        "path": "jb2a.ranged.01.projectile.01.dark_orange.30ft",
+        "primary": {
+          "video": {
+            "dbSection": "range",
+            "menuType": "spell",
+            "animation": "custom",
+            "variant": "01",
+            "color": "white",
+            "enableCustom": true,
+            "customPath": "jb2a.ranged.01.projectile.01.dark_orange.30ft"
           },
           "options": {}
         }
