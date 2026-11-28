@@ -72,6 +72,11 @@ function sizeOfRegion(region) {
   return { width: Math.max(bounds.width, 1), height: Math.max(bounds.height, 1) };
 }
 
+/** A theme's color only on a neutral (grey / white) asset; the others already carry their color. */
+function tintFor(path, theme) {
+  return /\.(grey|white)(\.|$)/i.test(`${path ?? ''}`) ? themeAssets(theme).tint : '';
+}
+
 /** One shot at a token or a point. */
 function oneShot(path, { token = null, point = null, tint = '', size = null, below = false } = {}) {
   if (!visualsOn() || !path || intensity() === 'off') return null;
@@ -133,10 +138,9 @@ function playAreaLoop(region) {
     flag.kind ??
     (item?.system?.powers?.length ? 'album' : item?.system?.type === 'power' ? 'power' : '');
   const path = areaAnimation(item, kind);
-  const theme = themeAssets(themeOfItem(item, kind));
   const name = `sdm-area-loop-${region.id}`;
   areaLoops.set(region.id, name);
-  looping(path, { region, tint: theme.tint, name });
+  looping(path, { region, tint: tintFor(path, themeOfItem(item, kind)), name });
 }
 
 function endAreaLoop(region) {
@@ -185,9 +189,10 @@ function playAuraRing(effect, token) {
   const size = Math.max(radius * pixelsPerUnit * 2, scene.grid?.size ?? 100);
   const name = `sdm-aura-${effect.id}-${token.id}`;
   auraRings.set(key, name);
-  looping(auraRingPath(effect), {
+  const path = auraRingPath(effect);
+  looping(path, {
     token,
-    tint: auraColor(effect) || themeAssets(auraTheme(effect)).tint,
+    tint: auraColor(effect) || tintFor(path, auraTheme(effect)),
     name,
     size: { width: size, height: size }
   });
@@ -289,7 +294,8 @@ function onLightPickedUp({ token, light = null } = {}) {
 function onAuraEnter({ token, effect, source = '' } = {}) {
   if (intensity() === 'off') return;
   const theme = guessVisualTheme(source || effect?.name || '', '', [], { fallback: 'psychic' });
-  oneShot(themeAssets(theme).burst, { token, tint: themeAssets(theme).tint });
+  const path = themeAssets(theme).burst;
+  oneShot(path, { token, tint: tintFor(path, theme) });
 }
 
 /** Splash: a burst on each token the weapon reached, after the attack's own animation. */
