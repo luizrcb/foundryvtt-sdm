@@ -213,6 +213,7 @@ function wantsPreset(item, pack) {
 
 const entries = {};
 const added = new Set();
+const review = [];
 function add(item, label, pack, translations) {
   const key = `${pack}|${item.name}`;
   if (added.has(key)) return;
@@ -224,6 +225,15 @@ function add(item, label, pack, translations) {
       shape: animation.shape
     })
   );
+  review.push({
+    pack,
+    item: item.name,
+    label,
+    menu: animation.menu,
+    animation: animation.path,
+    playOn: animation.playOn ?? '',
+    translated: false
+  });
   added.add(key);
   const translated = translations.get(item.name);
   if (translated && translated !== label) {
@@ -233,6 +243,15 @@ function add(item, label, pack, translations) {
         shape: animation.shape
       })
     );
+    review.push({
+      pack,
+      item: item.name,
+      label: translated,
+      menu: animation.menu,
+      animation: animation.path,
+      playOn: animation.playOn ?? '',
+      translated: true
+    });
   }
 }
 
@@ -260,6 +279,15 @@ function addAlbumPower(item, power, pack) {
       shape: animation.shape
     })
   );
+  review.push({
+    pack,
+    item: `${item.name}: ${label}`,
+    label,
+    menu: animation.menu,
+    animation: animation.path,
+    playOn: animation.playOn ?? '',
+    translated: false
+  });
   added.add(key);
 }
 
@@ -282,6 +310,31 @@ const pack = { version, generated: new Date().toISOString(), entries };
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, `${JSON.stringify(pack, null, 2)}\n`);
+
+// Review list for the owner (a spreadsheet opens the CSV): item, label, menu, animation, target
+const REVIEW_OUT = path.join(ROOT, 'tools', 'animation-review.csv');
+const csvLine = values =>
+  values.map(value => `"${`${value ?? ''}`.replaceAll('"', '""')}"`).join(',');
+const reviewRows = review
+  .sort(
+    (a, b) =>
+      a.pack.localeCompare(b.pack) || a.item.localeCompare(b.item) || a.label.localeCompare(b.label)
+  )
+  .map(row =>
+    csvLine([
+      row.pack,
+      row.item,
+      row.label,
+      row.menu,
+      row.animation,
+      row.playOn,
+      row.translated ? 'pt-BR' : ''
+    ])
+  );
+fs.writeFileSync(
+  REVIEW_OUT,
+  ['pack,item,label,menu,animation,play_on,translated', ...reviewRows].join('\n') + '\n'
+);
 
 const counts = Object.entries(entries).map(([menu, list]) => `${menu}: ${list.length}`);
 console.log(`Wrote ${OUT}`);

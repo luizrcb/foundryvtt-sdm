@@ -1,27 +1,453 @@
 {
   "powers": {
-    "Pyreball": { "menu": "templatefx", "path": "jb2a.fireball.explosion.orange" },
-    "Gem Bomb": { "menu": "templatefx", "path": "jb2a.explosion.08.orange" },
-    "Cut the Sky": { "menu": "templatefx", "path": "jb2a.lightning_strike.blue.0" },
-    "Sunset Engine": { "menu": "templatefx", "path": "jb2a.burning_hands.01.orange" },
-    "Thornstone Obelisk": { "menu": "templatefx", "path": "jb2a.spike_trap.10x05ft.top.holes.normal.01.01" },
-    "Verdant Collapse": { "menu": "templatefx", "path": "jb2a.entangle.green" },
-    "Yellow Cloud": { "menu": "templatefx", "path": "jb2a.fog_cloud.01.white" },
-    "Green Haven": { "menu": "templatefx", "path": "jb2a.plant_growth.03.round.4x4.complete.greenyellow" },
-    "Tragic Missile": { "menu": "range", "path": "jb2a.magic_missile.purple.30ft.0" },
-    "Red Mist": { "menu": "range", "path": "jb2a.fog_cloud.01.white" },
-    "Invoke Ub Dragon": { "menu": "range", "path": "jb2a.eldritch_blast.purple.30ft" },
-    "Nihil Est!": { "menu": "range", "path": "jb2a.disintegrate.green.30ft" },
-    "Big Wish": { "menu": "ontoken", "playOn": "source", "path": "jb2a.swirling_sparkles.01.blue" },
-    "Raise Dead": { "menu": "ontoken", "playOn": "target", "path": "jb2a.toll_the_dead.green.complete" },
-    "Animate Corpse": { "menu": "ontoken", "playOn": "target", "path": "jb2a.toll_the_dead.green.complete" },
-    "Recall Soul": { "menu": "ontoken", "playOn": "target", "path": "jb2a.toll_the_dead.green.complete" },
-    "Eyes of Akaula": { "menu": "ontoken", "playOn": "source", "path": "jb2a.cast_generic.03.blue.0" },
-    "Dancing In The Hail": { "menu": "ontoken", "playOn": "source", "path": "jb2a.snowball_toss.white.01.15ft" },
-    "Blue Lotus": { "menu": "ontoken", "playOn": "target", "path": "jb2a.sleep.cloud.01.pink" }
+    "Access Noötree": {
+      "menu": "ontoken",
+      "path": "jb2a.cast_generic.03.blue.0",
+      "playOn": "source"
+    },
+    "Akaula's Sacrificial Hero": {
+      "menu": "ontoken",
+      "path": "jb2a.fireball.explosion.orange",
+      "playOn": "target"
+    },
+    "Alter Self": {
+      "menu": "ontoken",
+      "path": "jb2a.swirling_sparkles.01.blue",
+      "playOn": "source"
+    },
+    "Animate Corpse": {
+      "menu": "ontoken",
+      "path": "jb2a.toll_the_dead.green.complete",
+      "playOn": "target"
+    },
+    "Anne Astec": {
+      "menu": "ontoken",
+      "path": "jb2a.healing_generic.200px.blue",
+      "playOn": "target"
+    },
+    "Anti-Babylon": {
+      "menu": "ontoken",
+      "path": "jb2a.cast_generic.02.blue.0",
+      "playOn": "target"
+    },
+    "Better Pastures": {
+      "menu": "ontoken",
+      "path": "jb2a.cast_generic.02.blue.0",
+      "playOn": "source"
+    },
+    "Big Wish": {
+      "menu": "ontoken",
+      "path": "jb2a.swirling_sparkles.01.blue",
+      "playOn": "source"
+    },
+    "Blue Lotus": {
+      "menu": "ontoken",
+      "path": "jb2a.sleep.cloud.01.pink",
+      "playOn": "target"
+    },
+    "Burden Share": {
+      "menu": "ontoken",
+      "path": "jb2a.energy_strands.in.green.01.0",
+      "playOn": "target"
+    },
+    "Burdenbeast Modification": {
+      "menu": "ontoken",
+      "path": "jb2a.cast_generic.earth.01.browngreen.0",
+      "playOn": "target"
+    },
+    "Can Trip": {
+      "menu": "ontoken",
+      "path": "jb2a.impact.005.orange",
+      "playOn": "target"
+    },
+    "Caustic Purification": {
+      "menu": "ontoken",
+      "path": "jb2a.liquid.splash_side02.red",
+      "playOn": "target"
+    },
+    "Cerebral Purge": {
+      "menu": "range",
+      "path": "jb2a.energy_strands.range.standard.purple.01.30ft"
+    },
+    "Counterfire": {
+      "menu": "ontoken",
+      "path": "jb2a.shield_attack.ranged.return.01.white.01.15ft",
+      "playOn": "source"
+    },
+    "Cut the Sky": {
+      "menu": "templatefx",
+      "path": "jb2a.thunderwave.center.blue"
+    },
+    "Dampen Mass": {
+      "menu": "ontoken",
+      "path": "jb2a.cast_generic.02.blue.0",
+      "playOn": "target"
+    },
+    "Dancing In The Hail": {
+      "menu": "ontoken",
+      "path": "jb2a.energy_field.02.above.blue",
+      "playOn": "source"
+    },
+    "Depleted Heavy Metal Rain": {
+      "menu": "ontoken",
+      "path": "jb2a.muzzle_flash.single.01.yellow.0",
+      "playOn": "source"
+    },
+    "Dissolution and Resolution of the Spirit": {
+      "menu": "ontoken",
+      "path": "jb2a.toll_the_dead.green.complete",
+      "playOn": "target"
+    },
+    "Dryland Sculpture": {
+      "menu": "ontoken",
+      "path": "jb2a.plant_growth.03.round.2x2.complete.greenyellow",
+      "playOn": "target"
+    },
+    "Egregious Topology": {
+      "menu": "ontoken",
+      "path": "jb2a.energy_strands.complete.blue.01",
+      "playOn": "target"
+    },
+    "Entropic Reversal": {
+      "menu": "ontoken",
+      "path": "jb2a.energy_field.01.blue",
+      "playOn": "target"
+    },
+    "Essence Sift": {
+      "menu": "ontoken",
+      "path": "jb2a.liquid.blob.blue",
+      "playOn": "target"
+    },
+    "Eyes of Akaula": {
+      "menu": "ontoken",
+      "path": "jb2a.cast_generic.03.blue.0",
+      "playOn": "source"
+    },
+    "Eyes of the Arrow": {
+      "menu": "ontoken",
+      "path": "jb2a.cast_generic.02.blue.0",
+      "playOn": "source"
+    },
+    "Floating Disc": {
+      "menu": "ontoken",
+      "path": "jb2a.energy_field.02.above.blue",
+      "playOn": "source"
+    },
+    "Gem Bomb": {
+      "menu": "templatefx",
+      "path": "jb2a.fireball.explosion.orange"
+    },
+    "Green Haven": {
+      "menu": "templatefx",
+      "path": "jb2a.plant_growth.03.round.4x4.complete.greenyellow"
+    },
+    "Ha-Ka-Ba Short Circuit": {
+      "menu": "ontoken",
+      "path": "jb2a.static_electricity.02.blue",
+      "playOn": "target"
+    },
+    "Highway Cruiser": {
+      "menu": "ontoken",
+      "path": "jb2a.teleport.01.blue",
+      "playOn": "target"
+    },
+    "Hlod Person": {
+      "menu": "ontoken",
+      "path": "jb2a.entangle.brown",
+      "playOn": "target"
+    },
+    "Imbue Edge": {
+      "menu": "ontoken",
+      "path": "jb2a.swirling_sparkles.01.blue",
+      "playOn": "target"
+    },
+    "Invoke Ub Dragon": {
+      "menu": "range",
+      "path": "jb2a.eldritch_blast.purple.30ft"
+    },
+    "Knock / Lock": {
+      "menu": "ontoken",
+      "path": "jb2a.cast_generic.03.blue.0",
+      "playOn": "target"
+    },
+    "Lay In Wires": {
+      "menu": "ontoken",
+      "path": "jb2a.energy_strands.in.green.01.0",
+      "playOn": "target"
+    },
+    "Linked Portals": {
+      "menu": "ontoken",
+      "path": "jb2a.teleport.01.blue",
+      "playOn": "source"
+    },
+    "Magic Jar": {
+      "menu": "ontoken",
+      "path": "jb2a.energy_strands.complete.blue.01",
+      "playOn": "target"
+    },
+    "Metempsychosis": {
+      "menu": "ontoken",
+      "path": "jb2a.toll_the_dead.green.skull_smoke",
+      "playOn": "target"
+    },
+    "Mother of Bullets": {
+      "menu": "ontoken",
+      "path": "jb2a.magic_missile.purple.05ft.0",
+      "playOn": "source"
+    },
+    "Motor Fixative": {
+      "menu": "ontoken",
+      "path": "jb2a.energy_strands.in.green.01.0",
+      "playOn": "target"
+    },
+    "Nihil Est!": {
+      "menu": "range",
+      "path": "jb2a.disintegrate.green.30ft"
+    },
+    "Objective Telekinesis": {
+      "menu": "ontoken",
+      "path": "jb2a.arcane_hand.blue",
+      "playOn": "target"
+    },
+    "Open Person": {
+      "menu": "ontoken",
+      "path": "jb2a.on_token_cast.initiate.001.instant.combined.blue.0",
+      "playOn": "target"
+    },
+    "Orange Dream": {
+      "menu": "ontoken",
+      "path": "jb2a.cast_generic.03.blue.0",
+      "playOn": "target"
+    },
+    "Parasoma Transference": {
+      "menu": "ontoken",
+      "path": "jb2a.energy_strands.in.green.01.0",
+      "playOn": "target"
+    },
+    "Primary Desenescence": {
+      "menu": "ontoken",
+      "path": "jb2a.healing_generic.400px.green",
+      "playOn": "target"
+    },
+    "Process Food": {
+      "menu": "ontoken",
+      "path": "jb2a.swirling_leaves.complete.02.green",
+      "playOn": "target"
+    },
+    "Purple Memories": {
+      "menu": "ontoken",
+      "path": "jb2a.cast_generic.03.blue.0",
+      "playOn": "target"
+    },
+    "Pyreball": {
+      "menu": "templatefx",
+      "path": "jb2a.fireball.explosion.orange"
+    },
+    "Raise Dead": {
+      "menu": "ontoken",
+      "path": "jb2a.toll_the_dead.green.complete",
+      "playOn": "target"
+    },
+    "Real-time Rebuild": {
+      "menu": "ontoken",
+      "path": "jb2a.healing_generic.200px.green",
+      "playOn": "target"
+    },
+    "Reason’s Harvest": {
+      "menu": "ontoken",
+      "path": "jb2a.energy_strands.complete.blue.01",
+      "playOn": "target"
+    },
+    "Recall Soul": {
+      "menu": "ontoken",
+      "path": "jb2a.toll_the_dead.green.skull_smoke",
+      "playOn": "target"
+    },
+    "Red Mist": {
+      "menu": "ontoken",
+      "path": "jb2a.particle_burst.01.circle.bluepurple",
+      "playOn": "target"
+    },
+    "Restorative Slumber": {
+      "menu": "ontoken",
+      "path": "jb2a.sleep.cloud.01.pink",
+      "playOn": "target"
+    },
+    "Ring of Lead": {
+      "menu": "ontoken",
+      "path": "jb2a.melee_generic.whirlwind.01.orange.0",
+      "playOn": "source"
+    },
+    "Roadfinder": {
+      "menu": "ontoken",
+      "path": "jb2a.cast_generic.02.blue.0",
+      "playOn": "source"
+    },
+    "Roadmaker": {
+      "menu": "ontoken",
+      "path": "jb2a.plant_growth.03.round.2x2.complete.greenyellow",
+      "playOn": "target"
+    },
+    "Sense Allegiance": {
+      "menu": "ontoken",
+      "path": "jb2a.cast_generic.03.blue.0",
+      "playOn": "target"
+    },
+    "Speak With Husk": {
+      "menu": "ontoken",
+      "path": "jb2a.toll_the_dead.green.skull_smoke",
+      "playOn": "target"
+    },
+    "Stoyevod’s Irreducible Crystallization of the Ego Complex": {
+      "menu": "ontoken",
+      "path": "jb2a.toll_the_dead.green.complete",
+      "playOn": "target"
+    },
+    "Sunset Engine": {
+      "menu": "templatefx",
+      "path": "jb2a.burning_hands.01.orange"
+    },
+    "Supplicate the Rotting God": {
+      "menu": "ontoken",
+      "path": "jb2a.toll_the_dead.green.complete",
+      "playOn": "target"
+    },
+    "Suspended Insight": {
+      "menu": "ontoken",
+      "path": "jb2a.cast_generic.earth.01.browngreen.0",
+      "playOn": "source"
+    },
+    "Suspended in the Light": {
+      "menu": "range",
+      "path": "jb2a.guiding_bolt.01.blueyellow.30ft"
+    },
+    "Thornstone Obelisk": {
+      "menu": "templatefx",
+      "path": "jb2a.spike_trap.10x05ft.top.holes.normal.01.01"
+    },
+    "Three-Point Immobility": {
+      "menu": "ontoken",
+      "path": "jb2a.energy_strands.complete.blue.01",
+      "playOn": "target"
+    },
+    "Toxin Render": {
+      "menu": "ontoken",
+      "path": "jb2a.fumes.04.complete.grey.0",
+      "playOn": "target"
+    },
+    "Tragic Missile": {
+      "menu": "range",
+      "path": "jb2a.magic_missile.purple.30ft.0"
+    },
+    "Verdant Collapse": {
+      "menu": "templatefx",
+      "path": "jb2a.entangle.green"
+    },
+    "Viridian Sun": {
+      "menu": "ontoken",
+      "path": "jb2a.plant_growth.03.round.2x2.complete.greenyellow",
+      "playOn": "source"
+    },
+    "Wing And Prayer": {
+      "menu": "ontoken",
+      "path": "jb2a.healing_generic.200px.yellow",
+      "playOn": "target"
+    },
+    "Yellow Cloud": {
+      "menu": "templatefx",
+      "path": "jb2a.fog_cloud.01.white"
+    },
+    "Yellow Foresight": {
+      "menu": "ontoken",
+      "path": "jb2a.cast_generic.01.yellow.0",
+      "playOn": "source"
+    }
   },
   "items": {
-    "Flare Stick": { "menu": "range", "path": "jb2a.muzzle_flash.single.01.yellow.0" },
-    "Umbrella Gun": { "menu": "range", "path": "jb2a.bullet.01.orange.30ft" }
+    "Acid Bulb": {
+      "menu": "templatefx",
+      "path": "jb2a.liquid.splash02.red"
+    },
+    "Barbed Pit": {
+      "menu": "templatefx",
+      "path": "jb2a.spike_trap.05x05ft.top.holes.normal.01.01"
+    },
+    "Bone Whistle": {
+      "menu": "ontoken",
+      "path": "jb2a.toll_the_dead.green.complete",
+      "playOn": "target"
+    },
+    "Brass Bell": {
+      "menu": "ontoken",
+      "path": "jb2a.toll_the_dead.green.complete",
+      "playOn": "target"
+    },
+    "Candle of the Quiet Hour": {
+      "menu": "ontoken",
+      "path": "jb2a.twinkling_stars.points05.orange",
+      "playOn": "source"
+    },
+    "Control Choke": {
+      "menu": "ontoken",
+      "path": "jb2a.energy_strands.in.green.01.0",
+      "playOn": "target"
+    },
+    "Gravitic Snare": {
+      "menu": "templatefx",
+      "path": "jb2a.energy_field.01.blue"
+    },
+    "Hive Jar": {
+      "menu": "ontoken",
+      "path": "jb2a.fumes.04.complete.grey.0",
+      "playOn": "target"
+    },
+    "Horn of the Patient Herd": {
+      "menu": "ontoken",
+      "path": "jb2a.cast_generic.earth.01.browngreen.0",
+      "playOn": "source"
+    },
+    "Hyper Adhesive": {
+      "menu": "ontoken",
+      "path": "jb2a.web.02",
+      "playOn": "target"
+    },
+    "Invisibilly Bomb": {
+      "menu": "templatefx",
+      "path": "jb2a.fog_cloud.01.white"
+    },
+    "Kennel Whistle": {
+      "menu": "ontoken",
+      "path": "jb2a.cast_generic.earth.01.browngreen.0",
+      "playOn": "source"
+    },
+    "Long Ago Mine": {
+      "menu": "templatefx",
+      "path": "jb2a.explosion.08.orange"
+    },
+    "Needle Snare": {
+      "menu": "templatefx",
+      "path": "jb2a.spike_trap.05x05ft.top.holes.normal.01.01"
+    },
+    "Portable EM Pulser": {
+      "menu": "range",
+      "path": "jb2a.energy_beam.normal.blue.01.30ft"
+    },
+    "Pulse Kite": {
+      "menu": "templatefx",
+      "path": "jb2a.static_electricity.03.blue"
+    },
+    "Reliquary of the Risen Choir": {
+      "menu": "ontoken",
+      "path": "jb2a.toll_the_dead.green.complete",
+      "playOn": "target"
+    },
+    "Signal Jammer": {
+      "menu": "templatefx",
+      "path": "jb2a.energy_field.01.blue"
+    },
+    "Spore Vent": {
+      "menu": "templatefx",
+      "path": "jb2a.fumes.04.complete.grey.0"
+    }
   }
 }

@@ -1,6 +1,6 @@
 {
-  "version": "2026-11-28-467a523f",
-  "generated": "2026-11-28T20:53:58.048Z",
+  "version": "2026-11-28-6d7212e7",
+  "generated": "2026-11-28T21:35:43.692Z",
   "entries": {
     "melee": [
       {
@@ -2459,23 +2459,6 @@
         }
       },
       {
-        "label": "Asa e Prece",
-        "menu": "range",
-        "path": "jb2a.guiding_bolt.01.blueyellow.30ft",
-        "primary": {
-          "video": {
-            "dbSection": "range",
-            "menuType": "spell",
-            "animation": "custom",
-            "variant": "01",
-            "color": "white",
-            "enableCustom": true,
-            "customPath": "jb2a.guiding_bolt.01.blueyellow.30ft"
-          },
-          "options": {}
-        }
-      },
-      {
         "label": "Atirador de Preces",
         "menu": "range",
         "path": "jb2a.bullet.01.orange.30ft",
@@ -2767,7 +2750,7 @@
       {
         "label": "Cerebral Purge",
         "menu": "range",
-        "path": "jb2a.spell_projectile.ice_shard.blue.30ft",
+        "path": "jb2a.energy_strands.range.standard.purple.01.30ft",
         "primary": {
           "video": {
             "dbSection": "range",
@@ -2776,7 +2759,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.spell_projectile.ice_shard.blue.30ft"
+            "customPath": "jb2a.energy_strands.range.standard.purple.01.30ft"
           },
           "options": {}
         }
@@ -3073,7 +3056,7 @@
       {
         "label": "Expurgo Cerebral",
         "menu": "range",
-        "path": "jb2a.spell_projectile.ice_shard.blue.30ft",
+        "path": "jb2a.energy_strands.range.standard.purple.01.30ft",
         "primary": {
           "video": {
             "dbSection": "range",
@@ -3082,7 +3065,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.spell_projectile.ice_shard.blue.30ft"
+            "customPath": "jb2a.energy_strands.range.standard.purple.01.30ft"
           },
           "options": {}
         }
@@ -3260,7 +3243,7 @@
       {
         "label": "Guarda-Chuva-Arma",
         "menu": "range",
-        "path": "jb2a.bullet.01.orange.30ft",
+        "path": "jb2a.ranged.01.projectile.01.dark_orange.30ft",
         "primary": {
           "video": {
             "dbSection": "range",
@@ -3269,7 +3252,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.bullet.01.orange.30ft"
+            "customPath": "jb2a.ranged.01.projectile.01.dark_orange.30ft"
           },
           "options": {}
         }
@@ -3423,23 +3406,6 @@
             "color": "white",
             "enableCustom": true,
             "customPath": "jb2a.ranged.01.projectile.01.dark_orange.30ft"
-          },
-          "options": {}
-        }
-      },
-      {
-        "label": "Insight Suspenso",
-        "menu": "range",
-        "path": "jb2a.eldritch_blast.purple.30ft",
-        "primary": {
-          "video": {
-            "dbSection": "range",
-            "menuType": "spell",
-            "animation": "custom",
-            "variant": "01",
-            "color": "white",
-            "enableCustom": true,
-            "customPath": "jb2a.eldritch_blast.purple.30ft"
           },
           "options": {}
         }
@@ -3700,23 +3666,6 @@
         }
       },
       {
-        "label": "Névoa Vermelha",
-        "menu": "range",
-        "path": "jb2a.fog_cloud.01.white",
-        "primary": {
-          "video": {
-            "dbSection": "range",
-            "menuType": "spell",
-            "animation": "custom",
-            "variant": "01",
-            "color": "white",
-            "enableCustom": true,
-            "customPath": "jb2a.fog_cloud.01.white"
-          },
-          "options": {}
-        }
-      },
-      {
         "label": "Nihil Est!",
         "menu": "range",
         "path": "jb2a.disintegrate.green.30ft",
@@ -3729,23 +3678,6 @@
             "color": "white",
             "enableCustom": true,
             "customPath": "jb2a.disintegrate.green.30ft"
-          },
-          "options": {}
-        }
-      },
-      {
-        "label": "Objective Telekinesis",
-        "menu": "range",
-        "path": "jb2a.liquid.blob.blue",
-        "primary": {
-          "video": {
-            "dbSection": "range",
-            "menuType": "spell",
-            "animation": "custom",
-            "variant": "01",
-            "color": "white",
-            "enableCustom": true,
-            "customPath": "jb2a.liquid.blob.blue"
           },
           "options": {}
         }
@@ -3887,6 +3819,23 @@
         }
       },
       {
+        "label": "Portable EM Pulser",
+        "menu": "range",
+        "path": "jb2a.energy_beam.normal.blue.01.30ft",
+        "primary": {
+          "video": {
+            "dbSection": "range",
+            "menuType": "spell",
+            "animation": "custom",
+            "variant": "01",
+            "color": "white",
+            "enableCustom": true,
+            "customPath": "jb2a.energy_beam.normal.blue.01.30ft"
+          },
+          "options": {}
+        }
+      },
+      {
         "label": "Prayer Sniper",
         "menu": "range",
         "path": "jb2a.bullet.01.orange.30ft",
@@ -3899,6 +3848,23 @@
             "color": "white",
             "enableCustom": true,
             "customPath": "jb2a.bullet.01.orange.30ft"
+          },
+          "options": {}
+        }
+      },
+      {
+        "label": "Pulso EM Portátil",
+        "menu": "range",
+        "path": "jb2a.energy_beam.normal.blue.01.30ft",
+        "primary": {
+          "video": {
+            "dbSection": "range",
+            "menuType": "spell",
+            "animation": "custom",
+            "variant": "01",
+            "color": "white",
+            "enableCustom": true,
+            "customPath": "jb2a.energy_beam.normal.blue.01.30ft"
           },
           "options": {}
         }
@@ -3933,23 +3899,6 @@
             "color": "white",
             "enableCustom": true,
             "customPath": "jb2a.ranged.01.projectile.01.dark_orange.30ft"
-          },
-          "options": {}
-        }
-      },
-      {
-        "label": "Red Mist",
-        "menu": "range",
-        "path": "jb2a.fog_cloud.01.white",
-        "primary": {
-          "video": {
-            "dbSection": "range",
-            "menuType": "spell",
-            "animation": "custom",
-            "variant": "01",
-            "color": "white",
-            "enableCustom": true,
-            "customPath": "jb2a.fog_cloud.01.white"
           },
           "options": {}
         }
@@ -4261,23 +4210,6 @@
         }
       },
       {
-        "label": "Suspended Insight",
-        "menu": "range",
-        "path": "jb2a.eldritch_blast.purple.30ft",
-        "primary": {
-          "video": {
-            "dbSection": "range",
-            "menuType": "spell",
-            "animation": "custom",
-            "variant": "01",
-            "color": "white",
-            "enableCustom": true,
-            "customPath": "jb2a.eldritch_blast.purple.30ft"
-          },
-          "options": {}
-        }
-      },
-      {
         "label": "Suspenso na Luz",
         "menu": "range",
         "path": "jb2a.guiding_bolt.01.blueyellow.30ft",
@@ -4290,23 +4222,6 @@
             "color": "white",
             "enableCustom": true,
             "customPath": "jb2a.guiding_bolt.01.blueyellow.30ft"
-          },
-          "options": {}
-        }
-      },
-      {
-        "label": "Telecinese Objetiva",
-        "menu": "range",
-        "path": "jb2a.liquid.blob.blue",
-        "primary": {
-          "video": {
-            "dbSection": "range",
-            "menuType": "spell",
-            "animation": "custom",
-            "variant": "01",
-            "color": "white",
-            "enableCustom": true,
-            "customPath": "jb2a.liquid.blob.blue"
           },
           "options": {}
         }
@@ -4450,7 +4365,7 @@
       {
         "label": "Umbrella Gun",
         "menu": "range",
-        "path": "jb2a.bullet.01.orange.30ft",
+        "path": "jb2a.ranged.01.projectile.01.dark_orange.30ft",
         "primary": {
           "video": {
             "dbSection": "range",
@@ -4459,7 +4374,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.bullet.01.orange.30ft"
+            "customPath": "jb2a.ranged.01.projectile.01.dark_orange.30ft"
           },
           "options": {}
         }
@@ -4601,23 +4516,6 @@
         }
       },
       {
-        "label": "Wing And Prayer",
-        "menu": "range",
-        "path": "jb2a.guiding_bolt.01.blueyellow.30ft",
-        "primary": {
-          "video": {
-            "dbSection": "range",
-            "menuType": "spell",
-            "animation": "custom",
-            "variant": "01",
-            "color": "white",
-            "enableCustom": true,
-            "customPath": "jb2a.guiding_bolt.01.blueyellow.30ft"
-          },
-          "options": {}
-        }
-      },
-      {
         "label": "Yellow Dart",
         "menu": "range",
         "path": "jb2a.ranged.01.projectile.01.dark_orange.30ft",
@@ -4675,7 +4573,7 @@
       {
         "label": "Armadilha de Agulha",
         "menu": "templatefx",
-        "path": "jb2a.fog_cloud.01.white",
+        "path": "jb2a.spike_trap.05x05ft.top.holes.normal.01.01",
         "primary": {
           "video": {
             "dbSection": "templatefx",
@@ -4684,7 +4582,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.fog_cloud.01.white"
+            "customPath": "jb2a.spike_trap.05x05ft.top.holes.normal.01.01"
           },
           "options": {
             "scale": "1"
@@ -4694,7 +4592,7 @@
       {
         "label": "Armadilha Gravítica",
         "menu": "templatefx",
-        "path": "jb2a.impact.005.orange",
+        "path": "jb2a.energy_field.01.blue",
         "primary": {
           "video": {
             "dbSection": "templatefx",
@@ -4703,7 +4601,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.impact.005.orange"
+            "customPath": "jb2a.energy_field.01.blue"
           },
           "options": {
             "scale": "1"
@@ -4751,7 +4649,7 @@
       {
         "label": "Barbed Pit",
         "menu": "templatefx",
-        "path": "jb2a.impact.005.orange",
+        "path": "jb2a.spike_trap.05x05ft.top.holes.normal.01.01",
         "primary": {
           "video": {
             "dbSection": "templatefx",
@@ -4760,7 +4658,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.impact.005.orange"
+            "customPath": "jb2a.spike_trap.05x05ft.top.holes.normal.01.01"
           },
           "options": {
             "scale": "1"
@@ -4770,7 +4668,7 @@
       {
         "label": "Bloqueador de Sinal",
         "menu": "templatefx",
-        "path": "jb2a.explosion.03.blueyellow",
+        "path": "jb2a.energy_field.01.blue",
         "primary": {
           "video": {
             "dbSection": "templatefx",
@@ -4779,7 +4677,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.explosion.03.blueyellow"
+            "customPath": "jb2a.energy_field.01.blue"
           },
           "options": {
             "scale": "1"
@@ -4808,7 +4706,7 @@
       {
         "label": "Bomba de Gema",
         "menu": "templatefx",
-        "path": "jb2a.explosion.08.orange",
+        "path": "jb2a.fireball.explosion.orange",
         "primary": {
           "video": {
             "dbSection": "templatefx",
@@ -4817,7 +4715,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.explosion.08.orange"
+            "customPath": "jb2a.fireball.explosion.orange"
           },
           "options": {
             "scale": "1"
@@ -4827,7 +4725,7 @@
       {
         "label": "Bomba de Invisibilidade",
         "menu": "templatefx",
-        "path": "jb2a.explosion.03.blueyellow",
+        "path": "jb2a.fog_cloud.01.white",
         "primary": {
           "video": {
             "dbSection": "templatefx",
@@ -4836,7 +4734,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.explosion.03.blueyellow"
+            "customPath": "jb2a.fog_cloud.01.white"
           },
           "options": {
             "scale": "1"
@@ -4960,7 +4858,7 @@
       {
         "label": "Cortar o Céu",
         "menu": "templatefx",
-        "path": "jb2a.lightning_strike.blue.0",
+        "path": "jb2a.thunderwave.center.blue",
         "primary": {
           "video": {
             "dbSection": "templatefx",
@@ -4969,7 +4867,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.lightning_strike.blue.0"
+            "customPath": "jb2a.thunderwave.center.blue"
           },
           "options": {
             "scale": "1"
@@ -4979,7 +4877,7 @@
       {
         "label": "Cut the Sky",
         "menu": "templatefx",
-        "path": "jb2a.lightning_strike.blue.0",
+        "path": "jb2a.thunderwave.center.blue",
         "primary": {
           "video": {
             "dbSection": "templatefx",
@@ -4988,7 +4886,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.lightning_strike.blue.0"
+            "customPath": "jb2a.thunderwave.center.blue"
           },
           "options": {
             "scale": "1"
@@ -5150,7 +5048,7 @@
       {
         "label": "Fosso de Farpas",
         "menu": "templatefx",
-        "path": "jb2a.impact.005.orange",
+        "path": "jb2a.spike_trap.05x05ft.top.holes.normal.01.01",
         "primary": {
           "video": {
             "dbSection": "templatefx",
@@ -5159,7 +5057,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.impact.005.orange"
+            "customPath": "jb2a.spike_trap.05x05ft.top.holes.normal.01.01"
           },
           "options": {
             "scale": "1"
@@ -5207,7 +5105,7 @@
       {
         "label": "Gem Bomb",
         "menu": "templatefx",
-        "path": "jb2a.explosion.08.orange",
+        "path": "jb2a.fireball.explosion.orange",
         "primary": {
           "video": {
             "dbSection": "templatefx",
@@ -5216,7 +5114,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.explosion.08.orange"
+            "customPath": "jb2a.fireball.explosion.orange"
           },
           "options": {
             "scale": "1"
@@ -5321,7 +5219,7 @@
       {
         "label": "Gravitic Snare",
         "menu": "templatefx",
-        "path": "jb2a.impact.005.orange",
+        "path": "jb2a.energy_field.01.blue",
         "primary": {
           "video": {
             "dbSection": "templatefx",
@@ -5330,7 +5228,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.impact.005.orange"
+            "customPath": "jb2a.energy_field.01.blue"
           },
           "options": {
             "scale": "1"
@@ -5416,7 +5314,7 @@
       {
         "label": "Invisibilly Bomb",
         "menu": "templatefx",
-        "path": "jb2a.explosion.03.blueyellow",
+        "path": "jb2a.fog_cloud.01.white",
         "primary": {
           "video": {
             "dbSection": "templatefx",
@@ -5425,7 +5323,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.explosion.03.blueyellow"
+            "customPath": "jb2a.fog_cloud.01.white"
           },
           "options": {
             "scale": "1"
@@ -5454,7 +5352,7 @@
       {
         "label": "Long Ago Mine",
         "menu": "templatefx",
-        "path": "jb2a.impact.005.orange",
+        "path": "jb2a.explosion.08.orange",
         "primary": {
           "video": {
             "dbSection": "templatefx",
@@ -5463,7 +5361,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.impact.005.orange"
+            "customPath": "jb2a.explosion.08.orange"
           },
           "options": {
             "scale": "1"
@@ -5511,7 +5409,7 @@
       {
         "label": "Mina do Há Muito Tempo",
         "menu": "templatefx",
-        "path": "jb2a.impact.005.orange",
+        "path": "jb2a.explosion.08.orange",
         "primary": {
           "video": {
             "dbSection": "templatefx",
@@ -5520,7 +5418,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.impact.005.orange"
+            "customPath": "jb2a.explosion.08.orange"
           },
           "options": {
             "scale": "1"
@@ -5568,7 +5466,7 @@
       {
         "label": "Needle Snare",
         "menu": "templatefx",
-        "path": "jb2a.fog_cloud.01.white",
+        "path": "jb2a.spike_trap.05x05ft.top.holes.normal.01.01",
         "primary": {
           "video": {
             "dbSection": "templatefx",
@@ -5577,7 +5475,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.fog_cloud.01.white"
+            "customPath": "jb2a.spike_trap.05x05ft.top.holes.normal.01.01"
           },
           "options": {
             "scale": "1"
@@ -5663,7 +5561,7 @@
       {
         "label": "Pipa de Pulso",
         "menu": "templatefx",
-        "path": "jb2a.impact.005.orange",
+        "path": "jb2a.static_electricity.03.blue",
         "primary": {
           "video": {
             "dbSection": "templatefx",
@@ -5672,7 +5570,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.impact.005.orange"
+            "customPath": "jb2a.static_electricity.03.blue"
           },
           "options": {
             "scale": "1"
@@ -5777,7 +5675,7 @@
       {
         "label": "Pulse Kite",
         "menu": "templatefx",
-        "path": "jb2a.impact.005.orange",
+        "path": "jb2a.static_electricity.03.blue",
         "primary": {
           "video": {
             "dbSection": "templatefx",
@@ -5786,7 +5684,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.impact.005.orange"
+            "customPath": "jb2a.static_electricity.03.blue"
           },
           "options": {
             "scale": "1"
@@ -5834,7 +5732,7 @@
       {
         "label": "Respiro de Esporos",
         "menu": "templatefx",
-        "path": "jb2a.impact.005.orange",
+        "path": "jb2a.fumes.04.complete.grey.0",
         "primary": {
           "video": {
             "dbSection": "templatefx",
@@ -5843,7 +5741,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.impact.005.orange"
+            "customPath": "jb2a.fumes.04.complete.grey.0"
           },
           "options": {
             "scale": "1"
@@ -5910,7 +5808,7 @@
       {
         "label": "Signal Jammer",
         "menu": "templatefx",
-        "path": "jb2a.explosion.03.blueyellow",
+        "path": "jb2a.energy_field.01.blue",
         "primary": {
           "video": {
             "dbSection": "templatefx",
@@ -5919,7 +5817,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.explosion.03.blueyellow"
+            "customPath": "jb2a.energy_field.01.blue"
           },
           "options": {
             "scale": "1"
@@ -5967,7 +5865,7 @@
       {
         "label": "Spore Vent",
         "menu": "templatefx",
-        "path": "jb2a.impact.005.orange",
+        "path": "jb2a.fumes.04.complete.grey.0",
         "primary": {
           "video": {
             "dbSection": "templatefx",
@@ -5976,7 +5874,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.impact.005.orange"
+            "customPath": "jb2a.fumes.04.complete.grey.0"
           },
           "options": {
             "scale": "1"
@@ -6122,7 +6020,7 @@
       {
         "label": "Abrir Pessoa",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.on_token_cast.initiate.001.instant.combined.blue.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6131,7 +6029,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.on_token_cast.initiate.001.instant.combined.blue.0"
           },
           "options": {
             "playOn": "target",
@@ -6142,7 +6040,7 @@
       {
         "label": "Access Noötree",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.01.yellow.0",
+        "path": "jb2a.cast_generic.03.blue.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6151,10 +6049,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.01.yellow.0"
+            "customPath": "jb2a.cast_generic.03.blue.0"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -6162,7 +6060,7 @@
       {
         "label": "Acesso à Noöárvore",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.01.yellow.0",
+        "path": "jb2a.cast_generic.03.blue.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6171,10 +6069,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.01.yellow.0"
+            "customPath": "jb2a.cast_generic.03.blue.0"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -6202,7 +6100,7 @@
       {
         "label": "Akaula's Sacrificial Hero",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.fireball.explosion.orange",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6211,7 +6109,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.fireball.explosion.orange"
           },
           "options": {
             "playOn": "target",
@@ -6222,7 +6120,7 @@
       {
         "label": "Alter Self",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.01.yellow.0",
+        "path": "jb2a.swirling_sparkles.01.blue",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6231,7 +6129,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.01.yellow.0"
+            "customPath": "jb2a.swirling_sparkles.01.blue"
           },
           "options": {
             "playOn": "source",
@@ -6242,7 +6140,7 @@
       {
         "label": "Alterar o Eu",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.01.yellow.0",
+        "path": "jb2a.swirling_sparkles.01.blue",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6251,7 +6149,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.01.yellow.0"
+            "customPath": "jb2a.swirling_sparkles.01.blue"
           },
           "options": {
             "playOn": "source",
@@ -6262,7 +6160,7 @@
       {
         "label": "Amortecer Massa",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.cast_generic.02.blue.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6271,7 +6169,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.cast_generic.02.blue.0"
           },
           "options": {
             "playOn": "target",
@@ -6282,7 +6180,7 @@
       {
         "label": "Ane Estético",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.healing_generic.200px.blue",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6291,7 +6189,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.healing_generic.200px.blue"
           },
           "options": {
             "playOn": "target",
@@ -6302,7 +6200,7 @@
       {
         "label": "Anel de Chumbo",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.melee_generic.whirlwind.01.orange.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6311,10 +6209,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.melee_generic.whirlwind.01.orange.0"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -6362,7 +6260,7 @@
       {
         "label": "Anne Astec",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.healing_generic.200px.blue",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6371,7 +6269,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.healing_generic.200px.blue"
           },
           "options": {
             "playOn": "target",
@@ -6382,7 +6280,7 @@
       {
         "label": "Anti-Babilônia",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.earth.01.browngreen.0",
+        "path": "jb2a.cast_generic.02.blue.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6391,7 +6289,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.earth.01.browngreen.0"
+            "customPath": "jb2a.cast_generic.02.blue.0"
           },
           "options": {
             "playOn": "target",
@@ -6402,6 +6300,26 @@
       {
         "label": "Anti-Babylon",
         "menu": "ontoken",
+        "path": "jb2a.cast_generic.02.blue.0",
+        "primary": {
+          "video": {
+            "dbSection": "static",
+            "menuType": "spell",
+            "animation": "custom",
+            "variant": "01",
+            "color": "white",
+            "enableCustom": true,
+            "customPath": "jb2a.cast_generic.02.blue.0"
+          },
+          "options": {
+            "playOn": "target",
+            "size": 1
+          }
+        }
+      },
+      {
+        "label": "Apito de Canil",
+        "menu": "ontoken",
         "path": "jb2a.cast_generic.earth.01.browngreen.0",
         "primary": {
           "video": {
@@ -6414,15 +6332,15 @@
             "customPath": "jb2a.cast_generic.earth.01.browngreen.0"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
       },
       {
-        "label": "Apito de Canil",
+        "label": "Apito de Osso",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.01.yellow.0",
+        "path": "jb2a.toll_the_dead.green.complete",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6431,7 +6349,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.01.yellow.0"
+            "customPath": "jb2a.toll_the_dead.green.complete"
           },
           "options": {
             "playOn": "target",
@@ -6440,9 +6358,9 @@
         }
       },
       {
-        "label": "Apito de Osso",
+        "label": "Asa e Prece",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.healing_generic.200px.yellow",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6451,7 +6369,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.healing_generic.200px.yellow"
           },
           "options": {
             "playOn": "target",
@@ -6462,7 +6380,7 @@
       {
         "label": "Better Pastures",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.cast_generic.02.blue.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6471,7 +6389,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.cast_generic.02.blue.0"
           },
           "options": {
             "playOn": "source",
@@ -6642,7 +6560,7 @@
       {
         "label": "Bone Whistle",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.toll_the_dead.green.complete",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6651,7 +6569,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.toll_the_dead.green.complete"
           },
           "options": {
             "playOn": "target",
@@ -6662,7 +6580,7 @@
       {
         "label": "Brass Bell",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.01.yellow.0",
+        "path": "jb2a.toll_the_dead.green.complete",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6671,7 +6589,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.01.yellow.0"
+            "customPath": "jb2a.toll_the_dead.green.complete"
           },
           "options": {
             "playOn": "target",
@@ -6682,7 +6600,7 @@
       {
         "label": "Burden Share",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.energy_strands.in.green.01.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6691,7 +6609,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.energy_strands.in.green.01.0"
           },
           "options": {
             "playOn": "target",
@@ -6702,7 +6620,7 @@
       {
         "label": "Burdenbeast Modification",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.cast_generic.earth.01.browngreen.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6711,7 +6629,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.cast_generic.earth.01.browngreen.0"
           },
           "options": {
             "playOn": "target",
@@ -6742,7 +6660,7 @@
       {
         "label": "Can Trip",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.earth.01.browngreen.0",
+        "path": "jb2a.impact.005.orange",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6751,10 +6669,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.earth.01.browngreen.0"
+            "customPath": "jb2a.impact.005.orange"
           },
           "options": {
-            "playOn": "source",
+            "playOn": "target",
             "size": 1
           }
         }
@@ -6762,7 +6680,7 @@
       {
         "label": "Candle of the Quiet Hour",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.01.yellow.0",
+        "path": "jb2a.twinkling_stars.points05.orange",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6771,10 +6689,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.01.yellow.0"
+            "customPath": "jb2a.twinkling_stars.points05.orange"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -6862,7 +6780,7 @@
       {
         "label": "Caustic Purification",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.fire.01.orange.0",
+        "path": "jb2a.liquid.splash_side02.red",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6871,7 +6789,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.fire.01.orange.0"
+            "customPath": "jb2a.liquid.splash_side02.red"
           },
           "options": {
             "playOn": "target",
@@ -6894,7 +6812,7 @@
             "customPath": "jb2a.cast_generic.earth.01.browngreen.0"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -6902,7 +6820,7 @@
       {
         "label": "Chuva de Heavy Metal Empobrecido",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.muzzle_flash.single.01.yellow.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6911,10 +6829,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.muzzle_flash.single.01.yellow.0"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -6922,7 +6840,7 @@
       {
         "label": "Colheita da Razão",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.energy_strands.complete.blue.01",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6931,7 +6849,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.energy_strands.complete.blue.01"
           },
           "options": {
             "playOn": "target",
@@ -6962,7 +6880,7 @@
       {
         "label": "Contrafogo",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.shield_attack.ranged.return.01.white.01.15ft",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6971,10 +6889,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.shield_attack.ranged.return.01.white.01.15ft"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -6982,7 +6900,7 @@
       {
         "label": "Control Choke",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.01.yellow.0",
+        "path": "jb2a.energy_strands.in.green.01.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -6991,7 +6909,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.01.yellow.0"
+            "customPath": "jb2a.energy_strands.in.green.01.0"
           },
           "options": {
             "playOn": "target",
@@ -7002,7 +6920,7 @@
       {
         "label": "Controle de Estrangulamento",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.01.yellow.0",
+        "path": "jb2a.energy_strands.in.green.01.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7011,7 +6929,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.01.yellow.0"
+            "customPath": "jb2a.energy_strands.in.green.01.0"
           },
           "options": {
             "playOn": "target",
@@ -7022,7 +6940,7 @@
       {
         "label": "Counterfire",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.shield_attack.ranged.return.01.white.01.15ft",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7031,10 +6949,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.shield_attack.ranged.return.01.white.01.15ft"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -7042,7 +6960,7 @@
       {
         "label": "Cria-Estradas",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.plant_growth.03.round.2x2.complete.greenyellow",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7051,7 +6969,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.plant_growth.03.round.2x2.complete.greenyellow"
           },
           "options": {
             "playOn": "target",
@@ -7062,7 +6980,7 @@
       {
         "label": "Cristalização Irredutível do Complexo Egoico, por Stoyevod",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.toll_the_dead.green.complete",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7071,7 +6989,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.toll_the_dead.green.complete"
           },
           "options": {
             "playOn": "target",
@@ -7082,7 +7000,7 @@
       {
         "label": "Cruzeiro de Estrada",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.teleport.01.blue",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7091,7 +7009,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.teleport.01.blue"
           },
           "options": {
             "playOn": "target",
@@ -7162,7 +7080,7 @@
       {
         "label": "Curto-Circuito Ha-Ka-Ba",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.static_electricity.02.blue",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7171,7 +7089,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.static_electricity.02.blue"
           },
           "options": {
             "playOn": "target",
@@ -7182,7 +7100,7 @@
       {
         "label": "Dampen Mass",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.cast_generic.02.blue.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7191,7 +7109,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.cast_generic.02.blue.0"
           },
           "options": {
             "playOn": "target",
@@ -7202,7 +7120,7 @@
       {
         "label": "Dançando no Granizo",
         "menu": "ontoken",
-        "path": "jb2a.snowball_toss.white.01.15ft",
+        "path": "jb2a.energy_field.02.above.blue",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7211,7 +7129,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.snowball_toss.white.01.15ft"
+            "customPath": "jb2a.energy_field.02.above.blue"
           },
           "options": {
             "playOn": "source",
@@ -7222,7 +7140,7 @@
       {
         "label": "Dancing In The Hail",
         "menu": "ontoken",
-        "path": "jb2a.snowball_toss.white.01.15ft",
+        "path": "jb2a.energy_field.02.above.blue",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7231,7 +7149,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.snowball_toss.white.01.15ft"
+            "customPath": "jb2a.energy_field.02.above.blue"
           },
           "options": {
             "playOn": "source",
@@ -7242,7 +7160,7 @@
       {
         "label": "Depleted Heavy Metal Rain",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.muzzle_flash.single.01.yellow.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7251,10 +7169,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.muzzle_flash.single.01.yellow.0"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -7282,7 +7200,7 @@
       {
         "label": "Destilador de Toxina",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.earth.01.browngreen.0",
+        "path": "jb2a.fumes.04.complete.grey.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7291,7 +7209,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.earth.01.browngreen.0"
+            "customPath": "jb2a.fumes.04.complete.grey.0"
           },
           "options": {
             "playOn": "target",
@@ -7302,7 +7220,7 @@
       {
         "label": "Disco Flutuante",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.energy_field.02.above.blue",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7311,10 +7229,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.energy_field.02.above.blue"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -7322,7 +7240,7 @@
       {
         "label": "Dissolução e Resolução do Espírito",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.toll_the_dead.green.complete",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7331,7 +7249,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.toll_the_dead.green.complete"
           },
           "options": {
             "playOn": "target",
@@ -7342,7 +7260,7 @@
       {
         "label": "Dissolution and Resolution of the Spirit",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.toll_the_dead.green.complete",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7351,7 +7269,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.toll_the_dead.green.complete"
           },
           "options": {
             "playOn": "target",
@@ -7382,7 +7300,7 @@
       {
         "label": "Dryland Sculpture",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.earth.01.browngreen.0",
+        "path": "jb2a.plant_growth.03.round.2x2.complete.greenyellow",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7391,7 +7309,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.earth.01.browngreen.0"
+            "customPath": "jb2a.plant_growth.03.round.2x2.complete.greenyellow"
           },
           "options": {
             "playOn": "target",
@@ -7402,7 +7320,7 @@
       {
         "label": "Egregious Topology",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.energy_strands.complete.blue.01",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7411,7 +7329,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.energy_strands.complete.blue.01"
           },
           "options": {
             "playOn": "target",
@@ -7422,7 +7340,7 @@
       {
         "label": "Encontra-Estradas",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.cast_generic.02.blue.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7431,7 +7349,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.cast_generic.02.blue.0"
           },
           "options": {
             "playOn": "source",
@@ -7462,7 +7380,7 @@
       {
         "label": "Entropic Reversal",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.energy_field.01.blue",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7471,7 +7389,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.energy_field.01.blue"
           },
           "options": {
             "playOn": "target",
@@ -7482,7 +7400,7 @@
       {
         "label": "Escultura de Terra Seca",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.earth.01.browngreen.0",
+        "path": "jb2a.plant_growth.03.round.2x2.complete.greenyellow",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7491,7 +7409,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.earth.01.browngreen.0"
+            "customPath": "jb2a.plant_growth.03.round.2x2.complete.greenyellow"
           },
           "options": {
             "playOn": "target",
@@ -7522,7 +7440,7 @@
       {
         "label": "Essence Sift",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.liquid.blob.blue",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7531,7 +7449,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.liquid.blob.blue"
           },
           "options": {
             "playOn": "target",
@@ -7582,7 +7500,7 @@
       {
         "label": "Eyes of the Arrow",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.cast_generic.02.blue.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7591,10 +7509,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.cast_generic.02.blue.0"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -7602,7 +7520,7 @@
       {
         "label": "Falar com a Casca",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.toll_the_dead.green.skull_smoke",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7611,7 +7529,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.toll_the_dead.green.skull_smoke"
           },
           "options": {
             "playOn": "target",
@@ -7662,7 +7580,7 @@
       {
         "label": "Fios Vivos",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.energy_strands.in.green.01.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7671,7 +7589,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.energy_strands.in.green.01.0"
           },
           "options": {
             "playOn": "target",
@@ -7682,7 +7600,7 @@
       {
         "label": "Fixador Motor",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.fire.01.orange.0",
+        "path": "jb2a.energy_strands.in.green.01.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7691,7 +7609,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.fire.01.orange.0"
+            "customPath": "jb2a.energy_strands.in.green.01.0"
           },
           "options": {
             "playOn": "target",
@@ -7702,7 +7620,7 @@
       {
         "label": "Floating Disc",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.energy_field.02.above.blue",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7711,10 +7629,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.energy_field.02.above.blue"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -7722,7 +7640,7 @@
       {
         "label": "Frasco Mágico",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.energy_strands.complete.blue.01",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7731,7 +7649,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.energy_strands.complete.blue.01"
           },
           "options": {
             "playOn": "target",
@@ -7882,7 +7800,7 @@
       {
         "label": "Ha-Ka-Ba Short Circuit",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.static_electricity.02.blue",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7891,7 +7809,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.static_electricity.02.blue"
           },
           "options": {
             "playOn": "target",
@@ -7942,7 +7860,7 @@
       {
         "label": "Herói Sacrificial de Akaula",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.fireball.explosion.orange",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7951,7 +7869,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.fireball.explosion.orange"
           },
           "options": {
             "playOn": "target",
@@ -7962,7 +7880,7 @@
       {
         "label": "Highway Cruiser",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.teleport.01.blue",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7971,7 +7889,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.teleport.01.blue"
           },
           "options": {
             "playOn": "target",
@@ -7982,7 +7900,7 @@
       {
         "label": "Hiperadesivo",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.01.yellow.0",
+        "path": "jb2a.web.02",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -7991,7 +7909,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.01.yellow.0"
+            "customPath": "jb2a.web.02"
           },
           "options": {
             "playOn": "target",
@@ -8002,7 +7920,7 @@
       {
         "label": "Hive Jar",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.01.yellow.0",
+        "path": "jb2a.fumes.04.complete.grey.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8011,7 +7929,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.01.yellow.0"
+            "customPath": "jb2a.fumes.04.complete.grey.0"
           },
           "options": {
             "playOn": "target",
@@ -8022,7 +7940,7 @@
       {
         "label": "Hlod Person",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.earth.01.browngreen.0",
+        "path": "jb2a.entangle.brown",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8031,7 +7949,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.earth.01.browngreen.0"
+            "customPath": "jb2a.entangle.brown"
           },
           "options": {
             "playOn": "target",
@@ -8054,7 +7972,7 @@
             "customPath": "jb2a.cast_generic.earth.01.browngreen.0"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -8062,7 +7980,7 @@
       {
         "label": "Hyper Adhesive",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.01.yellow.0",
+        "path": "jb2a.web.02",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8071,7 +7989,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.01.yellow.0"
+            "customPath": "jb2a.web.02"
           },
           "options": {
             "playOn": "target",
@@ -8082,7 +8000,7 @@
       {
         "label": "Imbue Edge",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.swirling_sparkles.01.blue",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8091,7 +8009,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.swirling_sparkles.01.blue"
           },
           "options": {
             "playOn": "target",
@@ -8102,7 +8020,7 @@
       {
         "label": "Imbuir Lâmina",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.swirling_sparkles.01.blue",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8111,7 +8029,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.swirling_sparkles.01.blue"
           },
           "options": {
             "playOn": "target",
@@ -8122,7 +8040,7 @@
       {
         "label": "Imobilidade de Três Pontos",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.energy_strands.complete.blue.01",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8131,7 +8049,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.energy_strands.complete.blue.01"
           },
           "options": {
             "playOn": "target",
@@ -8142,7 +8060,7 @@
       {
         "label": "Imolibizar Pessoa",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.earth.01.browngreen.0",
+        "path": "jb2a.entangle.brown",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8151,7 +8069,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.earth.01.browngreen.0"
+            "customPath": "jb2a.entangle.brown"
           },
           "options": {
             "playOn": "target",
@@ -8180,9 +8098,9 @@
         }
       },
       {
-        "label": "Jarro de Enxame",
+        "label": "Insight Suspenso",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.01.yellow.0",
+        "path": "jb2a.cast_generic.earth.01.browngreen.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8191,7 +8109,27 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.01.yellow.0"
+            "customPath": "jb2a.cast_generic.earth.01.browngreen.0"
+          },
+          "options": {
+            "playOn": "source",
+            "size": 1
+          }
+        }
+      },
+      {
+        "label": "Jarro de Enxame",
+        "menu": "ontoken",
+        "path": "jb2a.fumes.04.complete.grey.0",
+        "primary": {
+          "video": {
+            "dbSection": "static",
+            "menuType": "spell",
+            "animation": "custom",
+            "variant": "01",
+            "color": "white",
+            "enableCustom": true,
+            "customPath": "jb2a.fumes.04.complete.grey.0"
           },
           "options": {
             "playOn": "target",
@@ -8202,7 +8140,7 @@
       {
         "label": "Kennel Whistle",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.01.yellow.0",
+        "path": "jb2a.cast_generic.earth.01.browngreen.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8211,10 +8149,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.01.yellow.0"
+            "customPath": "jb2a.cast_generic.earth.01.browngreen.0"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -8322,7 +8260,7 @@
       {
         "label": "Lay In Wires",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.energy_strands.in.green.01.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8331,7 +8269,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.energy_strands.in.green.01.0"
           },
           "options": {
             "playOn": "target",
@@ -8342,7 +8280,7 @@
       {
         "label": "Linked Portals",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.teleport.01.blue",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8351,10 +8289,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.teleport.01.blue"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -8402,7 +8340,7 @@
       {
         "label": "Mãe das Balas",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.magic_missile.purple.05ft.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8411,10 +8349,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.magic_missile.purple.05ft.0"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -8422,7 +8360,7 @@
       {
         "label": "Magic Jar",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.energy_strands.complete.blue.01",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8431,7 +8369,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.energy_strands.complete.blue.01"
           },
           "options": {
             "playOn": "target",
@@ -8482,7 +8420,7 @@
       {
         "label": "Metempsicose",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.toll_the_dead.green.skull_smoke",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8491,7 +8429,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.toll_the_dead.green.skull_smoke"
           },
           "options": {
             "playOn": "target",
@@ -8502,7 +8440,7 @@
       {
         "label": "Metempsychosis",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.toll_the_dead.green.skull_smoke",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8511,7 +8449,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.toll_the_dead.green.skull_smoke"
           },
           "options": {
             "playOn": "target",
@@ -8562,7 +8500,7 @@
       {
         "label": "Modificação de Cargofera",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.cast_generic.earth.01.browngreen.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8571,7 +8509,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.cast_generic.earth.01.browngreen.0"
           },
           "options": {
             "playOn": "target",
@@ -8602,7 +8540,7 @@
       {
         "label": "Mother of Bullets",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.magic_missile.purple.05ft.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8611,10 +8549,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.magic_missile.purple.05ft.0"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -8622,7 +8560,7 @@
       {
         "label": "Motor Fixative",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.fire.01.orange.0",
+        "path": "jb2a.energy_strands.in.green.01.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8631,7 +8569,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.fire.01.orange.0"
+            "customPath": "jb2a.energy_strands.in.green.01.0"
           },
           "options": {
             "playOn": "target",
@@ -8680,6 +8618,26 @@
         }
       },
       {
+        "label": "Névoa Vermelha",
+        "menu": "ontoken",
+        "path": "jb2a.particle_burst.01.circle.bluepurple",
+        "primary": {
+          "video": {
+            "dbSection": "static",
+            "menuType": "spell",
+            "animation": "custom",
+            "variant": "01",
+            "color": "white",
+            "enableCustom": true,
+            "customPath": "jb2a.particle_burst.01.circle.bluepurple"
+          },
+          "options": {
+            "playOn": "target",
+            "size": 1
+          }
+        }
+      },
+      {
         "label": "Nulla Charger",
         "menu": "ontoken",
         "path": "jb2a.healing_generic.400px.green",
@@ -8712,6 +8670,26 @@
             "color": "white",
             "enableCustom": true,
             "customPath": "jb2a.healing_generic.400px.green"
+          },
+          "options": {
+            "playOn": "target",
+            "size": 1
+          }
+        }
+      },
+      {
+        "label": "Objective Telekinesis",
+        "menu": "ontoken",
+        "path": "jb2a.arcane_hand.blue",
+        "primary": {
+          "video": {
+            "dbSection": "static",
+            "menuType": "spell",
+            "animation": "custom",
+            "variant": "01",
+            "color": "white",
+            "enableCustom": true,
+            "customPath": "jb2a.arcane_hand.blue"
           },
           "options": {
             "playOn": "target",
@@ -8782,7 +8760,7 @@
       {
         "label": "Olhos da Flecha",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.cast_generic.02.blue.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8791,10 +8769,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.cast_generic.02.blue.0"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -8862,7 +8840,7 @@
       {
         "label": "Open Person",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.on_token_cast.initiate.001.instant.combined.blue.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8871,7 +8849,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.on_token_cast.initiate.001.instant.combined.blue.0"
           },
           "options": {
             "playOn": "target",
@@ -8962,7 +8940,7 @@
       {
         "label": "Parasoma Transference",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.energy_strands.in.green.01.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8971,7 +8949,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.energy_strands.in.green.01.0"
           },
           "options": {
             "playOn": "target",
@@ -8982,7 +8960,7 @@
       {
         "label": "Partilha de Fardo",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.energy_strands.in.green.01.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -8991,7 +8969,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.energy_strands.in.green.01.0"
           },
           "options": {
             "playOn": "target",
@@ -9022,7 +9000,7 @@
       {
         "label": "Pastagens Melhores",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.cast_generic.02.blue.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9031,7 +9009,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.cast_generic.02.blue.0"
           },
           "options": {
             "playOn": "source",
@@ -9062,7 +9040,7 @@
       {
         "label": "Peneira de Essência",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.liquid.blob.blue",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9071,7 +9049,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.liquid.blob.blue"
           },
           "options": {
             "playOn": "target",
@@ -9100,29 +9078,9 @@
         }
       },
       {
-        "label": "Portable EM Pulser",
-        "menu": "ontoken",
-        "path": "jb2a.static_electricity.01.blue",
-        "primary": {
-          "video": {
-            "dbSection": "static",
-            "menuType": "spell",
-            "animation": "custom",
-            "variant": "01",
-            "color": "white",
-            "enableCustom": true,
-            "customPath": "jb2a.static_electricity.01.blue"
-          },
-          "options": {
-            "playOn": "target",
-            "size": 1
-          }
-        }
-      },
-      {
         "label": "Portais Vinculados",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.teleport.01.blue",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9131,10 +9089,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.teleport.01.blue"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -9162,7 +9120,7 @@
       {
         "label": "Previsão Amarela",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.cast_generic.01.yellow.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9171,10 +9129,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.cast_generic.01.yellow.0"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -9202,7 +9160,7 @@
       {
         "label": "Process Food",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.swirling_leaves.complete.02.green",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9211,7 +9169,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.swirling_leaves.complete.02.green"
           },
           "options": {
             "playOn": "target",
@@ -9222,7 +9180,7 @@
       {
         "label": "Processar Alimento",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.swirling_leaves.complete.02.green",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9231,27 +9189,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
-          },
-          "options": {
-            "playOn": "target",
-            "size": 1
-          }
-        }
-      },
-      {
-        "label": "Pulso EM Portátil",
-        "menu": "ontoken",
-        "path": "jb2a.static_electricity.01.blue",
-        "primary": {
-          "video": {
-            "dbSection": "static",
-            "menuType": "spell",
-            "animation": "custom",
-            "variant": "01",
-            "color": "white",
-            "enableCustom": true,
-            "customPath": "jb2a.static_electricity.01.blue"
+            "customPath": "jb2a.swirling_leaves.complete.02.green"
           },
           "options": {
             "playOn": "target",
@@ -9262,7 +9200,7 @@
       {
         "label": "Purificação Cáustica",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.fire.01.orange.0",
+        "path": "jb2a.liquid.splash_side02.red",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9271,7 +9209,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.fire.01.orange.0"
+            "customPath": "jb2a.liquid.splash_side02.red"
           },
           "options": {
             "playOn": "target",
@@ -9362,7 +9300,7 @@
       {
         "label": "Real-time Rebuild",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.healing_generic.200px.green",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9371,7 +9309,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.healing_generic.200px.green"
           },
           "options": {
             "playOn": "target",
@@ -9382,7 +9320,7 @@
       {
         "label": "Reason’s Harvest",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.energy_strands.complete.blue.01",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9391,7 +9329,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.energy_strands.complete.blue.01"
           },
           "options": {
             "playOn": "target",
@@ -9402,7 +9340,7 @@
       {
         "label": "Recall Soul",
         "menu": "ontoken",
-        "path": "jb2a.toll_the_dead.green.complete",
+        "path": "jb2a.toll_the_dead.green.skull_smoke",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9411,7 +9349,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.toll_the_dead.green.complete"
+            "customPath": "jb2a.toll_the_dead.green.skull_smoke"
           },
           "options": {
             "playOn": "target",
@@ -9422,7 +9360,7 @@
       {
         "label": "Reconstrução em Tempo Real",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.healing_generic.200px.green",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9431,7 +9369,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.healing_generic.200px.green"
           },
           "options": {
             "playOn": "target",
@@ -9442,7 +9380,7 @@
       {
         "label": "Recuperar Alma",
         "menu": "ontoken",
-        "path": "jb2a.toll_the_dead.green.complete",
+        "path": "jb2a.toll_the_dead.green.skull_smoke",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9451,7 +9389,27 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.toll_the_dead.green.complete"
+            "customPath": "jb2a.toll_the_dead.green.skull_smoke"
+          },
+          "options": {
+            "playOn": "target",
+            "size": 1
+          }
+        }
+      },
+      {
+        "label": "Red Mist",
+        "menu": "ontoken",
+        "path": "jb2a.particle_burst.01.circle.bluepurple",
+        "primary": {
+          "video": {
+            "dbSection": "static",
+            "menuType": "spell",
+            "animation": "custom",
+            "variant": "01",
+            "color": "white",
+            "enableCustom": true,
+            "customPath": "jb2a.particle_burst.01.circle.bluepurple"
           },
           "options": {
             "playOn": "target",
@@ -9482,7 +9440,7 @@
       {
         "label": "Relicário do Coro Erguido",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.toll_the_dead.green.complete",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9491,7 +9449,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.toll_the_dead.green.complete"
           },
           "options": {
             "playOn": "target",
@@ -9502,7 +9460,7 @@
       {
         "label": "Reliquary of the Risen Choir",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.toll_the_dead.green.complete",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9511,7 +9469,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.toll_the_dead.green.complete"
           },
           "options": {
             "playOn": "target",
@@ -9542,7 +9500,7 @@
       {
         "label": "Restorative Slumber",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.sleep.cloud.01.pink",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9551,7 +9509,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.sleep.cloud.01.pink"
           },
           "options": {
             "playOn": "target",
@@ -9582,7 +9540,7 @@
       {
         "label": "Reversão Entrópica",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.energy_field.01.blue",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9591,7 +9549,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.energy_field.01.blue"
           },
           "options": {
             "playOn": "target",
@@ -9602,7 +9560,7 @@
       {
         "label": "Ring of Lead",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.melee_generic.whirlwind.01.orange.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9611,10 +9569,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.melee_generic.whirlwind.01.orange.0"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -9622,7 +9580,7 @@
       {
         "label": "Roadfinder",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.cast_generic.02.blue.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9631,7 +9589,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.cast_generic.02.blue.0"
           },
           "options": {
             "playOn": "source",
@@ -9642,7 +9600,7 @@
       {
         "label": "Roadmaker",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.plant_growth.03.round.2x2.complete.greenyellow",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9651,7 +9609,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.plant_growth.03.round.2x2.complete.greenyellow"
           },
           "options": {
             "playOn": "target",
@@ -9702,7 +9660,7 @@
       {
         "label": "Sino de Latão",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.01.yellow.0",
+        "path": "jb2a.toll_the_dead.green.complete",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9711,7 +9669,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.01.yellow.0"
+            "customPath": "jb2a.toll_the_dead.green.complete"
           },
           "options": {
             "playOn": "target",
@@ -9722,7 +9680,7 @@
       {
         "label": "Sol Viridiano",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.earth.01.browngreen.0",
+        "path": "jb2a.plant_growth.03.round.2x2.complete.greenyellow",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9731,10 +9689,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.earth.01.browngreen.0"
+            "customPath": "jb2a.plant_growth.03.round.2x2.complete.greenyellow"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -9762,7 +9720,7 @@
       {
         "label": "Sono Restaurador",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.sleep.cloud.01.pink",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9771,7 +9729,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.sleep.cloud.01.pink"
           },
           "options": {
             "playOn": "target",
@@ -9782,7 +9740,7 @@
       {
         "label": "Speak With Husk",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.toll_the_dead.green.skull_smoke",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9791,7 +9749,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.toll_the_dead.green.skull_smoke"
           },
           "options": {
             "playOn": "target",
@@ -9802,7 +9760,7 @@
       {
         "label": "Stoyevod’s Irreducible Crystallization of the Ego Complex",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.toll_the_dead.green.complete",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9811,7 +9769,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.toll_the_dead.green.complete"
           },
           "options": {
             "playOn": "target",
@@ -9862,7 +9820,7 @@
       {
         "label": "Suplicar ao Deus Apodrecido",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.toll_the_dead.green.complete",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9871,7 +9829,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.toll_the_dead.green.complete"
           },
           "options": {
             "playOn": "target",
@@ -9882,7 +9840,7 @@
       {
         "label": "Supplicate the Rotting God",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.toll_the_dead.green.complete",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9891,7 +9849,47 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.toll_the_dead.green.complete"
+          },
+          "options": {
+            "playOn": "target",
+            "size": 1
+          }
+        }
+      },
+      {
+        "label": "Suspended Insight",
+        "menu": "ontoken",
+        "path": "jb2a.cast_generic.earth.01.browngreen.0",
+        "primary": {
+          "video": {
+            "dbSection": "static",
+            "menuType": "spell",
+            "animation": "custom",
+            "variant": "01",
+            "color": "white",
+            "enableCustom": true,
+            "customPath": "jb2a.cast_generic.earth.01.browngreen.0"
+          },
+          "options": {
+            "playOn": "source",
+            "size": 1
+          }
+        }
+      },
+      {
+        "label": "Telecinese Objetiva",
+        "menu": "ontoken",
+        "path": "jb2a.arcane_hand.blue",
+        "primary": {
+          "video": {
+            "dbSection": "static",
+            "menuType": "spell",
+            "animation": "custom",
+            "variant": "01",
+            "color": "white",
+            "enableCustom": true,
+            "customPath": "jb2a.arcane_hand.blue"
           },
           "options": {
             "playOn": "target",
@@ -9902,7 +9900,7 @@
       {
         "label": "Three-Point Immobility",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.energy_strands.complete.blue.01",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9911,7 +9909,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.energy_strands.complete.blue.01"
           },
           "options": {
             "playOn": "target",
@@ -9942,7 +9940,7 @@
       {
         "label": "Topologia Egrégia",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.energy_strands.complete.blue.01",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9951,7 +9949,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.energy_strands.complete.blue.01"
           },
           "options": {
             "playOn": "target",
@@ -9962,7 +9960,7 @@
       {
         "label": "Toxin Render",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.earth.01.browngreen.0",
+        "path": "jb2a.fumes.04.complete.grey.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9971,7 +9969,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.earth.01.browngreen.0"
+            "customPath": "jb2a.fumes.04.complete.grey.0"
           },
           "options": {
             "playOn": "target",
@@ -9982,7 +9980,7 @@
       {
         "label": "Transferência Parasômica",
         "menu": "ontoken",
-        "path": "jb2a.healing_generic.400px.green",
+        "path": "jb2a.energy_strands.in.green.01.0",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -9991,7 +9989,7 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.healing_generic.400px.green"
+            "customPath": "jb2a.energy_strands.in.green.01.0"
           },
           "options": {
             "playOn": "target",
@@ -10042,7 +10040,7 @@
       {
         "label": "Truque do Tropeço",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.earth.01.browngreen.0",
+        "path": "jb2a.impact.005.orange",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -10051,10 +10049,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.earth.01.browngreen.0"
+            "customPath": "jb2a.impact.005.orange"
           },
           "options": {
-            "playOn": "source",
+            "playOn": "target",
             "size": 1
           }
         }
@@ -10102,7 +10100,7 @@
       {
         "label": "Vela da Hora Quieta",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.01.yellow.0",
+        "path": "jb2a.twinkling_stars.points05.orange",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -10111,10 +10109,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.01.yellow.0"
+            "customPath": "jb2a.twinkling_stars.points05.orange"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -10182,7 +10180,7 @@
       {
         "label": "Viridian Sun",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.earth.01.browngreen.0",
+        "path": "jb2a.plant_growth.03.round.2x2.complete.greenyellow",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -10191,10 +10189,10 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.earth.01.browngreen.0"
+            "customPath": "jb2a.plant_growth.03.round.2x2.complete.greenyellow"
           },
           "options": {
-            "playOn": "target",
+            "playOn": "source",
             "size": 1
           }
         }
@@ -10240,9 +10238,9 @@
         }
       },
       {
-        "label": "Yellow Foresight",
+        "label": "Wing And Prayer",
         "menu": "ontoken",
-        "path": "jb2a.cast_generic.03.blue.0",
+        "path": "jb2a.healing_generic.200px.yellow",
         "primary": {
           "video": {
             "dbSection": "static",
@@ -10251,10 +10249,30 @@
             "variant": "01",
             "color": "white",
             "enableCustom": true,
-            "customPath": "jb2a.cast_generic.03.blue.0"
+            "customPath": "jb2a.healing_generic.200px.yellow"
           },
           "options": {
             "playOn": "target",
+            "size": 1
+          }
+        }
+      },
+      {
+        "label": "Yellow Foresight",
+        "menu": "ontoken",
+        "path": "jb2a.cast_generic.01.yellow.0",
+        "primary": {
+          "video": {
+            "dbSection": "static",
+            "menuType": "spell",
+            "animation": "custom",
+            "variant": "01",
+            "color": "white",
+            "enableCustom": true,
+            "customPath": "jb2a.cast_generic.01.yellow.0"
+          },
+          "options": {
+            "playOn": "source",
             "size": 1
           }
         }
