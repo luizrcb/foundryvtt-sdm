@@ -16,7 +16,6 @@
           </div>
         </div>
 
-        {{#unless hiddenLife}}
         <div class="life-hp-line">
           <div class="life-hp-label">{{localize 'SDM.LifeBefore'}}: {{before}} / {{max}}</div>
           <div class="life-hp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="{{max}}" aria-valuenow="{{after}}">
@@ -36,7 +35,6 @@
         {{/if}}
 
         {{#if (and (eq after 0) (eq actorType 'character'))}}<div class="life-note">[[defeat roll]]</div>{{/if}}
-        {{/unless}}
       </div>
     </div>
   </div>

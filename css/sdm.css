@@ -1155,6 +1155,11 @@ input[type=radio]::after {
   .life-change-card {
     padding: 6px 8px;
   }
+  .life-change-card.sdm-life-hidden .life-hp-line,
+  .life-change-card.sdm-life-hidden .life-temp-line,
+  .life-change-card.sdm-life-hidden .life-note {
+    display: none;
+  }
   .life-row {
     display: flex;
     gap: 10px;

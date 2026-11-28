@@ -3,7 +3,6 @@ import { applyNpcProfile, FLAG as NPC_PROFILE_FLAG } from './npcVariability.mjs'
 import { SdmItem } from '../documents/item.mjs';
 import { ActorType } from './constants.mjs';
 import { templatePath } from './templates.mjs';
-import { hidesLife } from './lifeVisibility.mjs';
 const { renderTemplate } = foundry.applications.handlebars;
 
 export const BASE_DEFENSE_VALUE = 7;
@@ -707,8 +706,6 @@ export async function postLifeChange(actor, damageValue = 0, multiplier = 1, opt
     amountFormatted: String(amountAbs),
     amount: amountAbs,
     isHealing,
-    // Unowned actors (the "hide unowned life" setting): the amount stays, the pool is left out
-    hiddenLife: hidesLife(actor),
     before: beforeLife,
     after: afterLife,
     max: lifeMax,

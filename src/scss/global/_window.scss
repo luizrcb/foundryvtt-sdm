@@ -1099,6 +1099,14 @@ input[type='radio']::after {
   .life-change-card {
     padding: 6px 8px;
   }
+  // Players (world setting): the amount stays, the unowned actor's life bar and totals are hidden
+  .life-change-card.sdm-life-hidden {
+    .life-hp-line,
+    .life-temp-line,
+    .life-note {
+      display: none;
+    }
+  }
   .life-row {
     display: flex;
     gap: 10px;

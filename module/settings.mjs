@@ -165,12 +165,12 @@ export function registerSystemSettings() {
     onChange: () => game.sdm.effectsPanel?.render({ force: true })
   });
 
-  // On a screen shared with the table: the life bar and number of actors no player owns are hidden
-  // (set in the Referee's NPC settings menu; kept per client)
+  // The life bar and number of actors no player owns are hidden from players (set in the Referee's
+  // NPC settings tab); the Referee still sees them
   game.settings.register('sdm', 'hideUnownedLife', {
     name: 'SDM.SettingsHideUnownedLife',
     hint: 'SDM.SettingsHideUnownedLifeHint',
-    scope: 'client',
+    scope: 'world',
     config: false,
     type: Boolean,
     default: false,
