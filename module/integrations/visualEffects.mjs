@@ -165,6 +165,7 @@ export function setupVisualEffects() {
   // The public API (macros, world scripts): run the import again
   game.sdm.api.visuals = {
     importPresets: () => importPresets({ silent: false }),
+    resetPresets: () => resetPresetPack(),
     isOn: visualsOn,
     installed: () => ({
       sequencer: visualsOn(),
@@ -234,6 +235,173 @@ function countPack(pack) {
   );
 }
 
+const rinsedLabel = label => `${label ?? ''}`.replace(/\s+/g, '').toLowerCase();
+
+/** What we generated for an entry: the fields we may update later without touching GM additions. */
+function entryHash(entry, menu = entry?.menu ?? '') {
+  const path = entry?.path ?? entry?.primary?.video?.customPath ?? '';
+  const playOn = menu === 'ontoken' ? (entry?.primary?.options?.playOn ?? '') : '';
+  const sound = entry?.primary?.sound?.enable ? (entry.primary.sound.file ?? '') : '';
+  return `${menu}|${path}|${playOn}|${sound}`;
+}
+
+function isOurEntry(entry) {
+  return entry?.metaData?.sdm === true;
+}
+
+function stampEntry(entry, menu, version) {
+  entry.metaData = {
+    ...(entry.metaData ?? {}),
+    sdm: true,
+    sdmVersion: version,
+    sdmHash: entryHash(entry, menu)
+  };
+}
+
+/** Update only the fields we own on an entry the GM hasn't changed (path, play-on, sound). */
+function applyOwnedFields(current, incoming, menu) {
+  const video = current.primary?.video;
+  if (!video) return false;
+  let changed = false;
+  const path = incoming.path ?? incoming.primary?.video?.customPath;
+  if (path && video.customPath !== path) {
+    video.customPath = path;
+    changed = true;
+  }
+  if (video.enableCustom !== true) {
+    video.enableCustom = true;
+    changed = true;
+  }
+  if (menu === 'ontoken') {
+    const playOn = incoming.primary?.options?.playOn;
+    if (playOn && current.primary.options.playOn !== playOn) {
+      current.primary.options.playOn = playOn;
+      changed = true;
+    }
+  }
+  const sound = incoming.primary?.sound;
+  if (sound?.enable) {
+    if (JSON.stringify(current.primary.sound) !== JSON.stringify(sound)) {
+      current.primary.sound = foundry.utils.deepClone(sound);
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+/**
+ * Bring the entries we imported before up to the new pack:
+ * - ours and untouched (hash matches) → update the fields we own in place;
+ * - ours but changed by the GM → keep theirs;
+ * - someone else's entry with the same label → keep it;
+ * - a label we own that moved to another menu → remove it there, merge adds it again.
+ * Returns what happened, for the chat/notification line.
+ */
+async function syncOwnedEntries(manager, data, version) {
+  const current = new Map();
+  const byLabel = new Map();
+  const dirty = new Set();
+  for (const menu of Object.keys(data)) {
+    const list = foundry.utils.deepClone(manager.getMenu(menu) ?? []);
+    current.set(menu, list);
+    for (const entry of list) {
+      const key = rinsedLabel(entry.label);
+      if (!key || byLabel.has(key)) continue;
+      byLabel.set(key, { menu, entry, list });
+    }
+  }
+  let updated = 0;
+  let added = 0;
+  let kept = 0;
+  const skip = new Set();
+  for (const [menu, list] of Object.entries(data)) {
+    for (const incoming of list) {
+      const key = rinsedLabel(incoming.label);
+      const found = byLabel.get(key);
+      if (!found) {
+        added++;
+        continue;
+      }
+      const sameMenu = found.menu === menu;
+      const currentHash = entryHash(found.entry, found.menu);
+      if (!isOurEntry(found.entry)) {
+        // An entry from our earlier, untagged import: adopt it only when it is exactly what we
+        // would import now, so a GM's own entry is never touched.
+        if (
+          sameMenu &&
+          currentHash === entryHash(incoming, menu) &&
+          found.entry.primary?.video?.enableCustom
+        ) {
+          stampEntry(found.entry, menu, version);
+          dirty.add(found.menu);
+          skip.add(`${menu}|${key}`);
+          continue;
+        }
+        kept++;
+        skip.add(`${menu}|${key}`);
+        continue;
+      }
+      const untouched = found.entry.metaData?.sdmHash === currentHash;
+      if (untouched && sameMenu) {
+        if (applyOwnedFields(found.entry, incoming, menu)) updated++;
+        found.entry.metaData.sdmVersion = version;
+        found.entry.metaData.sdmHash = entryHash(incoming, menu);
+        dirty.add(menu);
+        skip.add(`${menu}|${key}`);
+      } else if (untouched && !sameMenu) {
+        // Ours and untouched, but the new pack moved it: drop the old one and let the merge add it
+        const index = found.list.findIndex(entry => entry.id === found.entry.id);
+        if (index >= 0) {
+          found.list.splice(index, 1);
+          dirty.add(found.menu);
+        }
+        added++;
+      } else {
+        // The GM changed it: keep the change, do not overwrite
+        kept++;
+        skip.add(`${menu}|${key}`);
+      }
+    }
+  }
+  for (const menu of dirty) await manager.setMenu(menu, current.get(menu));
+  for (const [menu, list] of Object.entries(data)) {
+    data[menu] = list.filter(entry => !skip.has(`${menu}|${rinsedLabel(entry.label)}`));
+  }
+  return { added, updated, kept };
+}
+
+/** Remove every entry this system imported, keeping the GM's own entries. */
+export async function resetPresetPack() {
+  if (!game.user.isGM) return false;
+  const manager = globalThis.AutomatedAnimations?.AutorecManager;
+  if (!manager?.getMenu || !manager?.setMenu) {
+    ui.notifications.warn($l10n('SDM.VisualImportNeedAAVersion'));
+    return false;
+  }
+  // Labels of the current pack; an untagged entry with one of them and a JB2A custom path came from
+  // an earlier import of ours (before the metadata), so Reset can still remove it.
+  const pack = await loadPresetPack();
+  const labels = new Set(
+    Object.values(pack?.entries ?? {})
+      .flat()
+      .map(entry => rinsedLabel(entry.label))
+      .filter(Boolean)
+  );
+  for (const menu of ['melee', 'range', 'ontoken', 'templatefx', 'aura', 'preset', 'aefx']) {
+    const list = manager.getMenu(menu) ?? [];
+    const kept = list.filter(entry => {
+      if (isOurEntry(entry)) return false;
+      const legacy =
+        labels.has(rinsedLabel(entry.label)) &&
+        entry.primary?.video?.enableCustom === true &&
+        `${entry.primary.video.customPath ?? ''}`.startsWith('jb2a.');
+      return !legacy;
+    });
+    if (kept.length !== list.length) await manager.setMenu(menu, kept);
+  }
+  return importPresets({ silent: false });
+}
+
 /** The entries whose animation exists in the installed JB2A (nothing points to a missing file). */
 function existingEntries(entries = {}) {
   const db = globalThis.Sequencer?.Database;
@@ -288,9 +456,14 @@ export async function importPresets({ silent = false } = {}) {
     return false;
   }
   const data = { version, ...foundry.utils.deepClone(entries) };
-  for (const list of Object.values(data)) {
+  // Update what we imported before (only where the GM hasn't changed it), then merge the rest
+  const counts = await syncOwnedEntries(manager, data, pack.version);
+  for (const [menu, list] of Object.entries(data)) {
     if (!Array.isArray(list)) continue;
-    for (const entry of list) delete entry.path;
+    for (const entry of list) {
+      stampEntry(entry, menu, pack.version);
+      delete entry.path;
+    }
   }
   const options = Object.fromEntries(Object.keys(entries).map(menu => [menu, true]));
   try {
@@ -304,7 +477,7 @@ export async function importPresets({ silent = false } = {}) {
     return false;
   }
   await game.settings.set('sdm', PACK_SETTING, pack.version);
-  if (!silent) ui.notifications.info($fmt('SDM.VisualImportDone', { count }));
+  if (!silent) ui.notifications.info($fmt('SDM.VisualImportResult', counts));
   return true;
 }
 
@@ -334,7 +507,9 @@ export class WtfAnimationsMenu extends foundry.applications.api.ApplicationV2 {
       `<p>${$l10n('SDM.VisualImportBody')}</p>` +
       `<p class="notes">${$fmt('SDM.VisualImportPack', { count, version })}</p>` +
       `<div class="form-footer"><button type="button" class="bright" data-action="import"${pack ? '' : ' disabled'}>` +
-      `<i class="fa-solid fa-wand-magic-sparkles"></i> ${$l10n('SDM.VisualImportAdd')}</button></div>`;
+      `<i class="fa-solid fa-wand-magic-sparkles"></i> ${$l10n('SDM.VisualImportAdd')}</button>` +
+      `<button type="button" data-action="reset"${pack ? '' : ' disabled'}>` +
+      `<i class="fa-solid fa-rotate-left"></i> ${$l10n('SDM.VisualImportReset')}</button></div>`;
     return div;
   }
 
@@ -348,6 +523,20 @@ export class WtfAnimationsMenu extends foundry.applications.api.ApplicationV2 {
       const button = event.currentTarget;
       button.disabled = true;
       await importPresets({ silent: false });
+      button.disabled = false;
+    });
+    this.element.querySelector('[data-action="reset"]')?.addEventListener('click', async event => {
+      const button = event.currentTarget;
+      const confirmed = await DialogV2.confirm({
+        window: { title: $l10n('SDM.VisualImportReset'), icon: 'fa-solid fa-rotate-left' },
+        content: `<p>${$l10n('SDM.VisualImportResetConfirm')}</p>`,
+        yes: { label: $l10n('SDM.VisualImportReset'), icon: 'fa-solid fa-rotate-left' },
+        no: { label: $l10n('SDM.VisualImportLater') },
+        rejectClose: false
+      });
+      if (!confirmed) return;
+      button.disabled = true;
+      await resetPresetPack();
       button.disabled = false;
     });
   }
