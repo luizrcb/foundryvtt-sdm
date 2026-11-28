@@ -135,7 +135,7 @@ const WORLD_TABS = [
     id: 'npcs',
     icon: 'fa-solid fa-masks-theater',
     sections: [
-      { legend: 'SDM.Menu.NPC.Name', keys: ['baseMoraleFormula', 'baseReactionFormula', 'npcInitiativeFormula', 'npcExtraAttacksTable', 'npcExtraOdditiesTable', 'npcExtraPowersTable', 'npcExtraPossessionsTable'] },
+      { legend: 'SDM.Menu.NPC.Name', keys: ['baseMoraleFormula', 'baseReactionFormula', 'npcInitiativeFormula', 'npcExtraAttacksTable', 'npcExtraOdditiesTable', 'npcExtraPowersTable', 'npcExtraPossessionsTable', 'hideUnownedLife'] },
       { legend: 'SDM.Menu.World.NpcGenerator', keys: ['npcVariability', 'npcTokenVariability', 'npcTokenArchetype', 'enableNpcExtras', 'npcNaturalLight'] }
     ]
   },
