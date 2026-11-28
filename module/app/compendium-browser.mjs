@@ -467,7 +467,7 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
         {
           label: 'SDM.CompendiumBrowser.AddToToken',
           icon: '<i class="fa-solid fa-user-plus"></i>',
-          condition: () => game.user.isGM,
+          visible: () => game.user.isGM,
           onClick: async (event, target) => {
             const uuid = CompendiumBrowser.#contextCard(event, target)?.dataset.uuid;
             if (uuid) await CompendiumBrowser.#addToSelectedToken(uuid);
