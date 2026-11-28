@@ -72,12 +72,11 @@ export function registerNoosphereTokenClasses() {
       if (this.mesh) this.mesh.tint = Color.multiply(Color.from(own), Color.from(PLANE_TINT));
     }
 
-    /** @override The small label above the token says it is in the other plane (with its elevation). */
+    /** @override The small label above the token says which plane it is in (with its elevation). */
     _getTooltipText() {
       const base = super._getTooltipText();
-      // Only a token of the Noosphere seen from the material world gets the label (not the reverse)
-      if (!isOtherPlane(this.document) || !isNoosphereToken(this.document)) return base;
-      const plane = $l10n('SDM.Noosphere.TokenHint');
+      if (!isOtherPlane(this.document)) return base;
+      const plane = $l10n(isNoosphereToken(this.document) ? 'SDM.Noosphere.TokenHint' : 'SDM.Noosphere.HylosphereHint');
       return base ? `${base} · ${plane}` : plane;
     }
   };
