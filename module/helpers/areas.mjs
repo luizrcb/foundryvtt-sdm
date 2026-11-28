@@ -9,6 +9,7 @@ import { buildChanges, getLightPreset, lightConfig } from './lights.mjs';
 import { bandForMeters, metersForWorldUnits, metersPerUnit, sceneUnitsForMeters, sceneZoneLimits, worldUnit, worldUnitsForMeters, ZONE_BANDS } from './zones.mjs';
 import { deleteEffects } from './deleteEffects.mjs';
 import { hidesFoeDefense } from './attackVisibility.mjs';
+import { announce } from '../integrations/systemHooks.mjs';
 
 /**
  * Areas (H7): an item with an area (small, medium, large) is placed on the map as a region, and the
@@ -700,7 +701,7 @@ export async function placeArea({ actor = null, item = null, kind = '', area: gi
     highlightMode: 'coverage',
     displayMeasurements: true,
     ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE, [game.user.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER },
-    flags: { sdm: { [AREA_FLAG]: { id: areaId, item: item?.uuid ?? '', actor: actor?.uuid ?? '', user: game.user.id, ...(free ? { free: true } : {}) } } }
+    flags: { sdm: { [AREA_FLAG]: { id: areaId, item: item?.uuid ?? '', actor: actor?.uuid ?? '', user: game.user.id, kind: kind || '', ...(free ? { free: true } : {}) } } }
   };
   // Lingering: whoever stands in it has the item's effects (helpers/auras.mjs keeps them), for some rounds
   const effects = item && area.linger ? lingerEffects(item) : [];
@@ -774,6 +775,24 @@ export async function placeArea({ actor = null, item = null, kind = '', area: gi
   return finish(placed);
 }
 
+/** What sdm.areaPlaced / sdm.areaRemoved say about a region. */
+function areaHookPayload(region) {
+  const flag = region?.getFlag?.('sdm', AREA_FLAG) ?? null;
+  const item = flag?.item ? fromUuidSync(flag.item) : null;
+  const actor = flag?.actor ? fromUuidSync(flag.actor) : null;
+  const token = flag?.sourceToken ? region.parent?.tokens?.get(flag.sourceToken) ?? null : null;
+  const area = item ? itemArea(item) : null;
+  const inside = [...(region?.tokens ?? [])].map(insideToken => insideToken.actor).filter(Boolean);
+  return {
+    region,
+    item,
+    actor,
+    token,
+    shape: area?.shape ?? region?.shapes?.[0]?.type ?? '',
+    inside
+  };
+}
+
 /** The squares a placed (circle, square, ring, emanation) area covers; a ring's wall closed at its diagonals. */
 function areaSquares(area, region, scene, exclude = new Set(), from = null) {
   const shape = region.shapes[0];
@@ -838,6 +857,10 @@ async function finishPlacement({ area, scene, placed, sourceToken, fromToken, or
     if (sourceToken.level !== undefined && sourceToken.level !== null) regionData.levels = [sourceToken.level];
   }
   await createArea(scene, regionData);
+  // The region exists now (or the Referee's game will make it, and announce it there): the placer's
+  // game announces the area once
+  const region = scene.regions?.find(candidate => candidate.getFlag('sdm', AREA_FLAG)?.id === areaId) ?? null;
+  if (region) announce('areaPlaced', areaHookPayload(region));
   // Drawn only (no item): nobody is targeted
   if (!free) setTargets(tokens);
   return { areaId, tokens, outOfRange, lingers: !!placed.getFlag('sdm', AREA_FLAG)?.linger };
@@ -896,6 +919,9 @@ async function onAreaCreated(region) {
 
 /** The Referee's game: a lingering area gone takes its light with it. */
 async function onAreaDeleted(region) {
+  const areaFlag = region.getFlag('sdm', AREA_FLAG);
+  // The area's own game says it went (once: the placer's, so a one-shot effect isn't played twice)
+  if (areaFlag && areaFlag.user === game.user.id) announce('areaRemoved', areaHookPayload(region));
   if (!game.users.activeGM?.isSelf) return;
   const flag = region.getFlag('sdm', AREA_FLAG);
   if (!flag?.light) return;
@@ -1845,7 +1871,7 @@ export async function hazardEvent(behavior, token, eventName = '') {
   const condition = behavior.system.condition;
   if (amount <= 0 && !condition) return;
   const name = behavior.name || behavior.region?.name || '';
-  const hit = { token: token.uuid, amount, condition, rounds: Number(behavior.system.conditionRounds) || 0, pass: behavior.system.savePass, name };
+  const hit = { token: token.uuid, amount, condition, rounds: Number(behavior.system.conditionRounds) || 0, pass: behavior.system.savePass, name, behavior: behavior.uuid, region: behavior.parent?.uuid ?? '' };
   if (!behavior.system.save) return applyHazard(hit, false);
   const { saveAgainst } = await import('../app/save-against.mjs');
   await saveAgainst(token.actor, {
@@ -1900,6 +1926,17 @@ async function applyHazard(hit, result, previous) {
   const { changeLifeOf, applyStatusToTargets } = await import('../app/use-item.mjs');
   const diff = now.amount - before.amount;
   if (diff) await changeLifeOf(actor, Math.abs(diff), { heal: diff < 0, reason: hit.name });
+  // The hazard fell on the token (a hero-dice result correcting it only applies the difference)
+  if (previous === undefined && result !== 'equal') {
+    announce('hazard', {
+      behavior: hit.behavior ? fromUuidSync(hit.behavior) : null,
+      region: hit.region ? fromUuidSync(hit.region) : null,
+      token: fromUuidSync(hit.token),
+      damage: now.amount,
+      condition: now.rounds !== null ? hit.condition : '',
+      saved: result === true
+    });
+  }
   if (!hit.condition || now.rounds === before.rounds) return;
   if (before.rounds !== null) await applyStatusToTargets(hit.condition, null, { targets: [actor], remove: true, silent: true });
   if (now.rounds !== null) await applyStatusToTargets(hit.condition, null, { targets: [actor], rounds: now.rounds });
@@ -1968,7 +2005,10 @@ export function setupAreas() {
     if (message?.action === HAZARD_ACTION) return applyHazard(message.hit, message.result, message.previous);
     const scene = game.scenes.get(message?.sceneId);
     if (!scene) return;
-    if (message.action === CREATE_ACTION) await scene.createEmbeddedDocuments('Region', [message.data]);
+    if (message.action === CREATE_ACTION) {
+      const [region] = await scene.createEmbeddedDocuments('Region', [message.data]);
+      if (region) announce('areaPlaced', areaHookPayload(region));
+    }
     if (message.action === REMOVE_ACTION) {
       const region = scene.regions.find(r => r.getFlag('sdm', AREA_FLAG)?.id === message.areaId);
       await region?.delete();

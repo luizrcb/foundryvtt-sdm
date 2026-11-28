@@ -5,6 +5,7 @@ import { attackFeatureHtml } from './attackFeatures.mjs';
 import { reachFirstNote } from '../helpers/zones.mjs';
 import { areaApplyButtonsHtml, areaAttackButton, areaBlock, areaPowerButton, areaShares, areaState, requestAreaSaves, setTargets } from '../helpers/areas.mjs';
 import { hasLastFoeDamage } from '../helpers/auras.mjs';
+import { announce, regionOf, tokenDocumentOf } from '../integrations/systemHooks.mjs';
 import { planeAbility } from '../helpers/noosphere.mjs';
 import { hidesFoeDefense } from '../helpers/attackVisibility.mjs';
 import { actorTriggers, attackTriggers, damageTriggers, itemRollTriggers, renderTriggers, runTriggerActions } from './triggers.mjs';
@@ -163,6 +164,8 @@ export default class SDMRoll {
   async evaluate() {
     if (this.sendPowerToChat && this.item) {
       const sent = await this.#sendPowerCard();
+      // The card is out: the power was cast (visual effects, macros)
+      announce('power', this.#powerHookPayload(sent, { success: true }));
       // A power with no roll still fires its "always" power triggers (Eyes of Akaula: sees invisible)
       const source = this.triggerItem ?? this.item;
       const fired = itemRollTriggers(source, 'power', { total: 0, dice: [] }, { power: this.powerName }).filter(
@@ -502,6 +505,13 @@ export default class SDMRoll {
 
     chatDataMessage.flags = { ...chatDataMessage.flags, ...this.extraFlags };
     const rollMessage = await createChatMessage(chatDataMessage);
+    // The card is out: announce the attack / the power (visual effects, macros), once, here
+    if (isAttack) {
+      announce('attack', this.#attackHookPayload(rollMessage, { attackSuccess, areaPlacedBlock, isNat1, isNat20 }));
+    }
+    if (isPower || isPowerAlbum) {
+      announce('power', this.#powerHookPayload(rollMessage, { success: true, areaPlacedBlock }));
+    }
     // What follows the roll (damage applied, a trigger's condition or save) comes after its card: wait
     // for its 3D dice (Dice So Nice) to land
     if ((autoShares.length || firedTriggers.length) && rollMessage?.id) await game.dice3d?.waitFor3DAnimationByMessageID?.(rollMessage.id);
@@ -542,6 +552,69 @@ export default class SDMRoll {
     if (isDamage && this.item?.actor?.items?.has(this.item.id)) await endEffectsOnItem(this.item, 'attack');
     // Casting a power from an item with replenish uses it too (running low: last use, no roll)
     if (isPower || isPowerAlbum) await spendItemUse(isPowerAlbum ? this.triggerItem : this.item?.id ? this.item : null);
+  }
+
+  /**
+   * What sdm.attack says: the weapon or power, the tokens it went for and those it hit, the area it
+   * was placed with (when it was placed before the roll), and the card.
+   */
+  #attackHookPayload(message, { attackSuccess = null, areaPlacedBlock = null, isNat1 = false, isNat20 = false } = {}) {
+    const actor = this.actor ?? null;
+    const itemId = this.attackItem?.id && this.attackItem.kind !== 'npc' ? this.attackItem.id : '';
+    const item = itemId ? actor?.items?.get(itemId) ?? null : null;
+    const area = areaPlacedBlock?.card ?? null;
+    const region = area ? regionOf(area) : null;
+    const inside = (area?.inside ?? []).map(uuid => fromUuidSync(uuid)?.actor).filter(Boolean);
+    const areaHits = (areaPlacedBlock?.hits ?? []).map(token => token?.actor).filter(Boolean);
+    const target = this.targetActor && this.targetActor !== actor ? this.targetActor : null;
+    const power = this.attackItem?.kind === 'power'
+      ? `${item?.system?.power?.name || this.attackItem.name || ''}`.trim()
+      : this.attackItem?.kind === 'album'
+        ? `${albumPowerName(item)}`.trim()
+        : '';
+    return {
+      actor,
+      token: tokenDocumentOf(actor),
+      item,
+      power,
+      kind: this.attackItem?.kind ?? '',
+      targets: area ? inside : target ? [target] : [],
+      hits: area ? (areaHits.length ? areaHits : inside) : attackSuccess && target ? [target] : [],
+      natural: isNat20 || isNat1,
+      critical: isNat20,
+      fumble: isNat1,
+      message,
+      region,
+      areaId: area?.areaId ?? ''
+    };
+  }
+
+  /** What sdm.power says: the power (an album's current one), who it was cast on, and its area. */
+  #powerHookPayload(message, { success = true, areaPlacedBlock = null } = {}) {
+    const actor = this.actor ?? null;
+    const item = this.type === RollType.POWER_ALBUM ? this.triggerItem ?? this.item : this.item;
+    const area = areaPlacedBlock?.card ?? null;
+    const region = area ? regionOf(area) : null;
+    const inside = (area?.inside ?? []).map(uuid => fromUuidSync(uuid)?.actor).filter(Boolean);
+    const targets = area
+      ? inside
+      : this.targetFromCard && this.targetActor && this.targetActor !== actor
+        ? [this.targetActor]
+        : [...new Set([...(game.user?.targets ?? [])].map(token => token.actor).filter(Boolean))];
+    const power = this.powerName || (item?.system?.type === 'power' ? item?.system?.power?.name || item?.name : albumPowerName(item));
+    return {
+      actor,
+      token: tokenDocumentOf(actor),
+      item,
+      power: `${power ?? ''}`.trim(),
+      kind: this.type === RollType.POWER_ALBUM ? 'album' : 'power',
+      success,
+      overcharged: !!this.overcharged,
+      targets,
+      message,
+      region,
+      areaId: area?.areaId ?? ''
+    };
   }
 
   #buildDiceComponent() {
@@ -791,6 +864,12 @@ export default class SDMRoll {
       { fixedModifiers: 0, diceModifiers: '' }
     );
   }
+}
+
+/** The power an album has selected (or its first). */
+function albumPowerName(item) {
+  const powers = item?.system?.powers ?? [];
+  return powers[item?.system?.powers_current_index] ?? powers[0]?.name ?? '';
 }
 
 export function sanitizeExpression(rollExpression) {

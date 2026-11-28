@@ -7,6 +7,7 @@ import { featureEnabled } from './features.mjs';
 import { hasPowerAlbum, lastChargeUpdate } from './itemUtils.mjs';
 import { getUsesCounter, spendUsesUpdate, usesLeft, usesResources } from './itemUses.mjs';
 import { deleteEffects } from './deleteEffects.mjs';
+import { announce, tokenDocumentOf } from '../integrations/systemHooks.mjs';
 
 /**
  * Animated items: an item with the "animated" feature can come to life as an NPC.
@@ -704,6 +705,8 @@ export async function animateItem(item, { app, placement = null } = {}) {
   }
 
   ui.notifications.info($fmt(textKey(item, 'Animated'), { name: item.name }));
+  // On the field: announce it (visual effects, macros)
+  announce('deploy', { item, actor: item.actor ?? null, token: tokenDocumentOf(npc) });
   return npc;
 }
 
@@ -711,6 +714,8 @@ export async function animateItem(item, { app, placement = null } = {}) {
 export async function deanimateItem(item, { reason, from = null } = {}) {
   if (!game.user.isGM || item?.pack) return;
   const npc = getLinkedNpc(item);
+  // Where it was (the tokens go below): a puff on the square when it leaves
+  const recallToken = from?.isToken ? from : npc?.getActiveTokens?.(false, true)?.[0] ?? null;
 
   if (npc) {
     // An unlinked token keeps its own state: the item takes it back from that token
@@ -757,6 +762,8 @@ export async function deanimateItem(item, { reason, from = null } = {}) {
   }
 
   const reasonKey = reason?.startsWith('SDM.Animation.') ? textKey(item, reason.slice('SDM.Animation.'.length)) : reason;
+  // Off the field: announce it (visual effects, macros)
+  announce('recall', { item, actor: item.actor ?? null, token: recallToken });
   ui.notifications.info($fmt(reasonKey ?? textKey(item, 'Deanimated'), { name: item.name }));
 }
 

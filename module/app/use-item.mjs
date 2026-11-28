@@ -10,6 +10,7 @@ import { deleteEffects } from '../helpers/deleteEffects.mjs';
 import { getItemIdentifier } from '../helpers/effectReferences.mjs';
 import { pickItemOfKind, putEffectsOnItem } from '../helpers/itemEffects.mjs';
 import { isLightSource } from '../helpers/lights.mjs';
+import { announce, regionOf, tokenDocumentOf } from '../integrations/systemHooks.mjs';
 
 /**
  * Using consumables (gear with the consumable feature) (separate from the caravan's Consume Supply).
@@ -453,8 +454,11 @@ export async function changeLifeOf(actor, amount, { heal = false, reason = '' } 
   const value = Number(amount) || 0;
   if (!actor || value <= 0) return false;
   const payload = { actorUuid: actor.uuid, restores: [{ kind: heal ? 'heal' : 'harm', amount: value, ...(reason ? { reason } : {}) }], effects: [] };
-  if (actor.isOwner) await applyToActor(payload);
-  else if (game.users.activeGM) game.socket.emit(CHANNEL, { action: APPLY_ACTION, payload });
+  if (actor.isOwner) {
+    await applyToActor(payload);
+    // Life changed: announce it where it was applied (damage / healing flash, macros)
+    announce('damageApplied', { token: tokenDocumentOf(actor), actor, amount: value, healing: !!heal, source: reason });
+  } else if (game.users.activeGM) game.socket.emit(CHANNEL, { action: APPLY_ACTION, payload });
   else {
     ui.notifications.warn($l10n('SDM.ErrorNoActiveGM'));
     return false;
@@ -742,7 +746,7 @@ export async function useItem(item) {
   const pickedOnly = restores.length > 0 && restores.every(r => r.kind === 'replenish' || r.kind === 'onItem');
   const pickedOwner = pickedOnly ? fromUuidSync(restores[0].itemUuid ?? '')?.actor : null;
   const cardTargets = pickedOwner ? [pickedOwner] : targets;
-  await ChatMessage.create({
+  const useMessage = await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<p><i class="fa-solid fa-hand-holding-medical"></i> ${$fmt('SDM.Use.Chat', {
       actor: esc(actor.name),
@@ -795,6 +799,17 @@ export async function useItem(item) {
 
   // Before it is spent (the last one deletes the item, whose triggers and effects the actions need)
   if (useActions.length || fired.length) await runTriggerActions([...useActions, ...fired], { actor, targets });
+
+  // The Use happened: announce it (visual effects, macros), with the area it was used in
+  announce('use', {
+    actor,
+    token: tokenDocumentOf(actor),
+    item,
+    targets,
+    message: useMessage,
+    region: placed ? regionOf({ sceneId: canvas?.scene?.id, areaId: placed.areaId }) : null,
+    areaId: placed?.areaId ?? ''
+  });
 
   await spend(item);
 }

@@ -5,6 +5,7 @@ import { buildChanges, getLightPreset, lightSettingsFrom } from './lights.mjs';
 import { deleteEffects } from './deleteEffects.mjs';
 import { getUsesCounter, spendUsesUpdate } from './itemUses.mjs';
 import { lastChargeUpdate } from './itemUtils.mjs';
+import { announce, tokenDocumentOf } from '../integrations/systemHooks.mjs';
 
 /**
  * Auras: an active effect with its aura on radiates from its actor's tokens. Each source token gets
@@ -121,7 +122,7 @@ export function skipsItsActor(effect, actor) {
  * The aura's reach in the scene's grid units: its band in the scene's zone scale, or its own reach in
  * grid spaces (squares or hexes; older auras: a distance in the world unit).
  */
-function auraDistance(effect, scene) {
+export function auraDistance(effect, scene) {
   const aura = effect.system.aura;
   if (aura.band === 'custom' && Number(aura.spaces) > 0) return Number(aura.spaces) * (Number(scene.grid.distance) || 1);
   const world = aura.band === 'custom' ? Number(aura.distance) || 0 : sceneZoneLimits(scene)[aura.band] ?? 0;
@@ -366,9 +367,21 @@ async function syncActorCopies(actor, copies) {
       toUpdate.push({ _id: current.id, name: data.name, img: data.img, 'system.changes': data.system.changes, [`flags.sdm.${SOURCE_FLAG}`]: data.flags.sdm[SOURCE_FLAG] });
     }
   }
-  if (toDelete.length) await deleteEffects(actor, toDelete);
+  if (toDelete.length) {
+    const leaving = existing.filter(e => toDelete.includes(e.id));
+    await deleteEffects(actor, toDelete);
+    // The token lost these auras (visual effects, macros)
+    for (const effect of leaving) {
+      announce('auraLeave', { token: tokenDocumentOf(actor), effect, source: effect.getFlag('sdm', SOURCE_FLAG) || '' });
+    }
+  }
   if (toUpdate.length) await actor.updateEmbeddedDocuments('ActiveEffect', toUpdate);
-  if (toCreate.length) await actor.createEmbeddedDocuments('ActiveEffect', toCreate);
+  if (toCreate.length) {
+    const created = await actor.createEmbeddedDocuments('ActiveEffect', toCreate);
+    for (const effect of created ?? []) {
+      announce('auraEnter', { token: tokenDocumentOf(actor), effect, source: effect.getFlag('sdm', SOURCE_FLAG) || '' });
+    }
+  }
 }
 
 /* -------------------------------------------- */

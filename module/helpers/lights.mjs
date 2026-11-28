@@ -4,6 +4,7 @@ import { featureEnabled } from './features.mjs';
 import { lastChargeUpdate } from './itemUtils.mjs';
 import { getUsesCounter, spendUsesUpdate, usesLeft } from './itemUses.mjs';
 import { deleteEffects } from './deleteEffects.mjs';
+import { announce } from '../integrations/systemHooks.mjs';
 
 /**
  * Token light from items (light category or glowing feature).
@@ -354,6 +355,7 @@ export async function leaveLight(item, token) {
       tokenOverrides: { light: config, disposition: token.disposition }
     });
     await lightChat(actor, 'SDM.Light.LeftChat', item);
+    announce('lightLeft', { item, token, light: null });
     const quantity = Number(item.system.quantity) || 1;
     if (quantity > 1) await item.update({ 'system.quantity': quantity - 1 });
     else await item.delete();
@@ -380,6 +382,7 @@ export async function leaveLight(item, token) {
   await item.update({ [`flags.sdm.${LEFT_FLAG}`]: true, 'system.readied': false }, { [SPEND_OPTION]: true });
   await gmLight({ op: 'create', sceneId: scene.id, light, tile });
   await lightChat(actor, 'SDM.Light.LeftChat', item);
+  announce('lightLeft', { item, token, light: { x: center.x, y: center.y } });
 }
 
 /** The ambient lights the owner left on this scene within reach of the token (on or next to its squares). */
@@ -402,6 +405,7 @@ async function pickUpLight(token, light) {
     await relightLeft(item);
     await lightChat(token.actor, 'SDM.Light.PickedUpChat', item);
   }
+  announce('lightPickedUp', { item, token, light });
 }
 
 /** A left light's item back in hand: readied and lit, free (it was burning all along). */

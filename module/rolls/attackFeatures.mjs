@@ -18,6 +18,7 @@ import { applyStatusToTargets, changeLifeOf } from '../app/use-item.mjs';
 import { clearSplashPreview, showSplashPreview, splashTokens, tieButtons, weaponSplash } from '../helpers/areas.mjs';
 import { saveAgainst, saveDifficultyValue } from '../app/save-against.mjs';
 import { hidesFoeDefense, hidesFoeDefenseForViewer } from '../helpers/attackVisibility.mjs';
+import { announce, tokenDocumentOf } from '../integrations/systemHooks.mjs';
 
 /**
  * Features that put a condition on whoever is hit: [feature, condition, rounds (0: until removed),
@@ -292,8 +293,9 @@ export function bindAttackFeatures(html) {
     const speaker = ChatMessage.getSpeaker({ actor: attacker ?? undefined });
     const tieRows = roll ? ties.map(r => tieButtons({ kind: 'splash', actorUuid: r.token.actor.uuid, name: r.token.name, amount, reason: item })).join('') : '';
     const halfNote = roll && splash.damage === 'half' ? `<p>${esc(game.i18n.format('SDM.AttackFeature.SplashHalf', { amount }))}</p>` : '';
+    let message = null;
     if (roll) {
-      const message = await ChatMessage.create({
+      message = await ChatMessage.create({
         speaker,
         rolls: [roll],
         content: `<p>${esc(flavor)}</p>${await roll.render()}${halfNote}${tieRows}`
@@ -302,6 +304,15 @@ export function bindAttackFeatures(html) {
       await game.dice3d?.waitFor3DAnimationByMessageID?.(message.id);
     } else await ChatMessage.create({ speaker, content: `<p>${esc(flavor)}</p>` });
     for (const r of hits) await changeLifeOf(r.token.actor, amount, { reason: item });
+    // The burst on everyone it reached (visual effects, macros): a second animation, after the attack's
+    announce('splash', {
+      actor: attacker,
+      token: tokenDocumentOf(attacker),
+      item: weapon,
+      targets: reached.map(r => r.token.actor).filter(Boolean),
+      hits: hits.map(r => r.token.actor).filter(Boolean),
+      message
+    });
     button.disabled = true;
   });
 

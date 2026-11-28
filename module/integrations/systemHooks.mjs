@@ -1,0 +1,74 @@
+/**
+ * The system's hooks: each moment an action resolves is announced once, on the game where it
+ * resolved, so macros, world scripts and the visual integrations (Automated Animations, Sequencer)
+ * can add to it without touching the system's code.
+ *
+ * Payloads (augmented, never replaced, from one version to the next):
+ * - sdm.attack { actor, token, item, power, targets, hits, natural, critical, fumble, message, region, areaId }
+ * - sdm.power { actor, token, item, power, success, overcharged, targets, message, region, areaId }
+ * - sdm.use { actor, token, item, targets, message, region, areaId }
+ * - sdm.splash { actor, token, item, targets, hits, message }
+ * - sdm.areaPlaced / sdm.areaRemoved { region, item, actor, token, shape, inside }
+ * - sdm.hazard { behavior, region, token, damage, condition, saved }
+ * - sdm.damageApplied { token, actor, amount, healing, source }
+ * - sdm.auraEnter / sdm.auraLeave { token, effect, source }
+ * - sdm.deploy / sdm.recall { item, actor, token }
+ * - sdm.lightLeft / sdm.lightPickedUp { item, token, light }
+ */
+
+/** The actor's token on the viewed scene, or null (a sheet roll with no token). */
+export function tokenOf(actor) {
+  if (!actor) return null;
+  try {
+    return actor.getActiveTokens?.(false, true)?.find(token => token.parent === canvas?.scene) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** The canvas token object of an actor (what Sequencer places effects on), or null. */
+export function canvasTokenOf(actor) {
+  const token = tokenOf(actor);
+  return token?.object ?? token ?? null;
+}
+
+/** The token of an actor, or the actor's token anywhere (for a hook payload). */
+export function tokenDocumentOf(actor) {
+  const token = tokenOf(actor);
+  if (token) return token;
+  try {
+    return actor?.getActiveTokens?.(false, true)?.[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** The region placed for an area ({ sceneId, areaId } from helpers/areas.mjs), or null. */
+export function regionOf(area) {
+  if (!area?.areaId) return null;
+  const scene = area.sceneId ? game.scenes.get(area.sceneId) : canvas?.scene;
+  return scene?.regions?.find(region => region.getFlag('sdm', 'area')?.id === area.areaId) ?? null;
+}
+
+/**
+ * Announce a moment. `by` limits it to the game where it resolved (the placer's, the roller's):
+ * document hooks such as createRegion fire on every client, and a one-shot effect must not.
+ */
+export function announce(name, payload = {}, { by = null } = {}) {
+  if (by && game.user?.id !== by) return;
+  try {
+    Hooks.callAll(`sdm.${name}`, payload);
+  } catch (error) {
+    console.error(`SDM | The hook sdm.${name} failed`, error);
+  }
+}
+
+/** The actors among a list of tokens / actors / uuids (hook payloads carry actors). */
+export function actorsOf(values = []) {
+  const actors = [];
+  for (const value of values ?? []) {
+    const actor = value?.actor ?? value?.document?.actor ?? (typeof value === 'string' ? fromUuidSync(value) : null) ?? value;
+    if (actor?.documentName === 'Actor' && !actors.includes(actor)) actors.push(actor);
+  }
+  return actors;
+}
