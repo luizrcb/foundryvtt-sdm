@@ -578,11 +578,22 @@ async function layDown(token) {
 /*  Dismissing                                  */
 /* -------------------------------------------- */
 
+function announceDismiss(tokens = []) {
+  const raised = tokens.filter(token => summonOf(token)?.raised);
+  const leaving = tokens.filter(token => !summonOf(token)?.raised);
+  if (raised.length) announce('dismiss', { tokens: raised, raised: true });
+  if (leaving.length) announce('dismiss', { tokens: leaving, raised: false });
+}
+
 /** Send summoned creatures away (their tokens are removed). The Referee's game does it. */
 export async function dismissSummons(tokenUuids = []) {
   const uuids = tokenUuids.filter(Boolean);
   if (!uuids.length) return;
-  if (game.user.isGM) return removeSummons({ tokenUuids: uuids, userId: game.user.id });
+  // The sound and hook play on the game that asked (it is on the creatures' scene); the Referee's
+  // game may be looking at another scene.
+  const tokens = uuids.map(uuid => fromUuidSync(uuid)).filter(token => token?.documentName === 'Token');
+  if (tokens.length) announceDismiss(tokens);
+  if (game.user.isGM) return removeSummons({ tokenUuids: uuids, userId: game.user.id }, { sounds: false });
   const gm = game.users.activeGM;
   if (!gm) return ui.notifications.warn($l10n('SDM.ErrorNoActiveGM'));
   try {
@@ -598,17 +609,19 @@ function canDismiss(user, token) {
   return !!summoner?.testUserPermission?.(user, 'OWNER');
 }
 
-async function removeSummons({ tokenUuids = [], userId }, { silent = false } = {}) {
+async function removeSummons({ tokenUuids = [], userId }, { silent = false, sounds = true } = {}) {
   const user = game.users.get(userId) ?? game.user;
   const tokens = tokenUuids
     .map(uuid => fromUuidSync(uuid))
     .filter(token => token?.documentName === 'Token' && summonOf(token) && canDismiss(user, token));
   if (!tokens.length) return false;
+  // Automatic dismissals (rounds over, fight over, summoner down) play here on the Referee's game;
+  // one asked by a player already played on theirs.
+  if (sounds) announceDismiss(tokens);
   // Raised bodies fall again where they stand; summoned creatures leave (sorted first: laying a body
   // down takes its summon mark off)
   const raised = tokens.filter(t => summonOf(t)?.raised);
   const leaving = tokens.filter(t => !summonOf(t)?.raised);
-  if (raised.length) announce('dismiss', { tokens: raised, raised: true });
   for (const token of raised) await layDown(token);
   const byScene = new Map();
   for (const token of leaving) {
@@ -616,7 +629,6 @@ async function removeSummons({ tokenUuids = [], userId }, { silent = false } = {
     byScene.get(token.parent).push(token);
   }
   for (const [scene, sceneTokens] of byScene) {
-    announce('dismiss', { tokens: sceneTokens, raised: false });
     const ids = sceneTokens.map(token => token.id);
     // Creatures that rose from a corpse leave it back where it lay
     const corpses = sceneTokens.map(token => summonOf(token)?.corpse).filter(Boolean);
@@ -727,7 +739,7 @@ function onRenderChatMessage(message, html) {
 export function setupSummons() {
   CONFIG.queries[SUMMON_QUERY] = createSummons;
   CONFIG.queries[RAISE_QUERY] = raiseFallen;
-  CONFIG.queries[DISMISS_QUERY] = data => removeSummons(data);
+  CONFIG.queries[DISMISS_QUERY] = data => removeSummons(data, { sounds: false });
   Hooks.on('updateCombat', onUpdateCombat);
   Hooks.on('deleteCombat', onDeleteCombat);
   Hooks.on('updateActor', onUpdateActor);
