@@ -1144,7 +1144,7 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
   static async _onRemoveTag(event, target) {
     event.preventDefault();
     event.stopPropagation();
-    await setTag(this.item, target.dataset.path, target.dataset.tag, true);
+    await setTag(this.item, target.closest('.sdm-tags')?.dataset.path, target.dataset.tag, true);
   }
 
   /** Roll triggers: the whole list is saved (never one element by path). */

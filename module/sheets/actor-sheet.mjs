@@ -1102,7 +1102,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
   static async _onRemoveTag(event, target) {
     event.preventDefault();
     event.stopPropagation();
-    await setTag(this.actor, target.dataset.path, target.dataset.tag, true);
+    await setTag(this.actor, target.closest('.sdm-tags')?.dataset.path, target.dataset.tag, true);
   }
 
   /** @override */

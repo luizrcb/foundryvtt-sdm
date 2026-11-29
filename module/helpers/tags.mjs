@@ -84,15 +84,16 @@ export async function setTag(doc, path, tag, remove = false) {
 
 /** The tag inputs of a rendered sheet: Enter (or a comma) adds what was typed. */
 export function bindTagInputs(root, doc) {
-  for (const input of root.querySelectorAll('input.sdm-tag-input[data-path]')) {
-    if (input.dataset.tagBound) continue;
+  for (const box of root.querySelectorAll('.sdm-tags[data-path]')) {
+    const input = box.querySelector('input.sdm-tag-input');
+    if (!input || input.dataset.tagBound) continue;
     input.dataset.tagBound = '1';
     input.addEventListener('keydown', async event => {
       if (event.key !== 'Enter' && event.key !== ',') return;
       event.preventDefault();
       const tag = normalizeTag(input.value);
       input.value = '';
-      if (tag) await setTag(doc, input.dataset.path, tag);
+      if (tag) await setTag(doc, box.dataset.path, tag);
     });
   }
 }
