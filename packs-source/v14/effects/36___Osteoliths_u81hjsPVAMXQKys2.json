@@ -24,7 +24,12 @@
     "isItemMod": true,
     "modType": "ride",
     "modCost": 50,
-    "modCostPerCapacity": true
+    "modCostPerCapacity": true,
+    "resistances": {
+      "half": [
+        "fire"
+      ]
+    }
   },
   "disabled": false,
   "start": null,

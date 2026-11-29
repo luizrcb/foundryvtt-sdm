@@ -24,7 +24,7 @@
   },
   "_id": "lR2R1gKLCFguH9lX",
   "sort": 0,
-  "formula": "1d62",
+  "formula": "1d65",
   "_key": "!tables!lR2R1gKLCFguH9lX",
   "results": [
     {
@@ -1576,6 +1576,81 @@
         "lastModifiedBy": null
       },
       "_key": "!tables.results!lR2R1gKLCFguH9lX.wkoNzcxJGnTiaehq"
+    },
+    {
+      "type": "document",
+      "weight": 1,
+      "range": [
+        63,
+        63
+      ],
+      "name": "Fire-Eater",
+      "img": "icons/magic/fire/flame-burning-fist-strike.webp",
+      "documentUuid": "Compendium.sdm.npc_extras.Item.wIl9DV4WTFuq1vq3",
+      "_id": "ozrKT4AqNG5vp2PV",
+      "description": "",
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!lR2R1gKLCFguH9lX.ozrKT4AqNG5vp2PV"
+    },
+    {
+      "type": "document",
+      "weight": 1,
+      "range": [
+        64,
+        64
+      ],
+      "name": "Cold Blooded",
+      "img": "icons/magic/water/orb-ice-opaque.webp",
+      "documentUuid": "Compendium.sdm.npc_extras.Item.9o5YQEz1lgkn9BEM",
+      "_id": "ZyUMLE29NMWyFQ48",
+      "description": "",
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!lR2R1gKLCFguH9lX.ZyUMLE29NMWyFQ48"
+    },
+    {
+      "type": "document",
+      "weight": 1,
+      "range": [
+        65,
+        65
+      ],
+      "name": "Gelatinous",
+      "img": "icons/creatures/slimes/slime-giant-face-eyes.webp",
+      "documentUuid": "Compendium.sdm.npc_extras.Item.3xzzlt2TRkIEn4qR",
+      "_id": "ciU1ISC4uXDjdjMa",
+      "description": "",
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!lR2R1gKLCFguH9lX.ciU1ISC4uXDjdjMa"
     }
   ]
 }

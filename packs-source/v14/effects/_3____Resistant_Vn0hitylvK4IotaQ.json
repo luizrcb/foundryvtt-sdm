@@ -12,18 +12,16 @@
         "value": "resistant",
         "priority": null,
         "phase": "initial"
-      },
-      {
-        "key": "system.resistant.value",
-        "type": "add",
-        "value": "#",
-        "priority": null,
-        "phase": "initial"
       }
     ],
     "isItemMod": true,
     "modType": "armor_ward",
-    "modCost": 150
+    "modCost": 150,
+    "resistances": {
+      "half": [
+        "fire"
+      ]
+    }
   },
   "disabled": false,
   "start": null,
@@ -33,7 +31,7 @@
     "expiry": null,
     "expired": false
   },
-  "description": "<p>Take half damage from one type of damage (e.g. fire, acid, necrotic)<br>Edit damage type (#) in the changes tab.</p><p><strong>Mod Cost</strong>: $150</p>",
+  "description": "<p>Take half damage from one type of damage (fire by default, e.g. also acid, necrotic).<br>Pick the types in this effect’s <strong>Resistances</strong> (Effects tab).</p><p><strong>Mod Cost</strong>: $150</p>",
   "tint": "#ffffff",
   "transfer": false,
   "statuses": [],

@@ -48,7 +48,12 @@
       "range": "close",
       "versatile": false
     },
-    "triggers": []
+    "triggers": [],
+    "resistances": {
+      "double": [
+        "fire"
+      ]
+    }
   },
   "effects": []
 }

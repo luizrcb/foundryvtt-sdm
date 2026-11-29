@@ -1,0 +1,40 @@
+{
+  "folder": "ygxzgswOLlt8nmOI",
+  "name": "Fire-Eater",
+  "type": "trait",
+  "_id": "wIl9DV4WTFuq1vq3",
+  "img": "icons/magic/fire/flame-burning-fist-strike.webp",
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "sdm": {
+      "npcExtra": "oddity"
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!wIl9DV4WTFuq1vq3",
+  "system": {
+    "description": "<p>It has swallowed fire until it stopped burning: it takes <strong>half damage from fire</strong>.</p>",
+    "type": "",
+    "categories": [
+      "resistance",
+      "burn"
+    ],
+    "resistances": {
+      "half": [
+        "fire"
+      ]
+    }
+  },
+  "effects": []
+}

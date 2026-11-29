@@ -1,0 +1,39 @@
+{
+  "folder": "ygxzgswOLlt8nmOI",
+  "name": "Cold Blooded",
+  "type": "trait",
+  "_id": "9o5YQEz1lgkn9BEM",
+  "img": "icons/magic/water/orb-ice-opaque.webp",
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "sdm": {
+      "npcExtra": "oddity"
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!9o5YQEz1lgkn9BEM",
+  "system": {
+    "description": "<p>Slow, thick blood: the cold bites twice as hard. It takes <strong>double damage from cold</strong>.</p>",
+    "type": "",
+    "categories": [
+      "resistance"
+    ],
+    "resistances": {
+      "double": [
+        "cold"
+      ]
+    }
+  },
+  "effects": []
+}

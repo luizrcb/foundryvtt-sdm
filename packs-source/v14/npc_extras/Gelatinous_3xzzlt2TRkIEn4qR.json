@@ -1,0 +1,39 @@
+{
+  "folder": "ygxzgswOLlt8nmOI",
+  "name": "Gelatinous",
+  "type": "trait",
+  "_id": "3xzzlt2TRkIEn4qR",
+  "img": "icons/creatures/slimes/slime-giant-face-eyes.webp",
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "sdm": {
+      "npcExtra": "oddity"
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!3xzzlt2TRkIEn4qR",
+  "system": {
+    "description": "<p>No bones to break: it takes <strong>half damage from blunt</strong> weapons.</p>",
+    "type": "",
+    "categories": [
+      "resistance"
+    ],
+    "resistances": {
+      "half": [
+        "blunt"
+      ]
+    }
+  },
+  "effects": []
+}
