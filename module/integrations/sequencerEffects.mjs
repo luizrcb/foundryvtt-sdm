@@ -94,8 +94,8 @@ function playSound(
   if (!at) return null;
   try {
     const sequence = new Sequence({ moduleName: 'sdm' });
-    if (local) sequence.local();
-    return sequence.sound().file(sound).atLocation(at).volume(volume).play();
+    sequence.sound().file(sound).atLocation(at).volume(volume);
+    return sequence.play({ local });
   } catch (error) {
     noteVisualError(error, `sound ${sound}`);
     return null;
@@ -197,7 +197,7 @@ function oneShot(
 function looping(path, { region = null, token = null, tint = '', name = '', size = null } = {}) {
   if (!path || !lastingEffectsOn()) return null;
   try {
-    const sequence = new Sequence({ moduleName: 'sdm' }).local();
+    const sequence = new Sequence({ moduleName: 'sdm' });
     const effect = sequence
       .effect()
       .file(path)
@@ -215,7 +215,7 @@ function looping(path, { region = null, token = null, tint = '', name = '', size
     } else return null;
     if (tint) effect.tint(tint);
     effect.persist();
-    return effect.play();
+    return sequence.play({ local: true });
   } catch (error) {
     noteVisualError(error, `loop ${path}`);
     return null;
