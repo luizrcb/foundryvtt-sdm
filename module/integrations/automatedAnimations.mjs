@@ -256,12 +256,13 @@ function genericAttackItem(attack = '') {
 
 /** The attack: the weapon or power, its target(s) and those it hit; with its region when placed first. */
 function onAttack(payload) {
-  cancelPendingArea(payload.item);
   const generic = !payload.item || isUnarmed(payload.item);
   const item = generic ? genericAttackItem(payload.attack) : payload.item;
   const area = !!payload.region || hasArea(item, payload.kind);
-  // An item with an area waits for the area to be placed (Place area on the card)
+  // An item with an area waits for the area to be placed (Place area on the card). Without it this
+  // hook plays nothing, so the area's own animation (placed just before this) must not be cancelled
   if (area && !payload.region) return;
+  cancelPendingArea(payload.item);
   const template = areaTemplate(payload.region, shapeOf({ ...payload, item }));
   // A cone or line (grid squares): Sequencer plays it as one burst instead of one effect per row
   if (payload.region && !template) return;
@@ -280,8 +281,10 @@ function onAttack(payload) {
 
 /** A power cast (with or without an attack): on the targets, or on the caster for a buff / a healing. */
 function onPower(payload) {
-  cancelPendingArea(payload.item);
+  // A power used on a placed area (a power that rolls nothing, after the area's own card): without
+  // the region it plays nothing, and the area's pending animation stays
   if (hasArea(payload.item, payload.kind) && !payload.region) return;
+  cancelPendingArea(payload.item);
   const template = areaTemplate(payload.region, shapeOf(payload));
   if (payload.region && !template) return;
   const power = powerOf(payload.item, payload.kind);
