@@ -37,6 +37,8 @@ export function defineTriggerSchema() {
       }),
       // Saves and ability checks: which ability ('' any)
       ability: new fields.StringField({ required: true, blank: true, initial: '' }),
+      // Only when a target has one of these creature tags (a hit against the undead, say); none: any
+      target_tags: new fields.SetField(new fields.StringField({ blank: false })),
       // Power rolls of an album: which power, by name ('' any)
       power: new fields.StringField({ required: true, blank: true, initial: '' }),
       condition: new fields.StringField({

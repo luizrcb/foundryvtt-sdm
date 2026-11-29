@@ -766,6 +766,25 @@ li.item {
   }
 }
 
+// Roll triggers: the tags their targets must have (a hit against the undead)
+.sdm-trigger-tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  font-size: 12px;
+
+  .sdm-trigger-tags-label {
+    flex: 0 0 auto;
+    opacity: 0.75;
+  }
+
+  .sdm-tags {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
 // Creature tags: the known ones that match what is being typed (a few, under the field)
 .sdm-tag-suggestions {
   position: absolute;

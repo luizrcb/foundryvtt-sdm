@@ -68,6 +68,12 @@
       <input class="sdm-counter-label" type="text" name="system.triggers.{{index}}.text" value="{{trigger.text}}" placeholder="{{localize 'SDM.Trigger.TextPlaceholder'}}" />
       {{#if @root.editable}}<a data-action="removeTrigger" data-index="{{index}}" data-tooltip="{{localize 'SDM.Trigger.Remove'}}"><i class="fa-solid fa-trash"></i></a>{{/if}}
     </div>
+    {{#if @root.editable}}
+    <div class="sdm-trigger-tags" data-tooltip="{{localize 'SDM.Trigger.TargetTagsHint'}}">
+      <span class="sdm-trigger-tags-label">{{localize 'SDM.Trigger.TargetTags'}}</span>
+      {{> ($$ "parts/tag-chips") tags=(lookup @root.triggerTargetTags index) path=(concat "system.triggers." index ".target_tags") edit=@root.editable}}
+    </div>
+    {{/if}}
     {{> ($$ "item/trigger-actions") trigger=trigger index=index prefix=(concat "system.triggers." index ".")}}
     </div>
     {{else}}

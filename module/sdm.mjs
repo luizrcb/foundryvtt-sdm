@@ -56,6 +56,7 @@ import { setupInvestXp } from './app/invest-xp.mjs';
 import { getCounters, promptNewCounter, removeCounter, resetCounters, setupCounters, stepCounter } from './helpers/counters.mjs';
 import { blockedReason, describeUse, isUsable, setupUseItem, useItem } from './app/use-item.mjs';
 import { itemActions, itemMarkers } from './helpers/itemActions.mjs';
+import { hasAnyTag, tagAxes, tagLabel, tagsOf } from './helpers/tags.mjs';
 import { setupAnimatedItems } from './helpers/animatedItems.mjs';
 import { setupItemEffects } from './helpers/itemEffects.mjs';
 import { getLightItems, getLitEffect, isLightSource, isLit, lightItem, putOutLight, setupLights, toggleLight } from './helpers/lights.mjs';
@@ -189,6 +190,13 @@ globalThis.sdm = {
       markers: itemMarkers,
       // What Use does (HTML, the Use icon's tooltip)
       describeUse
+    },
+    // Creature tags (helpers/tags.mjs): what an actor is, its tags and the vocabulary's names
+    tags: {
+      of: tagsOf,
+      hasAny: hasAnyTag,
+      label: tagLabel,
+      vocabulary: tagAxes
     },
     // Shapeshifting (helpers/forms.mjs): the actor's form now, the forms it can take, take one, end it
     forms: {

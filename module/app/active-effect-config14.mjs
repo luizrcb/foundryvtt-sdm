@@ -5,6 +5,7 @@ import { featureEnabled } from '../helpers/features.mjs';
 import { bindTriggerDrops, triggerEditorContext } from '../sheets/item-sheet.mjs';
 import { visionModeChoices, visionSenseChoices } from '../helpers/vision.mjs';
 import { damageTypeChoices } from '../helpers/damage.mjs';
+import { tagAxes } from '../helpers/tags.mjs';
 import { grantableFromCreature } from '../helpers/forms.mjs';
 
 const { ActiveEffectConfig } = foundry.applications.sheets;
@@ -169,6 +170,8 @@ export default class SdmActiveEffectConfig14 extends ActiveEffectConfig {
       context.fields.resistances = this.document.system.schema.fields.resistances?.fields;
       context.canResistances = !!context.fields.resistances && !this.document.getFlag('sdm', 'fromAura');
       context.resistanceTypes = Object.entries(damageTypeChoices({ groups: true })).map(([value, label]) => ({ value, label }));
+      // The creature tags an aura reaches (the same list as the sheets)
+      context.tagOptions = tagAxes().flatMap(axis => axis.tags).map(tag => ({ value: tag.slug, label: tag.label }));
       // The Noosphere: effects that open the way in or only belong to the plane
       context.fields.noosphereAccess = this.document.system.schema.fields.noosphereAccess;
       context.fields.noosphereOnly = this.document.system.schema.fields.noosphereOnly;

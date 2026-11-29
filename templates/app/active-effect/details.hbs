@@ -31,6 +31,7 @@
       {{#if source.system.aura.distance}}{{formGroup fields.aura.distance value=source.system.aura.distance rootId=rootId hint=(localize 'SDM.Aura.DistanceHint')}}{{/if}}
       {{/if}}
       {{formGroup fields.aura.disposition value=source.system.aura.disposition localize=true rootId=rootId}}
+      {{formGroup fields.aura.tags value=source.system.aura.tags options=tagOptions rootId=rootId}}
       {{formGroup fields.aura.applyToSelf value=source.system.aura.applyToSelf rootId=rootId}}
       {{formGroup fields.aura.evaluateOnSource value=source.system.aura.evaluateOnSource rootId=rootId}}
       {{formGroup fields.aura.canStack value=source.system.aura.canStack rootId=rootId}}

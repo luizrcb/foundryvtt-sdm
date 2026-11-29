@@ -119,6 +119,11 @@ export default class SdmGear extends SdmItemBase {
         label: game.i18n.localize('SDM.Tag.Targets'),
         hint: game.i18n.localize('SDM.Tag.TargetsHint')
       }),
+      // …and the tags it never reaches (a tonic "not for constructs"), even among the ones it is for
+      except_tags: new fields.SetField(new fields.StringField({ required: true, blank: false }), {
+        label: game.i18n.localize('SDM.Tag.Except'),
+        hint: game.i18n.localize('SDM.Tag.ExceptHint')
+      }),
       // Purges the targets of other consumables: the effects they copied are removed
       purge: new fields.BooleanField({ required: true, initial: false }),
       // Not used up: Use spends only what it costs (Harm, a usage roll, charges or uses it has), never

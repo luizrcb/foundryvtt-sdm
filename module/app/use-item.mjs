@@ -140,8 +140,11 @@ function getTargets(actor) {
  */
 function targetsForUse(item, targets = []) {
   const tags = [...(item.system.use?.tags ?? [])];
-  if (!tags.length) return targets;
-  const kept = targets.filter(target => hasAnyTag(target, tags));
+  const except = [...(item.system.use?.except_tags ?? [])];
+  if (!tags.length && !except.length) return targets;
+  const kept = targets.filter(
+    target => (!tags.length || hasAnyTag(target, tags)) && (!except.length || !hasAnyTag(target, except))
+  );
   const skipped = targets.filter(target => !kept.includes(target));
   if (skipped.length) ui.notifications.warn($fmt('SDM.Tag.Skipped', { names: skipped.map(target => target.name).join(', ') }));
   if (targets.length && !kept.length) ui.notifications.warn($l10n('SDM.Tag.NoTarget'));

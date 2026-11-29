@@ -5,6 +5,7 @@ import { buildChanges, getLightPreset, lightSettingsFrom } from './lights.mjs';
 import { deleteEffects } from './deleteEffects.mjs';
 import { getUsesCounter, spendUsesUpdate } from './itemUses.mjs';
 import { lastChargeUpdate } from './itemUtils.mjs';
+import { hasAnyTag } from './tags.mjs';
 import { declaredDamageType, minimumOf, resolveDamage } from './damage.mjs';
 import { itemEffectSource } from './visualThemes.mjs';
 import { announce, tokenDocumentOf } from '../integrations/systemHooks.mjs';
@@ -243,8 +244,15 @@ function sameSide(a, b) {
 }
 
 function fitsDisposition(aura, source, target) {
+  if (!fitsTags(aura, target)) return false;
   if (aura.disposition === 'any') return true;
   return aura.disposition === 'allies' ? sameSide(source, target) : !sameSide(source, target);
+}
+
+/** An aura with tags reaches only the tokens that have one of them (a holy aura and the undead). */
+function fitsTags(aura, target) {
+  const tags = [...(aura?.tags ?? [])];
+  return !tags.length || hasAnyTag(target?.actor ?? target, tags);
 }
 
 /** The copy the recipient gets: the source's values when "evaluate on the source" is ticked. */
@@ -317,6 +325,8 @@ function wantedCopies(scenes) {
         const flag = region.getFlag('sdm', AREA_FLAG);
         if (flag.affects === 'enemies' && flag.disposition !== null && token.disposition === flag.disposition) continue;
         if (flag.affects === 'allies' && flag.disposition !== null && token.disposition !== flag.disposition) continue;
+        // A tagged area is only for the tokens that are
+        if (flag.tags?.length && !hasAnyTag(actor, flag.tags)) continue;
         const sourceActor = fromUuidSync(flag.actor);
         for (const uuid of flag.effects ?? []) {
           const effect = fromUuidSync(uuid);

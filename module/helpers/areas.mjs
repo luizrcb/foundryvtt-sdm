@@ -11,6 +11,7 @@ import { deleteEffects } from './deleteEffects.mjs';
 import { hidesFoeDefense } from './attackVisibility.mjs';
 import { damageKindOfItem, damageTypeChoices, damageTypeLabel, declaredDamageType, minimumOf, resolveDamage } from './damage.mjs';
 import { itemEffectSource } from './visualThemes.mjs';
+import { hasAnyTag } from './tags.mjs';
 import { announce } from '../integrations/systemHooks.mjs';
 
 /**
@@ -127,6 +128,7 @@ export function itemArea(item, kind = '', { overcharged = false } = {}) {
       shape,
       width: areaWidth(power.area_width),
       affects: power.area_affects || 'everyone',
+      tags: [...(power.area_tags ?? [])],
       linger: kind !== 'album' && !!power.area_linger,
       rounds: Number(power.area_rounds) || 0,
       follows: !!power.area_follows,
@@ -149,6 +151,7 @@ export function itemArea(item, kind = '', { overcharged = false } = {}) {
     shape,
     width: areaWidth(item.system.area.width),
     affects: item.system.area.affects || 'everyone',
+    tags: [...(item.system.area.tags ?? [])],
     linger: !!item.system.area.linger,
     rounds: Number(item.system.area.rounds) || 0,
     follows: !!item.system.area.follows,
@@ -733,6 +736,7 @@ export async function placeArea({ actor = null, item = null, kind = '', area: gi
       linger: true,
       effects: effects.map(e => e.uuid),
       affects: area.affects,
+      tags: [...(area.tags ?? [])],
       disposition: sourceToken?.disposition ?? null,
       sourceToken: sourceToken?.id ?? '',
       expires: combat && area.rounds > 0 ? { combat: combat.id, round: combat.round + area.rounds } : null
@@ -829,6 +833,8 @@ async function finishPlacement({ area, scene, placed, sourceToken, fromToken, or
     // No friendly fire (or only allies): by the disposition of the one placing it
     if (sourceToken && area.affects === 'enemies' && token.disposition === sourceToken.disposition) return false;
     if (sourceToken && area.affects === 'allies' && token.disposition !== sourceToken.disposition) return false;
+    // A tagged area is only for the tokens that are (a blast against the undead)
+    if (area.tags?.length && !hasAnyTag(token.actor, area.tags)) return false;
     return true;
   });
 
@@ -1817,6 +1823,7 @@ function areaHazard(area, item, kind, sourceToken, actor) {
       saveDifficulty: save && !exact ? save.difficulty ?? '' : '',
       savePass: save?.pass ?? 'avoid',
       affects: area.affects || 'everyone',
+      affectsTags: [...(area.tags ?? [])],
       uses: 0
     },
     flags: {
@@ -1846,7 +1853,14 @@ function regionSquares(regionData, scene) {
 }
 
 /** Does the hazard affect this token (its side)? */
+/** The hazard's tags: only the tokens that have one of them are hit (none: everyone). */
+function hazardTagsFit(behavior, token) {
+  const tags = behavior.system.affectsTags ?? [];
+  return !tags.length || hasAnyTag(token.actor, tags);
+}
+
 function hazardAffects(behavior, token) {
+  if (!hazardTagsFit(behavior, token)) return false;
   const affects = behavior.system.affects;
   const D = CONST.TOKEN_DISPOSITIONS;
   const placer = behavior.getFlag('sdm', 'hazard')?.disposition ?? null;

@@ -27,6 +27,10 @@
       <span class="v2-label">{{localize 'SDM.AreaAffects.Label'}}</span>
       <select name="system.power.area_affects">{{selectOptions @root.areaAffects localize=true selected=system.power.area_affects}}</select>
     </label>
+    <label class="v2-field" data-tooltip="{{localize 'SDM.Area.TagsHint'}}">
+      <span class="v2-label">{{localize 'SDM.Area.TagsLabel'}}</span>
+      {{> ($$ "parts/tag-chips") tags=powerAreaTags path="system.power.area_tags" edit=@root.editable}}
+    </label>
     <label class="v2-field">
       <span class="v2-label">{{localize 'SDM.AreaResolve.Label'}}</span>
       <select name="system.power.area_resolve">{{selectOptions @root.areaResolve localize=true selected=system.power.area_resolve}}</select>

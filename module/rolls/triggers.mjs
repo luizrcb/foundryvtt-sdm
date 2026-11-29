@@ -5,6 +5,7 @@ import { resetCounters, stepCounter } from '../helpers/counters.mjs';
 import { getItemIdentifier } from '../helpers/effectReferences.mjs';
 import { getUsesCounter, refillUsesUpdate, setUsesLeftUpdate, usesLeft } from '../helpers/itemUses.mjs';
 import { featureEnabled } from '../helpers/features.mjs';
+import { hasAnyTag } from '../helpers/tags.mjs';
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
 import { pickItemOfKind } from '../helpers/itemEffects.mjs';
 import { hasPowerAlbum, UnarmedDamageItem } from '../helpers/itemUtils.mjs';
@@ -229,15 +230,32 @@ let chainDepth = 0;
 const MAX_CHAIN = 3;
 
 export async function runTriggerActions(fired, { actor, targets = null, overcharged = false } = {}) {
+  const list = withTheirTargets(fired, targets);
+  if (!list.length) return;
   // Actions can roll again (a power, a usage roll…): stop long chains and loops
   if (chainDepth >= MAX_CHAIN) return;
   chainDepth++;
   try {
-    const ready = fired.map(entry => ({ ...entry, trigger: withOvercharge(entry.trigger, overcharged) }));
+    const ready = list.map(entry => ({ ...entry, trigger: withOvercharge(entry.trigger, overcharged) }));
     await runActions(await chooseAmong(ready), { actor, targets });
   } finally {
     chainDepth--;
   }
+}
+
+/**
+ * Triggers limited to targets with one of their tags (a hit against the undead): the others are left
+ * out. With no tags the trigger is the same for anyone; the targets are the ones given, else the
+ * user's.
+ */
+function withTheirTargets(fired = [], targets = null) {
+  const list = fired ?? [];
+  return list.filter(entry => {
+    const tags = [...(entry?.trigger?.target_tags ?? [])];
+    if (!tags.length) return true;
+    const actors = [...(targets ?? game.user?.targets ?? [])].map(target => target?.actor ?? target).filter(Boolean);
+    return actors.some(actor => hasAnyTag(actor, tags));
+  });
 }
 
 /** A trigger that does nothing this time: its summon count comes to 0 ("1 - @overcharged" when overcharged). */
@@ -769,9 +787,10 @@ function targetActionButton(item, trigger) {
  * user's targeted tokens); with none, actions on targets get an "apply to targets" button.
  */
 export function renderTriggers(fired, { targets } = {}) {
-  if (!fired.length) return '';
+  const list = withTheirTargets(fired, targets);
+  if (!list.length) return '';
   const hasTargets = (targets ?? [...(game.user?.targets ?? [])]).length > 0;
-  const rows = fired
+  const rows = list
     .map(({ item, trigger }) => {
       const text = trigger.text || actionSummary(item, trigger);
       const button = hasTargets ? '' : targetActionButton(item, trigger);

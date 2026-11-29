@@ -70,6 +70,11 @@ export default class HazardBehaviorData extends foundry.data.regionBehaviors.Reg
           allies: 'SDM.Hazard.Affects.allies'
         }
       }),
+      // Only tokens with one of these creature tags are hit (a lingering area keeps its item's)
+      affectsTags: new fields.SetField(new fields.StringField({ blank: false }), {
+        label: game.i18n.localize('SDM.Tag.Targets'),
+        hint: game.i18n.localize('SDM.Hazard.FIELDS.affectsTags.hint')
+      }),
       uses: new fields.NumberField({ required: true, nullable: false, integer: true, min: 0, initial: 0 })
     };
   }

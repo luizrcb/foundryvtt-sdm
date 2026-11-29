@@ -35,6 +35,8 @@ export default class PowerDataModel extends foundry.abstract.DataModel {
       area: new fields.StringField({ required: true, blank: true, initial: '' }),
       area_shape: new fields.StringField({ required: true, blank: false, initial: 'circle' }),
       area_affects: new fields.StringField({ required: true, blank: false, initial: 'everyone' }),
+      // Only targets with one of these creature tags are in it; none: all
+      area_tags: new fields.SetField(new fields.StringField({ blank: false })),
       area_linger: new fields.BooleanField({ required: true, initial: false }),
       area_rounds: new fields.NumberField({ required: true, nullable: false, integer: true, min: 0, initial: 0 }),
       area_across: new fields.NumberField({ required: true, nullable: false, min: 0, initial: 0 }),

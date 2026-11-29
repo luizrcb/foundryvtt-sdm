@@ -9639,6 +9639,21 @@ a.sdm-proto-link.warn {
   height: 20px;
   font-size: 11px;
 }
+.sdm .sdm-trigger-tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  font-size: 12px;
+}
+.sdm .sdm-trigger-tags .sdm-trigger-tags-label {
+  flex: 0 0 auto;
+  opacity: 0.75;
+}
+.sdm .sdm-trigger-tags .sdm-tags {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 .sdm .sdm-tag-suggestions {
   position: absolute;
   top: calc(100% + 2px);

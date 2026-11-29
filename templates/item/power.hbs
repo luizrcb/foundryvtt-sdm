@@ -30,6 +30,7 @@
     {{#if system.power.area}}
     <select name='system.power.area_shape'>{{selectOptions @root.areaShapes localize=true selected=system.power.area_shape}}</select>
     <select name='system.power.area_affects'>{{selectOptions @root.areaAffects localize=true selected=system.power.area_affects}}</select>
+    <span data-tooltip="{{localize 'SDM.Area.TagsHint'}}">{{> ($$ "parts/tag-chips") tags=powerAreaTags path="system.power.area_tags" edit=@root.editable}}</span>
     <select name='system.power.area_resolve'>{{selectOptions @root.areaResolve localize=true selected=system.power.area_resolve}}</select>
     {{#if (eq system.power.area_resolve 'save')}}
     <select name='system.power.area_save_ability'>{{selectOptions @root.areaSaveAbilities localize=true selected=system.power.area_save_ability}}</select>

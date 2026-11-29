@@ -73,12 +73,15 @@ export function hasAnyTag(actor, tags = []) {
   return wanted.some(tag => own.has(tag));
 }
 
-/** The paths a sheet may write tags to: the actor's or trait's own, and a consumable's targets. */
-const TAG_PATHS = ['system.tags', 'system.use.tags', 'system.damage_vs.tags'];
+/** The paths a sheet may write tags to: the actor's or trait's own, a consumable's targets, an item's
+ * damage-against and a trigger's targets (inside the triggers list). */
+const TAG_PATHS = ['system.tags', 'system.use.tags', 'system.use.except_tags', 'system.damage_vs.tags', 'system.area.tags', 'system.power.area_tags'];
+const isTagPath = path =>
+  TAG_PATHS.includes(path) || /^system\.triggers\.\d+\.target_tags$/.test(path) || /^system\.powers\.\d+\.area_tags$/.test(path);
 
 /** Adds (or removes) a tag on a document's list. */
 export async function setTag(doc, path, tag, remove = false) {
-  if (!doc || !TAG_PATHS.includes(path) || !tag) return;
+  if (!doc || !isTagPath(path) || !tag) return;
   const tags = new Set(foundry.utils.getProperty(doc, path) ?? []);
   if (remove) tags.delete(tag);
   else tags.add(tag);

@@ -200,6 +200,7 @@ export function triggerEditorContext(item, triggers = []) {
         repair_full: 'SDM.Trigger.Wear.repair_full',
         recharge: 'SDM.Trigger.Wear.recharge'
       },
+      triggerTargetTags: triggers.map(trigger => tagChips(trigger.target_tags)),
       triggerEffects: Object.fromEntries([['', ''], ...item.effects.map(effect => [effect.id, effect.name])]),
       // Conditions a trigger can put on its targets / self: the Token HUD's list
       triggerStatusModes: { apply: 'SDM.Trigger.StatusApply', remove: 'SDM.Trigger.StatusRemove' },
@@ -584,7 +585,10 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       // known ones for the input's list (helpers/tags.mjs)
       itemTags: tagChips(this.item.system.tags),
       useTags: tagChips(this.item.system.use?.tags),
+      useExceptTags: tagChips(this.item.system.use?.except_tags),
       damageVsTags: tagChips(this.item.system.damage_vs?.tags),
+      areaTags: tagChips(this.item.system.area?.tags),
+      powerAreaTags: tagChips(this.item.system.power?.area_tags),
       tagAxes: tagAxes(),
       // How many it has set (conditions it can't get, damage against, resistances): the folded section's count
       traitsCount:

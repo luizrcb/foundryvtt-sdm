@@ -186,6 +186,10 @@
             <label class='resource-label'>{{localize 'SDM.AreaAffects.Label'}}</label>
             <select name='system.area.affects'>{{selectOptions areaAffects localize=true selected=system.area.affects}}</select>
           </div>
+          <div class='resource' data-tooltip="{{localize 'SDM.Area.TagsHint'}}">
+            <label class='resource-label'>{{localize 'SDM.Area.TagsLabel'}}</label>
+            <div class='resource-content'>{{> ($$ "parts/tag-chips") tags=areaTags path="system.area.tags" edit=@root.editable}}</div>
+          </div>
           <div class='resource'>
             <label class='resource-label'>{{localize 'SDM.AreaResolve.Label'}}</label>
             <select name='system.area.resolve'>{{selectOptions @root.areaResolve localize=true selected=system.area.resolve}}</select>
@@ -354,6 +358,10 @@
           <div class='resource' data-tooltip="{{localize 'SDM.Tag.TargetsHint'}}">
             <label class='resource-label'>{{localize 'SDM.Tag.Targets'}}</label>
             <div class='resource-content'>{{> ($$ "parts/tag-chips") tags=useTags path="system.use.tags" edit=@root.editable}}</div>
+          </div>
+          <div class='resource' data-tooltip="{{localize 'SDM.Tag.ExceptHint'}}">
+            <label class='resource-label'>{{localize 'SDM.Tag.Except'}}</label>
+            <div class='resource-content'>{{> ($$ "parts/tag-chips") tags=useExceptTags path="system.use.except_tags" edit=@root.editable}}</div>
           </div>
     <div class="v2-span-2 sdm-use-actions sdm-triggers" data-tooltip="{{localize 'SDM.Use.ActionsHint'}}">
       {{> ($$ "item/trigger-actions") trigger=system.use.actions index="use" prefix="system.use.actions."}}
