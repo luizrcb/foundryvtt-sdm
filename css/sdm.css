@@ -9646,7 +9646,7 @@ a.sdm-proto-link.warn {
   margin: 0;
   padding: 2px;
   min-width: 150px;
-  max-height: 180px;
+  max-height: 260px;
   overflow-y: auto;
   list-style: none;
   border: 1px solid var(--v2-line, rgba(0, 0, 0, 0.25));

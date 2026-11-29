@@ -119,18 +119,20 @@ export function bindTagInputs(root, doc) {
       if (tag) await setTag(doc, path, tag);
       input.focus();
     };
-    // Only what matches what is being typed: at most eight, the rest is typed as a tag of its own
+    // The whole vocabulary (in the language's order, the ones it already has left out), narrowed down
+    // to what matches what is being typed
     const suggest = () => {
       close();
       const typed = plainText(input.value);
-      if (!typed) return;
       const own = current();
-      // One list, in the language's order (the vocabulary is kept in axes, each one sorted)
       const matches = tagAxes()
         .flatMap(axis => axis.tags)
-        .filter(tag => !own.has(tag.slug) && (plainText(tag.label).includes(typed) || plainText(tag.slug).includes(typed)))
-        .sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang))
-        .slice(0, 8);
+        .filter(
+          tag =>
+            !own.has(tag.slug) &&
+            (!typed || plainText(tag.label).includes(typed) || plainText(tag.slug).includes(typed))
+        )
+        .sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang));
       if (!matches.length) return;
       list = document.createElement('ul');
       list.className = 'sdm-tag-suggestions';
@@ -147,6 +149,8 @@ export function bindTagInputs(root, doc) {
       box.append(list);
     };
 
+    // The list opens on the field (the whole vocabulary) and follows what is typed
+    input.addEventListener('focus', suggest);
     input.addEventListener('input', suggest);
     input.addEventListener('blur', () => setTimeout(close, 120));
     input.addEventListener('keydown', async event => {
