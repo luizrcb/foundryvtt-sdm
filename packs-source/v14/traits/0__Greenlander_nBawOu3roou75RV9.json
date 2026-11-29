@@ -64,6 +64,9 @@
       "vehicle",
       "weapon",
       "magielectronics"
+    ],
+    "tags": [
+      "human"
     ]
   },
   "effects": [],

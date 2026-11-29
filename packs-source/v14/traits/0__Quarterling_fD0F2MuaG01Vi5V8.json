@@ -10,7 +10,7 @@
     "resources": "",
     "cost": 0,
     "cost_frequency": "",
-    "description": "<p>Small, furred and sharp-eyed, with the hand-eye coordination of the lings — or so you insist. You eat a quarter of what a human eats.</p><p><span style=\"text-decoration:underline\">Half a human's weight, and 2 fewer item slots.</span></p><p>One for all: you gain +1 to attack and damage for each clanmate seriously hurt or slain. Your morale does not improve.</p>",
+    "description": "<p>Small, furred and sharp-eyed, with the hand-eye coordination of the lings — or so you insist. You eat a quarter of what a human eats.</p><p><span style=\"text-decoration:underline\">A quarter of a human's weight, and 2 fewer item slots.</span></p><p>One for all: you gain +1 to attack and damage for each clanmate seriously hurt or slain. Your morale does not improve.</p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -86,7 +86,7 @@
           {
             "key": "system.size.value",
             "type": "override",
-            "value": 5,
+            "value": 2.5,
             "priority": null,
             "phase": "initial"
           },

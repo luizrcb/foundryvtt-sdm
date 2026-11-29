@@ -64,6 +64,9 @@
       "repair",
       "social",
       "mobility"
+    ],
+    "tags": [
+      "human"
     ]
   },
   "effects": [],

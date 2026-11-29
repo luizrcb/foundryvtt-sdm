@@ -65,6 +65,9 @@
       "defense",
       "mental",
       "protection"
+    ],
+    "tags": [
+      "human"
     ]
   },
   "effects": [

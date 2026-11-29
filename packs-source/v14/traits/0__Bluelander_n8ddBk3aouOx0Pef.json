@@ -64,6 +64,9 @@
       "weapon",
       "corruption",
       "mobility"
+    ],
+    "tags": [
+      "human"
     ]
   },
   "effects": [],
