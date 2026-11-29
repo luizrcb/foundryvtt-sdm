@@ -5,16 +5,34 @@
 import { changeLifeOf } from '../../app/use-item.mjs';
 import { noteLifeSource } from '../../integrations/systemHooks.mjs';
 import { itemEffectSource } from '../../helpers/visualThemes.mjs';
+import { minimumOf, resolveDamage } from '../../helpers/damage.mjs';
 
 const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
 
-export function applyDamageHtml(total, source = '', effect = '') {
+/**
+ * The kind of damage a card carries (flags.sdm.damageType), with the minimum of its roll: the target's
+ * resistance to it is applied when the damage goes on. `{ type: '', ignores: '', minimum: 0 }` when the
+ * roll has no type (the target's resistances are left alone).
+ */
+export function damageKindOfMessage(message) {
+  const flags = message?.flags?.sdm ?? {};
+  const type = `${flags.damageType ?? ''}`;
+  if (!type) return { type: '', ignores: '', minimum: 0 };
+  return { type, ignores: `${flags.damageIgnores ?? ''}`, minimum: minimumOf(message.rolls?.[0]) };
+}
+
+export function applyDamageHtml(total, source = '', effect = '', kind = {}) {
   const amount = Number(total) || 0;
   if (amount <= 0) return '';
   const theme = effect?.theme ?? '';
   const sound = effect?.sound ?? '';
+  // What it is (optional), for the target's resistance when the button applies it
+  const kindData =
+    `${kind.type ? ` data-damage-type="${esc(kind.type)}"` : ''}` +
+    `${kind.type && kind.ignores ? ` data-ignores="${esc(kind.ignores)}"` : ''}` +
+    `${kind.type && kind.minimum ? ` data-min="${Number(kind.minimum) || 0}"` : ''}`;
   const button = (mode, label, tooltip) =>
-    `<button type="button" data-action="sdmApplyDamage" data-mode="${mode}" data-amount="${amount}" data-source="${esc(source)}" data-source-theme="${esc(theme)}" data-source-sound="${esc(sound)}" data-tooltip="${esc(game.i18n.localize(tooltip))}">${esc(label)}</button>`;
+    `<button type="button" data-action="sdmApplyDamage" data-mode="${mode}" data-amount="${amount}" data-source="${esc(source)}" data-source-theme="${esc(theme)}" data-source-sound="${esc(sound)}"${kindData} data-tooltip="${esc(game.i18n.localize(tooltip))}">${esc(label)}</button>`;
   return (
     `<div class="sdm-apply-damage">` +
     button('full', `−${amount}`, 'SDM.ChatContextDamage') +
@@ -49,18 +67,25 @@ export function sourceOfMessage(message) {
 /**
  * Damage (or, multiplier −1, heal) the targeted tokens, else the selected ones. Only tokens the user
  * owns (the Referee: all): the others are left for the Referee, and a warning says how many.
+ * A typed roll goes through each target's resistance (the card says so after applying it).
  */
-export async function applyToTokens(amount, multiplier = 1, source = '') {
+export async function applyToTokens(amount, multiplier = 1, source = '', kind = {}) {
   const tokens = damageTokens();
   if (!tokens.length)
     return ui.notifications.warn(game.i18n.localize('SDM.ChatContextNoTokensSelected'));
   const owned = tokens.filter(token => token.actor?.isOwner);
   const skipped = tokens.length - owned.length;
   if (skipped) ui.notifications.warn(game.i18n.format('SDM.ApplyNotOwned', { count: skipped }));
+  const resisted = [];
   const results = await Promise.allSettled(
     owned.map(token => {
       noteLifeSource(token.actor, source);
-      return token.actor?.applyDamage(amount, multiplier);
+      // The chosen multiplier first (½, ×2), then the target's resistance (or none: the same as before)
+      const { amount: dealt, mode } = kind.type
+        ? resolveDamage(token.actor, { total: amount * multiplier, ...kind })
+        : { amount: amount * multiplier, mode: '' };
+      if (mode) resisted.push(`${token.actor.name}: ${dealt} (${game.i18n.localize(CONFIG.SDM.resistanceModes[mode])})`);
+      return token.actor?.applyDamage(Math.abs(dealt), dealt < 0 ? -1 : 1);
     })
   );
   for (const result of results) {
@@ -68,6 +93,7 @@ export async function applyToTokens(amount, multiplier = 1, source = '') {
       console.warn('SDM | Damage could not be applied to a token (removed?)', result.reason);
     }
   }
+  if (resisted.length) ui.notifications.info(resisted.join('; '));
 }
 
 /**
@@ -113,7 +139,11 @@ export function bindApplyDamage(html) {
         theme: button.dataset.sourceTheme ?? '',
         sound: button.dataset.sourceSound ?? ''
       };
-      await applyToTokens(amount, mode === 'heal' ? -1 : 1, source);
+      // What the roll was (optional): the target's resistance applies to it
+      const kind = button.dataset.damageType
+        ? { type: button.dataset.damageType, ignores: button.dataset.ignores ?? '', minimum: Number(button.dataset.min) || 0 }
+        : {};
+      await applyToTokens(amount, mode === 'heal' ? -1 : 1, source, kind);
     })
   );
 }

@@ -58,6 +58,16 @@
     {{formGroup fields.roundDamage.target value=source.system.roundDamage.target localize=true rootId=rootId}}
     {{/if}}
     {{/if}}
+    {{#if canResistances}}
+    <fieldset class="sdm-resistance-fields">
+      <legend>{{localize 'SDM.Resistances'}}</legend>
+      {{formGroup fields.resistances.immune value=source.system.resistances.immune options=resistanceTypes rootId=rootId}}
+      {{formGroup fields.resistances.minimum value=source.system.resistances.minimum options=resistanceTypes rootId=rootId}}
+      {{formGroup fields.resistances.half value=source.system.resistances.half options=resistanceTypes rootId=rootId}}
+      {{formGroup fields.resistances.double value=source.system.resistances.double options=resistanceTypes rootId=rootId}}
+    </fieldset>
+    {{/if}}
+
     {{#if fields.activeWhile}}
     {{formGroup fields.activeWhile value=source.system.activeWhile localize=true rootId=rootId}}
     {{/if}}

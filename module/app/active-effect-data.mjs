@@ -1,5 +1,6 @@
 import { $l10n } from '../helpers/globalUtils.mjs';
 import { defineTriggersField } from '../data/triggers-field.mjs';
+import { defineResistancesField } from '../data/resistance-field.mjs';
 
 /** Aura reach: a zone band of the scene, or a distance of its own. */
 export const AURA_BANDS = {
@@ -186,6 +187,8 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
       }),
       // Only while its actor is hurt, below half life or at 0 life (Rockblood): otherwise it is off
       activeWhile: new fields.StringField({ required: true, blank: true, initial: '', choices: ACTIVE_WHILE, label: $l10n('SDM.ActiveWhile.Label'), hint: $l10n('SDM.ActiveWhile.Hint') }),
+      // What its bearer resists while it lasts, by damage type or group (helpers/damage.mjs)
+      resistances: defineResistancesField(),
       // The Noosphere (helpers/noosphere.mjs): an active effect that opens the way in, and one that is
       // switched on only while its bearer is in the plane
       noosphereAccess: new fields.BooleanField({

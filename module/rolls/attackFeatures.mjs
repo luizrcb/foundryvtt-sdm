@@ -19,6 +19,7 @@ import { clearSplashPreview, showSplashPreview, splashTokens, tieButtons, weapon
 import { saveAgainst, saveDifficultyValue } from '../app/save-against.mjs';
 import { hidesFoeDefense, hidesFoeDefenseForViewer } from '../helpers/attackVisibility.mjs';
 import { itemEffectSource } from '../helpers/visualThemes.mjs';
+import { damageKindOfItem, minimumOf, resolveDamage } from '../helpers/damage.mjs';
 import { announce, tokenDocumentOf } from '../integrations/systemHooks.mjs';
 
 /**
@@ -304,7 +305,15 @@ export function bindAttackFeatures(html) {
       // The damage lands once the dice have finished rolling
       await game.dice3d?.waitFor3DAnimationByMessageID?.(message.id);
     } else await ChatMessage.create({ speaker, content: `<p>${esc(flavor)}</p>` });
-    for (const r of hits) await changeLifeOf(r.token.actor, amount, { reason: item?.name ?? '', source: itemEffectSource(item) });
+    // The weapon's damage type (if it has one): each one's resistance applies to its splash
+    const kind = weapon ? { ...damageKindOfItem(weapon), minimum: roll ? minimumOf(roll) : 0 } : {};
+    const resistedNames = [];
+    for (const r of hits) {
+      const dealt = resolveDamage(r.token.actor, { total: amount, ...kind });
+      if (dealt.mode) resistedNames.push(`${r.token.actor.name}: ${dealt.amount} (${game.i18n.localize(CONFIG.SDM.resistanceModes[dealt.mode])})`);
+      await changeLifeOf(r.token.actor, dealt.amount, { reason: item?.name ?? '', source: itemEffectSource(item) });
+    }
+    if (resistedNames.length) ui.notifications.info(resistedNames.join('; '));
     // The burst on everyone it reached (visual effects, macros): a second animation, after the attack's
     announce('splash', {
       actor: attacker,

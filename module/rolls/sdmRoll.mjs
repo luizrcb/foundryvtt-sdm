@@ -9,7 +9,7 @@ import { announce, noteLifeSource, regionOf, tokenDocumentOf } from '../integrat
 import { itemEffectSource } from '../helpers/visualThemes.mjs';
 import { planeAbility } from '../helpers/noosphere.mjs';
 import { hidesFoeDefense } from '../helpers/attackVisibility.mjs';
-import { damageKindOfRoll } from '../helpers/damage.mjs';
+import { damageKindOfRoll, minimumOf, resolveDamage } from '../helpers/damage.mjs';
 import { actorTriggers, attackTriggers, damageTriggers, itemRollTriggers, renderTriggers, runTriggerActions } from './triggers.mjs';
 import { createChatMessage } from '../helpers/chatUtils.mjs';
 import { getUsesCounter } from '../helpers/itemUses.mjs';
@@ -362,7 +362,9 @@ export default class SDMRoll {
     );
     // Its damage type (optional: none, and the target's resistances are left alone) and whether it
     // goes through them
-    const damageKind = isDamageRoll ? damageKindOfRoll(this) : { type: '', ignores: '' };
+    const damageKind = isDamageRoll
+      ? { ...damageKindOfRoll(this), minimum: minimumOf(this.roll) }
+      : { type: '', ignores: '', minimum: 0 };
     // Actions: the damage / power button first (the main one), then the item's feature buttons
     let actions = '';
     // The target it hit goes with the damage button (applied to it with "Apply damage automatically")
@@ -375,18 +377,24 @@ export default class SDMRoll {
     // An area's damage (or its power's roll: damage or healing): every token it hit, each less its
     // reduction (Bystander: its level)
     const areaRoll = (isDamage || ((isPower || isPowerAlbum) && this.roll.dice.length)) && this.areaTargets.length && this.roll.total > 0;
-    const shares = areaRoll ? areaShares(this.areaTargets, this.roll.total, { saved: this.areaSaved, pass: this.areaPass }) : [];
+    const shares = areaRoll ? areaShares(this.areaTargets, this.roll.total, { saved: this.areaSaved, pass: this.areaPass, kind: damageKind }) : [];
     const autoApply = isDamage && game.settings.get('sdm', 'autoApplyDamage');
     const autoTarget =
       !shares.length && autoApply && this.targetActor && this.targetActor !== this.actor && this.roll.total > 0
         ? this.targetActor
         : null;
-    const autoShares = autoTarget ? [{ target: autoTarget, reduction: 0, amount: this.roll.total }] : autoApply ? shares.filter(s => s.amount > 0) : [];
+    const autoShares = autoTarget
+      ? [{ target: autoTarget, reduction: 0, ...resolveDamage(autoTarget, { total: this.roll.total, ...damageKind }) }]
+      : autoApply
+        ? shares.filter(s => s.amount > 0)
+        : [];
     for (const share of autoShares) {
       const reduced = share.reduction ? ` (−${share.reduction})` : '';
+      // Its mode, when the target's resistance changed the number
+      const note = share.mode ? ` (${game.i18n.localize(CONFIG.SDM.resistanceModes[share.mode])})` : '';
       tags.push(
-        `<div class="sdm-card-tag info sdm-auto-damage" data-target-uuid="${foundry.utils.escapeHTML(share.target.uuid)}" data-amount="${share.amount}" data-reduction="${share.reduction}">` +
-          `<i class="fa-solid fa-heart-crack"></i> ${foundry.utils.escapeHTML(game.i18n.format('SDM.Card.DamageApplied', { amount: share.amount, target: share.target.name }) + reduced)}` +
+        `<div class="sdm-card-tag info sdm-auto-damage" data-target-uuid="${foundry.utils.escapeHTML(share.target.uuid)}" data-amount="${share.amount}" data-reduction="${share.reduction}"${damageKind.minimum ? ` data-min="${damageKind.minimum}"` : ''}>` +
+          `<i class="fa-solid fa-heart-crack"></i> ${foundry.utils.escapeHTML(game.i18n.format('SDM.Card.DamageApplied', { amount: share.amount, target: share.target.name }) + reduced + note)}` +
           ` <button type="button" data-action="sdmUndoDamage"><i class="fa-solid fa-rotate-left"></i> ${foundry.utils.escapeHTML($l10n('SDM.Card.Undo'))}</button></div>`
       );
     }
@@ -404,6 +412,7 @@ export default class SDMRoll {
           kind,
           placed,
           total: isAttack ? this.roll.total : this.roll.dice.length ? this.roll.total : 0,
+          minimum: damageKind.minimum,
           isNat1,
           isNat20,
           attackTarget: this.attackTarget,
@@ -464,7 +473,7 @@ export default class SDMRoll {
     // Damage: apply it to the selected tokens (also in the card's right-click menu)
     // (not on an area's card: it has a button per token, and Apply to all)
     const areaButtons = shares.length || (areaPlacedBlock && !isAttack);
-    if (!areaButtons && (isDamage || ((isPower || isPowerAlbum) && this.roll.dice.length))) actions += applyDamageHtml(this.roll.total, this.from ?? '', effectSource);
+    if (!areaButtons && (isDamage || ((isPower || isPowerAlbum) && this.roll.dice.length))) actions += applyDamageHtml(this.roll.total, this.from ?? '', effectSource, damageKind);
 
     // What kind of damage it is: its type (a card without one says nothing, as before)
     const damageTypeKey = damageKind.type ? CONFIG.SDM.damageTypes?.[damageKind.type] : '';

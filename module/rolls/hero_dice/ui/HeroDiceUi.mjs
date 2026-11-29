@@ -1,7 +1,8 @@
 import { attackFollowupHtml } from '../../attackFollowup.mjs';
 import { areaBlock, setTargets } from '../../../helpers/areas.mjs';
 import { attackFeatureHtml } from '../../attackFeatures.mjs';
-import { applyDamageHtml } from '../../ui/applyDamage.mjs';
+import { applyDamageHtml, damageKindOfMessage } from '../../ui/applyDamage.mjs';
+import { minimumOf, resolveDamage } from '../../../helpers/damage.mjs';
 import { changeLifeOf } from '../../../app/use-item.mjs';
 import { cardHeader, cardWrap, marginText, resultStrip } from '../../ui/cardParts.mjs';
 import { criticalMultiplier } from '../../sdmRoll.mjs';
@@ -242,14 +243,20 @@ export class HeroDiceUI {
     const damageFixes = [];
     if (sourceDiv) {
       sourceDiv.innerHTML = source.content;
-      actions += applyDamageHtml(total);
+      // What that roll was (optional): the buttons, and the corrections below, keep its type and the
+      // roll's minimum (hero dice change a die, not how many there are)
+      const sourceKind = damageKindOfMessage(source);
+      const sourceMin = Number(sourceDiv.querySelector('.sdm-auto-damage')?.dataset.min) || minimumOf(heroResultRoll);
+      actions += applyDamageHtml(total, '', null, { ...sourceKind, minimum: sourceMin });
       // Every target the damage was applied to (one, or each one an area hit), unless undone
       const undone = source.getFlag('sdm', 'damageUndoneTargets') ?? [];
       for (const auto of sourceDiv.querySelectorAll('.sdm-auto-damage')) {
         const autoTarget = fromUuidSync(auto.dataset.targetUuid);
-        // An area target with a reduction (Bystander): the same reduction on the new total
+        // An area target with a reduction (Bystander): the same reduction on the new total; and its
+        // resistance to the type, as the original card applied it
         const reduction = Number(auto.dataset.reduction) || 0;
-        const newAmount = Math.max(Number(total) - reduction, 0);
+        const min = Number(auto.dataset.min) || sourceMin;
+        const newAmount = Math.max(resolveDamage(autoTarget, { total: Number(total) || 0, ...sourceKind, minimum: min }).amount - reduction, 0);
         const diff = newAmount - (Number(auto.dataset.amount) || 0);
         if (!autoTarget || !diff || source.getFlag('sdm', 'damageUndone') || undone.includes(autoTarget.uuid)) continue;
         damageFixes.push({ target: autoTarget, amount: Math.abs(diff), heal: diff < 0 });

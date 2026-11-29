@@ -9,6 +9,7 @@ import { buildChanges, getLightPreset, lightConfig } from './lights.mjs';
 import { bandForMeters, metersForWorldUnits, metersPerUnit, sceneUnitsForMeters, sceneZoneLimits, worldUnit, worldUnitsForMeters, ZONE_BANDS } from './zones.mjs';
 import { deleteEffects } from './deleteEffects.mjs';
 import { hidesFoeDefense } from './attackVisibility.mjs';
+import { damageKindOfItem, resolveDamage } from './damage.mjs';
 import { announce } from '../integrations/systemHooks.mjs';
 
 /**
@@ -1360,14 +1361,16 @@ async function onTieSacrifice(message, button) {
 }
 
 /** Each target's share of an area's damage: the total less its reduction (Bystander). */
-export function areaShares(actors, total, { saved = [], pass = '' } = {}) {
+export function areaShares(actors, total, { saved = [], pass = '', kind = {} } = {}) {
   const passed = new Set(saved);
   return actors.map(target => {
     const reduction = areaDamageReduction(target);
     // A passed save: half the damage (rounded up) or none; "shorter" only shortens the effects
     let base = Number(total) || 0;
     if (passed.has(target.uuid)) base = pass === 'half' ? Math.ceil(base / 2) : pass === 'avoid' ? 0 : base;
-    return { target, reduction, amount: Math.max(base - reduction, 0), saved: passed.has(target.uuid) };
+    // Its resistance to the type (none: as before), then the flat reduction (Bystander)
+    const resisted = resolveDamage(target, { total: base, type: kind.type, minimum: kind.minimum, ignores: kind.ignores });
+    return { target, reduction, amount: Math.max(resisted.amount - reduction, 0), saved: passed.has(target.uuid), mode: resisted.mode };
   });
 }
 
@@ -1379,6 +1382,8 @@ export function areaShares(actors, total, { saved = [], pass = '' } = {}) {
  */
 export function areaApplyButtonsHtml(shares, { heal = false, total = 0, source = '' } = {}) {
   if (!shares.length) return '';
+  // A target that resists the area's damage: its button says so
+  const note = share => (share.mode ? ` (${$l10n(CONFIG.SDM.resistanceModes[share.mode])})` : '');
   return (
     `<div class="sdm-area-apply">` +
     shares
@@ -1386,7 +1391,7 @@ export function areaApplyButtonsHtml(shares, { heal = false, total = 0, source =
         share =>
           `<span class="sdm-area-share" data-target-uuid="${esc(share.target.uuid)}">` +
           `<button type="button" data-action="sdmAreaApplyDamage" data-target-uuid="${esc(share.target.uuid)}" data-amount="${share.amount}" data-source="${esc(source)}">` +
-          `<i class="fa-solid fa-heart-crack"></i> ${esc(share.target.name)} −${share.amount}${share.reduction ? ` (−${share.reduction})` : ''}</button>` +
+          `<i class="fa-solid fa-heart-crack"></i> ${esc(share.target.name)} −${share.amount}${share.reduction ? ` (−${share.reduction})` : ''}${esc(note(share))}</button>` +
           (heal
             ? `<button type="button" data-action="sdmAreaApplyDamage" data-heal="1" data-target-uuid="${esc(share.target.uuid)}" data-amount="${Number(total) || share.amount}" data-source="${esc(source)}" data-tooltip="${esc($l10n('SDM.Card.Heal'))}"><i class="fa-solid fa-heart"></i> +${Number(total) || share.amount}</button>`
             : '') +
@@ -1431,7 +1436,7 @@ function outcomeFor(total, defense, isNat1, isNat20) {
  * roll), 'damage' (a damage roll placed with its area: everyone inside, its own buttons above) or
  * 'use' (an item's Use resolved by a save: its harm, by each one's save).
  */
-export function areaState({ mode, actor, item, kind, placed, total = 0, isNat1 = false, isNat20 = false, attackTarget = 'physical', multiplier = '', overcharged = false, castOnAttack = false, castOvercharged = false, castUnpaid = false }) {
+export function areaState({ mode, actor, item, kind, placed, total = 0, minimum = 0, isNat1 = false, isNat20 = false, attackTarget = 'physical', multiplier = '', overcharged = false, castOnAttack = false, castOvercharged = false, castUnpaid = false }) {
   const area = itemArea(item, kind, { overcharged });
   return {
     mode,
@@ -1451,6 +1456,8 @@ export function areaState({ mode, actor, item, kind, placed, total = 0, isNat1 =
     inside: placed.tokens.map(t => t.uuid),
     outOfRange: placed.outOfRange ?? '',
     total: Number(total) || 0,
+    // The minimum of the roll (1 per die), for a target that resists with "minimum"
+    minimum: Number(minimum) || 0,
     isNat1: !!isNat1,
     isNat20: !!isNat20,
     attackTarget: attackTarget || 'physical',
@@ -1470,6 +1477,14 @@ export function areaState({ mode, actor, item, kind, placed, total = 0, isNat1 =
 export function areaBlock(state) {
   const tokens = (state.inside ?? []).map(uuid => fromUuidSync(uuid)).filter(t => t?.actor);
   const total = Number(state.total) || 0;
+  // What the item's damage is (optional), for each one's resistance
+  const areaActor = state.actor ? fromUuidSync(state.actor) : null;
+  const damageKind = ['attack', 'power', 'damage'].includes(state.mode)
+    ? {
+        ...damageKindOfItem(state.itemId ? areaActor?.items?.get(state.itemId) : null, { power: state.kind === 'power' || state.mode === 'power' }),
+        minimum: Number(state.minimum) || 0
+      }
+    : {};
   const rows = [];
   const hits = [];
   const ties = [];
@@ -1533,7 +1548,7 @@ export function areaBlock(state) {
       // A power that rolls nothing is used at once after the attack (rolls/sdmRoll.mjs): no button
       if (targets.length && !powerWithoutRoll(attackItem)) actions += attackFollowupHtml(attackItem);
     } else if (total > 0 && targets.length) {
-      rows.push(areaApplyButtonsHtml(areaShares(targets, total, { saved: savedActors, pass: state.save.pass }), { heal: state.mode === 'power', total, source: state.itemName }));
+      rows.push(areaApplyButtonsHtml(areaShares(targets, total, { saved: savedActors, pass: state.save.pass, kind: damageKind }), { heal: state.mode === 'power', total, source: state.itemName }));
     }
   } else if (state.mode === 'attack') {
     // The attack against each defense inside
@@ -1592,7 +1607,7 @@ export function areaBlock(state) {
     // what was applied, with an Undo) are already on the card, above this block
     const targets = [...new Set(tokens.map(t => t.actor))];
     if (state.mode !== 'damage' && total > 0 && targets.length) {
-      rows.push(areaApplyButtonsHtml(areaShares(targets, total), { heal: state.mode === 'power', total, source: state.itemName }));
+      rows.push(areaApplyButtonsHtml(areaShares(targets, total, { kind: damageKind }), { heal: state.mode === 'power', total, source: state.itemName }));
     }
   }
 

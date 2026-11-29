@@ -1,8 +1,18 @@
 /**
- * Optional damage types (SDM.damageTypes): a damage roll's type comes from its item — a weapon's
- * damage, a power's — or, for the NPC's own damage, from the actor (system.damage_type). Blank: no
- * type, and the target's resistances are left alone (the behaviour before types existed).
+ * Damage types and what resists them (both optional).
+ *
+ * A damage roll's type comes from its item — a weapon's damage, a power's — or, for the NPC's own
+ * damage, from the actor (system.damage_type). Blank: no type, and the target's resistances are left
+ * alone (the behaviour before types existed).
+ *
+ * Resistances live on the items (an item's own, gear while readied, traits) and on active effects;
+ * an actor has none of its own. A type or a group (SDM.damageGroups) covers every type in it, and the
+ * most protective mode wins: immune > minimum > half > double.
  */
+import { $l10n } from './globalUtils.mjs';
+
+/** The modes, most protective first. */
+const MODE_RANK = { immune: 4, minimum: 3, half: 2, double: 1 };
 
 /** The power an item rolls: an album's current one, else the item's own. */
 export function currentPowerOf(item) {
@@ -31,4 +41,120 @@ export function damageKindOfRoll(roll) {
   if (roll?.item) return damageKindOfItem(roll.item, { power: roll.type === 'power' || roll.type === 'power_album' });
   if (roll?.actor?.type === 'npc') return { type: `${roll.actor.system?.damage_type ?? ''}`, ignores: '' };
   return { type: '', ignores: '' };
+}
+
+/** A type's name (or a group's), in the current language. */
+export function damageTypeLabel(value) {
+  const key = CONFIG.SDM.damageTypes?.[value] ?? (CONFIG.SDM.damageGroups?.[value] ? `SDM.DamageGroup.${value}` : '');
+  return key ? $l10n(key) : `${value}`;
+}
+
+/** Every type a resistance entry covers: the type itself, or each of the group's. */
+function typesCoveredBy(value) {
+  return CONFIG.SDM.damageGroups?.[value] ?? [value];
+}
+
+/** How a resistance shows on a card: "½ fire", "×2 blunt", "min piercing", "0 radiant". */
+const MODE_SIGNS = { immune: '0', minimum: 'min', half: '½', double: '×2' };
+
+/**
+ * Everything the actor resists: `byType` (each damage type, its modes, the most protective first) and
+ * `declared` (what the items and effects say, groups included).
+ */
+export function collectResistances(actor) {
+  const byType = new Map();
+  const declared = [];
+  const add = (resistances, source) => {
+    if (!resistances) return;
+    for (const mode of Object.keys(MODE_RANK)) {
+      for (const value of resistances[mode] ?? []) {
+        if (!value) continue;
+        // The same type and mode from two items of the same list: said once
+        if (!declared.some(entry => entry.value === `${value}` && entry.mode === mode)) declared.push({ value: `${value}`, mode, source });
+        for (const type of typesCoveredBy(value)) {
+          const list = byType.get(type) ?? [];
+          if (!list.some(entry => entry.mode === mode)) list.push({ mode, source });
+          list.sort((a, b) => MODE_RANK[b.mode] - MODE_RANK[a.mode]);
+          byType.set(type, list);
+        }
+      }
+    }
+  };
+  for (const item of actor?.items ?? []) {
+    // Gear only while readied; traits are always on
+    if (!['gear', 'trait'].includes(item.type)) continue;
+    if (item.type === 'gear' && !item.system?.readied) continue;
+    add(item.system?.resistances, item.name);
+    // Its own effects, kept on it (an oil on a blade, a mod), while enabled and unexpired
+    for (const effect of item.effects ?? []) {
+      if (effect.transfer || !effect.active) continue;
+      add(effect.system?.resistances, effect.name);
+    }
+    // Older items: the "resistant" feature and its value (a type or a group) are half damage
+    const legacy = `${item.system?.resistant?.value ?? ''}`.trim();
+    if (legacy && legacy !== '#') add({ half: [legacy] }, item.name);
+  }
+  for (const effect of actor?.allApplicableEffects?.() ?? []) {
+    if (!effect.active) continue;
+    add(effect.system?.resistances, effect.name);
+  }
+  return { byType, declared };
+}
+
+/** The resistance that applies to a type, or null: what the item goes through is left out of it. */
+export function resistanceFor(actor, type, ignores = '') {
+  if (!type || ignores === 'both') return null;
+  const list = collectResistances(actor).byType.get(type);
+  if (!list?.length) return null;
+  return list.find(entry => (entry.mode === 'immune' ? ignores !== 'immunities' : ignores !== 'resistances')) ?? null;
+}
+
+/** The minimum of a roll: every die on 1, plus the fixed bonuses (2d6+3: 5). */
+export function minimumOf(roll) {
+  const parts = (roll?.terms ?? []).map(minimumOfTerm);
+  if (!parts.length) return 0;
+  try {
+    const total = Number(foundry.dice.Roll.safeEval(parts.join(' ')));
+    return Number.isFinite(total) ? Math.max(Math.round(total), 0) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function minimumOfTerm(term) {
+  if (!term) return '0';
+  // A die (or dice): each one on its lowest face (1), so just how many
+  if (term.faces) return `${Math.max(Number(term.number) || 1, 1)}`;
+  if (typeof term.number === 'number') return `${term.number}`;
+  // An operator (" + ", " - "): part of the expression as it is
+  if (typeof term.total === 'string') return term.total;
+  if (Array.isArray(term.terms)) return `(${term.terms.map(minimumOfTerm).join(' ')})`;
+  if (typeof term.total === 'number') return `${term.total}`;
+  return '0';
+}
+
+/**
+ * The damage a target really takes: its resistance to the type, if any.
+ * `{ amount, mode, source }` (mode '' when nothing applied).
+ */
+export function resolveDamage(actor, { total = 0, type = '', minimum = 0, ignores = '' } = {}) {
+  const value = Number(total) || 0;
+  const entry = value > 0 ? resistanceFor(actor, type, ignores) : null;
+  if (!entry) return { amount: value, mode: '', source: '' };
+  const amount =
+    entry.mode === 'immune'
+      ? 0
+      : entry.mode === 'half'
+        ? Math.ceil(value / 2)
+        : entry.mode === 'double'
+          ? value * 2
+          : minimum > 0
+            ? Math.min(value, minimum)
+            : value;
+  return { amount, mode: entry.mode, source: entry.source ?? '' };
+}
+
+/** A resistance, as a card shows it ("½ fire"). */
+export function resistanceLabel(entry) {
+  return `${MODE_SIGNS[entry.mode] ?? entry.mode} ${damageTypeLabel(entry.value)}`;
 }

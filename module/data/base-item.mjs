@@ -6,6 +6,7 @@ import { getSlotsTaken } from '../helpers/itemUtils.mjs';
 import HallmarkBaseDataModel from './hallmark-base-data.mjs';
 import ItemSizeDataModel from './item-size.mjs';
 import NPCBaseDataModel from './npc-base-data.mjs';
+import { defineResistancesField } from './resistance-field.mjs';
 
 export default class SdmItemBase extends foundry.abstract.TypeDataModel {
   /** @inheritDoc */
@@ -198,6 +199,10 @@ export default class SdmItemBase extends foundry.abstract.TypeDataModel {
         initial: ''
       })
     });
+
+    // What it resists, by damage type or group (half, minimum, double, immune): the older
+    // "resistant" feature above is still read as half (helpers/damage.mjs)
+    schema.resistances = defineResistancesField();
 
     schema.cost = new fields.NumberField({
       required: false,

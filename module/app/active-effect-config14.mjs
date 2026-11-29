@@ -164,6 +164,13 @@ export default class SdmActiveEffectConfig14 extends ActiveEffectConfig {
       context.fields.roundDamage = this.document.system.schema.fields.roundDamage?.fields;
       context.fields.turnHeal = this.document.system.schema.fields.turnHeal?.fields;
       context.fields.activeWhile = this.document.system.schema.fields.activeWhile;
+      // What it resists while it lasts (actor effects, transferred item effects, mods on an item)
+      context.fields.resistances = this.document.system.schema.fields.resistances?.fields;
+      context.canResistances = !!context.fields.resistances && !this.document.getFlag('sdm', 'fromAura');
+      context.resistanceTypes = [
+        ...Object.entries(CONFIG.SDM.damageTypes),
+        ...Object.keys(CONFIG.SDM.damageGroups).map(group => [group, `SDM.DamageGroup.${group}`])
+      ].map(([value, label]) => ({ value, label: $l10n(label) }));
       // The Noosphere: effects that open the way in or only belong to the plane
       context.fields.noosphereAccess = this.document.system.schema.fields.noosphereAccess;
       context.fields.noosphereOnly = this.document.system.schema.fields.noosphereOnly;

@@ -9,6 +9,7 @@ import { empowerItem, getBoost, isEmpowered } from '../rolls/boost.mjs';
 import { resolveEffectReferences } from '../helpers/effectReferences.mjs';
 import { noteLifeSource } from '../integrations/systemHooks.mjs';
 import { skipsItsActor } from '../helpers/auras.mjs';
+import { collectResistances, resistanceLabel } from '../helpers/damage.mjs';
 import { planeAbility } from '../helpers/noosphere.mjs';
 import {
   BASE_DEFENSE_VALUE,
@@ -714,7 +715,7 @@ export class SdmActor extends Actor {
   }
 
   get resistances() {
-    return this.getfeaturePropertyValues('resistant');
+    return collectResistances(this).declared.map(resistanceLabel);
   }
 
   get flare() {

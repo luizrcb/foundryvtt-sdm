@@ -47,6 +47,23 @@
     <span class="flexrow">×<input type="number" min="1" step="1" name="system.damage_vs.multiplier" value="{{system.damage_vs.multiplier}}" data-dtype="Number" style="flex: 0 0 48px" />
     <multi-select name="system.damage_vs.statuses">{{selectOptions @root.useCureChoices selected=system.damage_vs.statuses}}</multi-select></span>
   </label>
+  {{!-- Damage it resists, by type or group (gear while readied, traits) --}}
+  <label class="sdm-counters sdm-immunities" data-tooltip="{{localize 'SDM.Resistance.immuneHint'}}">
+    <strong>{{localize 'SDM.ResistanceMode.immune'}}</strong>
+    <multi-select name="system.resistances.immune">{{selectOptions @root.resistanceTypes selected=system.resistances.immune}}</multi-select>
+  </label>
+  <label class="sdm-counters sdm-immunities" data-tooltip="{{localize 'SDM.Resistance.minimumHint'}}">
+    <strong>{{localize 'SDM.ResistanceMode.minimum'}}</strong>
+    <multi-select name="system.resistances.minimum">{{selectOptions @root.resistanceTypes selected=system.resistances.minimum}}</multi-select>
+  </label>
+  <label class="sdm-counters sdm-immunities" data-tooltip="{{localize 'SDM.Resistance.halfHint'}}">
+    <strong>{{localize 'SDM.ResistanceMode.half'}}</strong>
+    <multi-select name="system.resistances.half">{{selectOptions @root.resistanceTypes selected=system.resistances.half}}</multi-select>
+  </label>
+  <label class="sdm-counters sdm-immunities" data-tooltip="{{localize 'SDM.Resistance.doubleHint'}}">
+    <strong>{{localize 'SDM.ResistanceMode.double'}}</strong>
+    <multi-select name="system.resistances.double">{{selectOptions @root.resistanceTypes selected=system.resistances.double}}</multi-select>
+  </label>
   {{/if}}
 
   {{> ($$ "item/triggers")}}

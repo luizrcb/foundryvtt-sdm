@@ -242,6 +242,13 @@ export function triggerEditorContext(item, triggers = []) {
           .map(status => [status.id, game.i18n.localize(status.name ?? status.label ?? status.id)])
           .sort((a, b) => a[1].localeCompare(b[1], game.i18n.lang))
       ),
+      // What the item (or an effect) resists: the damage types, then the groups covering several
+      resistanceTypes: Object.fromEntries(
+        [
+          ...Object.entries(CONFIG.SDM.damageTypes),
+          ...Object.keys(CONFIG.SDM.damageGroups).map(group => [group, `SDM.DamageGroup.${group}`])
+        ].map(([key, label]) => [key, game.i18n.localize(label)])
+      ),
       triggerCounters: Object.fromEntries([
         ['', ''],
         ...Object.entries(item.system.counters ?? {}).map(([key, counter]) => [key, counter.label])
