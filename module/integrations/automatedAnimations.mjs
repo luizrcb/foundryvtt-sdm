@@ -137,11 +137,17 @@ function areaTemplate(region, shape) {
   try {
     return new CONFIG.Region.documentClass(
       {
+        // The placed region's own id: AA masks the animation with this template, and Sequencer
+        // resolves a mask by UUID in the scene — with a fresh id the mask is empty and the effect
+        // is drawn fully clipped away (seen only as its sound)
+        _id: region.id,
         name: region.name,
         color: region.color,
         shapes: [areaShape],
         levels: region.levels ?? [],
         elevation: region.elevation,
+        restriction: region.restriction,
+        flags: region.flags,
         visibility: 0
       },
       { parent: region.parent }
