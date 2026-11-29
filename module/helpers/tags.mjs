@@ -125,9 +125,11 @@ export function bindTagInputs(root, doc) {
       const typed = plainText(input.value);
       if (!typed) return;
       const own = current();
+      // One list, in the language's order (the vocabulary is kept in axes, each one sorted)
       const matches = tagAxes()
         .flatMap(axis => axis.tags)
         .filter(tag => !own.has(tag.slug) && (plainText(tag.label).includes(typed) || plainText(tag.slug).includes(typed)))
+        .sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang))
         .slice(0, 8);
       if (!matches.length) return;
       list = document.createElement('ul');
