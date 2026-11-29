@@ -1376,7 +1376,7 @@ export function areaShares(actors, total, { saved = [], pass = '' } = {}) {
  * more than one target, Apply to all (and Heal all) does everyone not done yet. What was applied is
  * kept on the card (rolls/ui/applyDamage.mjs), with an Undo each.
  */
-export function areaApplyButtonsHtml(shares, { heal = false, total = 0 } = {}) {
+export function areaApplyButtonsHtml(shares, { heal = false, total = 0, source = '' } = {}) {
   if (!shares.length) return '';
   return (
     `<div class="sdm-area-apply">` +
@@ -1384,18 +1384,18 @@ export function areaApplyButtonsHtml(shares, { heal = false, total = 0 } = {}) {
       .map(
         share =>
           `<span class="sdm-area-share" data-target-uuid="${esc(share.target.uuid)}">` +
-          `<button type="button" data-action="sdmAreaApplyDamage" data-target-uuid="${esc(share.target.uuid)}" data-amount="${share.amount}">` +
+          `<button type="button" data-action="sdmAreaApplyDamage" data-target-uuid="${esc(share.target.uuid)}" data-amount="${share.amount}" data-source="${esc(source)}">` +
           `<i class="fa-solid fa-heart-crack"></i> ${esc(share.target.name)} −${share.amount}${share.reduction ? ` (−${share.reduction})` : ''}</button>` +
           (heal
-            ? `<button type="button" data-action="sdmAreaApplyDamage" data-heal="1" data-target-uuid="${esc(share.target.uuid)}" data-amount="${Number(total) || share.amount}" data-tooltip="${esc($l10n('SDM.Card.Heal'))}"><i class="fa-solid fa-heart"></i> +${Number(total) || share.amount}</button>`
+            ? `<button type="button" data-action="sdmAreaApplyDamage" data-heal="1" data-target-uuid="${esc(share.target.uuid)}" data-amount="${Number(total) || share.amount}" data-source="${esc(source)}" data-tooltip="${esc($l10n('SDM.Card.Heal'))}"><i class="fa-solid fa-heart"></i> +${Number(total) || share.amount}</button>`
             : '') +
           `</span>`
       )
       .join('') +
     // Everyone at once (each their own share)
     (shares.length > 1
-      ? `<span class="sdm-area-all"><button type="button" data-action="sdmAreaApplyAll"><i class="fa-solid fa-heart-crack"></i> ${esc($l10n('SDM.AreaApplyAll'))}</button>` +
-        (heal ? `<button type="button" data-action="sdmAreaApplyAll" data-heal="1"><i class="fa-solid fa-heart"></i> ${esc($l10n('SDM.AreaHealAll'))}</button>` : '') +
+      ? `<span class="sdm-area-all"><button type="button" data-action="sdmAreaApplyAll" data-source="${esc(source)}"><i class="fa-solid fa-heart-crack"></i> ${esc($l10n('SDM.AreaApplyAll'))}</button>` +
+        (heal ? `<button type="button" data-action="sdmAreaApplyAll" data-source="${esc(source)}" data-heal="1"><i class="fa-solid fa-heart"></i> ${esc($l10n('SDM.AreaHealAll'))}</button>` : '') +
         `</span>`
       : '') +
     `</div>`
@@ -1532,7 +1532,7 @@ export function areaBlock(state) {
       // A power that rolls nothing is used at once after the attack (rolls/sdmRoll.mjs): no button
       if (targets.length && !powerWithoutRoll(attackItem)) actions += attackFollowupHtml(attackItem);
     } else if (total > 0 && targets.length) {
-      rows.push(areaApplyButtonsHtml(areaShares(targets, total, { saved: savedActors, pass: state.save.pass }), { heal: state.mode === 'power', total }));
+      rows.push(areaApplyButtonsHtml(areaShares(targets, total, { saved: savedActors, pass: state.save.pass }), { heal: state.mode === 'power', total, source: state.itemName }));
     }
   } else if (state.mode === 'attack') {
     // The attack against each defense inside
@@ -1591,7 +1591,7 @@ export function areaBlock(state) {
     // what was applied, with an Undo) are already on the card, above this block
     const targets = [...new Set(tokens.map(t => t.actor))];
     if (state.mode !== 'damage' && total > 0 && targets.length) {
-      rows.push(areaApplyButtonsHtml(areaShares(targets, total), { heal: state.mode === 'power', total }));
+      rows.push(areaApplyButtonsHtml(areaShares(targets, total), { heal: state.mode === 'power', total, source: state.itemName }));
     }
   }
 

@@ -150,6 +150,19 @@ function pointOf(token) {
   };
 }
 
+function pointOfRegion(region) {
+  const bounds = region?.bounds;
+  if (bounds) return { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+  const shape = region?.shapes?.[0];
+  if (shape?.center) return shape.center;
+  if (shape)
+    return {
+      x: (shape.x ?? 0) + (shape.width ?? 0) / 2,
+      y: (shape.y ?? 0) + (shape.height ?? 0) / 2
+    };
+  return null;
+}
+
 function sizeOfRegion(region) {
   const bounds = region?.bounds;
   if (!bounds) return null;
@@ -685,14 +698,15 @@ function onAreaPlaced({ region, item, shape } = {}) {
   if (!item || !region || intensity() === 'off' || !visualsOn()) return;
   const theme = themeOfItem(item);
   // Every item area makes its burst sound; the circle/square/ring visual is AA's, the cone/line one is here
+  const inside = [...(region.tokens ?? [])][0]?.object ?? null;
   playSound(itemSound(item) || themeSounds(theme).impact, {
-    fallbacks: ['psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1'],
-    point: region.bounds
-      ? {
-          x: region.bounds.x + region.bounds.width / 2,
-          y: region.bounds.y + region.bounds.height / 2
-        }
-      : null
+    fallbacks: [
+      'psfx.casting.generic.001',
+      'psfx.impacts.bludgeoning.v1',
+      'psfx.impacts.slashing.v1'
+    ],
+    token: inside,
+    point: pointOfRegion(region)
   });
   // If AA is not there to fill circles/squares/rings, Sequencer fills every shape
   if (automatedAnimationsActive() && !SEQUENCER_SHAPES.includes(shape)) return;

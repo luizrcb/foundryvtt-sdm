@@ -381,7 +381,7 @@ export default class SDMRoll {
       );
     }
     // Not applied automatically: a button per token hit (a power's: damage or heal)
-    if (!autoApply && shares.length) tags.push(areaApplyButtonsHtml(shares, { heal: !isDamage, total: this.roll.total }));
+    if (!autoApply && shares.length) tags.push(areaApplyButtonsHtml(shares, { heal: !isDamage, total: this.roll.total, source: this.from ?? '' }));
     // The area was placed before the roll (an item with an area): the card shows each one inside
     let areaPlacedBlock = null;
     if (this.areaPlaced && (isAttack || isPower || isPowerAlbum || isDamage)) {
@@ -454,7 +454,7 @@ export default class SDMRoll {
     // Damage: apply it to the selected tokens (also in the card's right-click menu)
     // (not on an area's card: it has a button per token, and Apply to all)
     const areaButtons = shares.length || (areaPlacedBlock && !isAttack);
-    if (!areaButtons && (isDamage || ((isPower || isPowerAlbum) && this.roll.dice.length))) actions += applyDamageHtml(this.roll.total);
+    if (!areaButtons && (isDamage || ((isPower || isPowerAlbum) && this.roll.dice.length))) actions += applyDamageHtml(this.roll.total, this.from ?? '');
 
     content = cardWrap(
       cardHeader(this.#cardHeaderData(fixedModifiers, diceModifiers)) +

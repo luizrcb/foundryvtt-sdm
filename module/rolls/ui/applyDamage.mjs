@@ -3,14 +3,15 @@
  * double, or as healing. The same as the card's right-click menu.
  */
 import { changeLifeOf } from '../../app/use-item.mjs';
+import { noteLifeSource } from '../../integrations/systemHooks.mjs';
 
 const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
 
-export function applyDamageHtml(total) {
+export function applyDamageHtml(total, source = '') {
   const amount = Number(total) || 0;
   if (amount <= 0) return '';
   const button = (mode, label, tooltip) =>
-    `<button type="button" data-action="sdmApplyDamage" data-mode="${mode}" data-amount="${amount}" data-tooltip="${esc(game.i18n.localize(tooltip))}">${esc(label)}</button>`;
+    `<button type="button" data-action="sdmApplyDamage" data-mode="${mode}" data-amount="${amount}" data-source="${esc(source)}" data-tooltip="${esc(game.i18n.localize(tooltip))}">${esc(label)}</button>`;
   return (
     `<div class="sdm-apply-damage">` +
     button('full', `−${amount}`, 'SDM.ChatContextDamage') +
@@ -34,7 +35,7 @@ export function damageTokens() {
  * Damage (or, multiplier −1, heal) the targeted tokens, else the selected ones. Only tokens the user
  * owns (the Referee: all): the others are left for the Referee, and a warning says how many.
  */
-export async function applyToTokens(amount, multiplier = 1) {
+export async function applyToTokens(amount, multiplier = 1, source = '') {
   const tokens = damageTokens();
   if (!tokens.length)
     return ui.notifications.warn(game.i18n.localize('SDM.ChatContextNoTokensSelected'));
@@ -42,7 +43,10 @@ export async function applyToTokens(amount, multiplier = 1) {
   const skipped = tokens.length - owned.length;
   if (skipped) ui.notifications.warn(game.i18n.format('SDM.ApplyNotOwned', { count: skipped }));
   const results = await Promise.allSettled(
-    owned.map(token => token.actor?.applyDamage(amount, multiplier))
+    owned.map(token => {
+      noteLifeSource(token.actor, source);
+      return token.actor?.applyDamage(amount, multiplier);
+    })
   );
   for (const result of results) {
     if (result.status === 'rejected') {
@@ -89,7 +93,7 @@ export function bindApplyDamage(html) {
       const mode = button.dataset.mode;
       const amount = mode === 'half' ? Math.ceil(base / 2) : mode === 'double' ? base * 2 : base;
       // Healing: a negative multiplier (applyDamage heals with it)
-      await applyToTokens(amount, mode === 'heal' ? -1 : 1);
+      await applyToTokens(amount, mode === 'heal' ? -1 : 1, button.dataset.source ?? '');
     })
   );
 }
@@ -203,10 +207,10 @@ export function bindAreaApply(message, html) {
   // Apply some: each share's damage (or heal), then the card keeps what was done
   const apply = async list => {
     const done = [];
-    for (const { uuid, amount, heal } of list) {
+    for (const { uuid, amount, heal, source = '' } of list) {
       const target = fromUuidSync(uuid);
       if (!target || amount <= 0) continue;
-      if (await changeLifeOf(target, amount, { heal })) done.push({ uuid, amount, heal });
+      if (await changeLifeOf(target, amount, { heal, reason: source })) done.push({ uuid, amount, heal });
     }
     if (done.length)
       await message.setFlag('sdm', 'areaApplied', [
@@ -219,7 +223,12 @@ export function bindAreaApply(message, html) {
       `[data-action="sdmAreaApplyDamage"]${heal ? '[data-heal="1"]' : ':not([data-heal])'}`
     );
     return button
-      ? { uuid: share.dataset.targetUuid, amount: Number(button.dataset.amount) || 0, heal }
+      ? {
+          uuid: share.dataset.targetUuid,
+          amount: Number(button.dataset.amount) || 0,
+          heal,
+          source: button.dataset.source ?? ''
+        }
       : null;
   };
   box.querySelectorAll('[data-action="sdmAreaApplyDamage"]').forEach(button =>
