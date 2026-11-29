@@ -109,7 +109,8 @@ export default class SdmGear extends SdmItemBase {
       // More of what Use does: the trigger actions (a condition, light, cast, counters, charges…), on
       // the Use's targets, every time
       actions: defineTriggerSchema(),
-      // Who it is meant for (machines, pack animals…): a reminder in the Use dialog, not checked
+      // Older: who it is meant for, as free text (a reminder on the Use card). The tags below are the
+      // ones Use checks.
       for: new fields.StringField({ required: true, blank: true, initial: '' }),
       // The tags its targets must have (one of them: helpers/tags.mjs); the others are left out
       tags: new fields.SetField(new fields.StringField({ required: true, blank: false }), {
