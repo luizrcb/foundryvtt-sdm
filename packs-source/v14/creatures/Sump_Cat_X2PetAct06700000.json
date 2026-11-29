@@ -28,7 +28,8 @@
     "tags": [
       "animal",
       "cat"
-    ]
+    ],
+    "damage_type": "slashing"
   },
   "prototypeToken": {
     "name": "Sump Cat",

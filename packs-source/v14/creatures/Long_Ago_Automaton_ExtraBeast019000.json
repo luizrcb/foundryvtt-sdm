@@ -29,7 +29,8 @@
       "machine",
       "automaton",
       "construct"
-    ]
+    ],
+    "damage_type": "blunt"
   },
   "prototypeToken": {
     "name": "Long Ago Automaton",

@@ -27,7 +27,8 @@
     "createdFromTable": "custom",
     "tags": [
       "ooze"
-    ]
+    ],
+    "damage_type": "acid"
   },
   "prototypeToken": {
     "name": "Bottle Ooze",

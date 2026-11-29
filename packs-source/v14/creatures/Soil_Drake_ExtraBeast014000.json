@@ -29,7 +29,8 @@
       "animal",
       "beast",
       "drake"
-    ]
+    ],
+    "damage_type": "piercing"
   },
   "prototypeToken": {
     "name": "Soil Drake",

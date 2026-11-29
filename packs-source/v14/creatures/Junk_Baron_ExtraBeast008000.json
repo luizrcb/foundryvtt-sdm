@@ -29,7 +29,8 @@
       "human",
       "noble",
       "merchant"
-    ]
+    ],
+    "damage_type": "piercing"
   },
   "prototypeToken": {
     "name": "Junk Baron",

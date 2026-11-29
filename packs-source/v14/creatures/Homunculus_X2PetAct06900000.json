@@ -28,7 +28,8 @@
     "tags": [
       "homunculus",
       "construct"
-    ]
+    ],
+    "damage_type": "blunt"
   },
   "prototypeToken": {
     "name": "Homunculus",

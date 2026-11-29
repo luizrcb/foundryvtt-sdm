@@ -29,7 +29,8 @@
       "undead",
       "post-mortal",
       "machine"
-    ]
+    ],
+    "damage_type": "blunt"
   },
   "prototypeToken": {
     "name": "Post-Mortal Dieseler",

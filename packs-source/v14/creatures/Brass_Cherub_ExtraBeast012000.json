@@ -29,7 +29,8 @@
       "celestial",
       "construct",
       "machine"
-    ]
+    ],
+    "damage_type": "radiant"
   },
   "prototypeToken": {
     "name": "Brass Cherub",

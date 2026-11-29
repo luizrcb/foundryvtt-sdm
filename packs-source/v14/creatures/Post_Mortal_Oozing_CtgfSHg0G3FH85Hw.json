@@ -29,7 +29,8 @@
       "undead",
       "post-mortal",
       "ooze"
-    ]
+    ],
+    "damage_type": "acid"
   },
   "prototypeToken": {
     "name": "Post-Mortal Oozing",

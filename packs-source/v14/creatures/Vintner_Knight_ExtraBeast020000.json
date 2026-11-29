@@ -30,7 +30,8 @@
       "vampire",
       "knight",
       "noble"
-    ]
+    ],
+    "damage_type": "necrotic"
   },
   "prototypeToken": {
     "name": "Vintner Knight",

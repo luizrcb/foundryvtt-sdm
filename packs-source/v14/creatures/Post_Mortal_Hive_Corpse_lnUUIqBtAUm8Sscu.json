@@ -29,7 +29,8 @@
       "undead",
       "post-mortal",
       "hive"
-    ]
+    ],
+    "damage_type": "blunt"
   },
   "prototypeToken": {
     "name": "Post-Mortal Hive-Corpse",

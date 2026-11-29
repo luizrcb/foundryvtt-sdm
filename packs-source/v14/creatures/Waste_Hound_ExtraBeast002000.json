@@ -28,7 +28,8 @@
     "tags": [
       "animal",
       "dog"
-    ]
+    ],
+    "damage_type": "piercing"
   },
   "prototypeToken": {
     "name": "Waste Hound",

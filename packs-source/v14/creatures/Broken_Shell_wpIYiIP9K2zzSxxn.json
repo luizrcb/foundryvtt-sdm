@@ -28,7 +28,8 @@
     "tags": [
       "undead",
       "post-mortal"
-    ]
+    ],
+    "damage_type": "blunt"
   },
   "prototypeToken": {
     "name": "Broken Shell",

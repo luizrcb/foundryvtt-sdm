@@ -30,6 +30,10 @@
       "relife",
       "undead",
       "corruption"
+    ],
+    "tags": [
+      "undead",
+      "corrupted"
     ]
   },
   "effects": []

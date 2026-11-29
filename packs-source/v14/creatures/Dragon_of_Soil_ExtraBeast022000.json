@@ -29,7 +29,8 @@
       "animal",
       "beast",
       "dragon"
-    ]
+    ],
+    "damage_type": "slashing"
   },
   "prototypeToken": {
     "name": "Dragon of Soil",

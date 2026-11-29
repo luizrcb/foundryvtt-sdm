@@ -38,6 +38,11 @@
       "vampire",
       "healing",
       "corruption"
+    ],
+    "tags": [
+      "vampire",
+      "undead",
+      "corrupted"
     ]
   },
   "effects": []

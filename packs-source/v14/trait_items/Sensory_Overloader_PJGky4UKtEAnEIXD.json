@@ -71,7 +71,8 @@
       "damage": {
         "base": "1d4",
         "versatile": "1d4",
-        "bonus": ""
+        "bonus": "",
+        "type": "radiant"
       },
       "range": "short",
       "versatile": false

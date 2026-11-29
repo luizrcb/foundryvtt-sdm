@@ -63,7 +63,8 @@
       "damage": {
         "base": "2d12",
         "versatile": "1d4",
-        "bonus": ""
+        "bonus": "",
+        "type": "psychic"
       },
       "range": "short",
       "versatile": false

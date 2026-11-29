@@ -37,6 +37,9 @@
       "glowing",
       "light",
       "corruption"
+    ],
+    "tags": [
+      "corrupted"
     ]
   },
   "effects": []

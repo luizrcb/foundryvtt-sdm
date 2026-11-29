@@ -27,7 +27,8 @@
     "createdFromTable": "post-mortal",
     "tags": [
       "undead"
-    ]
+    ],
+    "damage_type": "blunt"
   },
   "prototypeToken": {
     "name": "Grateful Undead",

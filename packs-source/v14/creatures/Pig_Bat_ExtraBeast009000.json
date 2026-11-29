@@ -28,7 +28,8 @@
     "tags": [
       "animal",
       "bat"
-    ]
+    ],
+    "damage_type": "piercing"
   },
   "prototypeToken": {
     "name": "Pig Bat",

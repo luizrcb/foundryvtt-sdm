@@ -39,6 +39,9 @@
       "defense",
       "vision",
       "corruption"
+    ],
+    "tags": [
+      "corrupted"
     ]
   },
   "effects": []

@@ -29,7 +29,8 @@
       "undead",
       "ghoul",
       "machine"
-    ]
+    ],
+    "damage_type": "electric"
   },
   "prototypeToken": {
     "name": "Wire-Ghoul",

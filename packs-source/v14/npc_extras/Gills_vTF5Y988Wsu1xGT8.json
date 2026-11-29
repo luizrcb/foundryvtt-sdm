@@ -30,6 +30,9 @@
       "resistance",
       "poison",
       "corruption"
+    ],
+    "tags": [
+      "corrupted"
     ]
   },
   "effects": []

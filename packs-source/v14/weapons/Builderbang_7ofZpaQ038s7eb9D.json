@@ -60,7 +60,8 @@
       "damage": {
         "base": "3d6x",
         "versatile": "1d4",
-        "bonus": ""
+        "bonus": "",
+        "type": "slashing"
       },
       "range": "short",
       "versatile": false

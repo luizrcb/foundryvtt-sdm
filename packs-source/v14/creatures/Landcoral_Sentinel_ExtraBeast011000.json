@@ -29,7 +29,8 @@
       "plant",
       "coral",
       "soldier"
-    ]
+    ],
+    "damage_type": "piercing"
   },
   "prototypeToken": {
     "name": "Landcoral Sentinel",

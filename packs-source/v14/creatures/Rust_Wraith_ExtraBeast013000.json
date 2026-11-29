@@ -28,7 +28,8 @@
     "tags": [
       "undead",
       "wraith"
-    ]
+    ],
+    "damage_type": "necrotic"
   },
   "prototypeToken": {
     "name": "Rust Wraith",

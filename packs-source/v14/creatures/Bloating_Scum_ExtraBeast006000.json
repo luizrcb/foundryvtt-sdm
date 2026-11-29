@@ -27,7 +27,8 @@
     "createdFromTable": "generic-synthesized-creature",
     "tags": [
       "ooze"
-    ]
+    ],
+    "damage_type": "acid"
   },
   "prototypeToken": {
     "name": "Bloating Scum",

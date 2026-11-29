@@ -28,7 +28,8 @@
     "tags": [
       "animal",
       "chitin"
-    ]
+    ],
+    "damage_type": "piercing"
   },
   "prototypeToken": {
     "name": "Chitin Vole",

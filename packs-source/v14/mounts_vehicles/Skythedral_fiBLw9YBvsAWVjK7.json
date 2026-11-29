@@ -57,7 +57,8 @@
       "defense": 3,
       "bonus": 1,
       "damage": "7d6+21",
-      "capacity": 1
+      "capacity": 1,
+      "damage_type": "blunt"
     },
     "is_hallmark": false,
     "hallmark": {

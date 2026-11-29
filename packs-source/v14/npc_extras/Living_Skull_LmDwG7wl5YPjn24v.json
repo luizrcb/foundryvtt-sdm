@@ -30,6 +30,10 @@
       "social",
       "undead",
       "corruption"
+    ],
+    "tags": [
+      "undead",
+      "corrupted"
     ]
   },
   "effects": []

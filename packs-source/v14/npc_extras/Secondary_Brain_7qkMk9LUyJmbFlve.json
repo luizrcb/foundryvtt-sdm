@@ -33,6 +33,9 @@
       "mental",
       "resistance",
       "corruption"
+    ],
+    "tags": [
+      "corrupted"
     ]
   },
   "effects": []

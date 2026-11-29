@@ -29,7 +29,8 @@
       "undead",
       "post-mortal",
       "burning"
-    ]
+    ],
+    "damage_type": "fire"
   },
   "prototypeToken": {
     "name": "Post-Mortal Smoker",

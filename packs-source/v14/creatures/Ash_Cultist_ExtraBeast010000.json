@@ -28,7 +28,8 @@
     "tags": [
       "cultist",
       "human"
-    ]
+    ],
+    "damage_type": "blunt"
   },
   "prototypeToken": {
     "name": "Ash Cultist",

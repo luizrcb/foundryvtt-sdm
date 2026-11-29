@@ -29,7 +29,8 @@
       "undead",
       "post-mortal",
       "infectious"
-    ]
+    ],
+    "damage_type": "piercing"
   },
   "prototypeToken": {
     "name": "Post-Mortal Infectious",

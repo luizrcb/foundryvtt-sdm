@@ -28,7 +28,8 @@
     "tags": [
       "demon",
       "void"
-    ]
+    ],
+    "damage_type": "psychic"
   },
   "prototypeToken": {
     "name": "Substrate Demon",

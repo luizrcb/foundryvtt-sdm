@@ -43,6 +43,9 @@
         "summon_place": "auto",
         "summon_ends_at_zero": false
       }
+    ],
+    "tags": [
+      "undead"
     ]
   },
   "effects": []

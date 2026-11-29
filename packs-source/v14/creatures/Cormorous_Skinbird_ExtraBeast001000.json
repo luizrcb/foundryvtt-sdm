@@ -28,7 +28,8 @@
     "tags": [
       "animal",
       "bird"
-    ]
+    ],
+    "damage_type": "piercing"
   },
   "prototypeToken": {
     "name": "Cormorous Skinbird",

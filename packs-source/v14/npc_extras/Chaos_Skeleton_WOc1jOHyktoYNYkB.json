@@ -35,6 +35,11 @@
       "resistance",
       "poison",
       "corruption"
+    ],
+    "tags": [
+      "undead",
+      "skeleton",
+      "corrupted"
     ]
   },
   "effects": []

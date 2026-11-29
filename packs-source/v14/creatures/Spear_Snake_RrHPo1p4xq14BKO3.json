@@ -25,7 +25,8 @@
     "tags": [
       "animal",
       "snake"
-    ]
+    ],
+    "damage_type": "piercing"
   },
   "prototypeToken": {
     "name": "Spear Snake",

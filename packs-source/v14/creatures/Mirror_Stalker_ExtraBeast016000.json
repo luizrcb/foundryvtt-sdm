@@ -28,7 +28,8 @@
     "tags": [
       "shapeshifter",
       "spirit"
-    ]
+    ],
+    "damage_type": "slashing"
   },
   "prototypeToken": {
     "name": "Mirror Stalker",

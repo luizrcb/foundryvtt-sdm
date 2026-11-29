@@ -29,7 +29,8 @@
       "animal",
       "bird",
       "pet"
-    ]
+    ],
+    "damage_type": "piercing"
   },
   "prototypeToken": {
     "name": "Pet Bird",

@@ -63,7 +63,8 @@
       "damage": {
         "base": "1d12",
         "versatile": "1d4",
-        "bonus": ""
+        "bonus": "",
+        "type": "slashing"
       },
       "range": "medium",
       "versatile": false

@@ -29,7 +29,8 @@
       "animal",
       "spider",
       "arachnid"
-    ]
+    ],
+    "damage_type": "piercing"
   },
   "prototypeToken": {
     "name": "Pendle Spider",

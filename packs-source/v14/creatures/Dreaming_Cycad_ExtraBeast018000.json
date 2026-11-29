@@ -29,7 +29,8 @@
       "plant",
       "cycad",
       "noosphere"
-    ]
+    ],
+    "damage_type": "electric"
   },
   "prototypeToken": {
     "name": "Dreaming Cycad",

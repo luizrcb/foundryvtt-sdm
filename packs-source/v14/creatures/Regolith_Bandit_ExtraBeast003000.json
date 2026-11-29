@@ -28,7 +28,8 @@
     "tags": [
       "human",
       "bandit"
-    ]
+    ],
+    "damage_type": "piercing"
   },
   "prototypeToken": {
     "name": "Regolith Bandit",

@@ -28,7 +28,8 @@
     "tags": [
       "animal",
       "beast"
-    ]
+    ],
+    "damage_type": "blunt"
   },
   "prototypeToken": {
     "name": "Ramiferous Hexaraffe",

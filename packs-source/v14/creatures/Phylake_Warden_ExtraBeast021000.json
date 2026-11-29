@@ -29,7 +29,8 @@
       "phylake",
       "divine",
       "warden"
-    ]
+    ],
+    "damage_type": "radiant"
   },
   "prototypeToken": {
     "name": "Phylake Warden",

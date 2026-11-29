@@ -57,7 +57,8 @@
       "defense": 12,
       "bonus": 5,
       "damage": "1d10",
-      "capacity": 1
+      "capacity": 1,
+      "damage_type": "piercing"
     },
     "is_hallmark": false,
     "hallmark": {

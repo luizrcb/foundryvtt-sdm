@@ -29,7 +29,8 @@
       "construct",
       "machine",
       "servitor"
-    ]
+    ],
+    "damage_type": "blunt"
   },
   "prototypeToken": {
     "name": "Bone Servitor",

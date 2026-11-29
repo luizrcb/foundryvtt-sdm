@@ -29,7 +29,8 @@
       "animal",
       "insect",
       "swarm"
-    ]
+    ],
+    "damage_type": "acid"
   },
   "prototypeToken": {
     "name": "Soil Ant Swarm",

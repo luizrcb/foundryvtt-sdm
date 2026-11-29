@@ -61,7 +61,8 @@
       "damage": {
         "base": "1d12",
         "versatile": "1d4",
-        "bonus": ""
+        "bonus": "",
+        "type": "blunt"
       },
       "range": "long",
       "versatile": false,
