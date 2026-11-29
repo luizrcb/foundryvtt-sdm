@@ -174,7 +174,7 @@ function oneShot(
     soundFallbacks = []
   } = {}
 ) {
-  if (!visualsOn() || !path || intensity() === 'off') return null;
+  if (!visualsOn() || !canvas?.ready || !path || intensity() === 'off') return null;
   const at = point ?? pointOf(token);
   if (!at) return null;
   try {
@@ -195,7 +195,7 @@ function oneShot(
 
 /** A loop attached to a region or a token (lasting effects). */
 function looping(path, { region = null, token = null, tint = '', name = '', size = null } = {}) {
-  if (!path || !lastingEffectsOn()) return null;
+  if (!canvas?.ready || !path || !lastingEffectsOn()) return null;
   try {
     const sequence = new Sequence({ moduleName: 'sdm' });
     const effect = sequence

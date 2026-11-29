@@ -360,7 +360,13 @@ async function refreshCopy(copy, data, level) {
   await copy.update({ name, img, system, prototypeToken, flags }, { diff: false, recursive: false });
   for (const kind of ['Item', 'ActiveEffect']) {
     const old = copy.getEmbeddedCollection(kind).map(doc => doc.id);
-    if (old.length) await copy.deleteEmbeddedDocuments(kind, old);
+    if (!old.length) continue;
+    try {
+      await copy.deleteEmbeddedDocuments(kind, old);
+    } catch (error) {
+      // Another client may have removed one of them meanwhile: the rest still go
+      console.warn(`SDM | Could not refresh the summon's ${kind}`, error);
+    }
   }
   if (data.items?.length) await copy.createEmbeddedDocuments('Item', data.items.map(({ _id, ...item }) => item), { sdmKeepReadied: true });
   if (data.effects?.length) await copy.createEmbeddedDocuments('ActiveEffect', data.effects.map(({ _id, ...effect }) => effect));
@@ -629,6 +635,10 @@ async function removeSummons({ tokenUuids = [], userId }, { silent = false, soun
     byScene.get(token.parent).push(token);
   }
   for (const [scene, sceneTokens] of byScene) {
+    // Do not leave a targeted token being deleted: core's target arrows can hold a null canvas
+    for (const token of sceneTokens) {
+      if (token.object && game.user.targets?.has(token.object)) game.user.targets.delete(token.object);
+    }
     const ids = sceneTokens.map(token => token.id);
     // Creatures that rose from a corpse leave it back where it lay
     const corpses = sceneTokens.map(token => summonOf(token)?.corpse).filter(Boolean);
