@@ -288,7 +288,9 @@ export function visualStatus() {
       missingSamples: missing.slice(0, 5),
       sample: ours.slice(0, 3)
     },
-    lastError: lastError ? { ...lastError, ageSeconds: Math.round((Date.now() - lastError.at) / 1000) } : null
+    lastError: lastError
+      ? { ...lastError, ageSeconds: Math.round((Date.now() - lastError.at) / 1000) }
+      : null
   };
 }
 
@@ -702,9 +704,7 @@ export class WtfAnimationsMenu extends foundry.applications.api.ApplicationV2 {
     div.innerHTML =
       `<p>${$l10n('SDM.VisualImportBody')}</p>` +
       `<p class="notes">${$fmt('SDM.VisualImportPack', { count, version })}</p>` +
-      (preview
-        ? `<p class="notes">${$fmt('SDM.VisualImportPreview', preview)}</p>`
-        : '') +
+      (preview ? `<p class="notes">${$fmt('SDM.VisualImportPreview', preview)}</p>` : '') +
       `<div class="form-footer"><button type="button" class="bright" data-action="import"${pack ? '' : ' disabled'}>` +
       `<i class="fa-solid fa-wand-magic-sparkles"></i> ${$l10n('SDM.VisualImportAdd')}</button>` +
       `<button type="button" data-action="reset"${pack ? '' : ' disabled'}>` +

@@ -83,7 +83,10 @@ function resolveSound(file, fallbacks = []) {
 }
 
 /** A sound at a token / point, played through Sequencer (its own per-player volume and sound switch). */
-function playSound(file, { token = null, point = null, fallbacks = [], local = false, volume = 0.6 } = {}) {
+function playSound(
+  file,
+  { token = null, point = null, fallbacks = [], local = false, volume = 0.6 } = {}
+) {
   if (!soundOn()) return null;
   const sound = resolveSound(file, fallbacks);
   if (!sound) return null;
@@ -245,7 +248,12 @@ function startAmbient(region, item, theme) {
     : null;
   const sound = itemSound(item) || themeSounds(theme).cast;
   const tick = () =>
-    playSound(sound, { point: at, fallbacks: ['psfx.casting.generic.001'], local: true, volume: 0.22 });
+    playSound(sound, {
+      point: at,
+      fallbacks: ['psfx.casting.generic.001'],
+      local: true,
+      volume: 0.22
+    });
   tick();
   ambientTimers.set(region.id, setInterval(tick, 8000));
 }
