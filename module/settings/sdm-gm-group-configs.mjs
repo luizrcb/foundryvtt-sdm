@@ -161,7 +161,7 @@ const WORLD_TABS = [
   {
     id: 'advanced',
     icon: 'fa-solid fa-lock',
-    sections: [{ legend: 'SDM.Menu.SystemDev.Name', keys: ['displayItemCategoriesTab'] }]
+    sections: [{ legend: 'SDM.Menu.SystemDev.Name', keys: ['displayItemCategoriesTab', 'displayVisualTheme', 'displayVisualSound'] }]
   }
 ];
 

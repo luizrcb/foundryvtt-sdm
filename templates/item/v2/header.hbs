@@ -25,14 +25,18 @@
       </button>
       {{/if}}
       {{#if @root.visualsOn}}{{#if (or (eq item.type 'gear') (eq item.type 'trait'))}}
+      {{#if @root.displayVisualTheme}}
       <label class="v2-visual-theme" data-tooltip="{{localize 'SDM.VisualThemeHint'}}">
         <i class="fa-solid fa-wand-magic-sparkles" inert></i>
         <select name="system.visualTheme">{{selectOptions @root.visualThemes localize=true selected=system.visualTheme}}</select>
       </label>
+      {{/if}}
+      {{#if @root.displayVisualSound}}
       <label class="v2-visual-theme v2-visual-sound" data-tooltip="{{localize 'SDM.VisualSoundHint'}}">
         <i class="fa-solid fa-volume-high" inert></i>
         <input type="text" name="flags.sdm.visualSound" value="{{flags.sdm.visualSound}}" />
       </label>
+      {{/if}}
       {{/if}}{{/if}}
     </div>
   </div>

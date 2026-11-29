@@ -592,6 +592,8 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       // Visual effects (optional): the item's theme (empty = guessed from its name and description)
       visualThemes: visualThemeChoices(),
       visualsOn: !!game.modules.get('sequencer')?.active && game.settings.get('sdm', 'enableVisualEffects') !== false,
+      displayVisualTheme: game.settings.get('sdm', 'displayVisualTheme') !== false,
+      displayVisualSound: game.settings.get('sdm', 'displayVisualSound') !== false,
       // Save difficulties (standard, easier, harder, a target) and abilities, for areas resolved by a save
       areaSaveDifficulties: AREA_SAVE_DIFFICULTIES(),
       areaSaveAbilities: { '': 'SDM.AreaSaveAbilityAny', ...CONFIG.SDM.abilities },
