@@ -94,7 +94,7 @@ import {
 } from '../rolls/ui/renderResults.mjs';
 import { DEFAULT_SAVE_VALUE, SAVING_THROW_BASE_FORMULA } from '../settings.mjs';
 import { bindNumberInputs, unformatNumberInputs, reformatNumberInputs } from '../helpers/numberFormat.mjs';
-import { actorTagChips, bindTagInputs, setTag, tagAxes } from '../helpers/tags.mjs';
+import { actorTagChips, bindTagInputs, setTag, tagAxes, tagLabel, tagsOf } from '../helpers/tags.mjs';
 import { damageKindOfItem, damageTypeLabel } from '../helpers/damage.mjs';
 import { resolveSaveAgainst, saveAgainstHtml, saveDifficultyLabel, saveOutcome, saveTargetFor } from '../app/save-against.mjs';
 
@@ -377,20 +377,28 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       isAttack,
       isAbility
     }).notes.concat(nextRoll.notes);
-    // Damage against a target with a condition (Stabber: ×2 against surprised): the multiplier is
-    // suggested (on top of a critical's), with a line saying why
+    // Damage against a target with a condition or a creature tag (Stabber: ×2 against surprised;
+    // Stakehammer: ×2 against vampires): the multiplier is suggested (on top of a critical's), with a
+    // line saying why
     if (isDamage && targetActor) {
+      const targetTags = tagsOf(targetActor);
       for (const source of this.actor.items) {
         const vs = source.system?.damage_vs;
-        if (!vs?.statuses?.length || (Number(vs.multiplier) || 1) <= 1) continue;
+        const multiplier = Number(vs?.multiplier) || 1;
+        if (multiplier <= 1) continue;
         if (source.type === ItemType.GEAR && !source.system.readied) continue;
-        const status = vs.statuses.find(id => targetActor.statuses?.has(id));
-        if (!status) continue;
+        const status = (vs.statuses ?? []).find(id => targetActor.statuses?.has(id));
+        const tag = [...(vs.tags ?? [])].find(slug => targetTags.has(slug));
+        if (!status && !tag) continue;
         const current = Number(`${suggestedMultiplier ?? ''}`.replace('*', '')) || 1;
-        const next = `*${current * Number(vs.multiplier)}`;
+        const next = `*${current * multiplier}`;
         if (next in damageMultiplierFor(this.actor)) suggestedMultiplier = next;
-        const name = game.i18n.localize(CONFIG.statusEffects.find(s => s.id === status)?.name ?? status);
-        tacticalNotes.push(game.i18n.format('SDM.DamageVs.Note', { item: source.name, multiplier: vs.multiplier, status: name.toLowerCase() }));
+        if (status) {
+          const name = game.i18n.localize(CONFIG.statusEffects.find(s => s.id === status)?.name ?? status);
+          tacticalNotes.push(game.i18n.format('SDM.DamageVs.Note', { item: source.name, multiplier, status: name.toLowerCase() }));
+        } else {
+          tacticalNotes.push(game.i18n.format('SDM.DamageVs.TagNote', { item: source.name, multiplier, tag: tagLabel(tag) }));
+        }
       }
     }
     // Attacks aren't tied to an item: pick the weapon, power or album power it is made with (the

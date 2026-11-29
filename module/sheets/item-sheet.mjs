@@ -584,11 +584,13 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       // known ones for the input's list (helpers/tags.mjs)
       itemTags: tagChips(this.item.system.tags),
       useTags: tagChips(this.item.system.use?.tags),
+      damageVsTags: tagChips(this.item.system.damage_vs?.tags),
       tagAxes: tagAxes(),
       // How many it has set (conditions it can't get, damage against, resistances): the folded section's count
       traitsCount:
         (this.item.system.immunities?.length ?? 0) +
         (this.item.system.damage_vs?.statuses?.length ? 1 : 0) +
+        (this.item.system.damage_vs?.tags?.size ? 1 : 0) +
         ['immune', 'minimum', 'half', 'double'].reduce(
           (count, mode) => count + (this.item.system.resistances?.[mode]?.size ?? 0),
           0

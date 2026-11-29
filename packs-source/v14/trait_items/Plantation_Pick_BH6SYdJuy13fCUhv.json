@@ -10,7 +10,7 @@
     "resources": "",
     "cost": 10,
     "cost_frequency": "",
-    "description": "<p>This field tool also crushes vome skulls (x4 crit).</p><p><em>Use the active effect to enable the x4 critical damage bonus against Vomes (set the multiplier in the damage roll dialog)</em></p>",
+    "description": "<p>This field tool also crushes vome skulls (×4).</p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -80,54 +80,16 @@
       "purplelander",
       "vome",
       "damage"
-    ]
-  },
-  "effects": [
-    {
-      "name": "x4 crit damage vs vomes",
-      "origin": "Compendium.sdm.equipment.Item.BH6SYdJuy13fCUhv",
-      "img": "icons/tools/hand/pickaxe-worn-steel-grey.webp",
-      "_id": "yfYvfNdKYuqSJqo0",
-      "type": "base",
-      "system": {
-        "changes": [
-          {
-            "key": "system.base_damage_multiplier",
-            "value": 2,
-            "priority": null,
-            "type": "add",
-            "phase": "initial"
-          }
-        ]
-      },
-      "disabled": true,
-      "duration": {
-        "value": null,
-        "units": "seconds",
-        "expiry": null,
-        "expired": false
-      },
-      "description": "",
-      "tint": "#ffffff",
-      "transfer": true,
+    ],
+    "damage_vs": {
       "statuses": [],
-      "sort": 0,
-      "flags": {},
-      "_stats": {
-        "compendiumSource": null,
-        "duplicateSource": null,
-        "exportSource": null,
-        "coreVersion": "14.353",
-        "systemId": "sdm",
-        "systemVersion": "0.5.4",
-        "lastModifiedBy": null
-      },
-      "showIcon": 1,
-      "folder": null,
-      "start": null,
-      "_key": "!items.effects!BH6SYdJuy13fCUhv.yfYvfNdKYuqSJqo0"
+      "tags": [
+        "vome"
+      ],
+      "multiplier": 4
     }
-  ],
+  },
+  "effects": [],
   "sort": 0,
   "ownership": {
     "default": 0,

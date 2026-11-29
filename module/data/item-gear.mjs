@@ -88,6 +88,8 @@ export default class SdmGear extends SdmItemBase {
     // Damage multiplied against a target with these conditions (Stabber: ×2 against surprised)
     schema.damage_vs = new fields.SchemaField({
       statuses: new fields.ArrayField(new fields.StringField({ blank: false }), { initial: [] }),
+      // … or with one of these creature tags (Stakehammer: ×2 against vampires)
+      tags: new fields.SetField(new fields.StringField({ blank: false })),
       multiplier: new fields.NumberField({ required: true, nullable: false, integer: true, initial: 2, min: 1 })
     });
 

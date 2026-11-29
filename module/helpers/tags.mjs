@@ -74,7 +74,7 @@ export function hasAnyTag(actor, tags = []) {
 }
 
 /** The paths a sheet may write tags to: the actor's or trait's own, and a consumable's targets. */
-const TAG_PATHS = ['system.tags', 'system.use.tags'];
+const TAG_PATHS = ['system.tags', 'system.use.tags', 'system.damage_vs.tags'];
 
 /** Adds (or removes) a tag on a document's list. */
 export async function setTag(doc, path, tag, remove = false) {

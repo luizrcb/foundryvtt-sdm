@@ -53,6 +53,10 @@
         <span class="flexrow">×<input type="number" min="1" step="1" name="system.damage_vs.multiplier" value="{{system.damage_vs.multiplier}}" data-dtype="Number" style="flex: 0 0 40px" />
         <multi-select name="system.damage_vs.statuses">{{selectOptions @root.useCureChoices selected=system.damage_vs.statuses}}</multi-select></span>
       </label>
+      <label class="sdm-counters sdm-immunities sdm-wide" data-tooltip="{{localize 'SDM.DamageVs.TagsHint'}}">
+        <strong>{{localize 'SDM.DamageVs.TagsTitle'}}</strong>
+        {{> ($$ "parts/tag-chips") tags=damageVsTags path="system.damage_vs.tags" edit=@root.editable}}
+      </label>
       {{!-- Damage it resists, by type or group --}}
       <label class="sdm-counters sdm-immunities" data-tooltip="{{localize 'SDM.Resistance.immuneHint'}}">
         <strong>{{localize 'SDM.ResistanceMode.immune'}}</strong>

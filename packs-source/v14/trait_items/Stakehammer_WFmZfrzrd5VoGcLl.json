@@ -81,15 +81,12 @@
       "vampire",
       "armor"
     ],
-    "boost": {
-      "enabled": true,
-      "resource": "life",
-      "cost": "0",
-      "multiplier": 2,
-      "extra": "",
-      "damage": "",
-      "note": "vs vampires",
-      "mandatory": false
+    "damage_vs": {
+      "statuses": [],
+      "tags": [
+        "vampire"
+      ],
+      "multiplier": 2
     }
   },
   "effects": [],
