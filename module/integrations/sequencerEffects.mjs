@@ -522,9 +522,9 @@ function onEffectCreated(effect, data, userId) {
 /*  Moments                                     */
 /* -------------------------------------------- */
 
-function onHazard({ token, damage = 0, condition = '' } = {}) {
+function onHazard({ token, damage = 0, condition = '', damageType = '' } = {}) {
   if (intensity() === 'off' || !(damage > 0 || condition)) return;
-  const theme = guessVisualTheme(condition ?? '', '', [], { fallback: 'physical' });
+  const theme = guessVisualTheme(condition ?? '', '', [], { hint: damageType, fallback: 'physical' });
   oneShot(themeAssets(theme).impact, {
     token,
     sound: themeSounds(theme).impact,

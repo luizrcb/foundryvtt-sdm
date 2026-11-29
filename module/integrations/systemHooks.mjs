@@ -10,7 +10,7 @@
  * - sdm.damage { actor, token, item, targets, amount, healing, message, source }
  * - sdm.splash { actor, token, item, targets, hits, message }
  * - sdm.areaPlaced / sdm.areaRemoved { region, item, actor, token, shape, inside }
- * - sdm.hazard { behavior, region, token, damage, condition, saved }
+ * - sdm.hazard { behavior, region, token, damage, damageType, condition, saved }
  * - sdm.damageApplied { token, actor, amount, healing, source, sourceTheme, sourceSound, sourceDamageType }
  * - sdm.auraEnter / sdm.auraLeave { token, effect, source }
  * - sdm.deploy / sdm.recall { item, actor, token }

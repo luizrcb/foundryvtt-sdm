@@ -9,7 +9,8 @@ import { buildChanges, getLightPreset, lightConfig } from './lights.mjs';
 import { bandForMeters, metersForWorldUnits, metersPerUnit, sceneUnitsForMeters, sceneZoneLimits, worldUnit, worldUnitsForMeters, ZONE_BANDS } from './zones.mjs';
 import { deleteEffects } from './deleteEffects.mjs';
 import { hidesFoeDefense } from './attackVisibility.mjs';
-import { damageKindOfItem, resolveDamage } from './damage.mjs';
+import { damageKindOfItem, declaredDamageType, minimumOf, resolveDamage } from './damage.mjs';
+import { itemEffectSource } from './visualThemes.mjs';
 import { announce } from '../integrations/systemHooks.mjs';
 
 /**
@@ -1031,11 +1032,15 @@ function hazardFields() {
     .sort((a, b) => a[1].localeCompare(b[1], game.i18n.lang))
     .map(([id, label]) => `<option value="${esc(id)}">${esc(label)}</option>`)
     .join('');
+  const damageTypes = Object.entries(CONFIG.SDM.damageTypes)
+    .map(([id, key]) => `<option value="${esc(id)}">${esc($l10n(key))}</option>`)
+    .join('');
   return (
     `<fieldset><legend>${esc($l10n('SDM.AreaDrawHazard'))}</legend>` +
     `<p class="hint">${esc($l10n('SDM.AreaDrawHazardHint'))}</p>` +
     `<div class="form-group"><label>${esc($l10n('SDM.AreaDrawWhen'))}</label><div class="form-fields">${events}</div></div>` +
     `<div class="form-group"><label>${esc($l10n('SDM.AreaDrawDamage'))}</label><input type="text" name="hazardDamage"></div>` +
+    `<div class="form-group"><label>${esc($l10n('SDM.Hazard.FIELDS.damageType.label'))}</label><select name="hazardType"><option value=""></option>${damageTypes}</select></div>` +
     `<div class="form-group"><label>${esc($l10n('SDM.AreaDrawCondition'))}</label><select name="hazardCondition"><option value=""></option>${conditions}</select></div>` +
     `<div class="form-group"><label>${esc($l10n('SDM.AreaDrawUses'))}</label><input type="number" name="hazardUses" min="0" step="1"></div>` +
     `</fieldset>`
@@ -1054,6 +1059,7 @@ function hazardFromForm(form) {
     system: {
       events: events.length ? events : [CONST.REGION_EVENTS.TOKEN_ENTER],
       damage,
+      damageType: `${form.elements.hazardType?.value ?? ''}`,
       condition,
       conditionRounds: 1,
       save: false,
@@ -1800,6 +1806,8 @@ function areaHazard(area, item, kind, sourceToken, actor) {
     system: {
       events: [E.TOKEN_ROUND_START, ...(round.enter ? [E.TOKEN_ENTER] : [])],
       damage: round.damage === 'item' ? itemDamageFormula(item, kind) : round.damage === 'formula' ? round.formula : '',
+      // The item's damage type: what the area hurts with each round is what it rolled
+      damageType: declaredDamageType(item),
       condition: round.condition,
       conditionRounds: round.conditionRounds,
       save: !!save,
@@ -1876,12 +1884,19 @@ export async function hazardEvent(behavior, token, eventName = '') {
   // The damage (Bystander takes its level off), then the save or the result at once
   let amount = 0;
   const formula = `${behavior.system.damage ?? ''}`.trim();
+  const damageType = `${behavior.system.damageType ?? ''}`;
   if (formula) {
     const actor = flag.actor ? fromUuidSync(flag.actor) : null;
     const item = flag.item ? fromUuidSync(flag.item) : null;
     try {
       const roll = await new Roll(resolveFormulaReferences(formula, { actor, item }), actor?.getRollData?.() ?? {}).evaluate();
-      amount = Math.max((Number(roll.total) || 0) - areaDamageReduction(token.actor), 0);
+      // What it resists to that type first (a typed hazard), then the flat reduction
+      const resisted = resolveDamage(token.actor, {
+        total: Number(roll.total) || 0,
+        type: damageType,
+        minimum: minimumOf(roll)
+      });
+      amount = Math.max(resisted.amount - areaDamageReduction(token.actor), 0);
       // The roll goes to the Referee only (who can reveal it from the message's menu); applied already,
       // so no apply buttons and no hero dice on it
       await roll.toMessage(
@@ -1899,7 +1914,7 @@ export async function hazardEvent(behavior, token, eventName = '') {
   const condition = behavior.system.condition;
   if (amount <= 0 && !condition) return;
   const name = behavior.name || behavior.region?.name || '';
-  const hit = { token: token.uuid, amount, condition, rounds: Number(behavior.system.conditionRounds) || 0, pass: behavior.system.savePass, name, behavior: behavior.uuid, region: behavior.parent?.uuid ?? '' };
+  const hit = { token: token.uuid, amount, condition, rounds: Number(behavior.system.conditionRounds) || 0, pass: behavior.system.savePass, name, damageType, item: flag.item ?? '', behavior: behavior.uuid, region: behavior.parent?.uuid ?? '' };
   if (!behavior.system.save) return applyHazard(hit, false);
   const { saveAgainst } = await import('../app/save-against.mjs');
   await saveAgainst(token.actor, {
@@ -1953,7 +1968,10 @@ async function applyHazard(hit, result, previous) {
   const before = hazardOutcome(hit, previous);
   const { changeLifeOf, applyStatusToTargets } = await import('../app/use-item.mjs');
   const diff = now.amount - before.amount;
-  if (diff) await changeLifeOf(actor, Math.abs(diff), { heal: diff < 0, reason: hit.name });
+  // What hurt it (its item, or the hazard's own name and damage type): the impact's look and sound
+  const item = hit.item ? fromUuidSync(hit.item) : null;
+  const source = item ? itemEffectSource(item) : { name: hit.name, damageType: hit.damageType ?? '' };
+  if (diff) await changeLifeOf(actor, Math.abs(diff), { heal: diff < 0, reason: hit.name, source });
   // The hazard fell on the token (a hero-dice result correcting it only applies the difference)
   if (previous === undefined && result !== 'equal') {
     announce('hazard', {
@@ -1961,6 +1979,7 @@ async function applyHazard(hit, result, previous) {
       region: hit.region ? fromUuidSync(hit.region) : null,
       token: fromUuidSync(hit.token),
       damage: now.amount,
+      damageType: hit.damageType ?? '',
       condition: now.rounds !== null ? hit.condition : '',
       saved: result === true
     });

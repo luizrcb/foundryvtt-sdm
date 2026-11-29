@@ -25,6 +25,14 @@ export default class HazardBehaviorData extends foundry.data.regionBehaviors.Reg
     return {
       events: this._createEventsField({ events: [E.TOKEN_ENTER, E.TOKEN_TURN_START, E.TOKEN_ROUND_START], initial: [E.TOKEN_ENTER] }),
       damage: new fields.StringField({ required: true, blank: true, initial: '' }),
+      // What its damage is (SDM.damageTypes): the target's resistance to it applies. Blank: no type,
+      // as before. A lingering item area takes its item's.
+      damageType: new fields.StringField({
+        required: true,
+        blank: true,
+        initial: '',
+        choices: () => ({ '': '', ...CONFIG.SDM.damageTypes })
+      }),
       condition: new fields.StringField({ required: true, blank: true, initial: '', choices: statuses }),
       conditionRounds: new fields.NumberField({ required: true, nullable: false, integer: true, min: 0, initial: 1 }),
       save: new fields.BooleanField({ initial: false }),

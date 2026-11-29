@@ -5,6 +5,8 @@ import { buildChanges, getLightPreset, lightSettingsFrom } from './lights.mjs';
 import { deleteEffects } from './deleteEffects.mjs';
 import { getUsesCounter, spendUsesUpdate } from './itemUses.mjs';
 import { lastChargeUpdate } from './itemUtils.mjs';
+import { declaredDamageType, minimumOf, resolveDamage } from './damage.mjs';
+import { itemEffectSource } from './visualThemes.mjs';
 import { announce, tokenDocumentOf } from '../integrations/systemHooks.mjs';
 
 /**
@@ -545,15 +547,41 @@ export function hasLastFoeDamage(actor) {
 }
 
 async function rollRoundDamage(effect, sourceActor) {
-  const item = effect.parent?.documentName === 'Item' ? effect.parent : null;
+  const item = effectItem(effect);
   const formula = resolveFormulaReferences(effect.system.roundDamage.formula, { actor: sourceActor, item });
   try {
     const roll = await new Roll(formula, sourceActor.getRollData()).evaluate();
-    return Math.max(Number(roll.total) || 0, 0);
+    return { total: Math.max(Number(roll.total) || 0, 0), minimum: minimumOf(roll) };
   } catch (error) {
     console.warn(`SDM | ${effect.name}: damage each round "${formula}" could not be rolled`, error);
-    return 0;
+    return { total: 0, minimum: 0 };
   }
+}
+
+/** The item an effect belongs to or came from (what its damage type is read from). */
+function effectItem(effect) {
+  if (effect?.parent?.documentName === 'Item') return effect.parent;
+  const uuid = `${effect?.getFlag?.('sdm', 'usedItem') ?? ''}`;
+  return uuid ? fromUuidSync(uuid) : null;
+}
+
+/**
+ * Its damage each round on one target: its own damage type (else its item's), what the target resists
+ * to it, and the hit shown with that item's look and sound. Returns what was applied.
+ */
+async function damageEachRound(effect, sourceActor, target, reason) {
+  const rolled = await rollRoundDamage(effect, sourceActor);
+  if (!rolled.total) return 0;
+  const item = effectItem(effect);
+  const type = `${effect.system?.roundDamage?.damageType || declaredDamageType(item) || ''}`;
+  const { amount } = resolveDamage(target, { total: rolled.total, type, minimum: rolled.minimum });
+  if (amount <= 0) return 0;
+  const { changeLifeOf } = await import('../app/use-item.mjs');
+  await changeLifeOf(target, amount, {
+    reason,
+    source: item ? itemEffectSource(item) : { name: reason, damageType: type }
+  });
+  return amount;
 }
 
 /**
@@ -569,7 +597,6 @@ async function onCombatRound(combat, changed, options) {
   if (!('round' in (changed ?? {})) || !combat.started) return;
   if (options?.direction !== undefined && options.direction < 0) return;
   if (game.users.activeGM?.id !== game.user.id) return;
-  const { changeLifeOf } = await import('../app/use-item.mjs');
   // The scenes the combat is on: its own, or (a combat not linked to a scene) its combatants'
   for (const scene of combatScenes(combat)) {
     // Lingering areas whose rounds are over go away (and with them their effects)
@@ -591,11 +618,8 @@ async function onCombatRound(combat, changed, options) {
         for (const token of region.tokens ?? []) {
           if (token === source || !token.actor || token.actor === source.actor || isDown(token.actor)) continue;
           if (!fitsDisposition(effect.system.aura, source, token)) continue;
-          const amount = await rollRoundDamage(effect, source.actor);
-          if (amount > 0) {
-            await changeLifeOf(token.actor, amount, { reason: effect.name });
-            fired = true;
-          }
+          const dealt = await damageEachRound(effect, source.actor, token.actor, effect.name);
+          if (dealt > 0) fired = true;
         }
         // An aura that spends when it fires: once this round, when it hurt someone
         if (fired && effect.system.aura?.spend === 'fires') await spendAura(effect);
@@ -614,8 +638,7 @@ async function onCombatRound(combat, changed, options) {
             if (!token.actor || isDown(token.actor)) continue;
             if (flag.affects === 'enemies' && flag.disposition !== null && token.disposition === flag.disposition) continue;
             if (flag.affects === 'allies' && flag.disposition !== null && token.disposition !== flag.disposition) continue;
-            const amount = await rollRoundDamage(effect, placer ?? token.actor);
-            if (amount > 0) await changeLifeOf(token.actor, amount, { reason: region.name });
+            await damageEachRound(effect, placer ?? token.actor, token.actor, region.name);
           }
         }
       }
@@ -637,10 +660,7 @@ async function onCombatRound(combat, changed, options) {
     if (!effects.length) continue;
     const foe = fromUuidSync(actor.getFlag('sdm', 'lastAttacked') ?? '');
     if (!foe || foe.documentName !== 'Actor' || isDown(foe)) continue;
-    for (const effect of effects) {
-      const amount = await rollRoundDamage(effect, actor);
-      if (amount > 0) await changeLifeOf(foe, amount, { reason: effect.name });
-    }
+    for (const effect of effects) await damageEachRound(effect, actor, foe, effect.name);
   }
 }
 

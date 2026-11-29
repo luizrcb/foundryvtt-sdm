@@ -177,7 +177,16 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
       // Damage at the start of each combat round: to the tokens in its aura, or to the last foe its actor attacked
       roundDamage: new fields.SchemaField({
         formula: new fields.StringField({ required: true, blank: true, initial: '', label: $l10n('SDM.RoundDamage.Formula'), hint: $l10n('SDM.RoundDamage.FormulaHint') }),
-        target: new fields.StringField({ required: true, initial: 'inside', choices: ROUND_DAMAGE_TARGETS, label: $l10n('SDM.RoundDamage.Target') })
+        target: new fields.StringField({ required: true, initial: 'inside', choices: ROUND_DAMAGE_TARGETS, label: $l10n('SDM.RoundDamage.Target') }),
+        // What its damage is (the target's resistance applies): blank or '' uses the item's
+        damageType: new fields.StringField({
+          required: true,
+          blank: true,
+          initial: '',
+          choices: () => ({ '': '', ...CONFIG.SDM.damageTypes }),
+          label: $l10n('SDM.RoundDamage.DamageType'),
+          hint: $l10n('SDM.RoundDamage.DamageTypeHint')
+        })
       }),
       // Life at the start of each of its actor's turns in combat (regeneration), unless it has one of
       // these conditions (helpers/turn-heal.mjs)
