@@ -1078,15 +1078,15 @@ export function configureUseHeroDiceButton(message, html, data) {
   const flags = message.flags;
   if (isRollTableMessage || isAbilityScoreRoll || noHeroDice) return;
 
-  // Every card keeps its own button: an attack and the use that follows it are changed on their own,
-  // each with its own result card. Initiative cards: only until the round's first turn ends.
+  // Every card that rolls something keeps its own button: an attack and the use that follows it are
+  // changed on their own, each with its own result card. A card that merely says something (a
+  // condition, an area's list) has nothing to change; and a hero dice result that can't be spent on
+  // again (a save, a morale… it re-rendered) keeps it on the result card.
+  if (!message.getFlag('sdm', 'heroRoll') && !(message.isRoll && !isHeroResult)) return;
+
+  // Initiative cards: only until the round's first turn ends
   const initiative = !!initiativeData(message);
-  if (initiative) {
-    if (!canSpendOnInitiative(message)) return;
-  } else if (isHeroResult && !message.getFlag('sdm', 'heroRoll')) {
-    // A hero dice result that can't be spent on again (a save, a morale… it re-rendered)
-    return;
-  }
+  if (initiative && !canSpendOnInitiative(message)) return;
   // Its dice were already changed: the result card is the one to change from now on (one outcome per roll)
   if (game.messages.contents.some(other => other.getFlag?.('sdm', 'heroOf') === message.id)) return;
 
