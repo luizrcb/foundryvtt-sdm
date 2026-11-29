@@ -356,6 +356,8 @@ function stampEntry(entry, menu, version) {
   entry.metaData = {
     ...(entry.metaData ?? {}),
     sdm: true,
+    name: 'WTF Animations',
+    moduleVersion: game.system?.version ?? '',
     sdmVersion: version,
     sdmHash: entryHash(entry, menu)
   };
@@ -400,7 +402,7 @@ function applyOwnedFields(current, incoming, menu) {
  * - a label we own that moved to another menu → remove it there, merge adds it again.
  * Returns what happened, for the chat/notification line.
  */
-async function syncOwnedEntries(manager, data, version) {
+async function syncOwnedEntries(manager, data, version, { dry = false } = {}) {
   const current = new Map();
   const byLabel = new Map();
   const dirty = new Set();
@@ -451,6 +453,8 @@ async function syncOwnedEntries(manager, data, version) {
       const untouched = found.entry.metaData?.sdmHash === currentHash;
       if (untouched && sameMenu) {
         if (applyOwnedFields(found.entry, incoming, menu)) updated++;
+        found.entry.metaData.name = 'WTF Animations';
+        found.entry.metaData.moduleVersion = game.system?.version ?? '';
         found.entry.metaData.sdmVersion = version;
         found.entry.metaData.sdmHash = entryHash(incoming, menu);
         dirty.add(menu);
@@ -470,11 +474,28 @@ async function syncOwnedEntries(manager, data, version) {
       }
     }
   }
-  for (const menu of dirty) await manager.setMenu(menu, current.get(menu));
+  // Presets that no longer exist in the pack: remove our untouched ones (the GM's edits stay)
+  let removed = 0;
+  for (const [menu, list] of menus) {
+    const incoming = new Set(list.map(entry => rinsedLabel(entry.label)));
+    const rows = current.get(menu);
+    const keep = rows.filter(entry => {
+      if (!isOurEntry(entry)) return true;
+      if (incoming.has(rinsedLabel(entry.label))) return true;
+      if (entry.metaData?.sdmHash !== entryHash(entry, menu)) return true;
+      removed++;
+      return false;
+    });
+    if (keep.length !== rows.length) {
+      current.set(menu, keep);
+      dirty.add(menu);
+    }
+  }
+  if (!dry) for (const menu of dirty) await manager.setMenu(menu, current.get(menu));
   for (const [menu, list] of menus) {
     data[menu] = list.filter(entry => !skip.has(`${menu}|${rinsedLabel(entry.label)}`));
   }
-  return { added, updated, kept };
+  return { added, updated, kept, removed };
 }
 
 /** Remove every entry this system imported, keeping the GM's own entries. */
@@ -586,6 +607,23 @@ export async function importPresets({ silent = false } = {}) {
   return true;
 }
 
+/** What an import would do, without writing anything (for the window's preview line). */
+export async function previewPresets() {
+  if (!game.user.isGM || !automatedAnimationsActive() || !jb2aActive()) return null;
+  const manager = globalThis.AutomatedAnimations?.AutorecManager;
+  if (!manager?.getMenu || !manager?.getAutorecEntries) return null;
+  const pack = await loadPresetPack();
+  if (!pack?.entries) return null;
+  await manager.checkVersion?.();
+  const version = manager.getAutorecEntries()?.version;
+  if (!version) return null;
+  const entries = existingEntries(pack.entries);
+  if (!Object.keys(entries).length) return null;
+  const data = { version, ...foundry.utils.deepClone(entries) };
+  const counts = await syncOwnedEntries(manager, data, pack.version, { dry: true });
+  return { ...counts, total: countPack(pack) };
+}
+
 /**
  * Try the whole chain on the selected token: AA → JB2A → Sequencer (a generic melee attack).
  */
@@ -643,9 +681,13 @@ export class WtfAnimationsMenu extends foundry.applications.api.ApplicationV2 {
     const pack = await loadPresetPack();
     const count = pack ? countPack(pack) : 0;
     const version = pack?.version ?? '—';
+    const preview = await previewPresets();
     div.innerHTML =
       `<p>${$l10n('SDM.VisualImportBody')}</p>` +
       `<p class="notes">${$fmt('SDM.VisualImportPack', { count, version })}</p>` +
+      (preview
+        ? `<p class="notes">${$fmt('SDM.VisualImportPreview', preview)}</p>`
+        : '') +
       `<div class="form-footer"><button type="button" class="bright" data-action="import"${pack ? '' : ' disabled'}>` +
       `<i class="fa-solid fa-wand-magic-sparkles"></i> ${$l10n('SDM.VisualImportAdd')}</button>` +
       `<button type="button" data-action="reset"${pack ? '' : ' disabled'}>` +

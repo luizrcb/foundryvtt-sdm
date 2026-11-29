@@ -3449,7 +3449,7 @@
   "SDM.VisualImportBody": "Junta as animações prontas do sistema ao menu global do Automated Animations. Entradas que o Mediador já tem (próprias ou alteradas) ficam; um pacote mais novo pode ser juntado de novo a qualquer momento.",
   "SDM.VisualImportPack": "{count} presets · versão {version}",
   "SDM.VisualImportDone": "{count} animações adicionadas ao Automated Animations.",
-  "SDM.VisualImportResult": "{added} adicionadas, {updated} atualizadas, {kept} mantidas (suas ou alteradas).",
+  "SDM.VisualImportResult": "{added} adicionadas, {updated} atualizadas, {removed} removidas, {kept} mantidas (suas ou alteradas).",
   "SDM.VisualImportReset": "Restaurar presets do WTF",
   "SDM.VisualImportResetConfirm": "Remover os presets que este sistema adicionou e importar o pacote atual de novo? Suas mudanças nesses presets se perdem; suas próprias entradas do Automated Animations ficam.",
   "SDM.VisualImportNeedAA": "O Automated Animations precisa estar ativo.",
@@ -3796,5 +3796,6 @@
   "SDM.VisualImportTestNoToken": "Controle um token na cena para testar a animação.",
   "SDM.VisualImportTestNoAA": "O Automated Animations precisa estar ativo para testar.",
   "SDM.VisualImportTestPlayed": "Animação de teste executada.",
-  "SDM.VisualImportTestMissing": "A animação de teste não tocou: veja o console e game.sdm.api.visuals.status()."
+  "SDM.VisualImportTestMissing": "A animação de teste não tocou: veja o console e game.sdm.api.visuals.status().",
+  "SDM.VisualImportPreview": "{added} para adicionar, {updated} para atualizar, {removed} para remover, {kept} mantidas."
 }

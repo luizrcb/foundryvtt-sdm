@@ -18,6 +18,7 @@
     "unpack": "npm run pushLDBtoJSON",
     "build:packs": "npm run pullJSONtoLDB",
     "build:animations": "node tools/build-animations.mjs",
+    "check:animations": "node tools/check-animations.mjs",
     "prepareRelease": "npm run build:packs",
     "test": "node ./tests/test_runner.mjs"
   },

@@ -1738,7 +1738,7 @@
   "SDM.VisualImportBody": "Merges the system's preset animations into Automated Animations' global menu. Entries the Referee already has (their own or changed) are kept; a newer pack can be merged again at any time.",
   "SDM.VisualImportPack": "{count} presets · version {version}",
   "SDM.VisualImportDone": "Added {count} animations to Automated Animations.",
-  "SDM.VisualImportResult": "{added} added, {updated} updated, {kept} kept (yours or changed).",
+  "SDM.VisualImportResult": "{added} added, {updated} updated, {removed} removed, {kept} kept (yours or changed).",
   "SDM.VisualImportReset": "Reset WTF presets",
   "SDM.VisualImportResetConfirm": "Remove the presets this system added and import the current pack again? Your changes to those presets are lost; your own Automated Animations entries stay.",
   "SDM.VisualImportNeedAA": "Automated Animations must be active.",
@@ -3796,5 +3796,6 @@
   "SDM.VisualImportTestNoToken": "Control a token on the scene to test the animation.",
   "SDM.VisualImportTestNoAA": "Automated Animations must be active to test.",
   "SDM.VisualImportTestPlayed": "Test animation played.",
-  "SDM.VisualImportTestMissing": "The test animation did not play: check the console and game.sdm.api.visuals.status()."
+  "SDM.VisualImportTestMissing": "The test animation did not play: check the console and game.sdm.api.visuals.status().",
+  "SDM.VisualImportPreview": "{added} to add, {updated} to update, {removed} to remove, {kept} kept."
 }
