@@ -2,6 +2,7 @@ import { ActorType, RollMode } from './constants.mjs';
 import { showSideDice } from './formulas.mjs';
 import { deleteEffects } from './deleteEffects.mjs';
 import { perceivesUnseen } from './vision.mjs';
+import { noteLifeSource } from '../integrations/systemHooks.mjs';
 
 /**
  * WTF conditions. The game has no condition rules of its own: these are the conditions its texts
@@ -308,12 +309,14 @@ async function onCombatTurn(combat, changed) {
   const actor = combat.combatant?.actor;
   if (!actor) return;
   if (has(actor, 'bleeding')) {
+    noteLifeSource(actor, 'bleeding');
     await actor.applyDamage(1, 1, false, true);
     await note(actor, 'SDM.Condition.bleeding.Turn');
   }
   if (has(actor, 'burning')) {
     const roll = await new Roll('1d4').evaluate();
     await showSideDice(roll);
+    noteLifeSource(actor, 'burning');
     await actor.applyDamage(roll.total, 1, false, true);
     await note(actor, 'SDM.Condition.burning.Turn', { amount: roll.total });
   }

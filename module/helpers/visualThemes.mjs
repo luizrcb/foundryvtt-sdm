@@ -329,8 +329,17 @@ export function plainText(value) {
   return `${value ?? ''}`.replace(HTML, ' ').replace(/\s+/g, ' ').trim();
 }
 
+/** Lowercase without accents: the keyword lists carry the en and pt-BR names. */
+function matchText(value) {
+  return `${value ?? ''}`
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
 // Keywords, strongest first. The first theme whose word appears wins; categories are checked before
-// the free text (a power filed under "healing" is healing even when its text mentions fire).
+// the free text (a power filed under "healing" is healing even when its text mentions fire). Words
+// are matched without accents, so the pt-BR names the compendium brings ("Bola de Fogo") match too.
 const THEME_WORDS = [
   [
     'necrotic',
@@ -346,7 +355,25 @@ const THEME_WORDS = [
       'ghost',
       'wraith',
       'soul',
-      'vampire'
+      'vampire',
+      'morte',
+      'morto',
+      'morta',
+      'cadaver',
+      'osso',
+      'ossos',
+      'esqueleto',
+      'tumulo',
+      'tumba',
+      'fantasma',
+      'espectro',
+      'alma',
+      'vampiro',
+      'vampirico',
+      'vampirica',
+      'putrefacao',
+      'podridao',
+      'decomposicao'
     ]
   ],
   [
@@ -363,17 +390,176 @@ const THEME_WORDS = [
       'magma',
       'furnace',
       'solar',
-      'scorch'
+      'scorch',
+      'fogo',
+      'chama',
+      'chamas',
+      'chamejante',
+      'incendio',
+      'queimar',
+      'queimadura',
+      'brasa',
+      'brasas',
+      'fornalha',
+      'arder',
+      'piro'
     ]
   ],
-  ['cold', ['ice', 'frost', 'cold', 'snow', 'freeze', 'glacial', 'cryo', 'chill']],
-  ['electric', ['lightning', 'thunder', 'electric', 'shock', 'spark', 'voltaic', 'storm']],
-  ['acid', ['acid', 'corrosive', 'corrode', 'dissolve', 'melt']],
-  ['poison', ['poison', 'venom', 'toxic', 'gas', 'fume', 'miasma', 'plague', 'blight', 'rot']],
-  ['radiant', ['radiant', 'holy', 'sacred', 'divine', 'light', 'glow', 'dawn', 'sunbeam']],
-  ['psychic', ['psychic', 'mind', 'mental', 'dream', 'illusion', 'brain', 'thought', 'nightmare']],
-  ['void', ['void', 'daemon', 'abyss', 'dimensional', 'gate', 'gravity', 'nothing']],
-  ['healing', ['heal', 'cure', 'mend', 'restorative', 'regeneration', 'regen', 'salve', 'bandage']],
+  [
+    'cold',
+    [
+      'ice',
+      'frost',
+      'cold',
+      'snow',
+      'freeze',
+      'glacial',
+      'cryo',
+      'chill',
+      'gelo',
+      'frio',
+      'neve',
+      'congelar',
+      'congelante',
+      'geada',
+      'nevasca',
+      'criogenico',
+      'inverno'
+    ]
+  ],
+  [
+    'electric',
+    [
+      'lightning',
+      'thunder',
+      'electric',
+      'shock',
+      'spark',
+      'voltaic',
+      'storm',
+      'raio',
+      'raios',
+      'relampago',
+      'trovao',
+      'eletrico',
+      'eletricidade',
+      'choque',
+      'faisca',
+      'tempestade'
+    ]
+  ],
+  [
+    'acid',
+    ['acid', 'corrosive', 'corrode', 'dissolve', 'melt', 'acido', 'acida', 'corrosivo', 'corroer', 'derreter']
+  ],
+  [
+    'poison',
+    [
+      'poison',
+      'venom',
+      'toxic',
+      'gas',
+      'fume',
+      'miasma',
+      'plague',
+      'blight',
+      'rot',
+      'veneno',
+      'venenoso',
+      'venenosa',
+      'toxico',
+      'toxina',
+      'gases',
+      'fumaca',
+      'peste',
+      'praga'
+    ]
+  ],
+  [
+    'radiant',
+    [
+      'radiant',
+      'holy',
+      'sacred',
+      'divine',
+      'light',
+      'glow',
+      'dawn',
+      'sunbeam',
+      'radiante',
+      'sagrado',
+      'sagrada',
+      'divino',
+      'divina',
+      'luz',
+      'brilho',
+      'brilhante',
+      'aurora'
+    ]
+  ],
+  [
+    'psychic',
+    [
+      'psychic',
+      'mind',
+      'mental',
+      'dream',
+      'illusion',
+      'brain',
+      'thought',
+      'nightmare',
+      'psiquico',
+      'psiquica',
+      'mente',
+      'sonho',
+      'ilusao',
+      'cerebro',
+      'pensamento',
+      'pesadelo',
+      'telepatia'
+    ]
+  ],
+  [
+    'void',
+    [
+      'void',
+      'daemon',
+      'abyss',
+      'dimensional',
+      'gate',
+      'gravity',
+      'nothing',
+      'vazio',
+      'vazia',
+      'abismo',
+      'portal',
+      'gravidade',
+      'demonio'
+    ]
+  ],
+  [
+    'healing',
+    [
+      'heal',
+      'cure',
+      'mend',
+      'restorative',
+      'regeneration',
+      'regen',
+      'salve',
+      'bandage',
+      'cura',
+      'curar',
+      'sarar',
+      'restaurador',
+      'restauradora',
+      'regeneracao',
+      'regenerar',
+      'bandagem',
+      'atadura',
+      'vitalidade'
+    ]
+  ],
   [
     'tech',
     [
@@ -386,7 +572,17 @@ const THEME_WORDS = [
       'mech',
       'electronic',
       'magielectronic',
-      'circuit'
+      'circuit',
+      'tecnologia',
+      'tecnologico',
+      'maquina',
+      'cibernetico',
+      'ciber',
+      'robo',
+      'mecanico',
+      'eletronico',
+      'circuito',
+      'magieletronico'
     ]
   ],
   [
@@ -404,7 +600,26 @@ const THEME_WORDS = [
       'earth',
       'stone',
       'rock',
-      'root'
+      'root',
+      'natureza',
+      'planta',
+      'plantas',
+      'folha',
+      'folhas',
+      'vinha',
+      'videira',
+      'espinho',
+      'espinhos',
+      'madeira',
+      'floresta',
+      'musgo',
+      'terra',
+      'pedra',
+      'rocha',
+      'raiz',
+      'raizes',
+      'cipo',
+      'selvagem'
     ]
   ]
 ];
@@ -447,23 +662,23 @@ export function guessVisualTheme(
   { fallback = 'physical' } = {}
 ) {
   for (const category of categories ?? []) {
-    const theme = CATEGORY_THEMES[`${category ?? ''}`.trim().toLowerCase()];
+    const theme = CATEGORY_THEMES[matchText(category).trim()];
     if (theme) return theme;
   }
-  const text = `${name} ${plainText(description)}`.toLowerCase();
+  const text = matchText(`${name} ${plainText(description)}`);
   for (const [theme, words] of THEME_WORDS) {
-    if (words.some(word => new RegExp(`\\b${word}`, 'i').test(text))) return theme;
+    if (words.some(word => new RegExp(`\\b${matchText(word)}`, 'i').test(text))) return theme;
   }
   return fallback;
 }
 
 /** What a weapon is, from its name and features: 'sword', 'gun', 'unarmed'… */
 export function weaponKind(name = '', features = []) {
-  const text = `${name} ${(features ?? []).join(' ')}`.toLowerCase();
+  const text = matchText(`${name} ${(features ?? []).join(' ')}`);
   const has = word => new RegExp(`\\b${word}`, 'i').test(text);
-  if (has('unarmed') || has('fist')) return 'unarmed';
-  if (has('claw') || has('pincer')) return 'claw';
-  if (has('bite') || has('jaw') || has('teeth')) return 'claw';
+  if (has('unarmed') || has('fist') || has('punho')) return 'unarmed';
+  if (has('claw') || has('pincer') || has('garra') || has('presa')) return 'claw';
+  if (has('bite') || has('jaw') || has('teeth') || has('mandibula') || has('dentada')) return 'claw';
   if (
     has('pistol') ||
     has('rifle') ||
@@ -472,31 +687,80 @@ export function weaponKind(name = '', features = []) {
     has('smg') ||
     has('musket') ||
     has('carbine') ||
-    has('machine gun')
+    has('machine gun') ||
+    has('pistola') ||
+    has('espingarda') ||
+    has('metralhadora') ||
+    has('mosquete') ||
+    has('carabina') ||
+    has('submetralhadora')
   )
     return 'gun';
-  if (has('bow')) return 'arrow';
-  if (has('laser') || has('beam') || has('ray') || has('blaster')) return 'laser';
-  if (has('grenade') || has('bomb') || has('explosive') || has('mine')) return 'bomb';
-  if (has('flask') || has('vial') || has('bottle')) return 'flask';
-  if (has('dagger') || has('knife') || has('shiv')) return 'dagger';
+  if (has('bow') || has('longbow') || has('crossbow') || has('arco') || has('besta') || has('flecha'))
+    return 'arrow';
+  if (
+    has('laser') ||
+    has('beam') ||
+    has('ray') ||
+    has('blaster') ||
+    has('feixe') ||
+    has('raio')
+  )
+    return 'laser';
+  if (
+    has('grenade') ||
+    has('bomb') ||
+    has('explosive') ||
+    has('mine') ||
+    has('granada') ||
+    has('bomba') ||
+    has('explosivo')
+  )
+    return 'bomb';
+  if (has('flask') || has('vial') || has('bottle') || has('frasco') || has('garrafa')) return 'flask';
+  if (
+    has('dagger') ||
+    has('knife') ||
+    has('shiv') ||
+    has('adaga') ||
+    has('faca') ||
+    has('punhal') ||
+    has('canivete')
+  )
+    return 'dagger';
   if (
     has('sword') ||
     has('blade') ||
     has('saber') ||
     has('sabre') ||
     has('katana') ||
-    has('machete')
+    has('machete') ||
+    has('espada') ||
+    has('lamina') ||
+    has('montante') ||
+    has('florete') ||
+    has('rapieira')
   )
     return 'sword';
-  if (has('axe')) return 'axe';
-  if (has('hammer') || has('maul') || has('mallet')) return 'hammer';
-  if (has('mace') || has('flail') || has('morningstar')) return 'mace';
-  if (has('spear') || has('lance') || has('javelin') || has('pike') || has('harpoon'))
+  if (has('axe') || has('machado') || has('machadinha')) return 'axe';
+  if (has('hammer') || has('maul') || has('mallet') || has('martelo') || has('malho')) return 'hammer';
+  if (has('mace') || has('flail') || has('morningstar') || has('maca') || has('mangual')) return 'mace';
+  if (
+    has('spear') ||
+    has('lance') ||
+    has('javelin') ||
+    has('pike') ||
+    has('harpoon') ||
+    has('lanca') ||
+    has('arpao') ||
+    has('azagaia') ||
+    has('pique') ||
+    has('alabarda')
+  )
     return 'spear';
-  if (has('staff') || has('quarterstaff') || has('rod')) return 'staff';
-  if (has('whip') || has('chain') || has('flail')) return 'slash';
-  if (has('club') || has('cudgel') || has('baton')) return 'club';
+  if (has('staff') || has('quarterstaff') || has('rod') || has('cajado') || has('bastao')) return 'staff';
+  if (has('whip') || has('chain') || has('flail') || has('chicote') || has('corrente')) return 'slash';
+  if (has('club') || has('cudgel') || has('baton') || has('porrete') || has('clava')) return 'club';
   return 'slash';
 }
 

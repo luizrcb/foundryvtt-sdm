@@ -5,7 +5,7 @@ import { attackFeatureHtml } from './attackFeatures.mjs';
 import { reachFirstNote } from '../helpers/zones.mjs';
 import { areaApplyButtonsHtml, areaAttackButton, areaBlock, areaPowerButton, areaShares, areaState, requestAreaSaves, setTargets } from '../helpers/areas.mjs';
 import { hasLastFoeDamage } from '../helpers/auras.mjs';
-import { announce, regionOf, tokenDocumentOf } from '../integrations/systemHooks.mjs';
+import { announce, noteLifeSource, regionOf, tokenDocumentOf } from '../integrations/systemHooks.mjs';
 import { planeAbility } from '../helpers/noosphere.mjs';
 import { hidesFoeDefense } from '../helpers/attackVisibility.mjs';
 import { actorTriggers, attackTriggers, damageTriggers, itemRollTriggers, renderTriggers, runTriggerActions } from './triggers.mjs';
@@ -489,6 +489,9 @@ export default class SDMRoll {
       };
     }
 
+    // The item this roll came from, for the damage sound's theme (the card's right-click reads it too)
+    if (this.from) flags.sdm = { ...(flags.sdm ?? {}), source: this.from };
+
     const chatDataMessage = {
       actor: this.actor,
       rolls: [this.roll],
@@ -536,6 +539,7 @@ export default class SDMRoll {
     if (isDamage && this.item && this.item?.system?.features?.has('draining')) {
       const drainingAmount = this.item?.system?.draining?.value ?? 0;
       if (drainingAmount) {
+        noteLifeSource(this.actor, this.item?.name ?? this.from ?? '');
         await this.actor.applyDamage(drainingAmount, -1, true, true);
       }
     }

@@ -31,6 +31,12 @@ export function damageTokens() {
   return targeted.length ? targeted : (canvas.tokens?.controlled ?? []);
 }
 
+/** The item behind a chat card (its name), for the damage sound's theme. */
+export function sourceOfMessage(message) {
+  const flags = message?.flags?.sdm ?? {};
+  return `${flags.attackItem?.name ?? flags.areaCard?.itemName ?? flags.source ?? ''}`.trim();
+}
+
 /**
  * Damage (or, multiplier −1, heal) the targeted tokens, else the selected ones. Only tokens the user
  * owns (the Referee: all): the others are left for the Referee, and a warning says how many.

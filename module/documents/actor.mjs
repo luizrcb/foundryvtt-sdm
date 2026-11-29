@@ -7,6 +7,7 @@ import { resetCounters } from '../helpers/counters.mjs';
 import { canRefillUses, refillUsesUpdate } from '../helpers/itemUses.mjs';
 import { empowerItem, getBoost, isEmpowered } from '../rolls/boost.mjs';
 import { resolveEffectReferences } from '../helpers/effectReferences.mjs';
+import { noteLifeSource } from '../integrations/systemHooks.mjs';
 import { skipsItsActor } from '../helpers/auras.mjs';
 import { planeAbility } from '../helpers/noosphere.mjs';
 import {
@@ -2253,6 +2254,8 @@ export class SdmActor extends Actor {
         updateData['system.temporary_life.value'] = newTempValue;
       }
 
+      // Its source, for the damage sound's theme (taken off by the actor update)
+      if (lifeCard?.reason) noteLifeSource(this, lifeCard.reason);
       await this.update(updateData);
       return;
     }
@@ -2293,6 +2296,7 @@ export class SdmActor extends Actor {
         updateData['system.temporary_life.value'] = newTempValue;
       }
 
+      if (lifeCard?.reason) noteLifeSource(this, lifeCard.reason);
       await this.update(updateData);
       return;
     }

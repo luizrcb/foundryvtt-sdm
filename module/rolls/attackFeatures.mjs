@@ -291,7 +291,7 @@ export function bindAttackFeatures(html) {
       .join(', ');
     const flavor = game.i18n.format('SDM.AttackFeature.SplashFlavor', { item, target: targetActor.name, total: attackTotal, names: lines || '—' });
     const speaker = ChatMessage.getSpeaker({ actor: attacker ?? undefined });
-    const tieRows = roll ? ties.map(r => tieButtons({ kind: 'splash', actorUuid: r.token.actor.uuid, name: r.token.name, amount, reason: item })).join('') : '';
+    const tieRows = roll ? ties.map(r => tieButtons({ kind: 'splash', actorUuid: r.token.actor.uuid, name: r.token.name, amount, reason: item?.name ?? '' })).join('') : '';
     const halfNote = roll && splash.damage === 'half' ? `<p>${esc(game.i18n.format('SDM.AttackFeature.SplashHalf', { amount }))}</p>` : '';
     let message = null;
     if (roll) {
@@ -303,7 +303,7 @@ export function bindAttackFeatures(html) {
       // The damage lands once the dice have finished rolling
       await game.dice3d?.waitFor3DAnimationByMessageID?.(message.id);
     } else await ChatMessage.create({ speaker, content: `<p>${esc(flavor)}</p>` });
-    for (const r of hits) await changeLifeOf(r.token.actor, amount, { reason: item });
+    for (const r of hits) await changeLifeOf(r.token.actor, amount, { reason: item?.name ?? '' });
     // The burst on everyone it reached (visual effects, macros): a second animation, after the attack's
     announce('splash', {
       actor: attacker,
