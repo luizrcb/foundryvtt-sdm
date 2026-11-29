@@ -205,6 +205,12 @@ async function play({
     if (!aaDisabled()) await playFallback({ item, actor, targets, region });
     return;
   }
+  // An item's own Visual theme is the source of truth: it plays instead of AA's preset
+  if (`${item.system?.visualTheme ?? ''}`.trim()) {
+    await playFallback({ item, actor, targets, region });
+    markAnimated(message);
+    return;
+  }
   const animationItem = aaItem(item, power);
   if (!animationItem) return;
   let targetTokens = tokensOf(targets);
