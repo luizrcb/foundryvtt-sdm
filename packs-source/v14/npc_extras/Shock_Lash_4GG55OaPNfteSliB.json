@@ -39,7 +39,8 @@
       "damage": {
         "base": "1d6",
         "versatile": "1d6",
-        "bonus": ""
+        "bonus": "",
+        "type": "electric"
       },
       "range": "close",
       "versatile": false
