@@ -10,7 +10,7 @@
     "resources": "",
     "cost": 0,
     "cost_frequency": "",
-    "description": "<p>An artificial organism or organic machine of the Long Long Ago: crystal and forcefields married to flesh, ingesters at the front and commodipositors at the rear. You are boxy, roaring and slow — treads or heavy feet ignore rough ground — and you need no food or rest. Small arms barely mark you.</p><p>You must produce: the need is not a choice. Badly hurt, you leak self-recreation spores; whoever breathes them may end up rebuilding you, or becoming one of you.</p><p><span style=\"text-decoration:underline\">Small arms barely mark you: half piercing damage.</span></p>",
+    "description": "<p>An artificial organism or organic machine of the Long Long Ago: crystal and forcefields married to flesh, ingesters at the front and commodipositors at the rear. You are boxy, roaring and slow — treads or heavy feet ignore rough ground — and you need no food or rest. Small arms barely mark you.</p><p>You must produce: the need is not a choice. Badly hurt, you leak self-recreation spores; whoever breathes them may end up rebuilding you, or becoming one of you.</p><p><span style=\"text-decoration:underline\">Small arms barely mark you: half piercing damage.</span></p><p><span style=\"text-decoration:underline\">Boxy: 5 sacks of body weight.</span></p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -73,7 +73,59 @@
       ]
     }
   },
-  "effects": [],
+  "effects": [
+    {
+      "name": "Boxy",
+      "origin": null,
+      "img": "icons/creatures/magical/construct-stone-earth-gray.webp",
+      "_id": "NEKCjIKrVu8NT0sM",
+      "type": "base",
+      "system": {
+        "changes": [
+          {
+            "key": "system.size.value",
+            "type": "override",
+            "value": 5,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.size.unit",
+            "type": "override",
+            "value": "sacks",
+            "priority": null,
+            "phase": "initial"
+          }
+        ]
+      },
+      "disabled": false,
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "showIcon": 1,
+      "folder": null,
+      "start": null,
+      "_key": "!items.effects!4C0d1LnqGTyK3imj.NEKCjIKrVu8NT0sM"
+    }
+  ],
   "sort": 0,
   "ownership": {
     "default": 0

@@ -1,0 +1,155 @@
+{
+  "folder": "i34Zs2g5bfULwWWP",
+  "name": "0. Synthetic",
+  "type": "trait",
+  "_id": "u7nmCEumgeC11JGW",
+  "img": "icons/creatures/magical/construct-stone-earth-gray.webp",
+  "system": {
+    "readied": false,
+    "status": "",
+    "resources": "",
+    "cost": 0,
+    "cost_frequency": "",
+    "description": "<p>At first glance you might be human — then someone catches the synthetic skin, the alien anatomy, the ancient eyes that saw stars wink out in the Long Ago. You are smarter than most humans and less cunning; most mental attacks find nothing to grip.</p><p>You do not breathe, drink, eat or sleep. Void radiations and raw materials heal you. Your mind is vast but not infinite: you must purge old memories to stay viable, and most golems remember nothing of the Long Long Ago.</p><p><span style=\"text-decoration:underline\">Synthetic: +2 life per level, defense as chain mail, no food, water or sleep, 2 sacks of body weight.</span></p>",
+    "quantity": 1,
+    "size": {
+      "value": 1,
+      "unit": "stones"
+    },
+    "features": [],
+    "attributes": {
+      "initiative": "",
+      "level": 0,
+      "life": {
+        "value": 1,
+        "max": 1
+      },
+      "morale": 2,
+      "defense": 7,
+      "bonus": 1,
+      "damage": "1d4"
+    },
+    "is_hallmark": false,
+    "hallmark": {
+      "level": 0,
+      "experience": "0"
+    },
+    "type": "",
+    "learning": {
+      "sources": 0,
+      "required_successes": 0
+    },
+    "skill": {
+      "rank": 0,
+      "modifier_step": 3,
+      "modifier_bonus": 0,
+      "modifier_final": 0,
+      "custom_modifiers": false
+    },
+    "power": {
+      "img": "icons/svg/book.svg",
+      "name": "",
+      "description": "",
+      "level": 1,
+      "range": "",
+      "target": "",
+      "duration": "",
+      "overcharge": "",
+      "roll_formula": "",
+      "overcharge_roll_formula": ""
+    },
+    "categories": [
+      "machine",
+      "defense",
+      "survival"
+    ],
+    "tags": [
+      "golem",
+      "synthetic",
+      "construct",
+      "machine"
+    ]
+  },
+  "effects": [
+    {
+      "name": "Synthetic",
+      "origin": null,
+      "img": "icons/creatures/magical/construct-stone-earth-gray.webp",
+      "_id": "0Exdq4DIlDgTfbX7",
+      "type": "base",
+      "system": {
+        "changes": [
+          {
+            "key": "system.life.bonus",
+            "type": "add",
+            "value": "2*@level",
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.armor_bonus",
+            "type": "add",
+            "value": 4,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.size.value",
+            "type": "override",
+            "value": 2,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.size.unit",
+            "type": "override",
+            "value": "sacks",
+            "priority": null,
+            "phase": "initial"
+          }
+        ]
+      },
+      "disabled": false,
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "showIcon": 1,
+      "folder": null,
+      "start": null,
+      "_key": "!items.effects!u7nmCEumgeC11JGW.0Exdq4DIlDgTfbX7"
+    }
+  ],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!u7nmCEumgeC11JGW"
+}

@@ -10,7 +10,7 @@
     "resources": "",
     "cost": 0,
     "cost_frequency": "",
-    "description": "<p>You eat a sack of supplies every two weeks, but you carry only 5 + strength stones, and you suffer when loaded with a full sack.</p>",
+    "description": "<p>You eat a sack of supplies every two weeks, and you suffer when loaded with a full sack.</p>",
     "quantity": 1,
     "size": {
       "value": 1,

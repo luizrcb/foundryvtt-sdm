@@ -10,7 +10,7 @@
     "resources": "",
     "cost": 0,
     "cost_frequency": "",
-    "description": "<p>A body-hopping spirit in wisps of glistening smoke. You borrow other bodies and use their physical scores while keeping your own mind; you walk as a spirit while your body lies comatose; and you literally cannot die — destroyed, you become a ghost and try to crawl into a new body once a week.</p><p>Every body costs you memories: on leaving a shape you keep only a number of traits, skills included, equal to your level.</p>",
+    "description": "<p>A body-hopping spirit in wisps of glistening smoke. You borrow other bodies and use their physical scores while keeping your own mind; you walk as a spirit while your body lies comatose; and you literally cannot die — destroyed, you become a ghost and try to crawl into a new body once a week.</p><p>Every body costs you memories: on leaving a shape you keep only a number of traits, skills included, equal to your level.</p><p><span style=\"text-decoration:underline\">Weightless: no body weight of your own.</span></p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -68,7 +68,52 @@
       "spirit"
     ]
   },
-  "effects": [],
+  "effects": [
+    {
+      "name": "Weightless",
+      "origin": null,
+      "img": "icons/svg/aura.svg",
+      "_id": "fzIOaYnm6K9fsuTh",
+      "type": "base",
+      "system": {
+        "changes": [
+          {
+            "key": "system.size.value",
+            "type": "override",
+            "value": 0,
+            "priority": null,
+            "phase": "initial"
+          }
+        ]
+      },
+      "disabled": false,
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "showIcon": 1,
+      "folder": null,
+      "start": null,
+      "_key": "!items.effects!2AyCXzmL3MHK615a.fzIOaYnm6K9fsuTh"
+    }
+  ],
   "sort": 0,
   "ownership": {
     "default": 0

@@ -1,16 +1,16 @@
 {
   "folder": "ekHcPQhkcN8tscPQ",
-  "name": "4. Strengthened Bones",
+  "name": "4. Scarred",
   "type": "trait",
-  "_id": "5QJNvEaCecKBGOey",
-  "img": "icons/svg/upgrade.svg",
+  "_id": "UaLbRT5Zg4NAkzRn",
+  "img": "icons/svg/blood.svg",
   "system": {
     "readied": false,
     "status": "",
     "resources": "",
     "cost": 0,
     "cost_frequency": "",
-    "description": "<p>If your strength or endurance is 3 or more, raise it by 1, to a maximum of 6. The bones were adjusted when you were young.</p>",
+    "description": "<p>Under the fur you are covered in scars where your parents opened you up to adjust your bones. They are not hidden from those who see you unclothed.</p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -59,8 +59,8 @@
       "overcharge_roll_formula": ""
     },
     "categories": [
-      "ability",
-      "mod"
+      "appearance",
+      "survival"
     ]
   },
   "effects": [],
@@ -78,5 +78,5 @@
     "systemVersion": "1.12.0",
     "lastModifiedBy": null
   },
-  "_key": "!items!5QJNvEaCecKBGOey"
+  "_key": "!items!UaLbRT5Zg4NAkzRn"
 }

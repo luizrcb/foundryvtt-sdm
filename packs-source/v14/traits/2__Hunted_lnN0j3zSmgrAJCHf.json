@@ -1,16 +1,16 @@
 {
-  "folder": "ekHcPQhkcN8tscPQ",
-  "name": "5. Scarred",
+  "folder": "i34Zs2g5bfULwWWP",
+  "name": "2. Hunted",
   "type": "trait",
-  "_id": "UaLbRT5Zg4NAkzRn",
-  "img": "icons/svg/blood.svg",
+  "_id": "lnN0j3zSmgrAJCHf",
+  "img": "icons/svg/terror.svg",
   "system": {
     "readied": false,
     "status": "",
     "resources": "",
     "cost": 0,
     "cost_frequency": "",
-    "description": "<p>Under the fur you are covered in scars where your parents opened you up to adjust your bones. They are not hidden from those who see you unclothed.</p>",
+    "description": "<p>Your body is worth a fortune: a jewel brain, rare metal bones, an oldtech engine heart, synthetic flesh. Scavengers and wizard engineers will come for it.</p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -59,8 +59,8 @@
       "overcharge_roll_formula": ""
     },
     "categories": [
-      "appearance",
-      "survival"
+      "survival",
+      "wealth"
     ]
   },
   "effects": [],
@@ -78,5 +78,5 @@
     "systemVersion": "1.12.0",
     "lastModifiedBy": null
   },
-  "_key": "!items!UaLbRT5Zg4NAkzRn"
+  "_key": "!items!lnN0j3zSmgrAJCHf"
 }

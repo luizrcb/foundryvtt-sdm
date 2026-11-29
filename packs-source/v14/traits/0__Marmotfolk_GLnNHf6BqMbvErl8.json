@@ -10,7 +10,7 @@
     "resources": "",
     "cost": 0,
     "cost_frequency": "",
-    "description": "<p>Furred and bone-plated, with incisors that keep labial sounds out of your name; outsiders call you Marmotfolk and you do not. Cold does not trouble you, heat does. With a touch you soften, strengthen and reshape bone and calcite (a stone an hour, 1 life each).</p><p>Away from the great bone massif your will frays. If your strength or endurance is 3 or more, raise it by 1 (to a maximum of 6).</p>",
+    "description": "<p>Furred and bone-plated, with incisors that keep labial sounds out of your name; outsiders call you Marmotfolk and you do not. Cold does not trouble you, heat does. With a touch you soften, strengthen and reshape bone and calcite (a stone an hour, 1 life each).</p><p><span style=\"text-decoration:underline\">Strength +1, endurance +1: heavy bones.</span></p><p>Away from the great bone massif your will frays.</p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -67,7 +67,59 @@
       "mammal"
     ]
   },
-  "effects": [],
+  "effects": [
+    {
+      "name": "Heavy bones",
+      "origin": null,
+      "img": "icons/svg/regen.svg",
+      "_id": "hIpZCZwhdCcA64kc",
+      "type": "base",
+      "system": {
+        "changes": [
+          {
+            "key": "system.abilities.str.bonus",
+            "type": "add",
+            "value": 1,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.end.bonus",
+            "type": "add",
+            "value": 1,
+            "priority": null,
+            "phase": "initial"
+          }
+        ]
+      },
+      "disabled": false,
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "showIcon": 1,
+      "folder": null,
+      "start": null,
+      "_key": "!items.effects!GLnNHf6BqMbvErl8.hIpZCZwhdCcA64kc"
+    }
+  ],
   "sort": 0,
   "ownership": {
     "default": 0

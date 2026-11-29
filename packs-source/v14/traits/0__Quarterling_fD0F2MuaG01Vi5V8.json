@@ -10,7 +10,7 @@
     "resources": "",
     "cost": 0,
     "cost_frequency": "",
-    "description": "<p>Small, furred and sharp-eyed, with the hand-eye coordination of the lings — or so you insist. You eat a quarter of what a human eats, carry very little (5 + strength stones), and your hide is as good as leather armour even when you wear none.</p><p>One for all: you gain +1 to attack and damage for each clanmate seriously hurt or slain. Your morale does not improve.</p>",
+    "description": "<p>Small, furred and sharp-eyed, with the hand-eye coordination of the lings — or so you insist. You eat a quarter of what a human eats.</p><p><span style=\"text-decoration:underline\">Half a human's weight, and 2 fewer item slots.</span></p><p>One for all: you gain +1 to attack and damage for each clanmate seriously hurt or slain. Your morale does not improve.</p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -64,10 +64,69 @@
       "mobility"
     ],
     "tags": [
-      "halfling"
+      "ling"
     ]
   },
-  "effects": [],
+  "effects": [
+    {
+      "name": "Little",
+      "origin": null,
+      "img": "icons/svg/mystery-man.svg",
+      "_id": "KTSykQR3V6QaEH2b",
+      "type": "base",
+      "system": {
+        "changes": [
+          {
+            "key": "system.item_slots_bonus",
+            "type": "add",
+            "value": -2,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.size.value",
+            "type": "override",
+            "value": 5,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.size.unit",
+            "type": "override",
+            "value": "stones",
+            "priority": null,
+            "phase": "initial"
+          }
+        ]
+      },
+      "disabled": false,
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "showIcon": 1,
+      "folder": null,
+      "start": null,
+      "_key": "!items.effects!fD0F2MuaG01Vi5V8.KTSykQR3V6QaEH2b"
+    }
+  ],
   "sort": 0,
   "ownership": {
     "default": 0
