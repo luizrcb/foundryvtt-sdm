@@ -1,4 +1,5 @@
 import { $l10n } from '../helpers/globalUtils.mjs';
+import { damageTypeChoices } from '../helpers/damage.mjs';
 import { defineTriggersField } from '../data/triggers-field.mjs';
 import { defineResistancesField } from '../data/resistance-field.mjs';
 
@@ -183,7 +184,7 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
           required: true,
           blank: true,
           initial: '',
-          choices: () => ({ '': '', ...CONFIG.SDM.damageTypes }),
+          choices: () => damageTypeChoices({ blank: true }),
           label: $l10n('SDM.RoundDamage.DamageType'),
           hint: $l10n('SDM.RoundDamage.DamageTypeHint')
         })

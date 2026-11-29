@@ -9,7 +9,7 @@ import { buildChanges, getLightPreset, lightConfig } from './lights.mjs';
 import { bandForMeters, metersForWorldUnits, metersPerUnit, sceneUnitsForMeters, sceneZoneLimits, worldUnit, worldUnitsForMeters, ZONE_BANDS } from './zones.mjs';
 import { deleteEffects } from './deleteEffects.mjs';
 import { hidesFoeDefense } from './attackVisibility.mjs';
-import { damageKindOfItem, declaredDamageType, minimumOf, resolveDamage } from './damage.mjs';
+import { damageKindOfItem, damageTypeChoices, declaredDamageType, minimumOf, resolveDamage } from './damage.mjs';
 import { itemEffectSource } from './visualThemes.mjs';
 import { announce } from '../integrations/systemHooks.mjs';
 
@@ -1032,8 +1032,8 @@ function hazardFields() {
     .sort((a, b) => a[1].localeCompare(b[1], game.i18n.lang))
     .map(([id, label]) => `<option value="${esc(id)}">${esc(label)}</option>`)
     .join('');
-  const damageTypes = Object.entries(CONFIG.SDM.damageTypes)
-    .map(([id, key]) => `<option value="${esc(id)}">${esc($l10n(key))}</option>`)
+  const damageTypes = Object.entries(damageTypeChoices())
+    .map(([id, label]) => `<option value="${esc(id)}">${esc(label)}</option>`)
     .join('');
   return (
     `<fieldset><legend>${esc($l10n('SDM.AreaDrawHazard'))}</legend>` +

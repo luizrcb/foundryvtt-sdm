@@ -57,6 +57,19 @@ export function damageTypeLabel(value) {
   return key ? $l10n(key) : `${value}`;
 }
 
+/**
+ * The damage types as a select's choices (slug → name), in the language's alphabetical order
+ * (`groups`: with the groups that cover several types; `blank`: an empty first choice).
+ */
+export function damageTypeChoices({ groups = false, blank = false } = {}) {
+  const entries = Object.entries(CONFIG.SDM.damageTypes ?? {});
+  if (groups) entries.push(...Object.keys(CONFIG.SDM.damageGroups ?? {}).map(group => [group, `SDM.DamageGroup.${group}`]));
+  const sorted = entries
+    .map(([slug, key]) => [slug, $l10n(key)])
+    .sort((a, b) => a[1].localeCompare(b[1], game.i18n.lang));
+  return Object.fromEntries(blank ? [['', ''], ...sorted] : sorted);
+}
+
 /** Every type a resistance entry covers: the type itself, or each of the group's. */
 function typesCoveredBy(value) {
   return CONFIG.SDM.damageGroups?.[value] ?? [value];

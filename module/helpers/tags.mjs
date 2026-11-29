@@ -13,12 +13,15 @@ function tagIndex() {
   return index;
 }
 
-/** The known tags, by axis, for the input's list: `[{ key, label, tags: [{ slug, label }] }]`. */
+/** The known tags, by axis, for the input's list: `[{ key, label, tags: [{ slug, label }] }]`, each
+ * axis' tags in the language's alphabetical order. */
 export function tagAxes() {
   return Object.entries(CONFIG.SDM.creatureTags ?? {}).map(([axis, tags]) => ({
     key: axis,
     label: $l10n(`SDM.TagAxis.${axis}`),
-    tags: Object.entries(tags).map(([slug, key]) => ({ slug, label: $l10n(key) }))
+    tags: Object.entries(tags)
+      .map(([slug, key]) => ({ slug, label: $l10n(key) }))
+      .sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang))
   }));
 }
 

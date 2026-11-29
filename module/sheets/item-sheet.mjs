@@ -39,6 +39,7 @@ import { prepareActiveEffectCategories } from '../helpers/effects.mjs';
 import { $fmt, $l10n, constructHTMLButton } from '../helpers/globalUtils.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { bindNumberInputs, unformatNumberInputs, reformatNumberInputs } from '../helpers/numberFormat.mjs';
+import { damageTypeChoices } from '../helpers/damage.mjs';
 import { bindTagInputs, setTag, tagAxes, tagChips } from '../helpers/tags.mjs';
 
 /** Colonist: members of the hexad. */
@@ -243,13 +244,9 @@ export function triggerEditorContext(item, triggers = []) {
           .map(status => [status.id, game.i18n.localize(status.name ?? status.label ?? status.id)])
           .sort((a, b) => a[1].localeCompare(b[1], game.i18n.lang))
       ),
-      // What the item (or an effect) resists: the damage types, then the groups covering several
-      resistanceTypes: Object.fromEntries(
-        [
-          ...Object.entries(CONFIG.SDM.damageTypes),
-          ...Object.keys(CONFIG.SDM.damageGroups).map(group => [group, `SDM.DamageGroup.${group}`])
-        ].map(([key, label]) => [key, game.i18n.localize(label)])
-      ),
+      // What the item (or an effect) resists: the damage types and the groups covering several,
+      // alphabetically in the current language
+      resistanceTypes: damageTypeChoices({ groups: true }),
       triggerCounters: Object.fromEntries([
         ['', ''],
         ...Object.entries(item.system.counters ?? {}).map(([key, counter]) => [key, counter.label])

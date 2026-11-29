@@ -9,6 +9,8 @@
  * What isn't edited on the sheet lives in flags.sdm.hazard: the actor and item of an item's area
  * (formula references, its affects), the placer's disposition, an exact save target, and uses spent.
  */
+import { damageTypeChoices } from '../helpers/damage.mjs';
+
 export default class HazardBehaviorData extends foundry.data.regionBehaviors.RegionBehaviorType {
   static LOCALIZATION_PREFIXES = ['SDM.Hazard', 'BEHAVIOR.TYPES.base'];
 
@@ -31,7 +33,7 @@ export default class HazardBehaviorData extends foundry.data.regionBehaviors.Reg
         required: true,
         blank: true,
         initial: '',
-        choices: () => ({ '': '', ...CONFIG.SDM.damageTypes })
+        choices: () => damageTypeChoices({ blank: true })
       }),
       condition: new fields.StringField({ required: true, blank: true, initial: '', choices: statuses }),
       conditionRounds: new fields.NumberField({ required: true, nullable: false, integer: true, min: 0, initial: 1 }),

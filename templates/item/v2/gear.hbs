@@ -112,7 +112,7 @@
     <label class="v2-field" data-tooltip="{{localize 'SDM.WeaponDamageTypeHint'}}">
       <span class="v2-label">{{localize 'SDM.WeaponDamageType'}}</span>
       <select name="system.weapon.damage.type">
-        {{selectOptions config.damageTypes localize=true selected=system.weapon.damage.type blank=''}}
+        {{selectOptions config.damageTypes localize=true sort=true selected=system.weapon.damage.type blank=''}}
       </select>
     </label>
     {{#if system.weapon.damage.type}}
