@@ -64,6 +64,15 @@
               </div>
             </div>
 
+            <div class='resource'>
+              <label class='resource-label'>
+                {{localize 'SDM.Tag.Label'}}
+              </label>
+              <div class='resource-content flexrow flex-center flex-between'>
+                {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags"}}
+              </div>
+            </div>
+
             {{!-- <div class='resource'>
               <label class='resource-label'>
                 {{localize 'SDM.FieldLooks'}}
@@ -596,6 +605,15 @@
               </label>
               <div class='resource-content flexrow flex-center flex-between'>
                 <input type='text' name='system.species' value='{{system.species}}' />
+              </div>
+            </div>
+
+            <div class='resource'>
+              <label class='resource-label'>
+                {{localize 'SDM.Tag.Label'}}
+              </label>
+              <div class='resource-content flexrow flex-center flex-between'>
+                {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags"}}
               </div>
             </div>
 

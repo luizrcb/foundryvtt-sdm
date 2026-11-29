@@ -15,6 +15,13 @@ export default class SdmTrait extends SdmItemBase {
 
     schema.default_ability = getDefaultAbility();
 
+    // What it makes its bearer (skeleton, vampire, machine…): a consumable can be meant for them
+    // (helpers/tags.mjs). The actor's own tags and its traits' are taken together.
+    schema.tags = new fields.SetField(new fields.StringField({ required: true, blank: false }), {
+      label: game.i18n.localize('SDM.Tag.Label'),
+      hint: game.i18n.localize('SDM.Tag.AddHint')
+    });
+
     schema.type = new fields.StringField({
       required: false,
       blank: true,

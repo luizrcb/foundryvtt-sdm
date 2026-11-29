@@ -494,9 +494,9 @@
       <span class="v2-label">{{localize 'SDM.Use.OntoLabel'}}</span>
       <select name="system.use.onto">{{selectOptions (sdmOntoChoices) selected=system.use.onto localize=true}}</select>
     </label>
-    <label class="v2-field" data-tooltip="{{localize 'SDM.Use.ForHint'}}">
-      <span class="v2-label">{{localize 'SDM.Use.ForLabel'}}</span>
-      <input type="text" name="system.use.for" value="{{system.use.for}}" />
+    <label class="v2-field" data-tooltip="{{localize 'SDM.Tag.TargetsHint'}}">
+      <span class="v2-label">{{localize 'SDM.Tag.Targets'}}</span>
+      {{> ($$ "parts/tag-chips") tags=useTags path="system.use.tags"}}
     </label>
     <div class="v2-span-all sdm-use-actions sdm-triggers" data-tooltip="{{localize 'SDM.Use.ActionsHint'}}">
       {{> ($$ "item/trigger-actions") trigger=system.use.actions index="use" prefix="system.use.actions."}}

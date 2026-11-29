@@ -736,6 +736,35 @@ li.item {
   }
 }
 
+// Creature tags (actor, trait and consumable sheets): a chip each, and an input for another one
+.sdm-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+
+  .sdm-tag {
+    cursor: default;
+
+    // From one of its traits: the bearer's own list doesn't have it
+    &.sdm-tag-inherited {
+      font-style: italic;
+      opacity: 0.8;
+    }
+
+    a {
+      margin-left: 2px;
+      cursor: pointer;
+    }
+  }
+
+  .sdm-tag-input {
+    width: 90px;
+    height: 20px;
+    font-size: 11px;
+  }
+}
+
 .sdm-counters .sdm-counter-row select {
   width: auto;
 }

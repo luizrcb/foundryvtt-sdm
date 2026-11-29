@@ -9522,6 +9522,28 @@ a.sdm-proto-link.warn {
 .sdm .sdm-actor-counters:empty {
   display: none;
 }
+.sdm .sdm-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.sdm .sdm-tags .sdm-tag {
+  cursor: default;
+}
+.sdm .sdm-tags .sdm-tag.sdm-tag-inherited {
+  font-style: italic;
+  opacity: 0.8;
+}
+.sdm .sdm-tags .sdm-tag a {
+  margin-left: 2px;
+  cursor: pointer;
+}
+.sdm .sdm-tags .sdm-tag-input {
+  width: 90px;
+  height: 20px;
+  font-size: 11px;
+}
 .sdm .sdm-counters .sdm-counter-row select {
   width: auto;
 }

@@ -1,0 +1,17 @@
+{{! Creature tags: a chip each (× on the actor's own), and an input for another one.
+    Params: tags (chips: slug, label, own), path (system.tags or system.use.tags) }}
+<div class="sdm-tags">
+  {{#each tags as |tag|}}
+  <span class="sdm-counter-chip sdm-tag{{#unless tag.own}} sdm-tag-inherited{{/unless}}"{{#unless tag.own}} data-tooltip="{{localize 'SDM.Tag.FromTrait'}}"{{/unless}}>{{tag.label}}{{#if (and @root.editable tag.own)}}<a data-action="removeTag" data-tag="{{tag.slug}}" data-path="{{../path}}" data-tooltip="{{localize 'SDM.Tag.Remove'}}"><i class="fa-solid fa-xmark"></i></a>{{/if}}</span>
+  {{/each}}
+  {{#if @root.editable}}
+  <input type="text" class="sdm-tag-input" data-path="{{path}}" placeholder="+" list="sdm-tag-choices" data-tooltip="{{localize 'SDM.Tag.AddHint'}}" />
+  <datalist id="sdm-tag-choices">
+    {{#each @root.tagAxes as |axis|}}
+    <optgroup label="{{axis.label}}">
+      {{#each axis.tags as |choice|}}<option value="{{choice.label}}"></option>{{/each}}
+    </optgroup>
+    {{/each}}
+  </datalist>
+  {{/if}}
+</div>

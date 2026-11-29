@@ -351,9 +351,9 @@
             <label class='resource-label'>{{localize 'SDM.Use.OntoLabel'}}</label>
             <div class='resource-content'><select name="system.use.onto">{{selectOptions (sdmOntoChoices) selected=system.use.onto localize=true}}</select></div>
           </div>
-          <div class='resource' data-tooltip="{{localize 'SDM.Use.ForHint'}}">
-            <label class='resource-label'>{{localize 'SDM.Use.ForLabel'}}</label>
-            <div class='resource-content'><input type='text' name="system.use.for" value="{{system.use.for}}" /></div>
+          <div class='resource' data-tooltip="{{localize 'SDM.Tag.TargetsHint'}}">
+            <label class='resource-label'>{{localize 'SDM.Tag.Targets'}}</label>
+            <div class='resource-content'>{{> ($$ "parts/tag-chips") tags=useTags path="system.use.tags"}}</div>
           </div>
     <div class="v2-span-2 sdm-use-actions sdm-triggers" data-tooltip="{{localize 'SDM.Use.ActionsHint'}}">
       {{> ($$ "item/trigger-actions") trigger=system.use.actions index="use" prefix="system.use.actions."}}

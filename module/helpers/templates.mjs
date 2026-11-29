@@ -4,6 +4,7 @@ export const templatePath = $$;
 
 const templatesToLoad = [
   $$('counters'),
+  $$('parts/tag-chips'),
   $$('item/triggers'),
   $$('item/trigger-actions'),
   $$('actor/counter-chips'),

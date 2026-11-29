@@ -18,6 +18,7 @@
         <input class="v2-species" name="system.species" type="text" value="{{system.species}}"
           placeholder="{{localize 'SDM.FieldSpecies'}}" data-tooltip="{{localize 'SDM.FieldSpecies'}}"
           {{#unless isEditMode}}disabled{{/unless}} />
+        {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags"}}
         {{> ($$ "actor/counter-chips")}}
       </div>
       <div class="v2-chips">

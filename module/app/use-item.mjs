@@ -10,6 +10,7 @@ import { deleteEffects } from '../helpers/deleteEffects.mjs';
 import { getItemIdentifier } from '../helpers/effectReferences.mjs';
 import { pickItemOfKind, putEffectsOnItem } from '../helpers/itemEffects.mjs';
 import { isLightSource } from '../helpers/lights.mjs';
+import { hasAnyTag } from '../helpers/tags.mjs';
 import { announce, noteLifeSource, regionOf, tokenDocumentOf } from '../integrations/systemHooks.mjs';
 
 /**
@@ -131,6 +132,20 @@ function getTargets(actor) {
   const selected = fromTokens(canvas?.tokens?.controlled ?? []);
   if (selected.length) return selected;
   return [actor];
+}
+
+/**
+ * A Use meant for targets with one of its tags (an item for machines only, a vampire's blood): the
+ * others are left out, and the ones it skipped are named.
+ */
+function targetsForUse(item, targets = []) {
+  const tags = [...(item.system.use?.tags ?? [])];
+  if (!tags.length) return targets;
+  const kept = targets.filter(target => hasAnyTag(target, tags));
+  const skipped = targets.filter(target => !kept.includes(target));
+  if (skipped.length) ui.notifications.warn($fmt('SDM.Tag.Skipped', { names: skipped.map(target => target.name).join(', ') }));
+  if (targets.length && !kept.length) ui.notifications.warn($l10n('SDM.Tag.NoTarget'));
+  return kept;
 }
 
 /** Actors a Use picks an item from: the user's own first, then the targeted (or selected) tokens' — never an area's. */
@@ -650,7 +665,10 @@ export async function useItem(item) {
     if (!placed) return;
     areaTargets = [...new Set(placed.tokens.map(token => token.actor).filter(Boolean))];
   }
-  const targets = areaTargets ?? (item.system.use?.self ? [actor] : getTargets(actor));
+  const baseTargets = areaTargets ?? (item.system.use?.self ? [actor] : getTargets(actor));
+  const targets = targetsForUse(item, baseTargets);
+  // Meant for the targets with one of its tags: nobody left, nothing is used
+  if (baseTargets.length && !targets.length) return;
   // An area resolved by a save: its card asks everyone inside, and the harm and effects follow each save
   const areaSave = !!(areaTargets && itemArea(item)?.save);
   // A lingering area gives the item's effects to whoever stands in it: the Use doesn't copy them too

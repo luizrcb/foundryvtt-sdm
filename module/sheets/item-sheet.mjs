@@ -39,6 +39,7 @@ import { prepareActiveEffectCategories } from '../helpers/effects.mjs';
 import { $fmt, $l10n, constructHTMLButton } from '../helpers/globalUtils.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { bindNumberInputs, unformatNumberInputs, reformatNumberInputs } from '../helpers/numberFormat.mjs';
+import { bindTagInputs, setTag, tagAxes, tagChips } from '../helpers/tags.mjs';
 
 /** Colonist: members of the hexad. */
 const HEXAD_MAX = 5;
@@ -435,6 +436,7 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       deleteDoc: this._deleteEffect,
       toggleEffect: this._toggleEffect,
       toggleReadied: this._toggleReadied,
+      removeTag: this._onRemoveTag,
       toggleItemStatus: { handler: this._toggleItemStatus, buttons: [0, 2] },
       toggleIsHallmark: this._toggleIsHallmark,
       setItemStatus: this._setItemStatus,
@@ -581,6 +583,11 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       flags: this.item.flags,
       // Adding a pointer to CONFIG.SDM
       config: CONFIG.SDM,
+      // Creature tags: a trait's own (they go to its bearer) and a consumable's targets, with the
+      // known ones for the input's list (helpers/tags.mjs)
+      itemTags: tagChips(this.item.system.tags),
+      useTags: tagChips(this.item.system.use?.tags),
+      tagAxes: tagAxes(),
       // You can factor out context construction to helper functions
       tabs: this._getTabs(options.parts),
       // Necessary for formInput and formFields helpers
@@ -907,6 +914,7 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
 
   _onRender(context, options) {
     bindNumberInputs(this.element, this.document);
+    bindTagInputs(this.element, this.item);
     this.#dragDrop.forEach(d => d.bind(this.element));
     this.#bindAlbum();
     bindCollapsibleSections(this);
@@ -1130,6 +1138,13 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       });
       this.render();
     }
+  }
+
+  /** A tag chip's ×: the tag goes off the item (a trait's, off the one it described). */
+  static async _onRemoveTag(event, target) {
+    event.preventDefault();
+    event.stopPropagation();
+    await setTag(this.item, target.dataset.path, target.dataset.tag, true);
   }
 
   /** Roll triggers: the whole list is saved (never one element by path). */

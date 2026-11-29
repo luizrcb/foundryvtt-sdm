@@ -1,0 +1,98 @@
+/**
+ * Creature tags (SDM.creatureTags): what an actor is — machine, animal, vampire… — written on it or
+ * granted by its traits. A consumable's Use may be limited to the targets with one of its tags.
+ */
+import { $l10n } from './globalUtils.mjs';
+
+/** Every known tag, by slug: its label in the current language and its axis. */
+function tagIndex() {
+  const index = new Map();
+  for (const [axis, tags] of Object.entries(CONFIG.SDM.creatureTags ?? {})) {
+    for (const [slug, key] of Object.entries(tags)) index.set(slug, { slug, axis, label: $l10n(key) });
+  }
+  return index;
+}
+
+/** The known tags, by axis, for the input's list: `[{ key, label, tags: [{ slug, label }] }]`. */
+export function tagAxes() {
+  return Object.entries(CONFIG.SDM.creatureTags ?? {}).map(([axis, tags]) => ({
+    key: axis,
+    label: $l10n(`SDM.TagAxis.${axis}`),
+    tags: Object.entries(tags).map(([slug, key]) => ({ slug, label: $l10n(key) }))
+  }));
+}
+
+/** A tag's name in the current language (one that is not known is shown as it was written). */
+export function tagLabel(slug) {
+  return tagIndex().get(slug)?.label ?? slug;
+}
+
+/**
+ * What was typed, as a tag: a known slug or its name in the current language become the slug; any
+ * other text is kept as a slug of its own (lower case, spaces to dashes).
+ */
+export function normalizeTag(text) {
+  const raw = `${text ?? ''}`.trim();
+  if (!raw) return '';
+  const typed = raw.toLowerCase();
+  for (const [slug, entry] of tagIndex()) {
+    if (slug === typed || entry.label.toLowerCase() === typed) return slug;
+  }
+  return typed.replace(/\s+/g, '-');
+}
+
+/** What the actor is: its own tags and those of its traits (burdens and the rest give none). */
+export function tagsOf(actor) {
+  const tags = new Set(actor?.system?.tags ?? []);
+  for (const item of actor?.items ?? []) {
+    if (item.type !== 'trait') continue;
+    for (const tag of item.system?.tags ?? []) tags.add(tag);
+  }
+  return tags;
+}
+
+/** The actor's tags as chips: `{ slug, label, own }` (`own`: written on it, so the player can remove it). */
+export function actorTagChips(actor) {
+  const own = new Set(actor?.system?.tags ?? []);
+  return [...tagsOf(actor)].map(slug => ({ slug, label: tagLabel(slug), own: own.has(slug) }));
+}
+
+/** Any set of tags as chips: `[{ slug, label, own: true }]`. */
+export function tagChips(tags) {
+  return [...(tags ?? [])].map(slug => ({ slug, label: tagLabel(slug), own: true }));
+}
+
+/** True when the actor has one of the tags (no tags: anyone). */
+export function hasAnyTag(actor, tags = []) {
+  const wanted = [...tags];
+  if (!wanted.length) return true;
+  const own = tagsOf(actor);
+  return wanted.some(tag => own.has(tag));
+}
+
+/** The paths a sheet may write tags to: the actor's or trait's own, and a consumable's targets. */
+const TAG_PATHS = ['system.tags', 'system.use.tags'];
+
+/** Adds (or removes) a tag on a document's list. */
+export async function setTag(doc, path, tag, remove = false) {
+  if (!doc || !TAG_PATHS.includes(path) || !tag) return;
+  const tags = new Set(foundry.utils.getProperty(doc, path) ?? []);
+  if (remove) tags.delete(tag);
+  else tags.add(tag);
+  await doc.update({ [path]: [...tags] });
+}
+
+/** The tag inputs of a rendered sheet: Enter (or a comma) adds what was typed. */
+export function bindTagInputs(root, doc) {
+  for (const input of root.querySelectorAll('input.sdm-tag-input[data-path]')) {
+    if (input.dataset.tagBound) continue;
+    input.dataset.tagBound = '1';
+    input.addEventListener('keydown', async event => {
+      if (event.key !== 'Enter' && event.key !== ',') return;
+      event.preventDefault();
+      const tag = normalizeTag(input.value);
+      input.value = '';
+      if (tag) await setTag(doc, input.dataset.path, tag);
+    });
+  }
+}

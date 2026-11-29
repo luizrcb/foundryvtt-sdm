@@ -93,6 +93,7 @@ import {
 } from '../rolls/ui/renderResults.mjs';
 import { DEFAULT_SAVE_VALUE, SAVING_THROW_BASE_FORMULA } from '../settings.mjs';
 import { bindNumberInputs, unformatNumberInputs, reformatNumberInputs } from '../helpers/numberFormat.mjs';
+import { actorTagChips, bindTagInputs, setTag, tagAxes } from '../helpers/tags.mjs';
 import { resolveSaveAgainst, saveAgainstHtml, saveDifficultyLabel, saveOutcome, saveTargetFor } from '../app/save-against.mjs';
 
 
@@ -220,7 +221,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       requestAnimation: this._onRequestAnimation,
       restActor: this._onRestActor,
       openPetSheet: this._onOpenPetSheet,
-      toggleCompact: this._onToggleCompact
+      toggleCompact: this._onToggleCompact,
+      removeTag: this._onRemoveTag
     },
     dragDrop: [{ dragSelector: '[data-drag]', dropSelector: null }],
     form: {
@@ -1096,6 +1098,13 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     return this.render();
   }
 
+  /** A tag chip's ×: the tag goes off the actor (its traits keep theirs). */
+  static async _onRemoveTag(event, target) {
+    event.preventDefault();
+    event.stopPropagation();
+    await setTag(this.actor, target.dataset.path, target.dataset.tag, true);
+  }
+
   /** @override */
   async _prepareContext(options) {
     // Output initialization
@@ -1118,6 +1127,9 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       systemFields: this.document.system.schema.fields,
       // Add isGM to the context
       isGM: game.user.isGM,
+      // What the actor is (its tags and its traits'), and the known ones for the input's list
+      sdmTags: actorTagChips(this.actor),
+      tagAxes: tagAxes(),
       // Animated item NPC: its level and XP follow the item
       animatedFrom: getAnimatedSourceItem(this.actor),
       npcTableLabel:
@@ -1429,6 +1441,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
 
   _onRender(context, options) {
     bindNumberInputs(this.element, this.document);
+    bindTagInputs(this.element, this.actor);
     this.#dragDrop.forEach(d => d.bind(this.element));
     // Counter chips: right-click is −1 here, and never opens the row's context menu
     this.element.querySelectorAll('.sdm-counter-chip').forEach(chip =>

@@ -24,7 +24,10 @@
         </label>
       </div>
       {{/if}}
-
+      <div class='resource mr-10'>
+        <label class='resource-label'>{{localize 'SDM.Tag.Label'}}</label>
+        <div class='resource-content'>{{> ($$ "parts/tag-chips") tags=itemTags path="system.tags"}}</div>
+      </div>
       {{#if (eq system.type 'pet')}}
         {{#if petActor}}
             <div class='resource' style='grid-column: 1 / -1;'>
