@@ -363,8 +363,10 @@
     }
   }
 
-  // The damage / power button: what it will roll, beside the label
+  // The damage / power button: what it will roll, beside the label (it drops to a second line
+  // instead of being squeezed when the label is long)
   .sdm-followup-formula {
+    flex: 0 0 auto;
     margin-left: 6px;
     padding: 0 6px;
     border-radius: 4px;

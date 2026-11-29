@@ -2971,9 +2971,11 @@ input[type='radio']::after {
 .sdm-attack-followup {
   margin-top: 6px;
 
-  // A long item name wraps next to the icon instead of stretching the button
+  // A long item name wraps next to the icon instead of stretching the button; with too little room
+  // (a long name and what it rolls), the formula drops to a line of its own instead of being cut
   button {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: 6px;

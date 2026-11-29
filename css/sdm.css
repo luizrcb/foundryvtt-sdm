@@ -2964,6 +2964,7 @@ input[type=radio]::after {
 
 .sdm-attack-followup button {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 6px;
@@ -8379,6 +8380,7 @@ a.sdm-proto-link.warn {
 }
 
 .sdm-card .sdm-followup-formula {
+  flex: 0 0 auto;
   margin-left: 6px;
   padding: 0 6px;
   border-radius: 4px;
