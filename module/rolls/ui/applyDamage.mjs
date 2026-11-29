@@ -52,7 +52,7 @@ export function damageTokens() {
   return targeted.length ? targeted : (canvas.tokens?.controlled ?? []);
 }
 
-/** The item behind a chat card (its name, theme and Sound), for the damage sound's theme. */
+/** The item behind a chat card (its name, theme, Sound and damage type), for the damage's impact. */
 export function sourceOfMessage(message) {
   const flags = message?.flags?.sdm ?? {};
   const name = `${flags.attackItem?.name ?? flags.areaCard?.itemName ?? flags.source ?? ''}`.trim();
@@ -60,7 +60,8 @@ export function sourceOfMessage(message) {
   return {
     name,
     theme: `${flags.sourceTheme ?? ''}`.trim(),
-    sound: `${flags.sourceSound ?? ''}`.trim()
+    sound: `${flags.sourceSound ?? ''}`.trim(),
+    damageType: `${flags.damageType ?? ''}`.trim()
   };
 }
 
@@ -137,7 +138,8 @@ export function bindApplyDamage(html) {
       const source = {
         name: button.dataset.source ?? '',
         theme: button.dataset.sourceTheme ?? '',
-        sound: button.dataset.sourceSound ?? ''
+        sound: button.dataset.sourceSound ?? '',
+        damageType: button.dataset.damageType ?? ''
       };
       // What the roll was (optional): the target's resistance applies to it
       const kind = button.dataset.damageType

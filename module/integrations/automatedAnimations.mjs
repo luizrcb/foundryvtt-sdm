@@ -195,19 +195,20 @@ async function play({
   region = null,
   template = null,
   message = null,
-  key = ''
+  key = '',
+  hint = ''
 }) {
   if (!visualsOn()) return;
   const sourceToken = canvasToken(actor);
   // A sheet roll with no token has nowhere to play from
   if (!sourceToken || !item) return;
   if (!automatedAnimationsActive()) {
-    if (!aaDisabled()) await playFallback({ item, actor, targets, region });
+    if (!aaDisabled()) await playFallback({ item, actor, targets, region, hint });
     return;
   }
   // An item's own Visual theme is the source of truth: it plays instead of AA's preset
   if (`${item.system?.visualTheme ?? ''}`.trim()) {
-    await playFallback({ item, actor, targets, region });
+    await playFallback({ item, actor, targets, region, hint });
     markAnimated(message);
     return;
   }
@@ -287,7 +288,9 @@ function onAttack(payload) {
     hits: payload.hits,
     region: payload.region,
     template,
-    message: payload.message
+    message: payload.message,
+    // An attack with no weapon (an NPC's natural damage) uses the actor's own damage type
+    hint: generic ? `${payload.actor?.system?.damage_type ?? ''}` : ''
   });
 }
 

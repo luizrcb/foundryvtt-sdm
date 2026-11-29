@@ -11,7 +11,7 @@
  * - sdm.splash { actor, token, item, targets, hits, message }
  * - sdm.areaPlaced / sdm.areaRemoved { region, item, actor, token, shape, inside }
  * - sdm.hazard { behavior, region, token, damage, condition, saved }
- * - sdm.damageApplied { token, actor, amount, healing, source, sourceTheme, sourceSound }
+ * - sdm.damageApplied { token, actor, amount, healing, source, sourceTheme, sourceSound, sourceDamageType }
  * - sdm.auraEnter / sdm.auraLeave { token, effect, source }
  * - sdm.deploy / sdm.recall { item, actor, token }
  * - sdm.lightLeft / sdm.lightPickedUp { item, token, light }
@@ -76,22 +76,23 @@ const lifeBefore = new Map();
 const lifeSound = new Map();
 const lifeSource = new Map();
 
-/** A life change's source: its name, the item's theme, and its own Sound. */
+/** A life change's source: its name, the item's theme, its own Sound, and its damage type. */
 function lifeSourceOf(source) {
-  if (!source) return { name: '', theme: '', sound: '' };
-  if (typeof source === 'string') return { name: source.trim(), theme: '', sound: '' };
+  if (!source) return { name: '', theme: '', sound: '', damageType: '' };
+  if (typeof source === 'string') return { name: source.trim(), theme: '', sound: '', damageType: '' };
   return {
     name: `${source.name ?? ''}`.trim(),
     theme: `${source.theme ?? ''}`.trim(),
-    sound: `${source.sound ?? ''}`.trim()
+    sound: `${source.sound ?? ''}`.trim(),
+    damageType: `${source.damageType ?? ''}`.trim()
   };
 }
 
-/** Remember what caused a life change: a name, or `{ name, theme, sound }` (short-lived). */
+/** Remember what caused a life change: a name, or `{ name, theme, sound, damageType }` (short-lived). */
 export function noteLifeSource(actor, source = '') {
   if (!actor?.uuid) return;
   const entry = lifeSourceOf(source);
-  if (!entry.name && !entry.theme && !entry.sound) return;
+  if (!entry.name && !entry.theme && !entry.sound && !entry.damageType) return;
   lifeSource.set(actor.uuid, { ...entry, at: Date.now() });
 }
 
@@ -135,7 +136,8 @@ function onUpdateActor(actor, changes, options, userId) {
     healing,
     source: life.name,
     sourceTheme: life.theme,
-    sourceSound: life.sound
+    sourceSound: life.sound,
+    sourceDamageType: life.damageType
   });
 }
 

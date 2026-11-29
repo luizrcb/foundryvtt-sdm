@@ -316,13 +316,26 @@ export function themeSounds(theme) {
   return THEME_SOUNDS[theme] ?? THEME_SOUNDS.physical;
 }
 
-/** What an item brings to a life change's sound: its name, its theme and its own Sound. */
+/**
+ * The damage type an item declares (its weapon's, else its power's, an album's current one). The
+ * same as helpers/damage.mjs#declaredDamageType, kept here so this file needs no other module.
+ */
+function itemDamageType(item) {
+  const powers = item?.system?.powers;
+  const power =
+    Array.isArray(powers) && powers.length ? powers[item.system.powers_current_index || 0] ?? powers[0] : item?.system?.power;
+  return `${item?.system?.weapon?.damage?.type || power?.damage_type || ''}`;
+}
+
+/** What an item brings to a life change's sound: its name, its theme, its own Sound, and its damage. */
 export function itemEffectSource(item) {
   if (!item) return '';
   return {
     name: `${item.name ?? ''}`.trim(),
     theme: `${item.system?.visualTheme ?? ''}`.trim(),
-    sound: `${item.getFlag?.('sdm', 'visualSound') ?? ''}`.trim()
+    sound: `${item.getFlag?.('sdm', 'visualSound') ?? ''}`.trim(),
+    // What its damage is: the look of the impact it causes
+    damageType: itemDamageType(item)
   };
 }
 

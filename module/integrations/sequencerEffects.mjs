@@ -105,7 +105,7 @@ function playSound(
   }
 }
 
-function themeOfItem(item, kind = '') {
+function themeOfItem(item, kind = '', hint = '') {
   if (!item) return 'physical';
   const chosen = `${item.system?.visualTheme ?? ''}`.trim();
   if (chosen) return chosen;
@@ -119,8 +119,9 @@ function themeOfItem(item, kind = '') {
     item.system?.description ?? power?.description ?? '',
     [...(item.system?.categories ?? [])],
     {
-      // What its damage is, when it has a look of its own (a gun typed radiant, a mace typed electric)
-      hint: declaredDamageType(item),
+      // What its damage is, when it has a look of its own (a gun typed radiant, a mace typed electric);
+      // `hint` is what the actor's own damage is, for an attack with no weapon (an NPC's bite)
+      hint: declaredDamageType(item) || hint,
       fallback:
         item.system?.type === 'power' || kind === 'power' || kind === 'album'
           ? 'psychic'
@@ -537,12 +538,15 @@ function onDamage({
   healing = false,
   source = '',
   sourceTheme = '',
-  sourceSound = ''
+  sourceSound = '',
+  sourceDamageType = ''
 } = {}) {
   if (intensity() === 'off' || !(amount > 0)) return;
-  // The item's own theme (its sheet's field) decides, even over a name that says nothing; guessed
-  // otherwise
-  const theme = sourceTheme || guessVisualTheme(source ?? '', '', [], { fallback: 'physical' });
+  // The item's own theme (its sheet's field) decides, then the damage type it declares, even over a
+  // name that says nothing; guessed otherwise
+  const theme =
+    sourceTheme ||
+    guessVisualTheme(source ?? '', '', [], { hint: sourceDamageType, fallback: 'physical' });
   // An item's own Sound wins; healing with no source keeps the generic heal
   const known = !!(source || sourceTheme || sourceSound);
   const sound =
@@ -647,9 +651,9 @@ function onDismiss({ tokens = [], raised = false } = {}) {
 }
 
 /** A simple theme visual when Automated Animations has no preset (or is not active). */
-export function playFallback({ item, actor, targets = [], region = null } = {}) {
+export function playFallback({ item, actor, targets = [], region = null, hint = '' } = {}) {
   if (!visualsOn() || intensity() === 'off') return false;
-  const theme = themeOfItem(item);
+  const theme = themeOfItem(item, '', hint);
   if (region) {
     const size = sizeOfRegion(region);
     if (!size) return false;
@@ -684,13 +688,17 @@ export function playFallback({ item, actor, targets = [], region = null } = {}) 
 }
 
 /** An item's own damage roll (not the damage that follows an attack): an impact on its targets. */
-function onDirectDamage({ item, targets = [], source = '' } = {}) {
+function onDirectDamage({ item, actor = null, targets = [], source = '' } = {}) {
   if (intensity() === 'off') return;
   const theme = guessVisualTheme(
     source || item?.name || '',
     item?.system?.description ?? '',
     [...(item?.system?.categories ?? [])],
-    { hint: declaredDamageType(item), fallback: 'physical' }
+    {
+      // Its item's damage, or the NPC's own (a natural weapon rolls with no item)
+      hint: declaredDamageType(item) || (actor?.type === 'npc' ? `${actor.system?.damage_type ?? ''}` : ''),
+      fallback: 'physical'
+    }
   );
   const path = themeAssets(theme).impact;
   targets.forEach((actor, index) => {
