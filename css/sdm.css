@@ -2737,6 +2737,54 @@ input[type=radio]::after {
   min-width: 0;
 }
 
+.sdm-traits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+  margin-bottom: 10px;
+}
+
+.sdm-traits > .sdm-wide {
+  grid-column: 1/-1;
+}
+
+.sdm-traits .sdm-counters.sdm-immunities {
+  margin: 0;
+  padding: 1px 6px;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.sdm-traits .sdm-counters.sdm-immunities strong {
+  flex: 0 1 auto;
+  min-width: 4.5em;
+}
+
+.sdm-traits .sdm-counters.sdm-immunities multi-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+.sdm-traits .sdm-counters.sdm-immunities multi-select select {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 2.5em;
+}
+
+.sdm-traits .sdm-counters.sdm-immunities multi-select .tags.input-element-tags {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+.sdm-traits .sdm-counters.sdm-immunities input[type=number] {
+  height: 1.6em;
+}
+
 .sdm-save-request .sdm-save-request-buttons {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
