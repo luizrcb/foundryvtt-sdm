@@ -1,4 +1,5 @@
 import { GearType } from '../helpers/constants.mjs';
+import { VISUAL_THEMES } from '../helpers/visualThemes.mjs';
 import { defineCountersField } from './counters-field.mjs';
 import { $l10n } from '../helpers/globalUtils.mjs';
 import { getSlotsTaken } from '../helpers/itemUtils.mjs';
@@ -45,7 +46,7 @@ export default class SdmItemBase extends foundry.abstract.TypeDataModel {
       required: true,
       blank: true,
       initial: '',
-      choices: ['', 'fire', 'cold', 'acid', 'poison', 'electric', 'radiant', 'necrotic', 'psychic', 'void', 'healing', 'physical', 'tech', 'nature'],
+      choices: ['', ...VISUAL_THEMES],
       label: $l10n('SDM.VisualTheme')
     });
 

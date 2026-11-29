@@ -316,6 +316,16 @@ export function themeSounds(theme) {
   return THEME_SOUNDS[theme] ?? THEME_SOUNDS.physical;
 }
 
+/** What an item brings to a life change's sound: its name, its theme and its own Sound. */
+export function itemEffectSource(item) {
+  if (!item) return '';
+  return {
+    name: `${item.name ?? ''}`.trim(),
+    theme: `${item.system?.visualTheme ?? ''}`.trim(),
+    sound: `${item.getFlag?.('sdm', 'visualSound') ?? ''}`.trim()
+  };
+}
+
 /** A weapon's PSFX path, melee or ranged, by what it is. */
 export function weaponSound(kind, ranged = false) {
   const table = ranged ? WEAPON_SOUNDS.ranged : WEAPON_SOUNDS.melee;

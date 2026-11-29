@@ -18,6 +18,7 @@ import { applyStatusToTargets, changeLifeOf } from '../app/use-item.mjs';
 import { clearSplashPreview, showSplashPreview, splashTokens, tieButtons, weaponSplash } from '../helpers/areas.mjs';
 import { saveAgainst, saveDifficultyValue } from '../app/save-against.mjs';
 import { hidesFoeDefense, hidesFoeDefenseForViewer } from '../helpers/attackVisibility.mjs';
+import { itemEffectSource } from '../helpers/visualThemes.mjs';
 import { announce, tokenDocumentOf } from '../integrations/systemHooks.mjs';
 
 /**
@@ -303,7 +304,7 @@ export function bindAttackFeatures(html) {
       // The damage lands once the dice have finished rolling
       await game.dice3d?.waitFor3DAnimationByMessageID?.(message.id);
     } else await ChatMessage.create({ speaker, content: `<p>${esc(flavor)}</p>` });
-    for (const r of hits) await changeLifeOf(r.token.actor, amount, { reason: item?.name ?? '' });
+    for (const r of hits) await changeLifeOf(r.token.actor, amount, { reason: item?.name ?? '', source: itemEffectSource(item) });
     // The burst on everyone it reached (visual effects, macros): a second animation, after the attack's
     announce('splash', {
       actor: attacker,

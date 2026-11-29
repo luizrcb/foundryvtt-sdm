@@ -11,7 +11,7 @@
  * - sdm.splash { actor, token, item, targets, hits, message }
  * - sdm.areaPlaced / sdm.areaRemoved { region, item, actor, token, shape, inside }
  * - sdm.hazard { behavior, region, token, damage, condition, saved }
- * - sdm.damageApplied { token, actor, amount, healing, source }
+ * - sdm.damageApplied { token, actor, amount, healing, source, sourceTheme, sourceSound }
  * - sdm.auraEnter / sdm.auraLeave { token, effect, source }
  * - sdm.deploy / sdm.recall { item, actor, token }
  * - sdm.lightLeft / sdm.lightPickedUp { item, token, light }
@@ -76,17 +76,30 @@ const lifeBefore = new Map();
 const lifeSound = new Map();
 const lifeSource = new Map();
 
-/** Remember what caused a life change, for its damage/healing theme (short-lived). */
+/** A life change's source: its name, the item's theme, and its own Sound. */
+function lifeSourceOf(source) {
+  if (!source) return { name: '', theme: '', sound: '' };
+  if (typeof source === 'string') return { name: source.trim(), theme: '', sound: '' };
+  return {
+    name: `${source.name ?? ''}`.trim(),
+    theme: `${source.theme ?? ''}`.trim(),
+    sound: `${source.sound ?? ''}`.trim()
+  };
+}
+
+/** Remember what caused a life change: a name, or `{ name, theme, sound }` (short-lived). */
 export function noteLifeSource(actor, source = '') {
-  if (!actor?.uuid || !source) return;
-  lifeSource.set(actor.uuid, { source: `${source}`, at: Date.now() });
+  if (!actor?.uuid) return;
+  const entry = lifeSourceOf(source);
+  if (!entry.name && !entry.theme && !entry.sound) return;
+  lifeSource.set(actor.uuid, { ...entry, at: Date.now() });
 }
 
 function takeLifeSource(actor) {
   const entry = lifeSource.get(actor.uuid);
   lifeSource.delete(actor.uuid);
-  if (!entry || Date.now() - entry.at > 5000) return '';
-  return entry.source;
+  if (!entry || Date.now() - entry.at > 5000) return lifeSourceOf('');
+  return entry;
 }
 
 function onPreUpdateActor(actor, changes) {
@@ -114,12 +127,15 @@ function onUpdateActor(actor, changes, options, userId) {
     return;
   }
   lifeSound.set(actor.uuid, { at: Date.now(), healing, amount });
+  const life = takeLifeSource(actor);
   announce('damageApplied', {
     token: tokenDocumentOf(actor),
     actor,
     amount,
     healing,
-    source: takeLifeSource(actor)
+    source: life.name,
+    sourceTheme: life.theme,
+    sourceSound: life.sound
   });
 }
 

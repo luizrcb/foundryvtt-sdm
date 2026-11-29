@@ -6,6 +6,7 @@ import { reachFirstNote } from '../helpers/zones.mjs';
 import { areaApplyButtonsHtml, areaAttackButton, areaBlock, areaPowerButton, areaShares, areaState, requestAreaSaves, setTargets } from '../helpers/areas.mjs';
 import { hasLastFoeDamage } from '../helpers/auras.mjs';
 import { announce, noteLifeSource, regionOf, tokenDocumentOf } from '../integrations/systemHooks.mjs';
+import { itemEffectSource } from '../helpers/visualThemes.mjs';
 import { planeAbility } from '../helpers/noosphere.mjs';
 import { hidesFoeDefense } from '../helpers/attackVisibility.mjs';
 import { actorTriggers, attackTriggers, damageTriggers, itemRollTriggers, renderTriggers, runTriggerActions } from './triggers.mjs';
@@ -353,6 +354,11 @@ export default class SDMRoll {
       });
       if (reachNote) tags.push(cardTag(reachNote, { tone: 'info', icon: 'fa-solid fa-arrows-left-right-to-line' }));
     }
+    // The item this roll came from (its theme and its own Sound), for the damage sound; the card's
+    // right-click reads them from the flags too
+    const effectSource = itemEffectSource(
+      this.item ?? (this.attackItem?.id ? this.actor?.items?.get(this.attackItem.id) : null)
+    );
     // Actions: the damage / power button first (the main one), then the item's feature buttons
     let actions = '';
     // The target it hit goes with the damage button (applied to it with "Apply damage automatically")
@@ -454,7 +460,7 @@ export default class SDMRoll {
     // Damage: apply it to the selected tokens (also in the card's right-click menu)
     // (not on an area's card: it has a button per token, and Apply to all)
     const areaButtons = shares.length || (areaPlacedBlock && !isAttack);
-    if (!areaButtons && (isDamage || ((isPower || isPowerAlbum) && this.roll.dice.length))) actions += applyDamageHtml(this.roll.total, this.from ?? '');
+    if (!areaButtons && (isDamage || ((isPower || isPowerAlbum) && this.roll.dice.length))) actions += applyDamageHtml(this.roll.total, this.from ?? '', effectSource);
 
     content = cardWrap(
       cardHeader(this.#cardHeaderData(fixedModifiers, diceModifiers)) +
@@ -490,7 +496,12 @@ export default class SDMRoll {
     }
 
     // The item this roll came from, for the damage sound's theme (the card's right-click reads it too)
-    if (this.from) flags.sdm = { ...(flags.sdm ?? {}), source: this.from };
+    if (this.from)
+      flags.sdm = {
+        ...(flags.sdm ?? {}),
+        source: this.from,
+        ...(effectSource ? { sourceTheme: effectSource.theme, sourceSound: effectSource.sound } : {})
+      };
 
     const chatDataMessage = {
       actor: this.actor,
@@ -522,7 +533,7 @@ export default class SDMRoll {
     // What follows the roll (damage applied, a trigger's condition or save) comes after its card: wait
     // for its 3D dice (Dice So Nice) to land
     if ((autoShares.length || firedTriggers.length) && rollMessage?.id) await game.dice3d?.waitFor3DAnimationByMessageID?.(rollMessage.id);
-    for (const share of autoShares) await changeLifeOf(share.target, share.amount, { reason: this.from ?? '' });
+    for (const share of autoShares) await changeLifeOf(share.target, share.amount, { reason: this.from ?? '', source: effectSource });
     // An area resolved by a save: everyone inside saves
     if (areaPlacedBlock?.card.save && rollMessage) await requestAreaSaves(rollMessage);
     // An area attack with a power that rolls nothing: the power happens now, on those hit (or inside)
@@ -539,7 +550,7 @@ export default class SDMRoll {
     if (isDamage && this.item && this.item?.system?.features?.has('draining')) {
       const drainingAmount = this.item?.system?.draining?.value ?? 0;
       if (drainingAmount) {
-        noteLifeSource(this.actor, this.item?.name ?? this.from ?? '');
+        noteLifeSource(this.actor, itemEffectSource(this.item) || this.from || '');
         await this.actor.applyDamage(drainingAmount, -1, true, true);
       }
     }

@@ -519,12 +519,22 @@ function onHazard({ token, damage = 0, condition = '' } = {}) {
   });
 }
 
-function onDamage({ token, amount = 0, healing = false, source = '' } = {}) {
+function onDamage({
+  token,
+  amount = 0,
+  healing = false,
+  source = '',
+  sourceTheme = '',
+  sourceSound = ''
+} = {}) {
   if (intensity() === 'off' || !(amount > 0)) return;
-  const theme = guessVisualTheme(source ?? '', '', [], { fallback: 'physical' });
-  // Its source's theme when one is known (a burning hit sounds like fire, a healing power like itself);
-  // with no source, the generic heal
-  const sound = healing ? (source ? themeSounds(theme).impact : MOMENT_SOUNDS.heal) : themeSounds(theme).impact;
+  // The item's own theme (its sheet's field) decides, even over a name that says nothing; guessed
+  // otherwise
+  const theme = sourceTheme || guessVisualTheme(source ?? '', '', [], { fallback: 'physical' });
+  // An item's own Sound wins; healing with no source keeps the generic heal
+  const known = !!(source || sourceTheme || sourceSound);
+  const sound =
+    sourceSound || (healing && !known ? MOMENT_SOUNDS.heal : themeSounds(theme).impact);
   const soundFallbacks = healing
     ? ['psfx.casting.generic.001', 'psfx.casting.on-token.001']
     : ['psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1'];

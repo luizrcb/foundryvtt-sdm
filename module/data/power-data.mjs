@@ -1,6 +1,7 @@
 import { defineLightField } from './light-field.mjs';
 import { getDefaultAbility } from '../helpers/globalUtils.mjs';
 import { DEFAULT_POWER_ICON } from '../helpers/constants.mjs';
+import { VISUAL_THEMES } from '../helpers/visualThemes.mjs';
 
 export default class PowerDataModel extends foundry.abstract.DataModel {
   static defineSchema() {
@@ -14,6 +15,14 @@ export default class PowerDataModel extends foundry.abstract.DataModel {
         initial: DEFAULT_POWER_ICON
       }),
       name: new fields.StringField({ required: false, blank: true, initial: '' }),
+      // Its visual theme (fire, cold, healing…): empty = guessed from its name, description and
+      // categories (helpers/visualThemes.mjs)
+      visualTheme: new fields.StringField({
+        required: true,
+        blank: true,
+        initial: '',
+        choices: ['', ...VISUAL_THEMES]
+      }),
       description: new fields.HTMLField(),
       is_dangerous: new fields.BooleanField({ required: true, initial: false }),
       // Removed after it is used (with confirmation): e.g. a power caught from someone else

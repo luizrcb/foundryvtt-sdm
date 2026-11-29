@@ -4,14 +4,17 @@
  */
 import { changeLifeOf } from '../../app/use-item.mjs';
 import { noteLifeSource } from '../../integrations/systemHooks.mjs';
+import { itemEffectSource } from '../../helpers/visualThemes.mjs';
 
 const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
 
-export function applyDamageHtml(total, source = '') {
+export function applyDamageHtml(total, source = '', effect = '') {
   const amount = Number(total) || 0;
   if (amount <= 0) return '';
+  const theme = effect?.theme ?? '';
+  const sound = effect?.sound ?? '';
   const button = (mode, label, tooltip) =>
-    `<button type="button" data-action="sdmApplyDamage" data-mode="${mode}" data-amount="${amount}" data-source="${esc(source)}" data-tooltip="${esc(game.i18n.localize(tooltip))}">${esc(label)}</button>`;
+    `<button type="button" data-action="sdmApplyDamage" data-mode="${mode}" data-amount="${amount}" data-source="${esc(source)}" data-source-theme="${esc(theme)}" data-source-sound="${esc(sound)}" data-tooltip="${esc(game.i18n.localize(tooltip))}">${esc(label)}</button>`;
   return (
     `<div class="sdm-apply-damage">` +
     button('full', `−${amount}`, 'SDM.ChatContextDamage') +
@@ -31,10 +34,16 @@ export function damageTokens() {
   return targeted.length ? targeted : (canvas.tokens?.controlled ?? []);
 }
 
-/** The item behind a chat card (its name), for the damage sound's theme. */
+/** The item behind a chat card (its name, theme and Sound), for the damage sound's theme. */
 export function sourceOfMessage(message) {
   const flags = message?.flags?.sdm ?? {};
-  return `${flags.attackItem?.name ?? flags.areaCard?.itemName ?? flags.source ?? ''}`.trim();
+  const name = `${flags.attackItem?.name ?? flags.areaCard?.itemName ?? flags.source ?? ''}`.trim();
+  if (!name) return '';
+  return {
+    name,
+    theme: `${flags.sourceTheme ?? ''}`.trim(),
+    sound: `${flags.sourceSound ?? ''}`.trim()
+  };
 }
 
 /**
@@ -98,8 +107,13 @@ export function bindApplyDamage(html) {
       const base = Number(button.dataset.amount) || 0;
       const mode = button.dataset.mode;
       const amount = mode === 'half' ? Math.ceil(base / 2) : mode === 'double' ? base * 2 : base;
-      // Healing: a negative multiplier (applyDamage heals with it)
-      await applyToTokens(amount, mode === 'heal' ? -1 : 1, button.dataset.source ?? '');
+      // Healing: a negative multiplier (applyDamage heals with it); the card's item carries its theme
+      const source = {
+        name: button.dataset.source ?? '',
+        theme: button.dataset.sourceTheme ?? '',
+        sound: button.dataset.sourceSound ?? ''
+      };
+      await applyToTokens(amount, mode === 'heal' ? -1 : 1, source);
     })
   );
 }
@@ -166,6 +180,10 @@ export function bindAreaApply(message, html) {
   if (!box) return;
   const applied = message.getFlag('sdm', 'areaApplied') ?? [];
   const allowed = game.user.isGM || message.isAuthor;
+  // The item the area came from: its theme and its own Sound, for the damage/healing sound
+  const card = message.getFlag('sdm', 'areaCard');
+  const cardActor = card?.actor ? fromUuidSync(card.actor) : null;
+  const effectSource = itemEffectSource(cardActor?.items?.get(card?.itemId) ?? null);
   const shares = [...box.querySelectorAll('.sdm-area-share')];
   const pending = [];
   for (const share of shares) {
@@ -216,7 +234,7 @@ export function bindAreaApply(message, html) {
     for (const { uuid, amount, heal, source = '' } of list) {
       const target = fromUuidSync(uuid);
       if (!target || amount <= 0) continue;
-      if (await changeLifeOf(target, amount, { heal, reason: source })) done.push({ uuid, amount, heal });
+      if (await changeLifeOf(target, amount, { heal, reason: source, source: effectSource })) done.push({ uuid, amount, heal });
     }
     if (done.length)
       await message.setFlag('sdm', 'areaApplied', [

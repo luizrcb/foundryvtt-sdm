@@ -316,7 +316,7 @@ async function onCombatTurn(combat, changed) {
   if (has(actor, 'burning')) {
     const roll = await new Roll('1d4').evaluate();
     await showSideDice(roll);
-    noteLifeSource(actor, 'burning');
+    noteLifeSource(actor, { name: 'burning', theme: 'fire' });
     await actor.applyDamage(roll.total, 1, false, true);
     await note(actor, 'SDM.Condition.burning.Turn', { amount: roll.total });
   }

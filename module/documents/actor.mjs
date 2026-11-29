@@ -2255,7 +2255,7 @@ export class SdmActor extends Actor {
       }
 
       // Its source, for the damage sound's theme (taken off by the actor update)
-      if (lifeCard?.reason) noteLifeSource(this, lifeCard.reason);
+      noteLifeSource(this, lifeCard?.source || lifeCard?.reason || '');
       await this.update(updateData);
       return;
     }
@@ -2296,7 +2296,7 @@ export class SdmActor extends Actor {
         updateData['system.temporary_life.value'] = newTempValue;
       }
 
-      if (lifeCard?.reason) noteLifeSource(this, lifeCard.reason);
+      noteLifeSource(this, lifeCard?.source || lifeCard?.reason || '');
       await this.update(updateData);
       return;
     }

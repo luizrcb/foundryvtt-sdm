@@ -334,14 +334,20 @@ async function applyToActor({ actorUuid, restores = [], restore, effects }) {
     }
     // Harm: life lost by whoever takes it (temporary life first, like damage)
     if (restore?.kind === 'harm' && restore.amount > 0) {
-      noteLifeSource(actor, restore.reason ?? '');
-      await actor.applyDamage(restore.amount, 1, false, true, { reason: restore.reason ?? '' });
+      noteLifeSource(actor, restore.source || restore.reason || '');
+      await actor.applyDamage(restore.amount, 1, false, true, {
+        reason: restore.reason ?? '',
+        source: restore.source
+      });
       continue;
     }
     // Healing (undoing damage applied automatically)
     if (restore?.kind === 'heal' && restore.amount > 0) {
-      noteLifeSource(actor, restore.reason ?? '');
-      await actor.applyDamage(restore.amount, -1, false, true, { reason: restore.reason ?? '' });
+      noteLifeSource(actor, restore.source || restore.reason || '');
+      await actor.applyDamage(restore.amount, -1, false, true, {
+        reason: restore.reason ?? '',
+        source: restore.source
+      });
       continue;
     }
     // Temporary life: an effect for as long as the item's effects last (actors without temporary life get none)
@@ -350,8 +356,11 @@ async function applyToActor({ actorUuid, restores = [], restore, effects }) {
       continue;
     }
     if (restore?.kind === 'life' && restore.amount > 0) {
-      noteLifeSource(actor, restore.reason ?? '');
-      await actor.applyDamage(restore.amount, -1, false, true);
+      noteLifeSource(actor, restore.source || restore.reason || '');
+      await actor.applyDamage(restore.amount, -1, false, true, {
+        reason: restore.reason ?? '',
+        source: restore.source
+      });
     } else if (restore?.kind === 'ability' && restore.amount > 0 && actor.system.abilities?.[restore.ability]) {
       const ability = actor.system.abilities[restore.ability];
       const full = ability.full ?? (ability.base ?? 0) + (ability.bonus ?? 0);
@@ -453,11 +462,22 @@ export async function deleteEffectsOf(actor, ids = []) {
  * Damage (or healing) on one actor, here when the user owns it, else by the active Referee — for
  * damage applied automatically to the target of a damage roll, and its undo.
  */
-export async function changeLifeOf(actor, amount, { heal = false, reason = '' } = {}) {
+export async function changeLifeOf(actor, amount, { heal = false, reason = '', source = '' } = {}) {
   const value = Number(amount) || 0;
   if (!actor || value <= 0) return false;
-  noteLifeSource(actor, reason);
-  const payload = { actorUuid: actor.uuid, restores: [{ kind: heal ? 'heal' : 'harm', amount: value, ...(reason ? { reason } : {}) }], effects: [] };
+  noteLifeSource(actor, source || reason);
+  const payload = {
+    actorUuid: actor.uuid,
+    restores: [
+      {
+        kind: heal ? 'heal' : 'harm',
+        amount: value,
+        ...(reason ? { reason } : {}),
+        ...(source ? { source } : {})
+      }
+    ],
+    effects: []
+  };
   if (actor.isOwner) await applyToActor(payload);
   else if (game.users.activeGM) game.socket.emit(CHANNEL, { action: APPLY_ACTION, payload });
   else {
