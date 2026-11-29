@@ -693,7 +693,7 @@ function onSplash({ item, hits = [] } = {}) {
 // a single burst over their bounds from Sequencer.
 const SEQUENCER_SHAPES = ['cone', 'line', 'emanation'];
 
-function onAreaPlaced({ region, item, shape } = {}) {
+function onAreaPlaced({ region, item, shape, token } = {}) {
   // Drawn areas (no item) stay silent; an item's area bursts once
   if (!item || !region || intensity() === 'off' || !visualsOn()) return;
   const theme = themeOfItem(item);
@@ -705,7 +705,7 @@ function onAreaPlaced({ region, item, shape } = {}) {
       'psfx.impacts.bludgeoning.v1',
       'psfx.impacts.slashing.v1'
     ],
-    token: inside,
+    token: inside ?? token,
     point: pointOfRegion(region)
   });
   // If AA is not there to fill circles/squares/rings, Sequencer fills every shape

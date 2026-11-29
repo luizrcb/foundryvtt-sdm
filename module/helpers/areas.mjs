@@ -710,6 +710,7 @@ export async function placeArea({ actor = null, item = null, kind = '', area: gi
           user: game.user.id,
           kind: kind || '',
           shape: area.shape,
+          sourceToken: sourceToken?.id ?? '',
           ...(free ? { free: true } : {})
         }
       }
