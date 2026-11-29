@@ -1,4 +1,5 @@
 import { $l10n, capitalizeFirstLetter, formatNumber } from '../helpers/globalUtils.mjs';
+import { damageTypeLabel } from '../helpers/damage.mjs';
 import { convertSizeUnit } from '../helpers/itemUtils.mjs';
 import { ActorType, SizeUnit } from '../helpers/constants.mjs';
 import { bindingLabel, currentBinding } from '../helpers/keybindingSettings.mjs';
@@ -1177,7 +1178,9 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
         const rangeKey = system.weapon.range;
         const rangeLabel = rangeKey ? $l10n(CONFIG.SDM.rangeType?.[rangeKey] || rangeKey) : '';
         const range = rangeLabel ? ` (${rangeLabel})` : '';
-        weaponDisplay = `${base}${versatile}${range}`;
+        // What its damage is (a type, when it has one)
+        const typeLabel = system.weapon.damage.type ? ` · ${damageTypeLabel(system.weapon.damage.type)}` : '';
+        weaponDisplay = `${base}${versatile}${typeLabel}${range}`;
       }
 
       let armorValue = '';

@@ -2613,6 +2613,16 @@ input[type=radio]::after {
   white-space: nowrap;
 }
 
+.sdm-roll-type {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.1);
+  font-size: 12px;
+  font-weight: normal;
+  vertical-align: middle;
+}
+
 .sdm-roll-preview {
   margin: 4px 0 2px;
   padding: 4px 8px;

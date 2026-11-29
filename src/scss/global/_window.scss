@@ -2610,6 +2610,17 @@ input[type='radio']::after {
   }
 }
 
+// Roll dialog: what its damage is (a damage or power roll), beside the title
+.sdm-roll-type {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.1);
+  font-size: 12px;
+  font-weight: normal;
+  vertical-align: middle;
+}
+
 // Roll dialog: what each button rolls, updated as the options change
 .sdm-roll-preview {
   margin: 4px 0 2px;

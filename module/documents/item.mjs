@@ -706,7 +706,7 @@ export class SdmItem extends Item {
     if (petDocument.type === ActorType.NPC) {
       const { level, defense, morale, bonus, life = {}, damage, capacity } = petDocument.system;
       title += `<br><br><b>${$l10n('SDM.FieldLevel')}:</b> ${level} <b>${$l10n('SDM.FieldCapacity')}:</b> ${capacity} <b>${$l10n('SDM.FieldLifeMax')}:</b> ${life.value}/${life.max} <b>${$l10n('SDM.Morale')}:</b> ${morale}<br>`;
-      title += `<b>${$l10n('SDM.FieldDefense')}:</b> ${defense} <b>${$l10n('SDM.FieldBonus')}:</b> ${bonus} <b>${$l10n('SDM.Damage')}:</b> ${damage}`;
+      title += `<b>${$l10n('SDM.FieldDefense')}:</b> ${defense} <b>${$l10n('SDM.FieldBonus')}:</b> ${bonus} <b>${$l10n('SDM.Damage')}:</b> ${damage}${petDocument.system.damage_type ? ` (${damageTypeLabel(petDocument.system.damage_type)})` : ''}`;
     } else {
       const { level, defense, life = {} } = petDocument.system;
       title += `<br><br><b>${$l10n('SDM.FieldLevel')}:</b> ${level} <b>${$l10n('SDM.FieldLifeMax')}:</b> ${life.value}/${life.max} <b>${$l10n('SDM.FieldDefense')}:</b> ${defense} `;
@@ -796,6 +796,8 @@ export class SdmItem extends Item {
     const overchargeLabel = `${$l10n('SDM.PowerOverchargeAbbr')}: ${overchargeText}`;
     let rollLabel = `${$l10n('SDM.PowerRollFormulaAbbr')}: ${powerData?.roll_formula}`;
 
+    if (powerData?.damage_type) rollLabel += ` (${damageTypeLabel(powerData.damage_type)})`;
+
     if (powerData?.default_ability) {
       rollLabel += ` ${this.getDefaultAbilityLabel(powerData)}`;
     }
@@ -842,6 +844,10 @@ export class SdmItem extends Item {
     if (weaponData?.versatile || data.features.has('versatile')) {
       title += `/${weaponData?.damage.versatile}`;
     }
+
+    // What its damage is, when it has a type
+    const damageType = `${weaponData?.damage?.type ?? ''}`;
+    if (damageType) title += ` (${damageTypeLabel(damageType)})`;
 
     if (data?.default_ability) {
       title += ` ${this.getDefaultAbilityLabel()}`;

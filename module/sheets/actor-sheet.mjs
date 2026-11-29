@@ -95,7 +95,7 @@ import {
 import { DEFAULT_SAVE_VALUE, SAVING_THROW_BASE_FORMULA } from '../settings.mjs';
 import { bindNumberInputs, unformatNumberInputs, reformatNumberInputs } from '../helpers/numberFormat.mjs';
 import { actorTagChips, bindTagInputs, setTag, tagAxes } from '../helpers/tags.mjs';
-import { damageTypeLabel } from '../helpers/damage.mjs';
+import { damageKindOfItem, damageTypeLabel } from '../helpers/damage.mjs';
 import { resolveSaveAgainst, saveAgainstHtml, saveDifficultyLabel, saveOutcome, saveTargetFor } from '../app/save-against.mjs';
 
 
@@ -473,10 +473,19 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       ? Object.fromEntries(Object.entries(orderedAbilities).filter(([key]) => PLANE_ABILITIES.includes(key)))
       : orderedAbilities;
 
+    // What the roll's damage is, on a damage or a power roll (an attack's is in its *With* list):
+    // the item's, or the NPC's own for its natural damage
+    const damageType =
+      isDamage || isPower
+        ? damageKindOfItem(item, { power: isPower }).type ||
+          (isDamage && this.actor.type === ActorType.NPC ? `${this.actor.system?.damage_type ?? ''}` : '')
+        : '';
+
     const template = await renderTemplate(templatePath('custom-roll-dialog'), {
       boost,
       boostLabel: boost ? describeBoost(boost, { item, actor: this.actor }) : '',
       powerCost,
+      damageType: damageType ? damageTypeLabel(damageType) : '',
       powerDanger: powerOptions?.[powerIndex]?.dangerHtml ?? '',
       isPowerRoll: isPower || isPowerAlbum,
       rollTitlePrefix,
