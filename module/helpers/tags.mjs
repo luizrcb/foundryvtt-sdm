@@ -85,18 +85,76 @@ export async function setTag(doc, path, tag, remove = false) {
   await doc.update({ [path]: [...tags] });
 }
 
-/** The tag inputs of a rendered sheet: Enter (or a comma) adds what was typed. */
+/** Lowercase without accents: what was typed matches a tag's name in any case ("cabo" → "cabeca"). */
+function plainText(value) {
+  return `${value ?? ''}`
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+/**
+ * The tag inputs of a rendered sheet: Enter (or a comma) adds what was typed, and the known tags that
+ * match it are offered in a short list (the whole vocabulary is too long for a native list).
+ */
 export function bindTagInputs(root, doc) {
   for (const box of root.querySelectorAll('.sdm-tags[data-path]')) {
     const input = box.querySelector('input.sdm-tag-input');
     if (!input || input.dataset.tagBound) continue;
     input.dataset.tagBound = '1';
+    const path = box.dataset.path;
+    // What the document already has (an actor's: its own and those of its traits)
+    const current = () =>
+      new Set(path === 'system.tags' && doc?.documentName === 'Actor' ? tagsOf(doc) : foundry.utils.getProperty(doc, path) ?? []);
+
+    let list = null;
+    const close = () => {
+      list?.remove();
+      list = null;
+    };
+    const add = async tag => {
+      input.value = '';
+      close();
+      if (tag) await setTag(doc, path, tag);
+      input.focus();
+    };
+    // Only what matches what is being typed: at most eight, the rest is typed as a tag of its own
+    const suggest = () => {
+      close();
+      const typed = plainText(input.value);
+      if (!typed) return;
+      const own = current();
+      const matches = tagAxes()
+        .flatMap(axis => axis.tags)
+        .filter(tag => !own.has(tag.slug) && (plainText(tag.label).includes(typed) || plainText(tag.slug).includes(typed)))
+        .slice(0, 8);
+      if (!matches.length) return;
+      list = document.createElement('ul');
+      list.className = 'sdm-tag-suggestions';
+      for (const tag of matches) {
+        const item = document.createElement('li');
+        item.textContent = tag.label;
+        // Before the input loses focus (a click on it would close the list first)
+        item.addEventListener('mousedown', event => {
+          event.preventDefault();
+          add(tag.slug);
+        });
+        list.append(item);
+      }
+      box.append(list);
+    };
+
+    input.addEventListener('input', suggest);
+    input.addEventListener('blur', () => setTimeout(close, 120));
     input.addEventListener('keydown', async event => {
+      if (event.key === 'Escape') {
+        close();
+        return;
+      }
       if (event.key !== 'Enter' && event.key !== ',') return;
       event.preventDefault();
-      const tag = normalizeTag(input.value);
-      input.value = '';
-      if (tag) await setTag(doc, box.dataset.path, tag);
+      await add(normalizeTag(input.value));
     });
   }
 }

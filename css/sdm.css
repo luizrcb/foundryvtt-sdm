@@ -9616,6 +9616,7 @@ a.sdm-proto-link.warn {
   display: none;
 }
 .sdm .sdm-tags {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -9636,6 +9637,32 @@ a.sdm-proto-link.warn {
   width: 90px;
   height: 20px;
   font-size: 11px;
+}
+.sdm .sdm-tag-suggestions {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  z-index: 5;
+  margin: 0;
+  padding: 2px;
+  min-width: 150px;
+  max-height: 180px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--v2-line, rgba(0, 0, 0, 0.25));
+  border-radius: 6px;
+  background: var(--v2-panel, var(--color-cool-5, #f5f2ea));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  font-size: 12px;
+}
+.sdm .sdm-tag-suggestions li {
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sdm .sdm-tag-suggestions li:hover {
+  background: rgba(0, 0, 0, 0.08);
 }
 .sdm .sdm-counters .sdm-counter-row select {
   width: auto;

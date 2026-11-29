@@ -738,6 +738,7 @@ li.item {
 
 // Creature tags (actor, trait and consumable sheets): a chip each, and an input for another one
 .sdm-tags {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -762,6 +763,36 @@ li.item {
     width: 90px;
     height: 20px;
     font-size: 11px;
+  }
+}
+
+// Creature tags: the known ones that match what is being typed (a few, under the field)
+.sdm-tag-suggestions {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  z-index: 5;
+  margin: 0;
+  padding: 2px;
+  min-width: 150px;
+  max-height: 180px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--v2-line, rgba(0, 0, 0, 0.25));
+  border-radius: 6px;
+  background: var(--v2-panel, var(--color-cool-5, #f5f2ea));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  font-size: 12px;
+
+  li {
+    padding: 2px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.08);
+    }
   }
 }
 
