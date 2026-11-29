@@ -33,7 +33,7 @@
     {{! What it is: the whole width of the sheet, so the chips fill one line before wrapping }}
     <div class="v2-tags">
       <span class="v2-label">{{localize 'SDM.Tag.Label'}}</span>
-      {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=true}}
+      {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=@root.editable}}
     </div>
 
     {{! Combat stats }}

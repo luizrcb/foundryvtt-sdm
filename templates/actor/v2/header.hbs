@@ -42,7 +42,7 @@
     {{#if (or sdmTags isEditMode)}}
     <div class="v2-tags">
       <span class="v2-label">{{localize 'SDM.Tag.Label'}}</span>
-      {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=isEditMode}}
+      {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=(and @root.editable isEditMode)}}
     </div>
     {{/if}}
 

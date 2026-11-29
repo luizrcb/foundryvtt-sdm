@@ -31,7 +31,7 @@
     {{/if}}
     <label class="v2-field">
       <span class="v2-label">{{localize 'SDM.Tag.Label'}}</span>
-      {{> ($$ "parts/tag-chips") tags=itemTags path="system.tags" edit=true}}
+      {{> ($$ "parts/tag-chips") tags=itemTags path="system.tags" edit=@root.editable}}
     </label>
   </div>
 </section>

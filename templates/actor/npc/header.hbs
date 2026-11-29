@@ -201,7 +201,7 @@
 
         <div class='resource grid-span-4'>
           <label class='resource-label'>{{localize 'SDM.Tag.Label'}}</label>
-          <div class='resource-content'>{{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=true}}</div>
+          <div class='resource-content'>{{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=@root.editable}}</div>
         </div>
       </div>
     </div>
