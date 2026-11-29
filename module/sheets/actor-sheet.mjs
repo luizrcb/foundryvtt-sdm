@@ -76,8 +76,9 @@ function attackItemChoices(actor, entries = attackItems(actor)) {
     if (entry.unarmed && entry.band === null) parts.push($l10n('SDM.AttackItemUnarmed'));
     if (entry.kind !== 'weapon') parts.push($l10n(entry.kind === 'album' ? 'SDM.AttackItemAlbumPower' : 'TYPES.Item.power').toLowerCase());
     if (entry.band !== null) parts.push($l10n(CONFIG.SDM.rangeType[ZONE_BANDS[entry.band]]));
-    // What it rolls: damage, or the power's roll
+    // What it rolls, and what kind of damage that is
     if (entry.roll) parts.push(entry.roll);
+    if (entry.damageType) parts.push(damageTypeLabel(entry.damageType));
     return { id: entry.id, label: parts.length ? `${entry.name} (${parts.join(', ')})` : entry.name };
   });
 }

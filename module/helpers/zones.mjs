@@ -501,7 +501,7 @@ export function attackItems(actor, attack = '') {
     // at hand in the other attacks (short)
     if (isUnarmed(item)) {
       const band = attack ? (attack === 'melee' ? 0 : 1) : null;
-      entries.push({ id: item.id, name: item.name, kind: 'weapon', band, unarmed: true, roll: weaponRoll(item), img: item.img });
+      entries.push({ id: item.id, name: item.name, kind: 'weapon', band, unarmed: true, roll: weaponRoll(item), damageType: `${item.system?.weapon?.damage?.type ?? ''}`, img: item.img });
       continue;
     }
     // Gear counts when readied; traits are always readied, and only power traits can be used
@@ -520,7 +520,8 @@ export function attackItems(actor, attack = '') {
         // As written ("touch", "a day's march"): shown, never checked (the Referee rules on it)
         rangeText: `${item.system.power?.range ?? ''}`.trim(),
         fantascience: true,
-        roll: item.system.power?.roll_formula ?? ''
+        roll: item.system.power?.roll_formula ?? '',
+        damageType: `${item.system.power?.damage_type ?? ''}`
       });
       continue;
     }
@@ -538,7 +539,8 @@ export function attackItems(actor, attack = '') {
         band: bandOf(albumPower.range),
         rangeText: `${albumPower.range ?? ''}`.trim(),
         fantascience: true,
-        roll: albumPower.roll_formula ?? ''
+        roll: albumPower.roll_formula ?? '',
+        damageType: `${albumPower.damage_type ?? ''}`
       });
     }
     if (!isAlbum && isWeaponItem(item) && !isUnarmed(item)) {
@@ -549,6 +551,7 @@ export function attackItems(actor, attack = '') {
         // A weapon without a range is a close-combat weapon
         band: bandOf(item.system.weapon?.range) ?? 0,
         roll: weaponRoll(item),
+        damageType: `${item.system.weapon?.damage?.type ?? ''}`,
         throwing: has(item, 'throwing'),
         oldtech: has(item, 'oldtech'),
         fantascience: has(item, 'fantascience')
