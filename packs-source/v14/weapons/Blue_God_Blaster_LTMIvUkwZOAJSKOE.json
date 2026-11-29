@@ -63,7 +63,8 @@
       "damage": {
         "base": "4d8",
         "versatile": "1d4",
-        "bonus": ""
+        "bonus": "",
+        "type": "necrotic"
       },
       "range": "close",
       "versatile": false

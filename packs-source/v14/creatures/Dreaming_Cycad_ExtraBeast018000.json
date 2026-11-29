@@ -24,7 +24,12 @@
     "experience": "0",
     "speed": -3,
     "capacity": 1,
-    "createdFromTable": "generic-synthesized-creature"
+    "createdFromTable": "generic-synthesized-creature",
+    "tags": [
+      "plant",
+      "cycad",
+      "noosphere"
+    ]
   },
   "prototypeToken": {
     "name": "Dreaming Cycad",

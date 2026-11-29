@@ -83,7 +83,9 @@
     "use": {
       "life": "2d8",
       "ability": "",
-      "for": "machines"
+      "tags": [
+        "machine"
+      ]
     }
   },
   "effects": [],

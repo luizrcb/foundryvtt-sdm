@@ -58,7 +58,9 @@
       "damage": {
         "base": "1d10",
         "versatile": "1d4",
-        "bonus": ""
+        "bonus": "",
+        "type": "slashing",
+        "ignores": "resistances"
       },
       "range": "close",
       "versatile": false

@@ -24,7 +24,12 @@
     "experience": "0",
     "speed": 1,
     "capacity": 1,
-    "createdFromTable": "generic-synthesized-creature"
+    "createdFromTable": "generic-synthesized-creature",
+    "tags": [
+      "human",
+      "noble",
+      "merchant"
+    ]
   },
   "prototypeToken": {
     "name": "Junk Baron",

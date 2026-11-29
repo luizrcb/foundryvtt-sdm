@@ -61,7 +61,8 @@
       "area_round_condition": "",
       "area_round_condition_rounds": 1,
       "area_light": "glow",
-      "single_use": true
+      "single_use": true,
+      "damage_type": "fire"
     },
     "powers_current_index": 0,
     "max_powers": 3,

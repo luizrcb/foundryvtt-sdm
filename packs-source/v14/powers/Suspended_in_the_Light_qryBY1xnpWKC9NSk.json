@@ -57,7 +57,8 @@
         "dim": 8,
         "color": "#ff9329",
         "animation": "torch"
-      }
+      },
+      "damage_type": "radiant"
     },
     "powers_current_index": 0,
     "max_powers": 3,

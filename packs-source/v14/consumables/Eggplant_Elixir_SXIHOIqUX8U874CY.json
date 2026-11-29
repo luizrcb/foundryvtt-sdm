@@ -76,9 +76,40 @@
     "supply_type": "",
     "categories": [
       "resistance"
-    ]
+    ],
+    "use": {}
   },
-  "effects": [],
+  "effects": [
+    {
+      "name": "Rubbery skin",
+      "origin": null,
+      "img": "icons/consumables/potions/bottle-bulb-corked-purple.webp",
+      "_id": "BFeJDPYhgFy5pbnA",
+      "type": "base",
+      "system": {
+        "changes": [],
+        "resistances": {
+          "half": [
+            "physical",
+            "electric"
+          ]
+        }
+      },
+      "disabled": false,
+      "duration": {
+        "value": 1,
+        "units": "hours",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {}
+    }
+  ],
   "sort": 0,
   "ownership": {
     "default": 0,

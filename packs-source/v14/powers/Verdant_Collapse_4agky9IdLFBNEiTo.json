@@ -61,7 +61,8 @@
       "area_round_condition": "restrain",
       "area_round_condition_rounds": 1,
       "area_light": "none",
-      "single_use": true
+      "single_use": true,
+      "damage_type": "blunt"
     },
     "powers_current_index": 0,
     "max_powers": 3,

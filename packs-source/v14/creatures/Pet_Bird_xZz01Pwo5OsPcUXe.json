@@ -24,7 +24,12 @@
     "experience": "0",
     "speed": 0,
     "capacity": 0.1,
-    "createdFromTable": "custom"
+    "createdFromTable": "custom",
+    "tags": [
+      "animal",
+      "bird",
+      "pet"
+    ]
   },
   "prototypeToken": {
     "name": "Pet Bird",

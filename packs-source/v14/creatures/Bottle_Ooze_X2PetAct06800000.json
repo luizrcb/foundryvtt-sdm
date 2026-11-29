@@ -24,7 +24,10 @@
     "experience": "0",
     "speed": -1,
     "capacity": 0.1,
-    "createdFromTable": "custom"
+    "createdFromTable": "custom",
+    "tags": [
+      "ooze"
+    ]
   },
   "prototypeToken": {
     "name": "Bottle Ooze",

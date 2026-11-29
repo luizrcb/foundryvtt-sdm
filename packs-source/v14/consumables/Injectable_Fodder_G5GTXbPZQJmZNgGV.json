@@ -82,7 +82,6 @@
       "undead"
     ],
     "use": {
-      "for": "pack animals",
       "overdose": {
         "status": "",
         "effect": "OkXSR71LbMQ8hRGm",
@@ -91,7 +90,11 @@
         "ability": "",
         "difficulty": "easy",
         "escalate": false
-      }
+      },
+      "tags": [
+        "pack-animal",
+        "animal"
+      ]
     }
   },
   "effects": [

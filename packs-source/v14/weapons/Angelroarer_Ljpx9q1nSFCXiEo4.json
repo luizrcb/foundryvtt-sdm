@@ -64,7 +64,8 @@
       "damage": {
         "base": "3d10",
         "versatile": "1d4",
-        "bonus": ""
+        "bonus": "",
+        "type": "fire"
       },
       "range": "short",
       "versatile": false

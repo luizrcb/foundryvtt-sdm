@@ -64,6 +64,10 @@
       "poison",
       "drink",
       "healing"
+    ],
+    "tags": [
+      "vintner",
+      "human"
     ]
   },
   "effects": [

@@ -24,7 +24,12 @@
     "experience": "0",
     "speed": 3,
     "capacity": 1,
-    "createdFromTable": "generic-synthesized-creature"
+    "createdFromTable": "generic-synthesized-creature",
+    "tags": [
+      "celestial",
+      "construct",
+      "machine"
+    ]
   },
   "prototypeToken": {
     "name": "Brass Cherub",

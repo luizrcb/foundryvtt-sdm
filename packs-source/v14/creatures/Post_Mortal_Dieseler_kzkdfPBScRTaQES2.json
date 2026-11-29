@@ -24,7 +24,12 @@
     "experience": "0",
     "speed": -1,
     "capacity": 1,
-    "createdFromTable": "post-mortal"
+    "createdFromTable": "post-mortal",
+    "tags": [
+      "undead",
+      "post-mortal",
+      "machine"
+    ]
   },
   "prototypeToken": {
     "name": "Post-Mortal Dieseler",

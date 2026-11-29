@@ -71,6 +71,17 @@
       "dim": 8,
       "color": "#ff9329",
       "animation": "torch"
+    },
+    "tags": [
+      "skeleton",
+      "undead",
+      "glowing",
+      "radioactive"
+    ],
+    "resistances": {
+      "half": [
+        "radiant"
+      ]
     }
   },
   "effects": [

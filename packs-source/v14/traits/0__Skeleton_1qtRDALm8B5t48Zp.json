@@ -63,7 +63,22 @@
       "undead",
       "weapon",
       "resistance"
-    ]
+    ],
+    "tags": [
+      "skeleton",
+      "undead"
+    ],
+    "resistances": {
+      "minimum": [
+        "piercing"
+      ],
+      "half": [
+        "slashing"
+      ],
+      "double": [
+        "blunt"
+      ]
+    }
   },
   "effects": [],
   "sort": 0,

@@ -25,7 +25,11 @@
     "experience": "300",
     "speed": 0,
     "capacity": 0.2,
-    "createdFromTable": "custom"
+    "createdFromTable": "custom",
+    "tags": [
+      "animal",
+      "bird"
+    ]
   },
   "prototypeToken": {
     "name": "Vicious Bird",

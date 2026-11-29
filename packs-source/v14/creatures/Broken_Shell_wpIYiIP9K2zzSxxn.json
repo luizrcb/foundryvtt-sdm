@@ -24,7 +24,11 @@
     "experience": "0",
     "speed": -2,
     "capacity": 1,
-    "createdFromTable": "post-mortal"
+    "createdFromTable": "post-mortal",
+    "tags": [
+      "undead",
+      "post-mortal"
+    ]
   },
   "prototypeToken": {
     "name": "Broken Shell",

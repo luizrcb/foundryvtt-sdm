@@ -21,7 +21,8 @@
       "area_shape": "circle",
       "area_across": 10,
       "area_affects": "everyone",
-      "area_resolve": "attack"
+      "area_resolve": "attack",
+      "damage_type": "fire"
     },
     "readied": false,
     "cost": 0,

@@ -50,7 +50,8 @@
       "overcharge": "stronger than most humans (strength 3), it deals [[/r 1d3]]+3 damage.",
       "roll_formula": "1d3",
       "overcharge_roll_formula": "1d3+3",
-      "default_ability": ""
+      "default_ability": "",
+      "damage_type": "blunt"
     },
     "powers_current_index": 0,
     "max_powers": 3,

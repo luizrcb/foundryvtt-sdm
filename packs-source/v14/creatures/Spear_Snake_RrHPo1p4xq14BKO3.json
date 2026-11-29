@@ -21,7 +21,11 @@
     "isPorter": false,
     "speed": 0,
     "capacity": 0.5,
-    "createdFromTable": "custom"
+    "createdFromTable": "custom",
+    "tags": [
+      "animal",
+      "snake"
+    ]
   },
   "prototypeToken": {
     "name": "Spear Snake",

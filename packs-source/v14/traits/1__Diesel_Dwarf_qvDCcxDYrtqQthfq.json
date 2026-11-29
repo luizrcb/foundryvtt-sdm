@@ -63,6 +63,10 @@
       "vehicle",
       "machine",
       "food"
+    ],
+    "tags": [
+      "dwarf",
+      "human"
     ]
   },
   "effects": [

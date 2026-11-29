@@ -22,7 +22,8 @@
       "area_affects": "everyone",
       "area_resolve": "attack",
       "area_overcharge": "medium",
-      "area_overcharge_across": 10
+      "area_overcharge_across": 10,
+      "damage_type": "fire"
     },
     "readied": false,
     "cost": 0,

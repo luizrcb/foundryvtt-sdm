@@ -76,9 +76,39 @@
     "supply_type": "",
     "categories": [
       "resistance"
-    ]
+    ],
+    "use": {}
   },
-  "effects": [],
+  "effects": [
+    {
+      "name": "Shielded from radiation",
+      "origin": null,
+      "img": "icons/consumables/potions/potion-tube-corked-blue.webp",
+      "_id": "BbrSK29CZTux1KMo",
+      "type": "base",
+      "system": {
+        "changes": [],
+        "resistances": {
+          "half": [
+            "radiant"
+          ]
+        }
+      },
+      "disabled": false,
+      "duration": {
+        "value": 1,
+        "units": "hours",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {}
+    }
+  ],
   "sort": 0,
   "ownership": {
     "default": 0,

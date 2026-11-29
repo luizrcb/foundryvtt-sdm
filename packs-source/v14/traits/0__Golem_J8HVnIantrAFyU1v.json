@@ -63,6 +63,11 @@
       "ability",
       "mod",
       "mental"
+    ],
+    "tags": [
+      "golem",
+      "construct",
+      "machine"
     ]
   },
   "effects": [],

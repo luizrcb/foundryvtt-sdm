@@ -24,7 +24,11 @@
     "experience": "0",
     "speed": 1,
     "capacity": 0.1,
-    "createdFromTable": "custom"
+    "createdFromTable": "custom",
+    "tags": [
+      "homunculus",
+      "construct"
+    ]
   },
   "prototypeToken": {
     "name": "Homunculus",

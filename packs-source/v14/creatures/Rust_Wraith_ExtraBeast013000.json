@@ -24,7 +24,11 @@
     "experience": "0",
     "speed": 2,
     "capacity": 1,
-    "createdFromTable": "generic-synthesized-creature"
+    "createdFromTable": "generic-synthesized-creature",
+    "tags": [
+      "undead",
+      "wraith"
+    ]
   },
   "prototypeToken": {
     "name": "Rust Wraith",

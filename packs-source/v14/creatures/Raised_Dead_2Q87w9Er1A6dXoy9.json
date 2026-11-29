@@ -24,7 +24,10 @@
     "experience": "0",
     "speed": 0,
     "capacity": 1,
-    "createdFromTable": "post-mortal"
+    "createdFromTable": "post-mortal",
+    "tags": [
+      "undead"
+    ]
   },
   "prototypeToken": {
     "name": "Raised Dead",

@@ -62,7 +62,8 @@
       "damage": {
         "base": "2d8x",
         "versatile": "1d4",
-        "bonus": ""
+        "bonus": "",
+        "type": "piercing"
       },
       "range": "medium",
       "versatile": false

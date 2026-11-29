@@ -63,6 +63,10 @@
       "vampire",
       "damage",
       "healing"
+    ],
+    "tags": [
+      "vampire",
+      "undead"
     ]
   },
   "effects": [

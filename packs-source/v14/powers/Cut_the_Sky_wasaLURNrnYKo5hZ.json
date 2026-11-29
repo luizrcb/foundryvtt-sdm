@@ -56,7 +56,8 @@
       "area_affects": "everyone",
       "area_resolve": "attack",
       "area_overcharge": "",
-      "area_overcharge_across": 4.5
+      "area_overcharge_across": 4.5,
+      "damage_type": "slashing"
     },
     "powers_current_index": 0,
     "max_powers": 3,
