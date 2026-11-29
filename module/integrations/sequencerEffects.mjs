@@ -94,7 +94,9 @@ function playSound(
   if (!at) return null;
   try {
     const sequence = new Sequence({ moduleName: 'sdm' });
-    sequence.sound().file(sound).atLocation(at).volume(volume);
+    // Global: Foundry v14 audio at a location is positional (heard from the listener token), so a
+    // cue for the table would vanish for a client with no token selected
+    sequence.sound().file(sound).atLocation(at).globalSound().volume(volume);
     return sequence.play({ local });
   } catch (error) {
     noteVisualError(error, `sound ${sound}`);
@@ -198,7 +200,8 @@ function oneShot(
     else if (token) effect.scaleToObject(1.15);
     if (below) effect.belowTokens(true);
     const resolvedSound = sound ? resolveSound(sound, soundFallbacks) : '';
-    if (resolvedSound) sequence.sound().file(resolvedSound).atLocation(at).volume(0.6);
+    if (resolvedSound)
+      sequence.sound().file(resolvedSound).atLocation(at).globalSound().volume(0.6);
     return effect.play();
   } catch (error) {
     noteVisualError(error, `effect ${path}`);
