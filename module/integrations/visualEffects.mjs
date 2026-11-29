@@ -93,6 +93,26 @@ export function psfxActive() {
   return !!game.modules.get('psfx')?.active;
 }
 
+/** Every PSFX entry as a Sequencer database path, for the item sheet's Sound suggestions. */
+let psfxSounds = null;
+export function psfxSoundPaths() {
+  if (psfxSounds) return psfxSounds;
+  const db = game.modules.get('psfx')?.api?.psfxDatabase;
+  if (!db) return [];
+  const paths = [];
+  const walk = (node, prefix) => {
+    if (Array.isArray(node)) {
+      if (prefix) paths.push(`psfx.${prefix}`);
+      return;
+    }
+    if (!node || typeof node !== 'object') return;
+    for (const [key, value] of Object.entries(node)) walk(value, prefix ? `${prefix}.${key}` : key);
+  };
+  walk(db, '');
+  psfxSounds = paths.sort();
+  return psfxSounds;
+}
+
 /** The settings: one optional feature, plus per-client intensity and AA's miss version. */
 export function registerVisualSettings() {
   game.settings.register('sdm', VISUAL_SETTING, {

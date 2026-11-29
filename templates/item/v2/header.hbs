@@ -34,7 +34,10 @@
       {{#if @root.displayVisualSound}}
       <label class="v2-visual-theme v2-visual-sound" data-tooltip="{{localize 'SDM.VisualSoundHint'}}">
         <i class="fa-solid fa-volume-high" inert></i>
-        <input type="text" name="flags.sdm.visualSound" value="{{flags.sdm.visualSound}}" />
+        <input type="text" name="flags.sdm.visualSound" value="{{flags.sdm.visualSound}}" list="sdm-visual-sounds-{{item.id}}" autocomplete="off" />
+        <datalist id="sdm-visual-sounds-{{item.id}}">
+          {{#each @root.visualSounds}}<option value="{{this}}"></option>{{/each}}
+        </datalist>
       </label>
       {{/if}}
       {{/if}}{{/if}}

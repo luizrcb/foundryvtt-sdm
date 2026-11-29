@@ -14,6 +14,7 @@ import { giveTemporaryLife, isUsable } from '../app/use-item.mjs';
 import { isSentientRide, refillRideStats, rideTable } from '../helpers/rideStats.mjs';
 import { getUsesCounter, USES_MODES } from '../helpers/itemUses.mjs';
 import { visualThemeChoices } from '../helpers/visualThemes.mjs';
+import { psfxSoundPaths } from '../integrations/visualEffects.mjs';
 import { hasCharges as triggerHasCharges, isCastable } from '../rolls/triggers.mjs';
 import {
   animateItem,
@@ -592,6 +593,7 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       // Visual effects (optional): the item's theme (empty = guessed from its name and description)
       visualThemes: visualThemeChoices(),
       visualsOn: !!game.modules.get('sequencer')?.active && game.settings.get('sdm', 'enableVisualEffects') !== false,
+      visualSounds: psfxSoundPaths(),
       displayVisualTheme: game.settings.get('sdm', 'displayVisualTheme') !== false,
       displayVisualSound: game.settings.get('sdm', 'displayVisualSound') !== false,
       // Save difficulties (standard, easier, harder, a target) and abilities, for areas resolved by a save
