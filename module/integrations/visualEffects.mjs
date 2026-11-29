@@ -135,6 +135,15 @@ export function registerVisualSettings() {
     onChange: () => Hooks.callAll('sdm.visualsChanged')
   });
 
+  game.settings.register('sdm', 'ambientAreaSounds', {
+    name: 'SDM.SettingsAmbientAreaSounds',
+    hint: 'SDM.SettingsAmbientAreaSoundsHint',
+    scope: 'client',
+    config: false,
+    type: Boolean,
+    default: false
+  });
+
   game.settings.register('sdm', INTENSITY_SETTING, {
     name: 'SDM.SettingsEffectIntensity',
     hint: 'SDM.SettingsEffectIntensityHint',
@@ -198,10 +207,11 @@ export function setupVisualEffects() {
       const { setupSequencerEffects } = await import('./sequencerEffects.mjs');
       setupSequencerEffects();
     }
-    if (automatedAnimationsActive()) {
+    if (game.modules.get('sequencer')?.active) {
+      // Also without AA: the same listeners fall back to a Sequencer theme effect
       const { setupAutomatedAnimations } = await import('./automatedAnimations.mjs');
       setupAutomatedAnimations();
-      if (game.user.isGM) await promptPack();
+      if (game.user.isGM && automatedAnimationsActive()) await promptPack();
     }
     if (game.modules.get('tokenmagic')?.active) {
       const { setupTokenMagic } = await import('./tokenMagic.mjs');
@@ -247,7 +257,14 @@ export function visualStatus() {
       visualEffects: visualsOn(),
       intensity: effectIntensity(),
       lastingEffects: lastingEffectsOn(),
-      misses: playsMisses()
+      misses: playsMisses(),
+      ambientAreaSounds: (() => {
+        try {
+          return game.settings.get('sdm', 'ambientAreaSounds') === true;
+        } catch {
+          return false;
+        }
+      })()
     },
     pack: {
       version: game.settings.get('sdm', PACK_SETTING) || '',

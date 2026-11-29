@@ -48,6 +48,7 @@ export class SDMClientSettingsConfig extends GroupBase {
     'shouldPlayLevelUpSoundFx',
     'lastingEffects',
     'effectIntensity',
+    'ambientAreaSounds',
     'zoneHoldKeyBinding',
     'measureHoldKeyBinding',
     'compendiumBrowserKeyBinding'

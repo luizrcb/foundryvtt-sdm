@@ -1,0 +1,22 @@
+{
+  "version": "2026-11-29-90702403",
+  "sounds": {
+    "Hyper Adhesive": "psfx.casting.earth.001",
+    "Long Ago Mine": "psfx.casting.fire.001",
+    "Pulse Kite": "psfx.casting.sound.001",
+    "Spore Vent": "psfx.casting.earth.001",
+    "Animate Corpse": "psfx.impacts.magicaleffects.necrotic",
+    "Gem Bomb": "psfx.casting.fire.001",
+    "Green Haven": "psfx.casting.earth.001",
+    "Invoke Ub Dragon": "psfx.casting.generic.002.001",
+    "Nihil Est!": "psfx.casting.generic.002.001",
+    "Pyreball": "psfx.casting.fire.001",
+    "Raise Dead": "psfx.impacts.magicaleffects.necrotic",
+    "Recall Soul": "psfx.impacts.magicaleffects.necrotic",
+    "Sunset Engine": "psfx.casting.fire.001",
+    "Thornstone Obelisk": "psfx.casting.earth.001",
+    "Tragic Missile": "psfx.casting.generic-v2.001.01",
+    "Verdant Collapse": "psfx.casting.earth.001",
+    "Yellow Cloud": "psfx.casting.earth.001"
+  }
+}

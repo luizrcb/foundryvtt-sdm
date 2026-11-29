@@ -1,6 +1,6 @@
 {
-  "version": "2026-11-28-bf0d15aa",
-  "generated": "2026-11-28T21:57:25.045Z",
+  "version": "2026-11-29-90702403",
+  "generated": "2026-11-29T08:38:13.258Z",
   "entries": {
     "melee": [
       {
@@ -4658,7 +4658,8 @@
             "customPath": "jb2a.liquid.splash02.red"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -4677,7 +4678,8 @@
             "customPath": "jb2a.spike_trap.05x05ft.top.holes.normal.01.01"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -4696,7 +4698,8 @@
             "customPath": "jb2a.energy_field.01.blue"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -4715,7 +4718,8 @@
             "customPath": "jb2a.sacred_flame.target.yellow"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -4734,7 +4738,8 @@
             "customPath": "jb2a.fireball.explosion.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -4753,7 +4758,8 @@
             "customPath": "jb2a.spike_trap.05x05ft.top.holes.normal.01.01"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -4772,7 +4778,8 @@
             "customPath": "jb2a.energy_field.01.blue"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -4791,7 +4798,8 @@
             "customPath": "jb2a.fireball.explosion.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -4810,7 +4818,8 @@
             "customPath": "jb2a.fireball.explosion.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -4829,7 +4838,8 @@
             "customPath": "jb2a.fog_cloud.01.white"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -4848,7 +4858,8 @@
             "customPath": "jb2a.sacred_flame.target.yellow"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -4867,7 +4878,8 @@
             "customPath": "jb2a.liquid.splash02.red"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -4886,7 +4898,8 @@
             "customPath": "jb2a.entangle.green"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -4905,7 +4918,8 @@
             "customPath": "jb2a.impact.005.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -4924,7 +4938,8 @@
             "customPath": "jb2a.impact.005.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -4943,7 +4958,8 @@
             "customPath": "jb2a.fireball.explosion.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -4962,7 +4978,8 @@
             "customPath": "jb2a.thunderwave.center.blue"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -4981,7 +4998,8 @@
             "customPath": "jb2a.thunderwave.center.blue"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5000,7 +5018,8 @@
             "customPath": "jb2a.impact.005.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5019,7 +5038,8 @@
             "customPath": "jb2a.sacred_flame.target.yellow"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5038,7 +5058,8 @@
             "customPath": "jb2a.sacred_flame.target.yellow"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5057,7 +5078,8 @@
             "customPath": "jb2a.fog_cloud.01.white"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5076,7 +5098,8 @@
             "customPath": "jb2a.sacred_flame.target.yellow"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5095,7 +5118,8 @@
             "customPath": "jb2a.impact.005.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5114,7 +5138,8 @@
             "customPath": "jb2a.explosion.03.blueyellow"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5133,7 +5158,8 @@
             "customPath": "jb2a.explosion.04.blue"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5152,7 +5178,8 @@
             "customPath": "jb2a.spike_trap.05x05ft.top.holes.normal.01.01"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5171,7 +5198,8 @@
             "customPath": "jb2a.impact.005.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5190,7 +5218,8 @@
             "customPath": "jb2a.fog_cloud.01.white"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5209,7 +5238,8 @@
             "customPath": "jb2a.fireball.explosion.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5228,7 +5258,8 @@
             "customPath": "jb2a.explosion.03.blueyellow"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5247,7 +5278,8 @@
             "customPath": "jb2a.impact.005.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5266,7 +5298,8 @@
             "customPath": "jb2a.impact.005.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5285,7 +5318,8 @@
             "customPath": "jb2a.explosion.03.blueyellow"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5304,7 +5338,8 @@
             "customPath": "jb2a.fog_cloud.01.white"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5323,7 +5358,8 @@
             "customPath": "jb2a.energy_field.01.blue"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5342,7 +5378,8 @@
             "customPath": "jb2a.plant_growth.03.round.4x4.complete.greenyellow"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5361,7 +5398,8 @@
             "customPath": "jb2a.impact.005.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5380,7 +5418,8 @@
             "customPath": "jb2a.shatter.blue"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5399,7 +5438,8 @@
             "customPath": "jb2a.sacred_flame.target.yellow"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5418,7 +5458,8 @@
             "customPath": "jb2a.fog_cloud.01.white"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5437,7 +5478,8 @@
             "customPath": "jb2a.fireball.explosion.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5456,7 +5498,8 @@
             "customPath": "jb2a.explosion.08.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5475,7 +5518,8 @@
             "customPath": "jb2a.fireball.explosion.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5494,7 +5538,8 @@
             "customPath": "jb2a.explosion.04.blue"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5513,7 +5558,8 @@
             "customPath": "jb2a.explosion.08.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5532,7 +5578,8 @@
             "customPath": "jb2a.impact.005.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5551,7 +5598,8 @@
             "customPath": "jb2a.burning_hands.01.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5570,7 +5618,8 @@
             "customPath": "jb2a.spike_trap.05x05ft.top.holes.normal.01.01"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5589,7 +5638,8 @@
             "customPath": "jb2a.fog_cloud.01.white"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5608,7 +5658,8 @@
             "customPath": "jb2a.spike_trap.10x05ft.top.holes.normal.01.01"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5627,7 +5678,8 @@
             "customPath": "jb2a.entangle.green"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5646,7 +5698,8 @@
             "customPath": "jb2a.entangle.green"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5665,7 +5718,8 @@
             "customPath": "jb2a.static_electricity.03.blue"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5684,7 +5738,8 @@
             "customPath": "jb2a.explosion.03.blueyellow"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5703,7 +5758,8 @@
             "customPath": "jb2a.fireball.explosion.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5722,7 +5778,8 @@
             "customPath": "jb2a.fog_cloud.01.white"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5741,7 +5798,8 @@
             "customPath": "jb2a.shatter.blue"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5760,7 +5818,8 @@
             "customPath": "jb2a.fireball.explosion.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5779,7 +5838,8 @@
             "customPath": "jb2a.static_electricity.03.blue"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5798,7 +5858,8 @@
             "customPath": "jb2a.fireball.explosion.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5817,7 +5878,8 @@
             "customPath": "jb2a.plant_growth.03.round.4x4.complete.greenyellow"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5836,7 +5898,8 @@
             "customPath": "jb2a.fumes.04.complete.grey.0"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5855,7 +5918,8 @@
             "customPath": "jb2a.fog_cloud.01.white"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5874,7 +5938,8 @@
             "customPath": "jb2a.impact.005.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5893,7 +5958,8 @@
             "customPath": "jb2a.impact.005.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5912,7 +5978,8 @@
             "customPath": "jb2a.energy_field.01.blue"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5931,7 +5998,8 @@
             "customPath": "jb2a.fog_cloud.01.white"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5950,7 +6018,8 @@
             "customPath": "jb2a.explosion.04.blue"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5969,7 +6038,8 @@
             "customPath": "jb2a.fumes.04.complete.grey.0"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -5988,7 +6058,8 @@
             "customPath": "jb2a.burning_hands.01.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -6007,7 +6078,8 @@
             "customPath": "jb2a.explosion.04.blue"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -6026,7 +6098,8 @@
             "customPath": "jb2a.spike_trap.10x05ft.top.holes.normal.01.01"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -6045,7 +6118,8 @@
             "customPath": "jb2a.impact.005.orange"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -6064,7 +6138,8 @@
             "customPath": "jb2a.entangle.green"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       },
@@ -6083,7 +6158,8 @@
             "customPath": "jb2a.fog_cloud.01.white"
           },
           "options": {
-            "scale": "1"
+            "scale": "1",
+            "isMasked": true
           }
         }
       }

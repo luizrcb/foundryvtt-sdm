@@ -1,8 +1,14 @@
 import { itemArea } from '../helpers/areas.mjs';
 import { guessVisualTheme } from '../helpers/visualThemes.mjs';
 import { isUsable } from '../app/use-item.mjs';
+import { playFallback } from './sequencerEffects.mjs';
 import { UnarmedDamageItem } from '../helpers/itemUtils.mjs';
-import { automatedAnimationsActive, noteVisualError, playsMisses, visualsOn } from './visualEffects.mjs';
+import {
+  automatedAnimationsActive,
+  noteVisualError,
+  playsMisses,
+  visualsOn
+} from './visualEffects.mjs';
 
 /**
  * Automated Animations support: at the moment each action resolves, the system hands AA the item,
@@ -18,6 +24,18 @@ const MENUS = ['attack', 'power', 'use', 'areaPlaced'];
 const pendingAreas = new Map();
 const played = new Map();
 const PENDING_AREA_MS = 500;
+
+/** AA's own switches: if the Referee turned animations or autorec off, do not fall back to ours. */
+function aaDisabled() {
+  try {
+    return (
+      game.settings.get('autoanimations', 'killAllAnim') === 'off' ||
+      !!game.settings.get('autoanimations', 'disableAutoRec')
+    );
+  } catch {
+    return false;
+  }
+}
 
 /** The actor's token on the viewed scene (what AA plays from and on), or null. */
 function canvasToken(actor) {
@@ -173,10 +191,14 @@ async function play({
   message = null,
   key = ''
 }) {
-  if (!visualsOn() || !automatedAnimationsActive()) return;
+  if (!visualsOn()) return;
   const sourceToken = canvasToken(actor);
   // A sheet roll with no token has nowhere to play from
   if (!sourceToken || !item) return;
+  if (!automatedAnimationsActive()) {
+    if (!aaDisabled()) await playFallback({ item, actor, targets, region });
+    return;
+  }
   const animationItem = aaItem(item, power);
   if (!animationItem) return;
   let targetTokens = tokensOf(targets);
@@ -199,6 +221,7 @@ async function play({
     });
     if (!handler) {
       noteVisualError(`No Automated Animations preset for ${animationItem.name}`, 'attack/power');
+      if (!aaDisabled()) await playFallback({ item, actor, targets, region });
     }
     markAnimated(message);
   } catch (error) {

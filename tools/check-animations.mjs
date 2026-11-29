@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PACK = path.join(ROOT, 'module', 'integrations', 'presets', 'wtf-autorec.json');
+const SOUNDS = path.join(ROOT, 'module', 'integrations', 'presets', 'wtf-sounds.json');
 const MENUS = new Set(['melee', 'range', 'ontoken', 'templatefx', 'aefx', 'aura', 'preset']);
 
 const problems = [];
@@ -85,11 +86,44 @@ if (jb2aPath) {
   }
 }
 
+// Optional: validate the per-item PSFX overrides against a local PSFX module
+const psfxPath = process.env.PSFX_PATH;
+if (psfxPath) {
+  const dbFile = path.join(psfxPath, 'scripts', 'psfx_sequencer.js');
+  if (!fs.existsSync(dbFile)) {
+    problems.push(`PSFX_PATH has no scripts/psfx_sequencer.js: ${psfxPath}`);
+  } else {
+    const copy = path.join(ROOT, 'tools', '.psfx_sequencer.tmp.mjs');
+    fs.writeFileSync(copy, fs.readFileSync(dbFile));
+    const module = await import(`${copy}?t=${Date.now()}`);
+    await module.registerPSFXDatabase('modules/psfx');
+    const db = module.psfxDatabase;
+    const has = key => {
+      const parts = key.split('.');
+      parts.shift();
+      let node = db;
+      for (const part of parts) {
+        if (!node || typeof node !== 'object' || !(part in node)) return false;
+        node = node[part];
+      }
+      return Array.isArray(node);
+    };
+    const sounds = JSON.parse(fs.readFileSync(SOUNDS, 'utf8')).sounds ?? {};
+    for (const [name, sound] of Object.entries(sounds)) {
+      if (!has(sound)) problems.push(`${name}: missing PSFX sound: ${sound}`);
+    }
+    fs.rmSync(copy, { force: true });
+    console.log(`${Object.keys(sounds).length} item sounds checked`);
+  }
+}
+
 console.log(`${count} presets · ${pack.version} · ${checkedPaths} paths checked`);
 for (const warning of warnings) console.warn(`WARN  ${warning}`);
 for (const problem of problems) console.error(`ERROR ${problem}`);
 if (problems.length) {
-  console.error(`\nRESULT: invalid (${problems.length} problem${problems.length === 1 ? '' : 's'})`);
+  console.error(
+    `\nRESULT: invalid (${problems.length} problem${problems.length === 1 ? '' : 's'})`
+  );
   process.exit(1);
 }
 console.log('RESULT: valid');

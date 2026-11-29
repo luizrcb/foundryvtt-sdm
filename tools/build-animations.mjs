@@ -27,6 +27,7 @@ import {
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = path.join(ROOT, 'packs-source', 'v14');
 const OUT = path.join(ROOT, 'module', 'integrations', 'presets', 'wtf-autorec.json');
+const SOUND_OUT = path.join(ROOT, 'module', 'integrations', 'presets', 'wtf-sounds.json');
 const OVERRIDES = JSON.parse(
   fs.readFileSync(path.join(ROOT, 'tools', 'animation-presets.json'), 'utf8')
 );
@@ -100,7 +101,7 @@ function menuTypeFor(menu, item, shape = 'circle') {
 }
 
 function primaryOptions(menu, playOn = 'target') {
-  if (menu === 'templatefx') return { scale: '1' };
+  if (menu === 'templatefx') return { scale: '1', isMasked: true };
   if (menu === 'ontoken') return { playOn, size: 1 };
   if (menu === 'melee') return { size: 1 };
   return {};
@@ -333,6 +334,14 @@ for (const [label, menu, animationPath] of GENERIC_NPC) {
 
 for (const list of Object.values(entries)) list.sort((a, b) => a.label.localeCompare(b.label));
 
+// Per-item sound overrides: an item name to a PSFX path (used by the runtime actions)
+const sounds = {};
+for (const group of ['items', 'powers']) {
+  for (const [name, value] of Object.entries(OVERRIDES[group] ?? {})) {
+    if (value?.sound) sounds[name] = value.sound;
+  }
+}
+
 const body = JSON.stringify({ entries });
 const hash = crypto.createHash('sha1').update(body).digest('hex').slice(0, 8);
 const version = `${new Date().toISOString().slice(0, 10)}-${hash}`;
@@ -340,6 +349,7 @@ const pack = { version, generated: new Date().toISOString(), entries };
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, `${JSON.stringify(pack, null, 2)}\n`);
+fs.writeFileSync(SOUND_OUT, `${JSON.stringify({ version, sounds }, null, 2)}\n`);
 
 // Review list for the owner (a spreadsheet opens the CSV): item, label, menu, animation, target
 const REVIEW_OUT = path.join(ROOT, 'tools', 'animation-review.csv');

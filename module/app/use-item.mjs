@@ -10,7 +10,7 @@ import { deleteEffects } from '../helpers/deleteEffects.mjs';
 import { getItemIdentifier } from '../helpers/effectReferences.mjs';
 import { pickItemOfKind, putEffectsOnItem } from '../helpers/itemEffects.mjs';
 import { isLightSource } from '../helpers/lights.mjs';
-import { announce, regionOf, tokenDocumentOf } from '../integrations/systemHooks.mjs';
+import { announce, noteLifeSource, regionOf, tokenDocumentOf } from '../integrations/systemHooks.mjs';
 
 /**
  * Using consumables (gear with the consumable feature) (separate from the caravan's Consume Supply).
@@ -334,11 +334,13 @@ async function applyToActor({ actorUuid, restores = [], restore, effects }) {
     }
     // Harm: life lost by whoever takes it (temporary life first, like damage)
     if (restore?.kind === 'harm' && restore.amount > 0) {
+      noteLifeSource(actor, restore.reason ?? '');
       await actor.applyDamage(restore.amount, 1, false, true, { reason: restore.reason ?? '' });
       continue;
     }
     // Healing (undoing damage applied automatically)
     if (restore?.kind === 'heal' && restore.amount > 0) {
+      noteLifeSource(actor, restore.reason ?? '');
       await actor.applyDamage(restore.amount, -1, false, true, { reason: restore.reason ?? '' });
       continue;
     }
@@ -348,6 +350,7 @@ async function applyToActor({ actorUuid, restores = [], restore, effects }) {
       continue;
     }
     if (restore?.kind === 'life' && restore.amount > 0) {
+      noteLifeSource(actor, restore.reason ?? '');
       await actor.applyDamage(restore.amount, -1, false, true);
     } else if (restore?.kind === 'ability' && restore.amount > 0 && actor.system.abilities?.[restore.ability]) {
       const ability = actor.system.abilities[restore.ability];
@@ -453,6 +456,7 @@ export async function deleteEffectsOf(actor, ids = []) {
 export async function changeLifeOf(actor, amount, { heal = false, reason = '' } = {}) {
   const value = Number(amount) || 0;
   if (!actor || value <= 0) return false;
+  noteLifeSource(actor, reason);
   const payload = { actorUuid: actor.uuid, restores: [{ kind: heal ? 'heal' : 'harm', amount: value, ...(reason ? { reason } : {}) }], effects: [] };
   if (actor.isOwner) await applyToActor(payload);
   else if (game.users.activeGM) game.socket.emit(CHANNEL, { action: APPLY_ACTION, payload });

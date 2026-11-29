@@ -74,6 +74,20 @@ export function announce(name, payload = {}, { by = null } = {}) {
 // Sequencer or any visual module.
 const lifeBefore = new Map();
 const lifeSound = new Map();
+const lifeSource = new Map();
+
+/** Remember what caused a life change, for its damage/healing theme (short-lived). */
+export function noteLifeSource(actor, source = '') {
+  if (!actor?.uuid || !source) return;
+  lifeSource.set(actor.uuid, { source: `${source}`, at: Date.now() });
+}
+
+function takeLifeSource(actor) {
+  const entry = lifeSource.get(actor.uuid);
+  lifeSource.delete(actor.uuid);
+  if (!entry || Date.now() - entry.at > 5000) return '';
+  return entry.source;
+}
 
 function onPreUpdateActor(actor, changes) {
   if (!foundry.utils.hasProperty(changes, 'system.life.value')) return;
@@ -88,7 +102,10 @@ function onUpdateActor(actor, changes, options, userId) {
   if (userId !== game.user.id) return;
   const after = Number(actor.system?.life?.value) || 0;
   const diff = after - before;
-  if (!diff) return;
+  if (!diff) {
+    takeLifeSource(actor);
+    return;
+  }
   const healing = diff > 0;
   const amount = Math.abs(diff);
   // Some changes update life in two steps (temporary life first): one sound per change
@@ -102,7 +119,7 @@ function onUpdateActor(actor, changes, options, userId) {
     actor,
     amount,
     healing,
-    source: ''
+    source: takeLifeSource(actor)
   });
 }
 

@@ -18,7 +18,8 @@
     "Animate Corpse": {
       "menu": "ontoken",
       "path": "jb2a.toll_the_dead.green.complete",
-      "playOn": "target"
+      "playOn": "target",
+      "sound": "psfx.impacts.magicaleffects.necrotic"
     },
     "Anne Astec": {
       "menu": "ontoken",
@@ -135,11 +136,13 @@
     },
     "Gem Bomb": {
       "menu": "templatefx",
-      "path": "jb2a.fireball.explosion.orange"
+      "path": "jb2a.fireball.explosion.orange",
+      "sound": "psfx.casting.fire.001"
     },
     "Green Haven": {
       "menu": "templatefx",
-      "path": "jb2a.plant_growth.03.round.4x4.complete.greenyellow"
+      "path": "jb2a.plant_growth.03.round.4x4.complete.greenyellow",
+      "sound": "psfx.casting.earth.001"
     },
     "Ha-Ka-Ba Short Circuit": {
       "menu": "ontoken",
@@ -163,7 +166,8 @@
     },
     "Invoke Ub Dragon": {
       "menu": "range",
-      "path": "jb2a.eldritch_blast.purple.30ft"
+      "path": "jb2a.eldritch_blast.purple.30ft",
+      "sound": "psfx.casting.generic.002.001"
     },
     "Knock / Lock": {
       "menu": "ontoken",
@@ -202,7 +206,8 @@
     },
     "Nihil Est!": {
       "menu": "range",
-      "path": "jb2a.disintegrate.green.30ft"
+      "path": "jb2a.disintegrate.green.30ft",
+      "sound": "psfx.casting.generic.002.001"
     },
     "Objective Telekinesis": {
       "menu": "ontoken",
@@ -241,12 +246,14 @@
     },
     "Pyreball": {
       "menu": "templatefx",
-      "path": "jb2a.fireball.explosion.orange"
+      "path": "jb2a.fireball.explosion.orange",
+      "sound": "psfx.casting.fire.001"
     },
     "Raise Dead": {
       "menu": "ontoken",
       "path": "jb2a.toll_the_dead.green.complete",
-      "playOn": "target"
+      "playOn": "target",
+      "sound": "psfx.impacts.magicaleffects.necrotic"
     },
     "Real-time Rebuild": {
       "menu": "ontoken",
@@ -261,7 +268,8 @@
     "Recall Soul": {
       "menu": "ontoken",
       "path": "jb2a.toll_the_dead.green.skull_smoke",
-      "playOn": "target"
+      "playOn": "target",
+      "sound": "psfx.impacts.magicaleffects.necrotic"
     },
     "Red Mist": {
       "menu": "ontoken",
@@ -305,7 +313,8 @@
     },
     "Sunset Engine": {
       "menu": "templatefx",
-      "path": "jb2a.burning_hands.01.orange"
+      "path": "jb2a.burning_hands.01.orange",
+      "sound": "psfx.casting.fire.001"
     },
     "Supplicate the Rotting God": {
       "menu": "ontoken",
@@ -323,7 +332,8 @@
     },
     "Thornstone Obelisk": {
       "menu": "templatefx",
-      "path": "jb2a.spike_trap.10x05ft.top.holes.normal.01.01"
+      "path": "jb2a.spike_trap.10x05ft.top.holes.normal.01.01",
+      "sound": "psfx.casting.earth.001"
     },
     "Three-Point Immobility": {
       "menu": "ontoken",
@@ -337,11 +347,13 @@
     },
     "Tragic Missile": {
       "menu": "range",
-      "path": "jb2a.magic_missile.purple.30ft.0"
+      "path": "jb2a.magic_missile.purple.30ft.0",
+      "sound": "psfx.casting.generic-v2.001.01"
     },
     "Verdant Collapse": {
       "menu": "templatefx",
-      "path": "jb2a.entangle.green"
+      "path": "jb2a.entangle.green",
+      "sound": "psfx.casting.earth.001"
     },
     "Viridian Sun": {
       "menu": "ontoken",
@@ -355,7 +367,8 @@
     },
     "Yellow Cloud": {
       "menu": "templatefx",
-      "path": "jb2a.fog_cloud.01.white"
+      "path": "jb2a.fog_cloud.01.white",
+      "sound": "psfx.casting.earth.001"
     },
     "Yellow Foresight": {
       "menu": "ontoken",
@@ -409,7 +422,8 @@
     "Hyper Adhesive": {
       "menu": "ontoken",
       "path": "jb2a.web.02",
-      "playOn": "target"
+      "playOn": "target",
+      "sound": "psfx.casting.earth.001"
     },
     "Invisibilly Bomb": {
       "menu": "templatefx",
@@ -422,7 +436,8 @@
     },
     "Long Ago Mine": {
       "menu": "templatefx",
-      "path": "jb2a.explosion.08.orange"
+      "path": "jb2a.explosion.08.orange",
+      "sound": "psfx.casting.fire.001"
     },
     "Needle Snare": {
       "menu": "templatefx",
@@ -434,7 +449,8 @@
     },
     "Pulse Kite": {
       "menu": "templatefx",
-      "path": "jb2a.static_electricity.03.blue"
+      "path": "jb2a.static_electricity.03.blue",
+      "sound": "psfx.casting.sound.001"
     },
     "Reliquary of the Risen Choir": {
       "menu": "ontoken",
@@ -447,7 +463,8 @@
     },
     "Spore Vent": {
       "menu": "templatefx",
-      "path": "jb2a.fumes.04.complete.grey.0"
+      "path": "jb2a.fumes.04.complete.grey.0",
+      "sound": "psfx.casting.earth.001"
     }
   }
 }

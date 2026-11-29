@@ -3797,5 +3797,9 @@
   "SDM.VisualImportTestNoAA": "Automated Animations must be active to test.",
   "SDM.VisualImportTestPlayed": "Test animation played.",
   "SDM.VisualImportTestMissing": "The test animation did not play: check the console and game.sdm.api.visuals.status().",
-  "SDM.VisualImportPreview": "{added} to add, {updated} to update, {removed} to remove, {kept} kept."
+  "SDM.VisualImportPreview": "{added} to add, {updated} to update, {removed} to remove, {kept} kept.",
+  "SDM.SettingsAmbientAreaSounds": "Ambient area sounds",
+  "SDM.SettingsAmbientAreaSoundsHint": "A soft repeating sound while a lingering area lasts, on this client (needs PSFX).",
+  "SDM.VisualSound": "Sound",
+  "SDM.VisualSoundHint": "A PSFX sound path (empty: its theme or weapon sound)."
 }

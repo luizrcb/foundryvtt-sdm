@@ -519,7 +519,7 @@ export default class SDMRoll {
     // What follows the roll (damage applied, a trigger's condition or save) comes after its card: wait
     // for its 3D dice (Dice So Nice) to land
     if ((autoShares.length || firedTriggers.length) && rollMessage?.id) await game.dice3d?.waitFor3DAnimationByMessageID?.(rollMessage.id);
-    for (const share of autoShares) await changeLifeOf(share.target, share.amount);
+    for (const share of autoShares) await changeLifeOf(share.target, share.amount, { reason: this.from ?? '' });
     // An area resolved by a save: everyone inside saves
     if (areaPlacedBlock?.card.save && rollMessage) await requestAreaSaves(rollMessage);
     // An area attack with a power that rolls nothing: the power happens now, on those hit (or inside)

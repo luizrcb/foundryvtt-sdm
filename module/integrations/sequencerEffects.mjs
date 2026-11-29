@@ -6,14 +6,18 @@ import {
   MOMENT_SOUNDS,
   themeAssets,
   themeSounds,
+  THEME_ASSETS,
   weaponKind,
+  WEAPON_ASSETS,
   weaponSound
 } from '../helpers/visualThemes.mjs';
 import {
   effectIntensity,
   lastingEffectsOn,
+  loadPresetPack,
   noteVisualError,
   psfxActive,
+  automatedAnimationsActive,
   visualsOn
 } from './visualEffects.mjs';
 import { UnarmedDamageItem } from '../helpers/itemUtils.mjs';
@@ -30,6 +34,30 @@ import { UnarmedDamageItem } from '../helpers/itemUtils.mjs';
 const areaLoops = new Map();
 const auraRings = new Map();
 const effectLoops = new Map();
+const ambientTimers = new Map();
+const itemSounds = new Map();
+const SOUNDS_PATH = 'systems/sdm/module/integrations/presets/wtf-sounds.json';
+
+/** Per-item sound overrides from the preset pack (or an item's flags.sdm.visualSound). */
+function itemSound(item, name = '') {
+  if (!item) return `${name ? itemSounds.get(name) : ''}`.trim();
+  const own = item.getFlag?.('sdm', 'visualSound');
+  return `${own || itemSounds.get(item.name) || (name ? itemSounds.get(name) : '') || ''}`.trim();
+}
+
+async function loadItemSounds() {
+  try {
+    const response = await fetch(SOUNDS_PATH);
+    if (!response.ok) return;
+    const data = await response.json();
+    itemSounds.clear();
+    for (const [name, sound] of Object.entries(data.sounds ?? {})) {
+      if (sound) itemSounds.set(name, sound);
+    }
+  } catch (error) {
+    console.warn('SDM | The per-item sounds could not be read', error);
+  }
+}
 
 function intensity() {
   return effectIntensity();
@@ -55,19 +83,16 @@ function resolveSound(file, fallbacks = []) {
 }
 
 /** A sound at a token / point, played through Sequencer (its own per-player volume and sound switch). */
-function playSound(file, { token = null, point = null, fallbacks = [] } = {}) {
+function playSound(file, { token = null, point = null, fallbacks = [], local = false, volume = 0.6 } = {}) {
   if (!soundOn()) return null;
   const sound = resolveSound(file, fallbacks);
   if (!sound) return null;
   const at = point ?? pointOf(token);
   if (!at) return null;
   try {
-    return new Sequence({ moduleName: 'sdm' })
-      .sound()
-      .file(sound)
-      .atLocation(at)
-      .volume(0.6)
-      .play();
+    const sequence = new Sequence({ moduleName: 'sdm' });
+    if (local) sequence.local();
+    return sequence.sound().file(sound).atLocation(at).volume(volume).play();
   } catch (error) {
     noteVisualError(error, `sound ${sound}`);
     return null;
@@ -179,6 +204,7 @@ function looping(path, { region = null, token = null, tint = '', name = '', size
     if (region) {
       const regionSize = size ?? sizeOfRegion(region);
       effect.attachTo(region, { bindElevation: false });
+      effect.mask(region);
       if (regionSize) effect.size(regionSize);
     } else if (token) {
       effect.attachTo(token, { bindElevation: false, bindRotation: false });
@@ -199,6 +225,37 @@ function looping(path, { region = null, token = null, tint = '', name = '', size
 
 const AREA_FLAG = 'area';
 
+function ambientOn() {
+  try {
+    return game.settings.get('sdm', 'ambientAreaSounds') === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Optional soft cue while a lingering area lasts, on this client only. */
+function startAmbient(region, item, theme) {
+  stopAmbient(region);
+  if (!ambientOn() || !soundOn()) return;
+  const at = region.bounds
+    ? {
+        x: region.bounds.x + region.bounds.width / 2,
+        y: region.bounds.y + region.bounds.height / 2
+      }
+    : null;
+  const sound = itemSound(item) || themeSounds(theme).cast;
+  const tick = () =>
+    playSound(sound, { point: at, fallbacks: ['psfx.casting.generic.001'], local: true, volume: 0.22 });
+  tick();
+  ambientTimers.set(region.id, setInterval(tick, 8000));
+}
+
+function stopAmbient(region) {
+  const timer = ambientTimers.get(region.id);
+  if (timer) clearInterval(timer);
+  ambientTimers.delete(region.id);
+}
+
 function playAreaLoop(region) {
   const flag = region.getFlag?.('sdm', AREA_FLAG);
   if (!flag?.linger || !lastingEffectsOn() || areaLoops.has(region.id)) return;
@@ -210,9 +267,11 @@ function playAreaLoop(region) {
   const name = `sdm-area-loop-${region.id}`;
   areaLoops.set(region.id, name);
   looping(path, { region, tint: tintFor(path, themeOfItem(item, kind)), name });
+  startAmbient(region, item, themeOfItem(item, kind));
 }
 
 function endAreaLoop(region) {
+  stopAmbient(region);
   const name = areaLoops.get(region.id);
   if (!name) return;
   areaLoops.delete(region.id);
@@ -255,7 +314,14 @@ function playAuraRing(effect, token) {
   const pixelsPerUnit =
     (scene.dimensions?.distancePixels ?? scene.grid?.size ?? 100) /
     (Number(scene.grid?.distance) || 1);
-  const size = Math.max(radius * pixelsPerUnit * 2, scene.grid?.size ?? 100);
+  // From the token's edge: its own size is part of the diameter (large and multi-tile tokens)
+  const gridSize = scene.grid?.size ?? 100;
+  const tokenSize =
+    Math.max(
+      Number(token.width ?? token.document?.width) || 1,
+      Number(token.height ?? token.document?.height) || 1
+    ) * gridSize;
+  const size = Math.max(radius * pixelsPerUnit * 2 + tokenSize, tokenSize);
   const name = `sdm-aura-${effect.id}-${token.id}`;
   auraRings.set(key, name);
   const path = auraRingPath(effect);
@@ -300,6 +366,23 @@ function syncAuraRings() {
     if (!actor) continue;
     for (const effect of sourceAuras(actor)) playAuraRing(effect, token);
   }
+}
+
+/** Does an effect update touch what an aura ring or a lasting loop draws? */
+const AURA_PATHS = [
+  'system.aura.enabled',
+  'system.aura.showRadius',
+  'system.aura.animation',
+  'system.aura.color',
+  'system.aura.band',
+  'system.aura.spaces',
+  'system.aura.distance',
+  'disabled'
+];
+const LOOP_PATHS = ['system.roundDamage.formula', 'system.turnHeal.formula', 'disabled'];
+
+function touches(changes, paths) {
+  return paths.some(path => foundry.utils.hasProperty(changes ?? {}, path));
 }
 
 /** One aura changed: start, move or end its rings (not a full rescan on every update). */
@@ -512,6 +595,43 @@ function onDismiss({ tokens = [], raised = false } = {}) {
   });
 }
 
+/** A simple theme visual when Automated Animations has no preset (or is not active). */
+export function playFallback({ item, actor, targets = [], region = null } = {}) {
+  if (!visualsOn() || intensity() === 'off') return false;
+  const theme = themeOfItem(item);
+  if (region) {
+    const size = sizeOfRegion(region);
+    if (!size) return false;
+    const path = themeAssets(theme).burst;
+    try {
+      new Sequence({ moduleName: 'sdm' })
+        .effect()
+        .file(path)
+        .atLocation(region)
+        .size(size)
+        .mask(region)
+        .belowTokens(true)
+        .play();
+      return true;
+    } catch (error) {
+      noteVisualError(error, `fallback area ${path}`);
+      return false;
+    }
+  }
+  const source = actor
+    ?.getActiveTokens?.(false, false)
+    ?.find(placeable => placeable.document?.parent === canvas?.scene);
+  if (!source) return false;
+  oneShot(themeAssets(theme).cast, { token: source });
+  for (const target of targets) {
+    const token = target
+      ?.getActiveTokens?.(false, false)
+      ?.find(placeable => placeable.document?.parent === canvas?.scene);
+    if (token) oneShot(themeAssets(theme).impact, { token });
+  }
+  return true;
+}
+
 /** An item's own damage roll (not the damage that follows an attack): an impact on its targets. */
 function onDirectDamage({ item, targets = [], source = '' } = {}) {
   if (intensity() === 'off') return;
@@ -529,7 +649,7 @@ function onDirectDamage({ item, targets = [], source = '' } = {}) {
     oneShot(path, {
       token,
       tint: tintFor(path, theme),
-      sound: index === 0 ? themeSounds(theme).impact : '',
+      sound: index === 0 ? itemSound(item) || themeSounds(theme).impact : '',
       soundFallbacks: ['psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1']
     });
   });
@@ -557,7 +677,7 @@ function onAreaPlaced({ region, item, shape } = {}) {
   if (!item || !region || intensity() === 'off' || !visualsOn()) return;
   const theme = themeOfItem(item);
   // Every item area makes its burst sound; the circle/square/ring visual is AA's, the cone/line one is here
-  playSound(themeSounds(theme).impact, {
+  playSound(itemSound(item) || themeSounds(theme).impact, {
     fallbacks: ['psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1'],
     point: region.bounds
       ? {
@@ -566,7 +686,8 @@ function onAreaPlaced({ region, item, shape } = {}) {
         }
       : null
   });
-  if (!SEQUENCER_SHAPES.includes(shape)) return;
+  // If AA is not there to fill circles/squares/rings, Sequencer fills every shape
+  if (automatedAnimationsActive() && !SEQUENCER_SHAPES.includes(shape)) return;
   const size = sizeOfRegion(region);
   if (!size) return;
   const path = themeAssets(theme).burst;
@@ -576,6 +697,7 @@ function onAreaPlaced({ region, item, shape } = {}) {
       .file(path)
       .atLocation(region)
       .size(size)
+      .mask(region)
       .belowTokens(true);
     const tint = tintFor(path, theme);
     if (tint) effect.tint(tint);
@@ -616,6 +738,11 @@ function soundOnce(message, key) {
 function onAttackSound({ item, power = '', token, message, attack = '' } = {}) {
   if (!soundOn() || intensity() === 'off') return;
   if (!soundOnce(message, 'cast')) return;
+  const ownSound = itemSound(item, power);
+  if (ownSound) {
+    playSound(ownSound, { token, fallbacks: ['psfx.casting.generic.001'] });
+    return;
+  }
   const generic = !item || isUnarmedItem(item);
   if (generic) {
     const type = `${attack || 'melee'}`.toLowerCase();
@@ -638,12 +765,14 @@ function onAttackSound({ item, power = '', token, message, attack = '' } = {}) {
 }
 
 /** A power cast: its theme's cast sound (the attack's own hook already did it for an attack with a power). */
-function onPowerSound({ item, token, message } = {}) {
+function onPowerSound({ item, power = '', token, message } = {}) {
   if (!item || !soundOn() || intensity() === 'off') return;
   if (!soundOnce(message, 'cast')) return;
-  playSound(themeSounds(themeOfItem(item, item.system?.powers?.length ? 'album' : 'power')).cast, {
-    token
-  });
+  playSound(
+    itemSound(item, power) ||
+      themeSounds(themeOfItem(item, item.system?.powers?.length ? 'album' : 'power')).cast,
+    { token, fallbacks: ['psfx.casting.generic.001'] }
+  );
 }
 
 /** A consumable used: a healing shimmer or the theme's impact (an area's burst sounds once on placement). */
@@ -652,7 +781,7 @@ function onUseSound({ item, token, region = null } = {}) {
   const theme = themeOfItem(item);
   const heals =
     `${item.system?.use?.life ?? ''}`.trim() || `${item.system?.use?.ability ?? ''}`.trim();
-  playSound(heals ? MOMENT_SOUNDS.heal : themeSounds(theme).impact, {
+  playSound(itemSound(item) || (heals ? MOMENT_SOUNDS.heal : themeSounds(theme).impact), {
     token,
     fallbacks: heals
       ? ['psfx.casting.generic.001']
@@ -663,6 +792,38 @@ function onUseSound({ item, token, region = null } = {}) {
 /* -------------------------------------------- */
 /*  Wiring                                      */
 /* -------------------------------------------- */
+
+/** Preload the theme/weapon assets and the current scene's item animations. */
+let preloadedScene = '';
+async function preloadVisualAssets() {
+  const scene = canvas?.scene;
+  if (!scene || preloadedScene === scene.id) return;
+  preloadedScene = scene.id;
+  const paths = new Set();
+  for (const assets of Object.values(THEME_ASSETS)) {
+    for (const [key, path] of Object.entries(assets)) if (key !== 'tint') paths.add(path);
+  }
+  for (const assets of Object.values(WEAPON_ASSETS)) {
+    for (const path of Object.values(assets)) paths.add(path);
+  }
+  try {
+    const pack = await loadPresetPack();
+    const byLabel = new Map(
+      Object.values(pack?.entries ?? {})
+        .flat()
+        .map(entry => [entry.label, entry.path])
+    );
+    for (const token of canvas.tokens?.placeables ?? []) {
+      for (const item of token.actor?.items ?? []) {
+        const path = byLabel.get(item.name);
+        if (path) paths.add(path);
+      }
+    }
+  } catch {
+    /* the base assets are enough */
+  }
+  globalThis.Sequencer?.Preloader?.preloadForClients([...paths], false);
+}
 
 /** The loops that are already on the map (a client joining, a scene change, a settings change). */
 function refreshPersistent() {
@@ -678,6 +839,8 @@ function refreshPersistent() {
 }
 
 export function setupSequencerEffects() {
+  loadItemSounds();
+  Hooks.on('canvasReady', loadItemSounds);
   Hooks.on('sdm.hazard', onHazard);
   Hooks.on('sdm.damageApplied', onDamage);
   Hooks.on('sdm.deploy', onDeploy);
@@ -713,15 +876,21 @@ export function setupSequencerEffects() {
     updateEffectLoops(effect, true);
     onEffectCreated(effect, data, userId);
   });
-  Hooks.on('updateActiveEffect', effect => {
-    updateAuraRings(effect, true);
-    updateEffectLoops(effect, true);
+  Hooks.on('updateActiveEffect', (effect, changes) => {
+    if (touches(changes, AURA_PATHS)) updateAuraRings(effect, true);
+    if (touches(changes, LOOP_PATHS)) updateEffectLoops(effect, true);
   });
   Hooks.on('deleteActiveEffect', effect => {
     updateAuraRings(effect, false);
     updateEffectLoops(effect, false);
   });
-  Hooks.on('canvasReady', refreshPersistent);
+  Hooks.on('canvasReady', () => {
+    refreshPersistent();
+    preloadVisualAssets();
+  });
   Hooks.on('sdm.visualsChanged', refreshPersistent);
-  if (canvas?.ready) refreshPersistent();
+  if (canvas?.ready) {
+    refreshPersistent();
+    preloadVisualAssets();
+  }
 }
