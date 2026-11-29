@@ -2737,6 +2737,10 @@ input[type='radio']::after {
 
 // Item Effects tab: what it prevents and resists, in two compact columns (one on a narrow sheet).
 // The multi-select's tags and its select share one line: the default stacks them, which is tall.
+.sdm-traits-section .sdm-traits {
+  margin-bottom: 0;
+}
+
 .sdm-traits {
   display: grid;
   // Two columns: four resistances on two rows, the wide rows above spanning both

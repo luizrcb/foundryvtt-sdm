@@ -4071,6 +4071,7 @@
   "SDM.Noosphere.SwitchView": "Switch plane (Noösphere / Hylosphere)",
   "SDM.Noosphere.SwitchViewHint": "The Referee's view: the Noösphere level, or back to the Hylosphere.",
   "SDM.Form.TakeVision": "vision",
+  "SDM.Traits.Title": "Immunities and resistances",
   "SDM.TurnHeal.Formula": "Heal each turn",
   "SDM.TurnHeal.FormulaHint": "Life at the start of each of its actor's turns in combat, e.g. 1d6 (not at 0 life).",
   "SDM.TurnHeal.BlockedBy": "Not while",

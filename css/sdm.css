@@ -2737,6 +2737,10 @@ input[type=radio]::after {
   min-width: 0;
 }
 
+.sdm-traits-section .sdm-traits {
+  margin-bottom: 0;
+}
+
 .sdm-traits {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -4071,6 +4071,7 @@
   "SDM.Noosphere.SwitchView": "Trocar de plano (Noösfera / Hiloesfera)",
   "SDM.Noosphere.SwitchViewHint": "A visão do Mediador: o nível da Noösfera, ou de volta à Hiloesfera.",
   "SDM.Form.TakeVision": "visão",
+  "SDM.Traits.Title": "Imunidades e resistências",
   "SDM.TurnHeal.Formula": "Cura a cada turno",
   "SDM.TurnHeal.FormulaHint": "Vida no início de cada turno do ator em combate, ex. 1d6 (não com 0 de vida).",
   "SDM.TurnHeal.BlockedBy": "Não enquanto",

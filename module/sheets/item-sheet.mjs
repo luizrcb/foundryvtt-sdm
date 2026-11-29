@@ -585,6 +585,14 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       itemTags: tagChips(this.item.system.tags),
       useTags: tagChips(this.item.system.use?.tags),
       tagAxes: tagAxes(),
+      // How many it has set (conditions it can't get, damage against, resistances): the folded section's count
+      traitsCount:
+        (this.item.system.immunities?.length ?? 0) +
+        (this.item.system.damage_vs?.statuses?.length ? 1 : 0) +
+        ['immune', 'minimum', 'half', 'double'].reduce(
+          (count, mode) => count + (this.item.system.resistances?.[mode]?.size ?? 0),
+          0
+        ),
       // You can factor out context construction to helper functions
       tabs: this._getTabs(options.parts),
       // Necessary for formInput and formFields helpers

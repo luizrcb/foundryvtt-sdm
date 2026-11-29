@@ -3,7 +3,12 @@
  * The state is kept per sheet while it is open (re-renders keep it).
  */
 export function bindCollapsibleSections(app) {
-  app._sdmCollapsed ??= new Set();
+  // What the user has folded; the sections marked to start folded are, until opened
+  if (!app._sdmCollapsed) {
+    app._sdmCollapsed = new Set(
+      [...app.element.querySelectorAll('[data-collapse-closed]')].map(section => section.dataset.collapseKey)
+    );
+  }
   app.element.querySelectorAll('[data-collapse-key]').forEach(section => {
     const key = section.dataset.collapseKey;
     section.classList.toggle('collapsed', app._sdmCollapsed.has(key));
