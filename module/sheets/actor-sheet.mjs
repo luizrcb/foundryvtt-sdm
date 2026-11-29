@@ -95,6 +95,7 @@ import {
 import { DEFAULT_SAVE_VALUE, SAVING_THROW_BASE_FORMULA } from '../settings.mjs';
 import { bindNumberInputs, unformatNumberInputs, reformatNumberInputs } from '../helpers/numberFormat.mjs';
 import { actorTagChips, bindTagInputs, setTag, tagAxes } from '../helpers/tags.mjs';
+import { damageTypeLabel } from '../helpers/damage.mjs';
 import { resolveSaveAgainst, saveAgainstHtml, saveDifficultyLabel, saveOutcome, saveTargetFor } from '../app/save-against.mjs';
 
 
