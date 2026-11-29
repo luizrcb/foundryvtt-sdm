@@ -33,6 +33,7 @@
     {{! What it is: the whole width of the sheet, so the chips fill one line before wrapping }}
     {{#if (or sdmTags @root.editable)}}
     <div class="v2-tags">
+      <span class="v2-label">{{localize 'SDM.Tag.Label'}}</span>
       {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=true}}
     </div>
     {{/if}}

@@ -155,6 +155,38 @@ $v2-wide: 1100px;
       }
     }
 
+    // What it is: a label and the chips, the whole width of the sheet (the field reads as one even
+    // with no chips yet)
+    .v2-tags {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      .v2-label {
+        flex: 0 0 auto;
+      }
+
+      .sdm-tags {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      input[type='text'].sdm-tag-input {
+        width: 110px;
+        height: 22px;
+        padding: 0 8px;
+        border: 1px dashed var(--v2-line);
+        border-radius: 11px;
+        font-size: 12px;
+        opacity: 0.8;
+
+        &:hover,
+        &:focus {
+          opacity: 1;
+        }
+      }
+    }
+
     button {
       font: inherit;
       color: inherit;

@@ -5269,6 +5269,35 @@ a.sdm-proto-link.warn {
   cursor: default;
 }
 
+.application.sheet.sdm.sheet-v2 .v2-header .v2-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-header .v2-tags .v2-label {
+  flex: 0 0 auto;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-header .v2-tags .sdm-tags {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-header .v2-tags input[type=text].sdm-tag-input {
+  width: 110px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px dashed var(--v2-line);
+  border-radius: 11px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-header .v2-tags input[type=text].sdm-tag-input:hover, .application.sheet.sdm.sheet-v2 .v2-header .v2-tags input[type=text].sdm-tag-input:focus {
+  opacity: 1;
+}
+
 .application.sheet.sdm.sheet-v2 .v2-header button {
   font: inherit;
   color: inherit;
