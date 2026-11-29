@@ -13,7 +13,7 @@
             {{localize 'SDM.FieldName'}} {{> ($$ "actor/proto-link")}}
           </label>
           <input name='name' type='text' value='{{actor.name}}' placeholder='Name' />
-{{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags"}}
+{{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=true}}
 {{> ($$ "actor/counter-chips")}}
         </div>
 

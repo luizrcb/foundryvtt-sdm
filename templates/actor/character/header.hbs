@@ -69,7 +69,7 @@
                 {{localize 'SDM.Tag.Label'}}
               </label>
               <div class='resource-content flexrow flex-center flex-between'>
-                {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags"}}
+                {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=isEditMode}}
               </div>
             </div>
 
@@ -613,7 +613,7 @@
                 {{localize 'SDM.Tag.Label'}}
               </label>
               <div class='resource-content flexrow flex-center flex-between'>
-                {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags"}}
+                {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=isEditMode}}
               </div>
             </div>
 
