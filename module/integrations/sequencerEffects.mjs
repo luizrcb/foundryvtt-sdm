@@ -523,7 +523,10 @@ function onEffectCreated(effect, data, userId) {
 /* -------------------------------------------- */
 
 function onHazard({ token, damage = 0, condition = '', damageType = '' } = {}) {
-  if (intensity() === 'off' || !(damage > 0 || condition)) return;
+  if (intensity() === 'off') return;
+  // Its damage gives its own impact when it is applied (sdm.damageApplied): this one is for what
+  // hurts nothing, a gas that only blinds or a trap that only holds
+  if (damage > 0 || !condition) return;
   const theme = guessVisualTheme(condition ?? '', '', [], { hint: damageType, fallback: 'physical' });
   oneShot(themeAssets(theme).impact, {
     token,
