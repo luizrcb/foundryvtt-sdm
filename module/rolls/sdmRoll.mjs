@@ -9,6 +9,7 @@ import { announce, noteLifeSource, regionOf, tokenDocumentOf } from '../integrat
 import { itemEffectSource } from '../helpers/visualThemes.mjs';
 import { planeAbility } from '../helpers/noosphere.mjs';
 import { hidesFoeDefense } from '../helpers/attackVisibility.mjs';
+import { damageKindOfRoll } from '../helpers/damage.mjs';
 import { actorTriggers, attackTriggers, damageTriggers, itemRollTriggers, renderTriggers, runTriggerActions } from './triggers.mjs';
 import { createChatMessage } from '../helpers/chatUtils.mjs';
 import { getUsesCounter } from '../helpers/itemUses.mjs';
@@ -359,6 +360,9 @@ export default class SDMRoll {
     const effectSource = itemEffectSource(
       this.item ?? (this.attackItem?.id ? this.actor?.items?.get(this.attackItem.id) : null)
     );
+    // Its damage type (optional: none, and the target's resistances are left alone) and whether it
+    // goes through them
+    const damageKind = isDamageRoll ? damageKindOfRoll(this) : { type: '', ignores: '' };
     // Actions: the damage / power button first (the main one), then the item's feature buttons
     let actions = '';
     // The target it hit goes with the damage button (applied to it with "Apply damage automatically")
@@ -462,6 +466,10 @@ export default class SDMRoll {
     const areaButtons = shares.length || (areaPlacedBlock && !isAttack);
     if (!areaButtons && (isDamage || ((isPower || isPowerAlbum) && this.roll.dice.length))) actions += applyDamageHtml(this.roll.total, this.from ?? '', effectSource);
 
+    // What kind of damage it is: its type (a card without one says nothing, as before)
+    const damageTypeKey = damageKind.type ? CONFIG.SDM.damageTypes?.[damageKind.type] : '';
+    if (damageTypeKey) tags.push(cardTag($l10n(damageTypeKey), { tone: 'info', icon: 'fa-solid fa-burst' }));
+
     content = cardWrap(
       cardHeader(this.#cardHeaderData(fixedModifiers, diceModifiers)) +
         (await rollBox(this.roll, { tone: rollTone })) +
@@ -501,6 +509,14 @@ export default class SDMRoll {
         ...(flags.sdm ?? {}),
         source: this.from,
         ...(effectSource ? { sourceTheme: effectSource.theme, sourceSound: effectSource.sound } : {})
+      };
+
+    // Its damage type (optional), for the apply buttons and the hero dice corrections of this card
+    if (isDamageRoll && damageKind.type)
+      flags.sdm = {
+        ...(flags.sdm ?? {}),
+        damageType: damageKind.type,
+        ...(damageKind.ignores ? { damageIgnores: damageKind.ignores } : {})
       };
 
     const chatDataMessage = {

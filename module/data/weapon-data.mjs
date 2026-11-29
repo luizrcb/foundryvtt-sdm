@@ -26,6 +26,20 @@ export default class WeaponDataModel extends foundry.abstract.DataModel {
           initial: '',
           validate: v => !v || (v && foundry.dice.Roll.validate(v)),
           validationError: game.i18n.localize('SDM.ErrorValidationRollFormula')
+        }),
+        // Optional: what its damage is (blank: no type, the target's resistances are not used)
+        type: new fields.StringField({
+          required: true,
+          blank: true,
+          initial: '',
+          choices: ['', ...Object.keys(CONFIG.SDM.damageTypes ?? {})]
+        }),
+        // It goes through the target's resistances / immunities to that type
+        ignores: new fields.StringField({
+          required: true,
+          blank: true,
+          initial: '',
+          choices: Object.keys(CONFIG.SDM.damageIgnores ?? { '': '' })
         })
       }),
 

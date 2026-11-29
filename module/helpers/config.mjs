@@ -531,6 +531,41 @@ SDM.rangeType = {
   long: 'SDM.RangeLong'
 };
 
+// Optional: a damage roll's type (blank: no type, as before). Groups count as every type in them
+SDM.damageTypes = {
+  blunt: 'SDM.DamageType.blunt',
+  slashing: 'SDM.DamageType.slashing',
+  piercing: 'SDM.DamageType.piercing',
+  fire: 'SDM.DamageType.fire',
+  cold: 'SDM.DamageType.cold',
+  electric: 'SDM.DamageType.electric',
+  acid: 'SDM.DamageType.acid',
+  radiant: 'SDM.DamageType.radiant',
+  necrotic: 'SDM.DamageType.necrotic',
+  psychic: 'SDM.DamageType.psychic'
+};
+
+SDM.damageGroups = {
+  physical: ['blunt', 'slashing', 'piercing'],
+  energy: ['fire', 'cold', 'electric', 'acid']
+};
+
+// What a resistance does to a damage roll of that type: the most protective one wins
+SDM.resistanceModes = {
+  minimum: 'SDM.ResistanceMode.minimum',
+  half: 'SDM.ResistanceMode.half',
+  double: 'SDM.ResistanceMode.double',
+  immune: 'SDM.ResistanceMode.immune'
+};
+
+// Items (and powers) that go through some or all of a target's resistances
+SDM.damageIgnores = {
+  '': 'SDM.DamageIgnores.none',
+  resistances: 'SDM.DamageIgnores.resistances',
+  immunities: 'SDM.DamageIgnores.immunities',
+  both: 'SDM.DamageIgnores.both'
+};
+
 SDM.SupplyType = {
   animal: 'SDM.SupplyTypeAnimal',
   human: 'SDM.SupplyTypeHuman',

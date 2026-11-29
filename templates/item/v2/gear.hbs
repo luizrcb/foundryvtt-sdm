@@ -109,6 +109,20 @@
       <span class="v2-label">{{localize 'SDM.WeaponDamage'}}</span>
       <input type="text" name="system.weapon.damage.base" value="{{system.weapon.damage.base}}" />
     </label>
+    <label class="v2-field" data-tooltip="{{localize 'SDM.WeaponDamageTypeHint'}}">
+      <span class="v2-label">{{localize 'SDM.WeaponDamageType'}}</span>
+      <select name="system.weapon.damage.type">
+        {{selectOptions config.damageTypes localize=true selected=system.weapon.damage.type blank=''}}
+      </select>
+    </label>
+    {{#if system.weapon.damage.type}}
+    <label class="v2-field" data-tooltip="{{localize 'SDM.DamageIgnoresHint'}}">
+      <span class="v2-label">{{localize 'SDM.DamageIgnoresLabel'}}</span>
+      <select name="system.weapon.damage.ignores">
+        {{selectOptions config.damageIgnores localize=true selected=system.weapon.damage.ignores}}
+      </select>
+    </label>
+    {{/if}}
     {{#if system.attack_bonus}}
     <span class="v2-field" data-tooltip="{{localize 'SDM.ItemAttackBonusHint'}}">
       <span class="v2-label">{{localize 'SDM.ItemAttackBonus'}}</span>

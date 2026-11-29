@@ -39,6 +39,14 @@ export function npcBaseFields() {
       validationError: game.i18n.localize('SDM.ErrorValidationRollFormula')
     }),
 
+    // Optional: what its natural damage is (blank: no type, the target's resistances are not used)
+    damage_type: new fields.StringField({
+      required: true,
+      blank: true,
+      initial: '',
+      choices: ['', ...Object.keys(CONFIG.SDM.damageTypes ?? {})]
+    }),
+
     capacity: new fields.NumberField({ required: true, initial: 1, min: 0 })
   };
 }

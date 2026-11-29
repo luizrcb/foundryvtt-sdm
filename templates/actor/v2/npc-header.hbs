@@ -82,6 +82,9 @@
           <i class="fa-solid fa-explosion"></i>
           <input class="v2-big v2-formula" type="text" name="system.damage" value="{{system.damage}}" />
         </span>
+        <select class="v2-damage-type" name="system.damage_type" data-tooltip="{{localize 'SDM.WeaponDamageTypeHint'}}">
+          {{selectOptions config.damageTypes localize=true selected=system.damage_type blank=''}}
+        </select>
       </label>
     </div>
 

@@ -140,6 +140,17 @@
             </div>
           </div>
 
+          <div class='resource' data-tooltip="{{localize 'SDM.WeaponDamageTypeHint'}}">
+            <label class='resource-label'>
+              {{localize 'SDM.WeaponDamageType'}}
+            </label>
+            <div class='resource-content flexrow flex-center flex-between'>
+              <select name='system.damage_type'>
+                {{selectOptions config.damageTypes localize=true selected=system.damage_type blank=''}}
+              </select>
+            </div>
+          </div>
+
         <div class='resource'>
             <label class='resource-label'>
               {{localize 'SDM.FieldSpeed'}}

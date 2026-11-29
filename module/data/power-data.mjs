@@ -74,6 +74,20 @@ export default class PowerDataModel extends foundry.abstract.DataModel {
         validate: v => !v || (v && foundry.dice.Roll.validate(v)),
         validationError: game.i18n.localize('SDM.ErrorValidationRollFormula')
       }),
+      // Optional: what its roll's damage is (blank: no type, the target's resistances are not used)
+      damage_type: new fields.StringField({
+        required: true,
+        blank: true,
+        initial: '',
+        choices: ['', ...Object.keys(CONFIG.SDM.damageTypes ?? {})]
+      }),
+      // It goes through the target's resistances / immunities to that type
+      ignores: new fields.StringField({
+        required: true,
+        blank: true,
+        initial: '',
+        choices: Object.keys(CONFIG.SDM.damageIgnores ?? { '': '' })
+      }),
       default_ability: getDefaultAbility()
     };
   }

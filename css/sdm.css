@@ -6255,6 +6255,11 @@ a.sdm-proto-link.warn {
   font-size: 22px;
 }
 
+.application.sheet.sdm.sheet-v2 .v2-stat select.v2-damage-type {
+  width: 100%;
+  font-size: 12px;
+}
+
 .application.sheet.sdm.sheet-v2 .v2-npc-logistics {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }

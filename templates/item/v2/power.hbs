@@ -121,6 +121,20 @@
       <span class="v2-label">{{localize 'SDM.PowerRollFormula'}}</span>
       <input type="text" name="system.power.roll_formula" value="{{system.power.roll_formula}}" />
     </label>
+    <label class="v2-field" data-tooltip="{{localize 'SDM.WeaponDamageTypeHint'}}">
+      <span class="v2-label">{{localize 'SDM.WeaponDamageType'}}</span>
+      <select name="system.power.damage_type">
+        {{selectOptions config.damageTypes localize=true selected=system.power.damage_type blank=''}}
+      </select>
+    </label>
+    {{#if system.power.damage_type}}
+    <label class="v2-field" data-tooltip="{{localize 'SDM.DamageIgnoresHint'}}">
+      <span class="v2-label">{{localize 'SDM.DamageIgnoresLabel'}}</span>
+      <select name="system.power.ignores">
+        {{selectOptions config.damageIgnores localize=true selected=system.power.ignores}}
+      </select>
+    </label>
+    {{/if}}
     {{#if (ne item.parent.type 'npc')}}
     <label class="v2-field">
       <span class="v2-label">{{localize 'SDM.AbilityModifier'}}</span>
