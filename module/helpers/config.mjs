@@ -614,6 +614,7 @@ SDM.creatureTags = {
     'post-mortal': 'SDM.CreatureTag.post-mortal',
     'post-human': 'SDM.CreatureTag.post-human',
     'halfling': 'SDM.CreatureTag.halfling',
+    'ling': 'SDM.CreatureTag.ling',
     'dwarf': 'SDM.CreatureTag.dwarf',
     'elfer': 'SDM.CreatureTag.elfer',
     'falscher': 'SDM.CreatureTag.falscher',
