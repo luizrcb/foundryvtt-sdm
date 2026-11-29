@@ -90,7 +90,13 @@
         "status_target": "targets",
         "status_save": true,
         "status_save_difficulty": "hard"
-      }
+      },
+      "tags": [
+        "human"
+      ],
+      "except_tags": [
+        "wizard"
+      ]
     }
   },
   "effects": [],

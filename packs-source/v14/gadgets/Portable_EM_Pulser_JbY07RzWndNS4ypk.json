@@ -96,7 +96,11 @@
         "status_save": true,
         "status_duration": 1,
         "status_duration_units": "rounds"
-      }
+      },
+      "tags": [
+        "golem",
+        "synthetic"
+      ]
     }
   },
   "effects": [],

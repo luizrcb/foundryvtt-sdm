@@ -94,7 +94,10 @@
         "status_save": true,
         "status_duration": 1,
         "status_duration_units": "minutes",
-        "text": "Knocked out for a minute (save; undead)"
+        "text": "Knocked out for a minute (save; undead)",
+        "target_tags": [
+          "undead"
+        ]
       }
     ]
   },
