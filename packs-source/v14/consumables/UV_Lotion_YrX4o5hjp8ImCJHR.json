@@ -106,7 +106,17 @@
       "transfer": true,
       "statuses": [],
       "sort": 0,
-      "flags": {}
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "13.351",
+        "systemId": "sdm",
+        "systemVersion": "0.5.4",
+        "lastModifiedBy": null
+      },
+      "_key": "!items.effects!YrX4o5hjp8ImCJHR.BbrSK29CZTux1KMo"
     }
   ],
   "sort": 0,
