@@ -41,7 +41,14 @@ export async function applyToTokens(amount, multiplier = 1) {
   const owned = tokens.filter(token => token.actor?.isOwner);
   const skipped = tokens.length - owned.length;
   if (skipped) ui.notifications.warn(game.i18n.format('SDM.ApplyNotOwned', { count: skipped }));
-  await Promise.all(owned.map(token => token.actor.applyDamage(amount, multiplier)));
+  const results = await Promise.allSettled(
+    owned.map(token => token.actor?.applyDamage(amount, multiplier))
+  );
+  for (const result of results) {
+    if (result.status === 'rejected') {
+      console.warn('SDM | Damage could not be applied to a token (removed?)', result.reason);
+    }
+  }
 }
 
 /**
