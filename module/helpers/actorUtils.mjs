@@ -173,7 +173,9 @@ const NPCTables = {
       { range: [99, 99], Lvl: 16, Life: 85, Mor: 11, Def: 7, Bon: 16, Dmg: '3d10' },
       { range: [100, 100], Lvl: 17, Life: 90, Mor: 11, Def: 7, Bon: 17, Dmg: '3d12' }
     ],
-    traits: []
+    traits: [],
+    // What the generated NPC is (system.tags): a post-mortal is undead, a human is human
+    tags: ['undead', 'post-mortal']
   },
   'humans-of-the-pananthropy': {
     table: [
@@ -203,7 +205,8 @@ const NPCTables = {
       'SDM.NPCTraitAdaptable',
       'SDM.NPCTraitTactical',
       'SDM.NPCTraitCommonHumanity'
-    ]
+    ],
+    tags: ['human']
   },
   'brick-bastions': {
     table: [
@@ -393,6 +396,15 @@ async function getNpcTraitItem(key) {
   }
 }
 
+/**
+ * What the table's NPCs are, as tags (a post-mortal is undead, a human is human): a consumable for
+ * machines, a cure for the undead or a multiplier against vampires find them without tagging each one.
+ */
+function applyTableTags(npcData, tableName) {
+  const tags = NPCTables[tableName]?.tags ?? [];
+  if (tags.length) npcData.system.tags = [...tags];
+}
+
 // rola um d100 (00 = 100) e seleciona a linha correspondente
 export async function createNPC(name = 'NPC', tableName, initiative = '', biography = '') {
   const table = NPCTables[tableName].table;
@@ -404,6 +416,7 @@ export async function createNPC(name = 'NPC', tableName, initiative = '', biogra
   const img = '';
   const npcData = makeNPC(name, img, biography, entry, initiative);
   npcData.system['createdFromTable'] = tableName;
+  applyTableTags(npcData, tableName);
 
   const targetActor = await Actor.create(npcData);
   const traitsTable = NPCTables[tableName].traits;
@@ -446,6 +459,7 @@ export async function createNPCByLevel({
   const img = image;
   const npcData = makeNPC(name, img, actorBiography, entry, initiative);
   npcData.system['createdFromTable'] = tableName;
+  applyTableTags(npcData, tableName);
   if (profile) npcData.flags = { sdm: { [NPC_PROFILE_FLAG]: profile } };
   const isGM = userId => game.users.get(userId)?.isGM ?? false;
 
