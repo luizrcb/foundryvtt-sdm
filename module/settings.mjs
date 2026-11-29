@@ -1078,24 +1078,17 @@ export function configureUseHeroDiceButton(message, html, data) {
   const flags = message.flags;
   if (isRollTableMessage || isAbilityScoreRoll || noHeroDice) return;
 
-  // The most recent roll in chat: a roll, or a hero dice result that hero dice can change again
-  // (the cards it re-renders — a save, a morale… — are not: the button stays on the hero dice card)
-  const canTakeHeroDice = m => !!m?.getFlag('sdm', 'heroRoll') || (m.isRoll && !m?.getFlag('sdm', 'isHeroResult'));
-  const lastRollMessage = [...game.messages.contents].reverse().find(canTakeHeroDice);
-
-  // Initiative cards: every one of the current round keeps its button until the round's first turn
-  // ends (the newest hero dice result of a card takes its place); other rolls: only the most recent
+  // Every card keeps its own button: an attack and the use that follows it are changed on their own,
+  // each with its own result card. Initiative cards: only until the round's first turn ends.
   const initiative = !!initiativeData(message);
   if (initiative) {
     if (!canSpendOnInitiative(message)) return;
-  } else {
-    if (isHeroResult && !message.getFlag('sdm', 'heroRoll')) return;
-    if (!lastRollMessage || message.id !== lastRollMessage.id) return;
-    // Only the latest roll has the buttons (initiative cards keep theirs)
-    document.querySelectorAll(`button.hero-dice-btn:not(.${INITIATIVE_HERO_CLASS}), button.blood-dice-btn`).forEach(button => {
-      if (button.dataset.messageId !== message.id) button.remove();
-    });
+  } else if (isHeroResult && !message.getFlag('sdm', 'heroRoll')) {
+    // A hero dice result that can't be spent on again (a save, a morale… it re-rendered)
+    return;
   }
+  // Its dice were already changed: the result card is the one to change from now on (one outcome per roll)
+  if (game.messages.contents.some(other => other.getFlag?.('sdm', 'heroOf') === message.id)) return;
 
   // Get Actor from selected token, or default character for the Actor if none is.
   const actor = game.user?.character || canvas?.tokens?.controlled[0]?.actor;

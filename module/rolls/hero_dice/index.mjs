@@ -29,6 +29,8 @@ export async function _promptHeroOptions(actor, bonusHeroDice = 0) {
 
 export async function handleHeroDice(event, message, flags) {
   const actor = game.user?.character || canvas?.tokens?.controlled[0]?.actor;
+  // Its button goes once the dice are changed (the result card keeps its own): kept across the dialog
+  const button = event?.currentTarget ?? null;
 
   if (message.blind) return;
 
@@ -79,6 +81,8 @@ export async function handleHeroDice(event, message, flags) {
   // The result remembers the message it changed (a save's sacrifice buttons go once it is changed)
   const withSource = foundry.utils.mergeObject(foundry.utils.deepClone(flags ?? {}), { sdm: { sourceMessage: message.id } });
   await HeroDiceUI.renderResultToChat(result, actor, withSource, bonusHDPool, heroMode, originalRoll);
+  // The card changed is left to its result card (which can be changed again, the dice as they now are)
+  button?.remove?.();
   // An initiative roll: the new total for everyone it set
   if (initiative) await applyInitiativeHeroDice(initiative, result.total);
 }
