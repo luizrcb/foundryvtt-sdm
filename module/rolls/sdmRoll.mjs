@@ -9,7 +9,7 @@ import { announce, noteLifeSource, regionOf, tokenDocumentOf } from '../integrat
 import { itemEffectSource } from '../helpers/visualThemes.mjs';
 import { planeAbility } from '../helpers/noosphere.mjs';
 import { hidesFoeDefense } from '../helpers/attackVisibility.mjs';
-import { damageKindOfRoll, minimumOf, resolveDamage } from '../helpers/damage.mjs';
+import { damageKindOfRoll, damageTypeLabel, minimumOf, resolveDamage } from '../helpers/damage.mjs';
 import { actorTriggers, attackTriggers, damageTriggers, itemRollTriggers, renderTriggers, runTriggerActions } from './triggers.mjs';
 import { createChatMessage } from '../helpers/chatUtils.mjs';
 import { getUsesCounter } from '../helpers/itemUses.mjs';
@@ -388,13 +388,20 @@ export default class SDMRoll {
       : autoApply
         ? shares.filter(s => s.amount > 0)
         : [];
+    // What kind of damage it was, for the lines of what was applied ("4 fire damage applied to Goblin")
+    const damageTypeName = damageKind.type ? damageTypeLabel(damageKind.type) : '';
     for (const share of autoShares) {
       const reduced = share.reduction ? ` (−${share.reduction})` : '';
       // Its mode, when the target's resistance changed the number
       const note = share.mode ? ` (${game.i18n.localize(CONFIG.SDM.resistanceModes[share.mode])})` : '';
+      const applied = game.i18n.format(damageTypeName ? 'SDM.Card.DamageAppliedType' : 'SDM.Card.DamageApplied', {
+        amount: share.amount,
+        target: share.target.name,
+        type: damageTypeName
+      });
       tags.push(
         `<div class="sdm-card-tag info sdm-auto-damage" data-target-uuid="${foundry.utils.escapeHTML(share.target.uuid)}" data-amount="${share.amount}" data-reduction="${share.reduction}"${damageKind.minimum ? ` data-min="${damageKind.minimum}"` : ''}>` +
-          `<i class="fa-solid fa-heart-crack"></i> ${foundry.utils.escapeHTML(game.i18n.format('SDM.Card.DamageApplied', { amount: share.amount, target: share.target.name }) + reduced + note)}` +
+          `<i class="fa-solid fa-heart-crack"></i> ${foundry.utils.escapeHTML(applied + reduced + note)}` +
           ` <button type="button" data-action="sdmUndoDamage"><i class="fa-solid fa-rotate-left"></i> ${foundry.utils.escapeHTML($l10n('SDM.Card.Undo'))}</button></div>`
       );
     }

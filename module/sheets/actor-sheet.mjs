@@ -502,7 +502,11 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       // NPCs: the empty choice is their own damage ("Damage (1d8)")
       attackItemNoneLabel:
         this.actor.type === ActorType.NPC
-          ? game.i18n.format('SDM.AttackItemNpcDamage', { damage: this.actor.system.damage || '1d4' })
+          ? game.i18n.format('SDM.AttackItemNpcDamage', {
+              damage: [this.actor.system.damage || '1d4', damageTypeLabel(`${this.actor.system.damage_type ?? ''}`)]
+                .filter(Boolean)
+                .join(' ')
+            })
           : $l10n('SDM.AttackItemNone'),
       powerOptions,
       powerIndex,

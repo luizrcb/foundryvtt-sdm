@@ -129,7 +129,7 @@
 
             <div class="stat-icon" data-tooltip="SDM.Damage">
               <i class="fa-solid fa-explosion sky"></i>
-              <span>{{crewMember.system.damage}}</span>
+              <span>{{crewMember.system.damage}}{{#if crewMember.system.damage_type}} {{localize (lookup @root.config.damageTypes crewMember.system.damage_type)}}{{/if}}</span>
             </div>
 
           </div>

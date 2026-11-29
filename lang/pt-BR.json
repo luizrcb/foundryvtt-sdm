@@ -3545,6 +3545,7 @@
   "SDM.SettingsAutoApplyDamage": "Aplicar dano automaticamente",
   "SDM.SettingsAutoApplyDamageHint": "Dano rolado com um token como alvo, ou pelo botão Rolar dano de um ataque que acertou, é aplicado a esse alvo na hora (pelo jogo do Mediador quando o jogador não o controla). O card mostra isso, com um Desfazer para quem rolou e para o Mediador.",
   "SDM.Card.DamageApplied": "{amount} de dano aplicado a {target}",
+  "SDM.Card.DamageAppliedType": "{amount} de dano de {type} aplicado a {target}",
   "SDM.Card.Undo": "Desfazer",
   "SDM.Card.HeroDieSpent": "{count} dado heroico",
   "SDM.Card.HeroDiceLeft": "Dados heroicos: {value} / {max}",

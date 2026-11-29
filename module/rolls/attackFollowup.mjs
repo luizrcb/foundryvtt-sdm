@@ -3,6 +3,7 @@
  * roll that item's damage (or the power) next. The attack's card carries the item in its flags
  * (`flags.sdm.attackItem`), so a hero dice result for that attack gets the same button.
  */
+import { damageTypeLabel, declaredDamageType } from '../helpers/damage.mjs';
 
 /** Which roll the button makes: a weapon's damage, a power, an album's power, an NPC's own damage. */
 const ROLL_KIND = { weapon: 'damage', power: 'power', album: 'power_album', npc: 'rollNPCDamage' };
@@ -75,9 +76,14 @@ export function attackFollowupHtml(flag) {
   const kind = ROLL_KIND[flag.kind] ?? 'damage';
   const isDamage = kind === 'damage' || kind === 'rollNPCDamage';
   const label = game.i18n.format(isDamage ? 'SDM.AttackFollowupDamage' : 'SDM.AttackFollowupPower', { item: flag.name });
-  // What it rolls, and on a critical (consecutive natural 20s) the multiplier the dialog starts with
+  // What it rolls, and what kind of damage that is (the NPC's own, for its natural weapons), and on a
+  // critical (consecutive natural 20s) the multiplier the dialog starts with
   const multiplier = flag.multiplier ? flag.multiplier.replace('*', '×') : '';
-  const formula = [followupFormula(flag, actor), multiplier].filter(Boolean).join(' ');
+  const type =
+    flag.kind === 'npc' ? `${actor.system?.damage_type ?? ''}` : declaredDamageType(actor.items?.get(flag.id));
+  const formula = [followupFormula(flag, actor), type ? damageTypeLabel(type) : '', multiplier]
+    .filter(Boolean)
+    .join(' · ');
   const icon = isDamage ? 'fa-solid fa-burst' : 'fa-solid fa-wand-magic-sparkles';
   const esc = foundry.utils.escapeHTML;
   return (

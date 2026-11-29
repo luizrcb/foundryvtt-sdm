@@ -25,7 +25,7 @@
                 {{localize (concat 'TYPES.Item.' type)}}
               {{/if}}
               {{#if (or (eq item.system.type 'weapon') (has item.system.features 'weapon'))}}
-                <i class="fas fa-sword" data-tooltip="SDM.Damage"></i> <span data-tooltip="SDM.Damage">{{item.system.weapon.damage.base}}{{#if item.system.weapon.versatile}}/{{item.system.weapon.damage.versatile}}{{/if}}{{#if item.system.weapon.range}} ({{localize (lookup config.rangeType item.system.weapon.range)}}){{/if}}</span>
+                <i class="fas fa-sword" data-tooltip="SDM.Damage"></i> <span data-tooltip="SDM.Damage">{{item.system.weapon.damage.base}}{{#if item.system.weapon.versatile}}/{{item.system.weapon.damage.versatile}}{{/if}}{{#if damageType}} · {{damageType}}{{/if}}{{#if item.system.weapon.range}} ({{localize (lookup config.rangeType item.system.weapon.range)}}){{/if}}</span>
               {{/if}}
               {{#if (or (eq item.system.type 'armor') (has item.system.features 'armor'))}}
                 <i class="fas fa-shield-alt" data-tooltip="SDM.FieldArmor"></i><span data-tooltip="SDM.FieldArmor">{{item.system.armor.value}}</span>

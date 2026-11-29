@@ -51,7 +51,7 @@
         <div class="stat-icon" data-tooltip="SDM.FieldDefense"><i class="fa-solid fa-shield plum"></i><span>{{crewMember.system.defense}}</span></div>
         <div class="stat-icon" data-tooltip="SDM.Morale"><i class="fa-solid fa-person-running rust"></i><span>{{crewMember.system.morale}}</span></div>
         <div class="stat-icon" data-tooltip="SDM.FieldBonus"><i class="fa-solid fa-square-plus"></i><span>{{crewMember.system.bonus}}</span></div>
-        <div class="stat-icon" data-tooltip="SDM.Damage"><i class="fa-solid fa-explosion sky"></i><span>{{crewMember.system.damage}}</span></div>
+        <div class="stat-icon" data-tooltip="SDM.Damage"><i class="fa-solid fa-explosion sky"></i><span>{{crewMember.system.damage}}{{#if crewMember.system.damage_type}} {{localize (lookup @root.config.damageTypes crewMember.system.damage_type)}}{{/if}}</span></div>
         <div class="stat-icon" data-tooltip="SDM.FieldCostPerWeek"><i class="fa-solid fa-file-invoice-dollar"></i><span>{{#if crewMember.system.cost}}{{localize 'SDM.CashSymbol'}}{{crewMember.system.cost}}{{else}}—{{/if}}</span></div>
         <div class="stat-icon" data-tooltip="SDM.FieldSupplyPerWeek"><i class="fa-solid fa-cart-arrow-down"></i><span>{{#if crewMember.system.supply}}{{crewMember.system.supply}}{{else}}—{{/if}}</span></div>
       </div>

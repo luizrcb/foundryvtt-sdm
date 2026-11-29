@@ -26,6 +26,7 @@ import {
 import { $fmt, $l10n, capitalizeFirstLetter, safeEvaluate, formatNumber } from '../helpers/globalUtils.mjs';
 import { ALBUM_FEATURE_MAX_POWERS, getDescriptionExcerpt, itemModLimit, lastChargeUpdate, getSlotsTaken, hasPowerAlbum, UnarmedDamageItem } from '../helpers/itemUtils.mjs';
 import { templatePath } from '../helpers/templates.mjs';
+import { damageTypeLabel } from '../helpers/damage.mjs';
 import { applyUsesResources } from '../helpers/itemUses.mjs';
 import { renderUsageResult } from '../rolls/ui/renderResults.mjs';
 import { DEFAULT_MAX_POWERS } from '../settings.mjs';
@@ -974,6 +975,8 @@ export class SdmItem extends Item {
     const context = {
       config: CONFIG.SDM,
       item: this,
+      // What its damage is (a weapon's): shown next to the formula on the card
+      damageType: damageTypeLabel(`${this.system?.weapon?.damage?.type ?? ''}`),
       type,
       costSubtitle,
       weightSubtitle: displayWeight ? weightSubtitle : '',

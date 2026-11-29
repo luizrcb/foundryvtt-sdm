@@ -5,7 +5,7 @@
 import { changeLifeOf } from '../../app/use-item.mjs';
 import { noteLifeSource } from '../../integrations/systemHooks.mjs';
 import { itemEffectSource } from '../../helpers/visualThemes.mjs';
-import { minimumOf, resolveDamage } from '../../helpers/damage.mjs';
+import { damageTypeLabel, minimumOf, resolveDamage } from '../../helpers/damage.mjs';
 
 const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
 
@@ -227,13 +227,15 @@ export function bindAreaApply(message, html) {
       else pending.push(share);
       continue;
     }
-    // Applied: what it did, and its Undo
+    // Applied: what it did (and what kind of damage), and its Undo
     const target = fromUuidSync(done.uuid);
+    const typeName = done.type ? damageTypeLabel(done.type) : '';
     const text = done.heal
       ? game.i18n.format('SDM.AreaHealApplied', { amount: done.amount, target: target?.name ?? '' })
-      : game.i18n.format('SDM.Card.DamageApplied', {
+      : game.i18n.format(typeName ? 'SDM.Card.DamageAppliedType' : 'SDM.Card.DamageApplied', {
           amount: done.amount,
-          target: target?.name ?? ''
+          target: target?.name ?? '',
+          type: typeName
         });
     share.innerHTML =
       `<span class="sdm-card-tag info"><i class="fa-solid fa-${done.heal ? 'heart' : 'heart-crack'}"></i> ${esc(text)}` +
@@ -263,10 +265,12 @@ export function bindAreaApply(message, html) {
   // Apply some: each share's damage (or heal), then the card keeps what was done
   const apply = async list => {
     const done = [];
+    const type = `${effectSource?.damageType ?? ''}`;
     for (const { uuid, amount, heal, source = '' } of list) {
       const target = fromUuidSync(uuid);
       if (!target || amount <= 0) continue;
-      if (await changeLifeOf(target, amount, { heal, reason: source, source: effectSource })) done.push({ uuid, amount, heal });
+      if (await changeLifeOf(target, amount, { heal, reason: source, source: effectSource }))
+        done.push({ uuid, amount, heal, ...(type && !heal ? { type } : {}) });
     }
     if (done.length)
       await message.setFlag('sdm', 'areaApplied', [
