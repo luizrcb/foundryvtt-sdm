@@ -3791,5 +3791,10 @@
   "SDM.ActiveWhile.hurt": "Ferido (abaixo da vida máxima)",
   "SDM.ActiveWhile.belowHalf": "Abaixo de metade da vida",
   "SDM.ActiveWhile.zero": "Com 0 de vida",
-  "SDM.PowerCostPay.NotPaidOnAttack": "(não pago no ataque)"
+  "SDM.PowerCostPay.NotPaidOnAttack": "(não pago no ataque)",
+  "SDM.VisualImportTest": "Testar animação",
+  "SDM.VisualImportTestNoToken": "Controle um token na cena para testar a animação.",
+  "SDM.VisualImportTestNoAA": "O Automated Animations precisa estar ativo para testar.",
+  "SDM.VisualImportTestPlayed": "Animação de teste executada.",
+  "SDM.VisualImportTestMissing": "A animação de teste não tocou: veja o console e game.sdm.api.visuals.status()."
 }

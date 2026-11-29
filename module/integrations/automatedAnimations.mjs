@@ -2,7 +2,7 @@ import { itemArea } from '../helpers/areas.mjs';
 import { guessVisualTheme } from '../helpers/visualThemes.mjs';
 import { isUsable } from '../app/use-item.mjs';
 import { UnarmedDamageItem } from '../helpers/itemUtils.mjs';
-import { automatedAnimationsActive, playsMisses, visualsOn } from './visualEffects.mjs';
+import { automatedAnimationsActive, noteVisualError, playsMisses, visualsOn } from './visualEffects.mjs';
 
 /**
  * Automated Animations support: at the moment each action resolves, the system hands AA the item,
@@ -198,11 +198,11 @@ async function play({
       extraNames: [powerOf(item, kind)?.name].filter(Boolean)
     });
     if (!handler) {
-      console.warn(`SDM | Automated Animations has no preset for ${animationItem.name}`);
+      noteVisualError(`No Automated Animations preset for ${animationItem.name}`, 'attack/power');
     }
     markAnimated(message);
   } catch (error) {
-    console.error(`SDM | Automatic Animations could not play ${animationItem.name}`, error);
+    noteVisualError(error, `Automated Animations: ${animationItem.name}`);
   }
 }
 

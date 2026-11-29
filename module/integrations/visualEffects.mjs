@@ -23,6 +23,22 @@ export const PACK_PATH = 'systems/sdm/module/integrations/presets/wtf-autorec.js
 
 const { DialogV2 } = foundry.applications.api;
 
+// The latest visual error, for game.sdm.api.visuals.status(): import failures, no AA preset, thrown
+// sequences. Cleared by a successful import.
+let lastError = null;
+
+/** Remember the latest visual error (and still log it). */
+export function noteVisualError(error, context = '') {
+  const message = `${error?.message ?? error ?? ''}`.trim() || 'Unknown error';
+  lastError = { at: Date.now(), message, context };
+  console.warn(`SDM | Visual effects (${context || 'error'}): ${message}`);
+}
+
+/** Forget the last error (a successful import/test). */
+export function clearVisualError() {
+  lastError = null;
+}
+
 /** Whether the table has visual effects on and Sequencer is there to play them. */
 export function visualsOn() {
   if (!game.modules.get('sequencer')?.active) return false;
@@ -167,6 +183,7 @@ export function setupVisualEffects() {
     importPresets: () => importPresets({ silent: false }),
     resetPresets: () => resetPresetPack(),
     status: () => visualStatus(),
+    test: () => testVisualAnimation(),
     isOn: visualsOn,
     installed: () => ({
       sequencer: visualsOn(),
@@ -214,6 +231,10 @@ export function visualStatus() {
         }))
     : [];
   const broken = ours.filter(entry => !entry.path || !entry.custom);
+  const db = globalThis.Sequencer?.Database;
+  const missing = db?.entryExists
+    ? ours.filter(entry => entry.path && entry.custom && !db.entryExists(entry.path))
+    : [];
   return {
     modules: {
       sequencer: !!game.modules.get('sequencer')?.active,
@@ -242,7 +263,15 @@ export function visualStatus() {
         return { enabled: null, autoRec: null };
       }
     })(),
-    imported: { total, byMenu: entries, broken: broken.length, sample: ours.slice(0, 3) }
+    imported: {
+      total,
+      byMenu: entries,
+      broken: broken.length,
+      missing: missing.length,
+      missingSamples: missing.slice(0, 5),
+      sample: ours.slice(0, 3)
+    },
+    lastError: lastError ? { ...lastError, ageSeconds: Math.round((Date.now() - lastError.at) / 1000) } : null
   };
 }
 
@@ -547,16 +576,49 @@ export async function importPresets({ silent = false } = {}) {
   try {
     await manager.mergeMenus(data, options);
   } catch (error) {
-    console.error(
-      'SDM | The animation presets could not be merged into Automated Animations',
-      error
-    );
+    noteVisualError(error, 'preset import');
     if (!silent) ui.notifications.error($l10n('SDM.VisualImportMissing'));
     return false;
   }
   await game.settings.set('sdm', PACK_SETTING, pack.version);
+  clearVisualError();
   if (!silent) ui.notifications.info($fmt('SDM.VisualImportResult', counts));
   return true;
+}
+
+/**
+ * Try the whole chain on the selected token: AA → JB2A → Sequencer (a generic melee attack).
+ */
+export async function testVisualAnimation() {
+  if (!automatedAnimationsActive()) {
+    ui.notifications.warn($l10n('SDM.VisualImportTestNoAA'));
+    return false;
+  }
+  const source = canvas?.tokens?.controlled?.[0] ?? canvas?.tokens?.placeables?.[0];
+  if (!source) {
+    ui.notifications.warn($l10n('SDM.VisualImportTestNoToken'));
+    return false;
+  }
+  const target = [...(game.user?.targets ?? [])][0] ?? source;
+  try {
+    const handler = await globalThis.AutomatedAnimations.playAnimation(
+      source,
+      { name: 'Generic Melee Attack' },
+      { targets: [target], hitTargets: [target] }
+    );
+    if (!handler) {
+      noteVisualError('No Automated Animations preset for Generic Melee Attack', 'test');
+      ui.notifications.warn($l10n('SDM.VisualImportTestMissing'));
+      return false;
+    }
+    clearVisualError();
+    ui.notifications.info($l10n('SDM.VisualImportTestPlayed'));
+    return true;
+  } catch (error) {
+    noteVisualError(error, 'test');
+    ui.notifications.error($l10n('SDM.VisualImportTestMissing'));
+    return false;
+  }
 }
 
 /**
@@ -587,7 +649,9 @@ export class WtfAnimationsMenu extends foundry.applications.api.ApplicationV2 {
       `<div class="form-footer"><button type="button" class="bright" data-action="import"${pack ? '' : ' disabled'}>` +
       `<i class="fa-solid fa-wand-magic-sparkles"></i> ${$l10n('SDM.VisualImportAdd')}</button>` +
       `<button type="button" data-action="reset"${pack ? '' : ' disabled'}>` +
-      `<i class="fa-solid fa-rotate-left"></i> ${$l10n('SDM.VisualImportReset')}</button></div>`;
+      `<i class="fa-solid fa-rotate-left"></i> ${$l10n('SDM.VisualImportReset')}</button>` +
+      `<button type="button" data-action="test">` +
+      `<i class="fa-solid fa-play"></i> ${$l10n('SDM.VisualImportTest')}</button></div>`;
     return div;
   }
 
@@ -601,6 +665,12 @@ export class WtfAnimationsMenu extends foundry.applications.api.ApplicationV2 {
       const button = event.currentTarget;
       button.disabled = true;
       await importPresets({ silent: false });
+      button.disabled = false;
+    });
+    this.element.querySelector('[data-action="test"]')?.addEventListener('click', async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      await testVisualAnimation();
       button.disabled = false;
     });
     this.element.querySelector('[data-action="reset"]')?.addEventListener('click', async event => {

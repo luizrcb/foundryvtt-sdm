@@ -9,7 +9,13 @@ import {
   weaponKind,
   weaponSound
 } from '../helpers/visualThemes.mjs';
-import { effectIntensity, lastingEffectsOn, psfxActive, visualsOn } from './visualEffects.mjs';
+import {
+  effectIntensity,
+  lastingEffectsOn,
+  noteVisualError,
+  psfxActive,
+  visualsOn
+} from './visualEffects.mjs';
 import { UnarmedDamageItem } from '../helpers/itemUtils.mjs';
 
 /**
@@ -63,7 +69,7 @@ function playSound(file, { token = null, point = null, fallbacks = [] } = {}) {
       .volume(0.6)
       .play();
   } catch (error) {
-    console.warn(`SDM | The sound ${file} could not play`, error);
+    noteVisualError(error, `sound ${sound}`);
     return null;
   }
 }
@@ -154,7 +160,7 @@ function oneShot(
     if (resolvedSound) sequence.sound().file(resolvedSound).atLocation(at).volume(0.6);
     return effect.play();
   } catch (error) {
-    console.warn(`SDM | The effect ${path} could not play`, error);
+    noteVisualError(error, `effect ${path}`);
     return null;
   }
 }
@@ -182,7 +188,7 @@ function looping(path, { region = null, token = null, tint = '', name = '', size
     effect.persist();
     return effect.play();
   } catch (error) {
-    console.warn(`SDM | The effect ${path} could not loop`, error);
+    noteVisualError(error, `loop ${path}`);
     return null;
   }
 }
@@ -575,7 +581,7 @@ function onAreaPlaced({ region, item, shape } = {}) {
     if (tint) effect.tint(tint);
     effect.play();
   } catch (error) {
-    console.warn(`SDM | The area effect ${path} could not play`, error);
+    noteVisualError(error, `area ${path}`);
   }
 }
 
