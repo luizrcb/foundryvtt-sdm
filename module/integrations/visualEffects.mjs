@@ -403,6 +403,15 @@ function applyOwnedFields(current, incoming, menu) {
       changed = true;
     }
   }
+  if (menu === 'templatefx') {
+    for (const key of ['isMasked', 'scale']) {
+      const value = incoming.primary?.options?.[key];
+      if (value !== undefined && current.primary.options[key] !== value) {
+        current.primary.options[key] = value;
+        changed = true;
+      }
+    }
+  }
   const sound = incoming.primary?.sound;
   if (sound?.enable) {
     if (JSON.stringify(current.primary.sound) !== JSON.stringify(sound)) {
