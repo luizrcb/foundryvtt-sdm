@@ -12,7 +12,6 @@
         <label class="v2-label" for="v2-name-{{actor.id}}">{{localize 'SDM.FieldName'}}{{#if (isDefeated @root.statuses)}} <span class="v2-dead-badge">{{localize 'SDM.DefeatOutcome2to6'}}</span>{{/if}} {{> ($$ "actor/proto-link")}}</label>
         <input id="v2-name-{{actor.id}}" class="v2-title" name="name" type="text" value="{{actor.name}}"
           placeholder="{{localize 'SDM.FieldName'}}" />
-        {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=true}}
         {{> ($$ "actor/counter-chips")}}
       </div>
       <div class="v2-chips">
@@ -30,6 +29,13 @@
         </div>
       </div>
     </div>
+
+    {{! What it is: the whole width of the sheet, so the chips fill one line before wrapping }}
+    {{#if (or sdmTags @root.editable)}}
+    <div class="v2-tags">
+      {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=true}}
+    </div>
+    {{/if}}
 
     {{! Combat stats }}
     <div class="v2-npc-stats">

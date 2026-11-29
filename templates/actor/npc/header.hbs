@@ -13,7 +13,6 @@
             {{localize 'SDM.FieldName'}} {{> ($$ "actor/proto-link")}}
           </label>
           <input name='name' type='text' value='{{actor.name}}' placeholder='Name' />
-{{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=true}}
 {{> ($$ "actor/counter-chips")}}
         </div>
 
@@ -198,6 +197,11 @@
             >
             <div>{{localize 'SDM.RollType' type=(localize 'SDM.FieldSaveTarget')}} <i class="saveIcon fa fa-shield-cat heart"></i></div>
           </div>
+        </div>
+
+        <div class='resource grid-span-4'>
+          <label class='resource-label'>{{localize 'SDM.Tag.Label'}}</label>
+          <div class='resource-content'>{{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=true}}</div>
         </div>
       </div>
     </div>

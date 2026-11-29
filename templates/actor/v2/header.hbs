@@ -18,7 +18,6 @@
         <input class="v2-species" name="system.species" type="text" value="{{system.species}}"
           placeholder="{{localize 'SDM.FieldSpecies'}}" data-tooltip="{{localize 'SDM.FieldSpecies'}}"
           {{#unless isEditMode}}disabled{{/unless}} />
-        {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=isEditMode}}
         {{> ($$ "actor/counter-chips")}}
       </div>
       <div class="v2-chips">
@@ -38,6 +37,13 @@
         </div>
       </div>
     </div>
+
+    {{! What it is: the whole width of the sheet, so the chips fill one line before wrapping }}
+    {{#if (or sdmTags (and @root.editable isEditMode))}}
+    <div class="v2-tags">
+      {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=isEditMode}}
+    </div>
+    {{/if}}
 
     {{! Vitals }}
     <div class="v2-vitals">
