@@ -1,4 +1,5 @@
 import { isAura, isAuraCopy, auraDistance } from '../helpers/auras.mjs';
+import { declaredDamageType } from '../helpers/damage.mjs';
 import {
   effectAsset,
   guessVisualTheme,
@@ -118,6 +119,8 @@ function themeOfItem(item, kind = '') {
     item.system?.description ?? power?.description ?? '',
     [...(item.system?.categories ?? [])],
     {
+      // What its damage is, when it has a look of its own (a gun typed radiant, a mace typed electric)
+      hint: declaredDamageType(item),
       fallback:
         item.system?.type === 'power' || kind === 'power' || kind === 'album'
           ? 'psychic'
@@ -310,8 +313,17 @@ function endAreaLoop(region) {
 /*  Aura rings                                  */
 /* -------------------------------------------- */
 
+/** The item an effect belongs to or came from: what its damage type is read from. */
+function effectItem(effect) {
+  if (effect?.parent?.documentName === 'Item') return effect.parent;
+  const uuid = `${effect?.getFlag?.('sdm', 'usedItem') ?? ''}`;
+  return uuid ? fromUuidSync(uuid) : null;
+}
+
 function auraTheme(effect) {
   return guessVisualTheme(effect?.name ?? '', effect?.description ?? '', [], {
+    // An aura that comes from a typed item looks like it (a fire power's aura burns)
+    hint: declaredDamageType(effectItem(effect)),
     fallback: 'psychic'
   });
 }
@@ -596,7 +608,10 @@ function onLightPickedUp({ token, light = null } = {}) {
 
 function onAuraEnter({ token, effect, source = '' } = {}) {
   if (intensity() === 'off') return;
-  const theme = guessVisualTheme(source || effect?.name || '', '', [], { fallback: 'psychic' });
+  const theme = guessVisualTheme(source || effect?.name || '', '', [], {
+    hint: declaredDamageType(effectItem(effect)),
+    fallback: 'psychic'
+  });
   const path = themeAssets(theme).burst;
   oneShot(path, { token, tint: tintFor(path, theme), sound: MOMENT_SOUNDS.sparkle });
 }
@@ -675,7 +690,7 @@ function onDirectDamage({ item, targets = [], source = '' } = {}) {
     source || item?.name || '',
     item?.system?.description ?? '',
     [...(item?.system?.categories ?? [])],
-    { fallback: 'physical' }
+    { hint: declaredDamageType(item), fallback: 'physical' }
   );
   const path = themeAssets(theme).impact;
   targets.forEach((actor, index) => {

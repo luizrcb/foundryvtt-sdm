@@ -306,7 +306,7 @@ function onPower(payload) {
     `${payload.item?.name ?? ''} ${power.name ?? payload.power ?? ''}`,
     `${payload.item?.system?.description ?? ''} ${power.description ?? ''}`,
     [...(payload.item?.system?.categories ?? [])],
-    { fallback: 'psychic' }
+    { hint: `${power.damage_type ?? ''}`, fallback: 'psychic' }
   );
   // Healing and buffs land on the targets, or on the caster with none
   const onSelf = !roll || theme === 'healing' || /\bself\b|yourself|caster/.test(targetText);

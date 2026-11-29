@@ -662,15 +662,38 @@ const CATEGORY_THEMES = {
 };
 
 /**
- * Guess a theme from an item's name, description and categories. `fallback` is returned when
- * nothing matches (weapons default to physical, powers to their arcane look).
+ * Damage types that are a look of their own (SDM.damageTypes). The physical ones are not: a mace
+ * and a sword look like what they are, the theme of the weapon itself.
+ */
+export const DAMAGE_THEMES = {
+  fire: 'fire',
+  cold: 'cold',
+  electric: 'electric',
+  acid: 'acid',
+  radiant: 'radiant',
+  necrotic: 'necrotic',
+  psychic: 'psychic'
+};
+
+/** The theme a damage type asks for ('' for a physical one, or none). */
+export function damageTheme(type) {
+  return DAMAGE_THEMES[`${type ?? ''}`.trim()] ?? '';
+}
+
+/**
+ * Guess a theme from an item's name, description and categories. `hint` is the damage type the item
+ * declares (a gun typed radiant, a mace typed electric): it decides when it has a look of its own.
+ * `fallback` is returned when nothing matches (weapons default to physical, powers to their arcane
+ * look).
  */
 export function guessVisualTheme(
   name = '',
   description = '',
   categories = [],
-  { fallback = 'physical' } = {}
+  { fallback = 'physical', hint = '' } = {}
 ) {
+  const fromDamage = damageTheme(hint);
+  if (fromDamage) return fromDamage;
   for (const category of categories ?? []) {
     const theme = CATEGORY_THEMES[matchText(category).trim()];
     if (theme) return theme;

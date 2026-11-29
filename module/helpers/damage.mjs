@@ -43,6 +43,14 @@ export function damageKindOfRoll(roll) {
   return { type: '', ignores: '' };
 }
 
+/**
+ * The damage type an item declares, whichever way it rolls (its weapon's, else its power's): what its
+ * visuals are guessed from (helpers/visualThemes.mjs).
+ */
+export function declaredDamageType(item) {
+  return `${item?.system?.weapon?.damage?.type || currentPowerOf(item)?.damage_type || ''}`;
+}
+
 /** A type's name (or a group's), in the current language. */
 export function damageTypeLabel(value) {
   const key = CONFIG.SDM.damageTypes?.[value] ?? (CONFIG.SDM.damageGroups?.[value] ? `SDM.DamageGroup.${value}` : '');
