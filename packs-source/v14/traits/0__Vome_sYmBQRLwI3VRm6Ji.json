@@ -1,0 +1,87 @@
+{
+  "folder": "CDM5UJIWlP4Rnnph",
+  "name": "0. Vome",
+  "type": "trait",
+  "_id": "sYmBQRLwI3VRm6Ji",
+  "img": "icons/svg/combat.svg",
+  "system": {
+    "readied": false,
+    "status": "",
+    "resources": "",
+    "cost": 0,
+    "cost_frequency": "",
+    "description": "<p>A creature festooned in writhing living machinery, its face locked in honest joy. Every level your machine essence grows — a new trait, an implanted weapon, a sensor — while your flesh degrades: one random ability score drops by 1 for good.</p><p>Your code is buggy: every round there is a 1-in-6 chance that you freeze and lose the turn. Vomes coordinate: +2 to attack for each other vome taking part.</p>",
+    "quantity": 1,
+    "size": {
+      "value": 1,
+      "unit": "stones"
+    },
+    "features": [],
+    "attributes": {
+      "initiative": "",
+      "level": 0,
+      "life": {
+        "value": 1,
+        "max": 1
+      },
+      "morale": 2,
+      "defense": 7,
+      "bonus": 1,
+      "damage": "1d4"
+    },
+    "is_hallmark": false,
+    "hallmark": {
+      "level": 0,
+      "experience": "0"
+    },
+    "type": "",
+    "learning": {
+      "sources": 0,
+      "required_successes": 0
+    },
+    "skill": {
+      "rank": 0,
+      "modifier_step": 3,
+      "modifier_bonus": 0,
+      "modifier_final": 0,
+      "custom_modifiers": false
+    },
+    "power": {
+      "img": "icons/svg/book.svg",
+      "name": "",
+      "description": "",
+      "level": 1,
+      "range": "",
+      "target": "",
+      "duration": "",
+      "overcharge": "",
+      "roll_formula": "",
+      "overcharge_roll_formula": ""
+    },
+    "categories": [
+      "machine",
+      "damage",
+      "corruption"
+    ],
+    "tags": [
+      "machine",
+      "synthetic"
+    ]
+  },
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!sYmBQRLwI3VRm6Ji"
+}

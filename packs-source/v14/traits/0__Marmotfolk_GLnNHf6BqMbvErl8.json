@@ -1,0 +1,86 @@
+{
+  "folder": "ekHcPQhkcN8tscPQ",
+  "name": "0. Marmotfolk",
+  "type": "trait",
+  "_id": "GLnNHf6BqMbvErl8",
+  "img": "icons/svg/regen.svg",
+  "system": {
+    "readied": false,
+    "status": "",
+    "resources": "",
+    "cost": 0,
+    "cost_frequency": "",
+    "description": "<p>Furred and bone-plated, with incisors that keep labial sounds out of your name; outsiders call you Marmotfolk and you do not. Cold does not trouble you, heat does. With a touch you soften, strengthen and reshape bone and calcite (a stone an hour, 1 life each).</p><p>Away from the great bone massif your will frays. If your strength or endurance is 3 or more, raise it by 1 (to a maximum of 6).</p>",
+    "quantity": 1,
+    "size": {
+      "value": 1,
+      "unit": "stones"
+    },
+    "features": [],
+    "attributes": {
+      "initiative": "",
+      "level": 0,
+      "life": {
+        "value": 1,
+        "max": 1
+      },
+      "morale": 2,
+      "defense": 7,
+      "bonus": 1,
+      "damage": "1d4"
+    },
+    "is_hallmark": false,
+    "hallmark": {
+      "level": 0,
+      "experience": "0"
+    },
+    "type": "",
+    "learning": {
+      "sources": 0,
+      "required_successes": 0
+    },
+    "skill": {
+      "rank": 0,
+      "modifier_step": 3,
+      "modifier_bonus": 0,
+      "modifier_final": 0,
+      "custom_modifiers": false
+    },
+    "power": {
+      "img": "icons/svg/book.svg",
+      "name": "",
+      "description": "",
+      "level": 1,
+      "range": "",
+      "target": "",
+      "duration": "",
+      "overcharge": "",
+      "roll_formula": "",
+      "overcharge_roll_formula": ""
+    },
+    "categories": [
+      "survival",
+      "ability"
+    ],
+    "tags": [
+      "human",
+      "mammal"
+    ]
+  },
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!GLnNHf6BqMbvErl8"
+}

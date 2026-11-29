@@ -1,0 +1,21 @@
+{
+  "type": "Item",
+  "folder": null,
+  "name": "Marmotfolk",
+  "color": null,
+  "sorting": "a",
+  "_id": "ekHcPQhkcN8tscPQ",
+  "description": "",
+  "sort": 0,
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!folders!ekHcPQhkcN8tscPQ"
+}

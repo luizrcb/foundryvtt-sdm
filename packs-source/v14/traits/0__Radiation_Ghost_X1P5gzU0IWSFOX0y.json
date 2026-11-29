@@ -1,0 +1,92 @@
+{
+  "folder": "i7iciheCbMbPPxZr",
+  "name": "0. Radiation Ghost",
+  "type": "trait",
+  "_id": "X1P5gzU0IWSFOX0y",
+  "img": "icons/svg/biohazard.svg",
+  "system": {
+    "readied": false,
+    "status": "",
+    "resources": "",
+    "cost": 0,
+    "cost_frequency": "",
+    "description": "<p>A glitching, glowing blue silhouette: a personality fried into the fabric of space. Physical attacks pass through you, mechanical eyes and synthetic ears fail near you, and everything close to you rots — each round, creatures not hardened against radiation lose 1 life.</p><p><span style=\"text-decoration:underline\">Immune to physical damage (blunt, slashing, piercing).</span></p>",
+    "quantity": 1,
+    "size": {
+      "value": 1,
+      "unit": "stones"
+    },
+    "features": [],
+    "attributes": {
+      "initiative": "",
+      "level": 0,
+      "life": {
+        "value": 1,
+        "max": 1
+      },
+      "morale": 2,
+      "defense": 7,
+      "bonus": 1,
+      "damage": "1d4"
+    },
+    "is_hallmark": false,
+    "hallmark": {
+      "level": 0,
+      "experience": "0"
+    },
+    "type": "",
+    "learning": {
+      "sources": 0,
+      "required_successes": 0
+    },
+    "skill": {
+      "rank": 0,
+      "modifier_step": 3,
+      "modifier_bonus": 0,
+      "modifier_final": 0,
+      "custom_modifiers": false
+    },
+    "power": {
+      "img": "icons/svg/book.svg",
+      "name": "",
+      "description": "",
+      "level": 1,
+      "range": "",
+      "target": "",
+      "duration": "",
+      "overcharge": "",
+      "roll_formula": "",
+      "overcharge_roll_formula": ""
+    },
+    "categories": [
+      "ghost",
+      "damage",
+      "glowing"
+    ],
+    "tags": [
+      "ghost",
+      "spirit"
+    ],
+    "resistances": {
+      "immune": [
+        "physical"
+      ]
+    }
+  },
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!X1P5gzU0IWSFOX0y"
+}

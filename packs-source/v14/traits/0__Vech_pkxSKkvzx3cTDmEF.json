@@ -1,0 +1,92 @@
+{
+  "folder": "ztJENTwTPZsF1Kmj",
+  "name": "0. Vech",
+  "type": "trait",
+  "_id": "pkxSKkvzx3cTDmEF",
+  "img": "icons/creatures/magical/construct-stone-earth-gray.webp",
+  "system": {
+    "readied": false,
+    "status": "",
+    "resources": "",
+    "cost": 0,
+    "cost_frequency": "",
+    "description": "<p>A biomechanical beast the size of a house: legs like tree trunks, a back like an island, eyes of liquid wisdom. You carry a dozen sacks, you stomp (3d20, reach), and small weapons and light firearms mean nothing to you.</p><p>You are slow and ponderous, and surprisingly swift when you charge.</p><p><span style=\"text-decoration:underline\">Immune to small weapons and light firearms: immune to piercing damage.</span></p>",
+    "quantity": 1,
+    "size": {
+      "value": 1,
+      "unit": "stones"
+    },
+    "features": [],
+    "attributes": {
+      "initiative": "",
+      "level": 0,
+      "life": {
+        "value": 1,
+        "max": 1
+      },
+      "morale": 2,
+      "defense": 7,
+      "bonus": 1,
+      "damage": "1d4"
+    },
+    "is_hallmark": false,
+    "hallmark": {
+      "level": 0,
+      "experience": "0"
+    },
+    "type": "",
+    "learning": {
+      "sources": 0,
+      "required_successes": 0
+    },
+    "skill": {
+      "rank": 0,
+      "modifier_step": 3,
+      "modifier_bonus": 0,
+      "modifier_final": 0,
+      "custom_modifiers": false
+    },
+    "power": {
+      "img": "icons/svg/book.svg",
+      "name": "",
+      "description": "",
+      "level": 1,
+      "range": "",
+      "target": "",
+      "duration": "",
+      "overcharge": "",
+      "roll_formula": "",
+      "overcharge_roll_formula": ""
+    },
+    "categories": [
+      "machine",
+      "defense",
+      "mobility"
+    ],
+    "tags": [
+      "machine",
+      "beast"
+    ],
+    "resistances": {
+      "immune": [
+        "piercing"
+      ]
+    }
+  },
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!pkxSKkvzx3cTDmEF"
+}
