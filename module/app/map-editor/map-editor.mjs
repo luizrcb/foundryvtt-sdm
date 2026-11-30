@@ -94,6 +94,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this.layerListSignature = '';
     this.touchPointers = new Map();
     this.pinch = null;
+    this.renderFrame = null;
     this.saveTimer = null;
     this.abortController = null;
     this.dirtyImage = false;
@@ -196,6 +197,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   async close(options = {}) {
     this.abortController?.abort();
     this.abortController = null;
+    if (this.renderFrame) {
+      cancelAnimationFrame(this.renderFrame);
+      this.renderFrame = null;
+    }
     clearTimeout(this.saveTimer);
     this.saveTimer = null;
     await this._saveNow();
@@ -597,8 +602,27 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   _render() {
+    if (this.renderFrame) {
+      cancelAnimationFrame(this.renderFrame);
+      this.renderFrame = null;
+    }
     if (!this.doc || !this.canvas || !this.overlay) return;
     renderMap(this.canvas, this.doc, this.doc.theme, this._makeDraft(), null, this.zoom);
+    this._renderOverlay();
+    this._updateStatus();
+    this._syncObjectList();
+    this._syncLayerList();
+  }
+
+  _requestRender() {
+    if (this.renderFrame) return;
+    this.renderFrame = requestAnimationFrame(() => {
+      this.renderFrame = null;
+      this._render();
+    });
+  }
+
+  _renderSelection() {
     this._renderOverlay();
     this._updateStatus();
     this._syncObjectList();
@@ -1019,13 +1043,13 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       if (this.selectedIds.size !== 1 || this._selected()?.type !== 'path') this.editBezier = false;
       this._syncInspector();
       this._updateBezierButton();
-      this._render();
+      this._renderSelection();
     } else if (marquee.additive) {
       for (const id of hits) this.selectedIds.add(id);
       if (this.selectedIds.size !== 1 || this._selected()?.type !== 'path') this.editBezier = false;
       this._syncInspector();
       this._updateBezierButton();
-      this._render();
+      this._renderSelection();
     } else {
       this._setSelection(hits);
     }
@@ -1258,13 +1282,13 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         }
         syncLinked(this.doc.elements);
       }
-      this._render();
+      this._requestRender();
       return;
     }
 
     if (this.drawSession) {
       if (this.drawSession.mode === 'freehand') this._addPointToDrawing(p);
-      this._render();
+      this._requestRender();
     }
   }
 
@@ -1462,7 +1486,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.selectedIds.size !== 1 || this._selected()?.type !== 'path') this.editBezier = false;
     this._syncInspector();
     this._updateBezierButton();
-    this._render();
+    this._renderSelection();
   }
 
   _toggleSelection(id) {
@@ -1473,7 +1497,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.selectedIds.size !== 1 || this._selected()?.type !== 'path') this.editBezier = false;
     this._syncInspector();
     this._updateBezierButton();
-    this._render();
+    this._renderSelection();
   }
 
   _typeLabel(element) {
@@ -1640,7 +1664,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this._updateToolUi();
     this._syncInspector();
     this._updateBezierButton();
-    this._render();
+    this._renderSelection();
   }
 
   _updateToolUi() {
