@@ -57,6 +57,7 @@
 - Damage each round (auras, lingering areas, the last foe) and hazards leave alone tokens at 0 life or defeated
 - Damage and power cards from an area keep only their per-token buttons and *Apply to all* (no −N / ½ / ×2 / heal row too)
 - An area card with nobody inside says why when *Affects* is set: "Nobody inside (enemies only)"
+- The character sheet's tag row shows in edit mode even when the character has no tags (an empty chip list hid the row, and with it the field to add one)
 - Rerolling a character no longer fails ("ActiveEffect … does not exist!") when deleting its items also removed some of its effects (a light, an aura's)
 - Empty fields look empty: settings no longer show placeholders that read as values (formulas, numbers, colors); the hints that remain (drop a table, any power…) are italic and faded in every sheet and dialog
 - Auras: *Best by* is now *Best aura by*, and it and *Stacks* explain how auras with the same name compete
@@ -145,6 +146,7 @@
   - An item's **Visual theme** is the source of truth: with one set, the system plays its theme cast/impact (and its area's theme burst) and doesn't hand the item to AA, so a preset can't override it; its **Sound** still wins over the theme's sound, and an empty theme keeps AA and the name guessing. Gear, traits and powers have both fields; the Sound field suggests PSFX's paths as you type (free text still works). Two Advanced settings (both on) hide the two fields for tables that don't use them
   - Damage and healing take the item's theme and Sound wherever they come from (its card, its area share, the right-click menu), so a Pyreball burn sounds like fire; guessing reads pt-BR names too (Bola de Fogo, Lança de Gelo)
   - Sound cues play for the whole table (Foundry v14 positional audio), even when no token is selected
+  - **Test animation** (in *Add WTF animations*) plays a **random preset** of the pack each click — one this client's JB2A has — instead of always the same generic attack; a preset AA can't resolve falls back to the generic attacks, the notification names what played, and it plays a cue (the item's own PSFX sound, else a generic impact or cast)
   - Fixed: an area's animation was clipped away (its mask didn't find the placed region) or cancelled when the item was used right after placing the area; re-importing the pack updates the masking options too
   - Fixed: damage from a card or an area kept no source and sounded like a physical blow; a target removed between the click and the apply no longer breaks a damage card; area placement sounds fall back to the caster's token
 
