@@ -11,6 +11,7 @@ import { DEFAULT_THEME, isTheme } from './map-themes.mjs';
 
 export const MAP_VERSION = 1;
 export const MAP_MAX_SIDE = 8192;
+export const MAP_BAKE_MAX_SIDE = 10000;
 export const MAP_MAX_PIXELS = 64 * 1024 * 1024;
 
 export const PATH_VARIANTS = {
@@ -311,8 +312,9 @@ export function clone(value) {
 export function mapSizeProblem(doc, scale = 1) {
   const width = doc.width * scale;
   const height = doc.height * scale;
-  if (width > MAP_MAX_SIDE || height > MAP_MAX_SIDE) {
-    return { code: 'side', max: MAP_MAX_SIDE };
+  const maxSide = scale > 1 ? MAP_BAKE_MAX_SIDE : MAP_MAX_SIDE;
+  if (width > maxSide || height > maxSide) {
+    return { code: 'side', max: maxSide };
   }
   if (width * height > MAP_MAX_PIXELS) {
     return { code: 'pixels', max: MAP_MAX_PIXELS };
