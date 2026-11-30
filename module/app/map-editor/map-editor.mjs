@@ -2145,7 +2145,6 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const escape = foundry.utils.escapeHTML;
     const directory = mapDirectory(this.doc, this.scene);
     const currentPath = this.doc.bake?.path ?? null;
-    const currentName = currentPath ? currentPath.split('/').pop() : null;
     let files = [];
     try {
       const listing = await foundry.applications.apps.FilePicker.implementation.browse('data', directory);
@@ -2157,19 +2156,118 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       console.warn('SDM | Map editor: could not list the baked versions', error);
     }
     const versions = files.filter(file => file !== currentPath);
-    const rows = versions
-      .map(file => `<li>${escape(file.split('/').pop())}</li>`)
-      .join('');
-    await foundry.applications.api.DialogV2.prompt({
+    const row = (path, withRestore) =>
+      `<li class="sdm-map-version-row">
+        <span class="sdm-map-version-name">${escape(path.split('/').pop())}</span>
+        <span class="sdm-map-version-actions">
+          <button type="button" data-version-action="preview" data-version-path="${escape(path)}">${l('VersionPreview')}</button>
+          ${withRestore ? `<button type="button" data-version-action="restore" data-version-path="${escape(path)}">${l('VersionRestore')}</button>` : ''}
+        </span>
+      </li>`;
+    const rows = versions.map(path => row(path, true)).join('');
+    await foundry.applications.api.DialogV2.wait({
       window: { title: l('Versions'), icon: 'fa-solid fa-clock-rotate-left' },
+      classes: ['sdm-map-versions-dialog'],
+      position: { width: 520 },
       content: `<p>${l('VersionsHint')}</p><p class="notes">${escape(directory)}</p>
         <h3>${l('CurrentImage')}</h3>
-        ${currentName ? `<ul><li><strong>${escape(currentName)}</strong></li></ul>` : `<p>${l('ImageNotBaked')}</p>`}
+        ${currentPath ? `<ul>${row(currentPath, false)}</ul>` : `<p>${l('ImageNotBaked')}</p>`}
         <h3>${l('SavedVersions')}</h3>
         ${versions.length ? `<ul>${rows}</ul>` : `<p>${l('NoSavedVersions')}</p>`}`,
-      ok: { label: l('Close'), icon: 'fa-solid fa-check' },
-      rejectClose: false
+      buttons: [{ action: 'close', label: l('Close'), icon: 'fa-solid fa-check', default: true }],
+      rejectClose: false,
+      render: (event, dialog) => {
+        const root = dialog?.element ?? event?.target?.element;
+        if (!root) return;
+        for (const button of root.querySelectorAll('[data-version-action]')) {
+          button.addEventListener('click', async () => {
+            const path = button.dataset.versionPath;
+            if (button.dataset.versionAction === 'preview') this._previewVersion(path);
+            else {
+              button.disabled = true;
+              try {
+                await this._restoreVersion(path, dialog);
+              } finally {
+                button.disabled = false;
+              }
+            }
+          });
+        }
+      }
     });
+  }
+
+  _previewVersion(path) {
+    const popout = new foundry.applications.apps.ImagePopout({
+      src: path,
+      window: { title: path.split('/').pop() }
+    });
+    popout.render({ force: true });
+  }
+
+  async _restoreVersion(path, dialog) {
+    if (this.busy) return;
+    const target = ['background', 'tile'].includes(this.doc.bake?.target?.type)
+      ? this.doc.bake.target.type
+      : null;
+    if (!target) {
+      ui.notifications.warn(game.i18n.localize('SDM.MapEditor.VersionNoTarget'));
+      return;
+    }
+    this._setBaking(true);
+    try {
+      const extension = path.split('.').pop().toLowerCase() === 'png' ? 'png' : 'webp';
+      const response = await fetch(path);
+      if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+      const blob = await response.blob();
+      const mime = extension === 'png' ? 'image/png' : 'image/webp';
+      const file = new File([blob], `map.${extension}`, { type: mime });
+      const upload = await foundry.applications.apps.FilePicker.implementation.upload(
+        'data',
+        mapDirectory(this.doc, this.scene),
+        file,
+        {},
+        { notify: false }
+      );
+      if (!upload?.path) throw new Error('upload failed');
+      const result = {
+        path: upload.path,
+        src: `${upload.path}?v=${Date.now()}`,
+        format: extension,
+        quality: this.doc.bake.quality,
+        scale: this.doc.bake.scale,
+        transparent: this.doc.bake.transparent,
+        theme: this.doc.bake.theme ?? this.doc.theme
+      };
+      const applied = await applyBakeTarget(this.doc, this.scene, result, {
+        target,
+        levelId: this.level?.id ?? this.scene.initialLevel?.id ?? null,
+        tileId: this.doc.bake?.target?.tileId ?? null
+      });
+      this.doc.bake = {
+        ...this.doc.bake,
+        path: result.path,
+        format: result.format,
+        theme: result.theme,
+        dirty: false,
+        target: applied.target ?? this.doc.bake.target
+      };
+      this.dirtyImage = false;
+      await this._saveNow();
+      this._syncFromDoc();
+      this._updateImageStatus();
+      ui.notifications.info(game.i18n.localize('SDM.MapEditor.VersionRestored'));
+      dialog?.close?.();
+    } catch (error) {
+      console.error('SDM | Map editor: could not restore the version', error);
+      ui.notifications.error(
+        game.i18n.format('SDM.MapEditor.VersionRestoreFailed', {
+          error: error?.message ?? String(error)
+        })
+      );
+    } finally {
+      this._setBaking(false);
+    }
   }
 
   async _bakeAndApply(options) {

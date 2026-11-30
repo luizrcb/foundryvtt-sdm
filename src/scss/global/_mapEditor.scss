@@ -665,6 +665,40 @@
   }
 }
 
+.sdm-map-versions-dialog {
+  .sdm-map-version-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--color-border-light-tertiary, #0000001a);
+  }
+
+  .sdm-map-version-name {
+    min-width: 0;
+    font-family: var(--font-mono, monospace);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .sdm-map-version-actions {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: 4px;
+
+    button {
+      flex: none;
+      width: auto;
+      margin: 0;
+      padding: 3px 8px;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+  }
+}
+
 /* Button injected into Scene Configuration → Basics, near Background. */
 .sdm-map-editor-open {
   display: inline-flex;
