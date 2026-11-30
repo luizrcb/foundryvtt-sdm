@@ -543,10 +543,9 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   _fitWidth() {
     if (!this.doc || !this.viewport) return;
     const width = Math.max(100, this.viewport.clientWidth - 60);
-    const height = Math.max(100, this.viewport.clientHeight - 50);
-    const ratio = width / this.doc.width;
-    this.zoom = this.doc.height > 2.2 * this.doc.width ? Math.min(1.5, ratio) : Math.min(1.5, ratio, height / this.doc.height);
+    this.zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, width / this.doc.width));
     this._applyZoom();
+    this.viewport.scrollLeft = 0;
   }
 
   _viewportCenter() {
