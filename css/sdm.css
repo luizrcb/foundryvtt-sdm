@@ -9009,6 +9009,16 @@ a.sdm-proto-link.warn {
   font-weight: 700;
 }
 
+.sdm-map-bake-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 220px;
+  margin: 0 auto 10px;
+  border: 1px solid var(--color-border-light-primary, #b5b3a4);
+  border-radius: 6px;
+  object-fit: contain;
+}
+
 .sdm-map-btn {
   display: inline-flex;
   align-items: center;

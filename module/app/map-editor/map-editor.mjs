@@ -41,9 +41,9 @@ import {
 } from './map-geometry.mjs';
 import { applyThemeCss, isTheme, THEME_OPTIONS } from './map-themes.mjs';
 import { TOOLS, DEFAULT_TOOL, isDrawingTool, toolFor } from './map-tools.mjs';
-import { renderMap } from './map-render.mjs';
+import { renderMap, createBakeCanvas } from './map-render.mjs';
 import { renderOverlay } from './map-overlay.mjs';
-import { bakeMap, applyBakeTarget } from './map-bake.mjs';
+import { bakeMap, applyBakeTarget, mapDirectory } from './map-bake.mjs';
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -1953,7 +1953,19 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   async _openBakeDialog() {
     const l = key => game.i18n.localize(`SDM.MapEditor.${key}`);
     const target = this.doc.bake?.target?.type ?? 'background';
+    let preview = '';
+    try {
+      const scale = Math.min(1, 360 / this.doc.width, 240 / this.doc.height);
+      const canvas = createBakeCanvas(this.doc, this.doc.theme, {
+        transparent: this.doc.bake.transparent,
+        scale
+      });
+      preview = canvas.toDataURL('image/webp', 0.85);
+    } catch (error) {
+      console.warn('SDM | Map editor: could not render the bake preview', error);
+    }
     const content = `
+      ${preview ? `<img class="sdm-map-bake-preview" src="${preview}" alt="">` : ''}
       <div class="form-group">
         <label>${l('BakeUseAs')}</label>
         <div class="form-fields">
@@ -1962,6 +1974,15 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
             <option value="tile" ${target === 'tile' ? 'selected' : ''}>${l('BakeTarget.tile')}</option>
             <option value="share">${l('BakeTarget.share')}</option>
             <option value="none">${l('BakeTarget.none')}</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>${l('BakeTilePlacement')}</label>
+        <div class="form-fields">
+          <select name="tilePlacement">
+            <option value="center">${l('TileCenter')}</option>
+            <option value="top-left">${l('TileTopLeft')}</option>
           </select>
         </div>
       </div>
@@ -2013,6 +2034,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
             format: form.elements.format.value,
             quality: Number(form.elements.quality.value),
             scale: Number(form.elements.scale.value),
+            tilePlacement: form.elements.tilePlacement.value,
             transparent: form.elements.transparent.checked,
             resizeScene: form.elements.resize.checked,
             useGrid: form.elements.grid.checked,
@@ -2023,6 +2045,33 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     });
     if (!data) return;
     return this._bakeAndApply(data);
+  }
+
+  async _openBakeVersions() {
+    const l = key => game.i18n.localize(`SDM.MapEditor.${key}`);
+    const escape = foundry.utils.escapeHTML;
+    const directory = mapDirectory(this.doc, this.scene);
+    let files = [];
+    try {
+      const listing = await foundry.applications.apps.FilePicker.implementation.browse('data', directory);
+      files = (listing?.files ?? []).filter(file => /map-v\d+\.(webp|png)$/i.test(file));
+    } catch (error) {
+      console.warn('SDM | Map editor: could not list the baked versions', error);
+    }
+    const rows = files
+      .map(
+        file =>
+          `<li>${escape(file.split('/').pop())}${file === this.doc.bake?.path ? ` — ${l('CurrentVersion')}` : ''}</li>`
+      )
+      .join('');
+    await foundry.applications.api.DialogV2.prompt({
+      window: { title: l('Versions'), icon: 'fa-solid fa-clock-rotate-left' },
+      content: `<p>${l('VersionsHint')}</p><p class="notes">${escape(directory)}</p>${
+        files.length ? `<ul>${rows}</ul>` : `<p>${l('NoVersions')}</p>`
+      }`,
+      ok: { label: l('Close'), icon: 'fa-solid fa-check' },
+      rejectClose: false
+    });
   }
 
   async _bakeAndApply(options) {
@@ -2071,6 +2120,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         target: options.target,
         resizeScene: options.resizeScene,
         useGrid: options.useGrid,
+        tilePlacement: options.tilePlacement,
         levelId: this.level?.id ?? this.scene.initialLevel?.id ?? null,
         tileId: this.doc.bake?.target?.tileId ?? null
       });
@@ -2182,6 +2232,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     on(field('sdm-map-save'), 'click', () => this._onSave());
     on(field('sdm-map-update-image'), 'click', () => this._updateImage());
     on(field('sdm-map-bake'), 'click', () => this._openBakeDialog());
+    on(field('sdm-map-versions'), 'click', () => this._openBakeVersions());
     on(field('sdm-map-auto-update'), 'change', event => {
       this.doc.bake.autoUpdate = !!event.target.checked;
       this._scheduleSave();

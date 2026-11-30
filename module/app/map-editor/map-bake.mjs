@@ -28,6 +28,11 @@ async function ensureDirectory(path) {
   }
 }
 
+export function mapDirectory(doc, scene) {
+  const world = game.world?.id ?? game.world?._id ?? 'world';
+  return `worlds/${world}/sdm-maps/${scene.id}/${doc.id}`;
+}
+
 /**
  * Render the map to a blob and upload it under a new version.
  * @returns {Promise<{path: string, version: number, format: string, quality: number, transparent: boolean, theme: string}>}
@@ -46,8 +51,7 @@ export async function bakeMap(doc, scene, { format = 'webp', quality = 0.92, sca
 
   const extension = format === 'png' ? 'png' : 'webp';
   const version = Math.max(0, Math.trunc(Number(doc.bake?.version) || 0)) + 1;
-  const world = game.world?.id ?? game.world?._id ?? 'world';
-  const directory = `worlds/${world}/sdm-maps/${scene.id}/${doc.id}`;
+  const directory = mapDirectory(doc, scene);
   await ensureDirectory(directory);
 
   const file = new File([blob], `map-v${version}.${extension}`, { type });
@@ -107,13 +111,14 @@ export async function applyBakeTarget(doc, scene, result, options = {}) {
       await existing.update({ 'texture.src': result.path });
       stored = { type: 'tile', tileId: existing.id };
     } else {
+      const topLeft = options.tilePlacement === 'top-left';
       const [tile] = await scene.createEmbeddedDocuments('Tile', [
         {
           name: doc.title,
           levels: options.levelId ? [options.levelId] : [],
           texture: { src: result.path, anchorX: 0.5, anchorY: 0.5 },
-          x: Math.round(scene.width / 2),
-          y: Math.round(scene.height / 2),
+          x: Math.round(topLeft ? doc.width / 2 : scene.width / 2),
+          y: Math.round(topLeft ? doc.height / 2 : scene.height / 2),
           width: doc.width,
           height: doc.height
         }
