@@ -323,6 +323,12 @@
               <input type='text' name="system.use.harm" value="{{system.use.harm}}" data-tooltip="{{localize 'SDM.Use.HarmHint'}}"/>
             </div>
           </div>
+          <div class='resource' data-tooltip="{{localize 'SDM.Use.HarmTypeHint'}}">
+            <label class='resource-label' for="system.use.harm_type">{{localize 'SDM.Use.HarmTypeLabel'}}</label>
+            <div class='resource-content'>
+              <select name="system.use.harm_type">{{selectOptions config.damageTypes localize=true sort=true selected=system.use.harm_type blank=''}}</select>
+            </div>
+          </div>
           <div class='resource' data-tooltip="{{localize 'SDM.Use.CuresHint'}}">
             <label class='resource-label'>{{localize 'SDM.Use.CuresLabel'}}</label>
             <div class='resource-content'>
