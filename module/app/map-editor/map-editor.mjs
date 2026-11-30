@@ -515,11 +515,14 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   _renderOverlay() {
     if (!this.doc || !this.overlay) return;
     const ctx = this.canvas?.getContext?.('2d') ?? null;
+    const rotating = this.manipulation?.kind === 'rotate-group';
     renderOverlay(this.overlay, this.doc, this._selectedElements(), this.zoom, {
       editBezier: this.editBezier,
       ctx,
       snapNode: this._snapNode(),
-      marquee: this.marquee
+      marquee: this.marquee,
+      pivot: rotating ? this.manipulation.center : null,
+      angle: rotating ? this.manipulation.angle ?? 0 : null
     });
   }
 
@@ -947,6 +950,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         const rawDelta = angle - startAngle;
         const delta = event.shiftKey ? Math.round(rawDelta / 15) * 15 : rawDelta;
         if (Math.abs(delta) > 0.6) this.manipulation.moved = true;
+        this.manipulation.angle = delta;
+        const selectedIds = new Set(this.manipulation.ids);
         const radians = (delta * Math.PI) / 180;
         const cos = Math.cos(radians);
         const sin = Math.sin(radians);
@@ -973,8 +978,12 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
               };
             });
             if (isPath(element)) {
-              delete element.startNodeId;
-              delete element.endNodeId;
+              if (element.startNodeId && !selectedIds.has(element.startNodeId)) {
+                delete element.startNodeId;
+              }
+              if (element.endNodeId && !selectedIds.has(element.endNodeId)) {
+                delete element.endNodeId;
+              }
             }
           } else {
             const position = rotatePoint(origin.x, origin.y);

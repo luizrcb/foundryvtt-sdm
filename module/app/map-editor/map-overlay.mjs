@@ -51,6 +51,7 @@ export function renderOverlay(svg, doc, selection, zoom, options = {}) {
     return;
   }
   append(svg, multiSelection(elements, theme, zoom, ctx));
+  if (options.pivot) append(svg, rotationPivot(options.pivot, options.angle, theme, zoom));
 }
 
 function marqueeBox(marquee, theme, zoom) {
@@ -136,6 +137,37 @@ function multiSelection(elements, theme, zoom, ctx) {
       'stroke-width': 2 / zoom
     })
   );
+  return group;
+}
+
+function rotationPivot(pivot, angle, theme, zoom) {
+  const group = node('g', { 'pointer-events': 'none' });
+  append(
+    group,
+    node('circle', {
+      cx: pivot.x,
+      cy: pivot.y,
+      r: 3 / zoom,
+      fill: theme.rotation,
+      stroke: theme.paper,
+      'stroke-width': 1 / zoom
+    })
+  );
+  if (Number.isFinite(angle)) {
+    const label = node('text', {
+      x: pivot.x + 10 / zoom,
+      y: pivot.y - 10 / zoom,
+      fill: theme.rotation,
+      stroke: theme.paper,
+      'stroke-width': 2 / zoom,
+      'paint-order': 'stroke',
+      'font-family': 'Arial, sans-serif',
+      'font-size': 13 / zoom,
+      'font-weight': 700
+    });
+    label.textContent = `${Math.round(angle)}°`;
+    append(group, label);
+  }
   return group;
 }
 
