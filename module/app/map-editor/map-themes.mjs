@@ -6,8 +6,8 @@
  * applyThemeCss() so the window around the canvas follows the same theme.
  *
  * The ultraviolet values are the reference palette and must not drift: they are what makes the
- * default map look like the reference. Sepia and dark are adaptations that keep the same
- * hierarchy with enough contrast on their own paper.
+ * default map look like the reference. Sepia, dark and black & white are adaptations that keep
+ * the same hierarchy with enough contrast on their own paper.
  */
 
 export const DEFAULT_THEME = 'ultraviolet';
@@ -15,7 +15,8 @@ export const DEFAULT_THEME = 'ultraviolet';
 export const THEME_OPTIONS = [
   { id: 'ultraviolet', label: 'SDM.MapEditor.Theme.ultraviolet' },
   { id: 'sepia', label: 'SDM.MapEditor.Theme.sepia' },
-  { id: 'dark', label: 'SDM.MapEditor.Theme.dark' }
+  { id: 'dark', label: 'SDM.MapEditor.Theme.dark' },
+  { id: 'monochrome', label: 'SDM.MapEditor.Theme.monochrome' }
 ];
 
 export const THEMES = {
@@ -215,6 +216,72 @@ export const THEMES = {
       accentInk: '#1e1826',
       danger: '#ff9cb2',
       shadow: '0 10px 34px #00000080'
+    }
+  },
+  monochrome: {
+    map: {
+      paper: '#ffffff',
+      frame: '#e6e6e6',
+      frameStripe: '#bdbdbd',
+      topLine: '#1a1a1a',
+      route: '#1f1f1f',
+      route2: '#7a7a7a',
+      paleWay: '#9a9a9a',
+      contourOrange: '#6b6b6b',
+      contourPurple: '#4d4d4d',
+      riverBank: '#5f5f5f',
+      riverWater: '#d2d2d2',
+      blob: '#e8e8e8',
+      water: {
+        lake: { fill: '#d2d2d2', shore: '#5f5f5f' },
+        sea: { fill: '#c4c4c4', shore: '#4f4f4f' },
+        marsh: { fill: '#dedede', shore: '#777777' },
+        pool: { fill: '#e8e8e8', shore: null }
+      },
+      waterColors: {
+        wine: { fill: '#3a3a3a', shore: '#141414' },
+        radioactive: { fill: '#bdbdbd', shore: '#555555' },
+        lava: { fill: '#8a8a8a', shore: '#333333' },
+        frozen: { fill: '#f2f2f2', shore: '#8c8c8c' },
+        oil: { fill: '#141414', shore: '#000000' }
+      },
+      label: '#1a1a1a',
+      region: '#4d4d4d',
+      regionHalo: '#ffffff',
+      riverLabel: '#3a3a3a',
+      nodeFill: '#ffffff',
+      nodeStroke: '#1a1a1a',
+      nodeText: '#1a1a1a',
+      badgeFill: '#ffffff',
+      badgeStroke: '#1a1a1a',
+      badgeText: '#1a1a1a',
+      diamondFill: '#1a1a1a',
+      diamondStroke: '#1a1a1a',
+      diamondText: '#ffffff',
+      timeFill: '#1a1a1a',
+      timeText: '#1a1a1a',
+      timeCircle: '#ffffff',
+      timeStroke: '#1a1a1a',
+      selection: '#2a2a2a',
+      handle: '#6b6b6b',
+      handleLine: '#8a8a8a',
+      rotation: '#1a1a1a',
+      grid: '#00000018'
+    },
+    ui: {
+      paper: '#ffffff',
+      viewport: '#f3f3f3',
+      dot: '#d6d6d6',
+      panel: '#ffffff',
+      panelAlt: '#fafafa',
+      line: '#dcdcdc',
+      ink: '#1a1a1a',
+      muted: '#666666',
+      accent: '#1f1f1f',
+      accentSoft: '#e8e8e8',
+      accentInk: '#ffffff',
+      danger: '#4d4d4d',
+      shadow: '0 10px 34px #00000022'
     }
   }
 };

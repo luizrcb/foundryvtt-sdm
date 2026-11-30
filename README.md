@@ -133,7 +133,7 @@ The WTF system provides companion add-on modules to integrate with the following
 ### Map Editor
 
 - Per-level vector maps, opened from a level's configuration sheet with the **Edit map** button.
-- Ultraviolet, sepia and dark themes with a live preview and a baked scene image.
+- Ultraviolet, sepia, dark and black & white themes with a live preview and a baked scene image.
 - Tools for routes, rivers and streams, contours, labels, nodes, badges, diamonds, clocks, regions, river labels, compasses and lakes.
 - Compass roses with four editable labels (defaults follow the system language), two styles, rotation and resize.
 - Lakes, seas, marshes and terrain pools as closed, editable shapes with Bézier anchors, resize and configurable shore width.

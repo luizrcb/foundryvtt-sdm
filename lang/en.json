@@ -4225,6 +4225,7 @@
   "SDM.MapEditor.Theme.ultraviolet": "Ultraviolet",
   "SDM.MapEditor.Theme.sepia": "Sepia",
   "SDM.MapEditor.Theme.dark": "Dark",
+  "SDM.MapEditor.Theme.monochrome": "Black & white",
   "SDM.MapEditor.Custom": "Custom…",
   "SDM.MapEditor.ApplySize": "Apply size",
   "SDM.MapEditor.Fit": "Fit",
