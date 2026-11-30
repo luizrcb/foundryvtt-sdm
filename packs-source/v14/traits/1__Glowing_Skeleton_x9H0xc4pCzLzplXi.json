@@ -10,7 +10,7 @@
     "resources": "",
     "cost": 0,
     "cost_frequency": "",
-    "description": "<p>Cast of your heavy boots of lead, your rubbered suit, your hazard gloves. Let them see your radioactive bones. You are resistant to radiant damage and corruption. <span style=\"text-decoration:underline\">+3 on corruption rolls.</span> When unclothed, adjacent creatures lose life equal to your level each round.</p>",
+    "description": "<p>Cast of your heavy boots of lead, your rubbered suit, your hazard gloves. Let them see your radioactive bones. You are resistant to radiant damage and corruption. <span style=\"text-decoration:underline\">+3 per rank on corruption rolls.</span> When unclothed, adjacent creatures lose life equal to your level each round.</p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -40,7 +40,7 @@
       "required_successes": 0
     },
     "skill": {
-      "rank": 0,
+      "rank": 1,
       "modifier_step": 3,
       "modifier_bonus": 0,
       "modifier_final": 0,
@@ -160,7 +160,7 @@
           {
             "key": "system.corruption.roll_bonus",
             "type": "add",
-            "value": 3,
+            "value": "3*@item.skill.rank",
             "priority": null,
             "phase": "initial"
           }
@@ -172,7 +172,7 @@
         "expiry": null,
         "expired": false
       },
-      "description": "<p>+3 on corruption rolls.</p>",
+      "description": "<p>+3 per rank on corruption rolls.</p>",
       "tint": "#ffffff",
       "transfer": true,
       "statuses": [],
