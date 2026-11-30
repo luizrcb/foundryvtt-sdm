@@ -91,6 +91,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this.hoverPoint = null;
     this.inspectorBefore = null;
     this.objectListSignature = '';
+    this.touchPointers = new Map();
+    this.pinch = null;
     this.saveTimer = null;
     this.abortController = null;
     this.dirtyImage = false;
@@ -506,6 +508,33 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this._zoomAt(this.zoom * factor, event.clientX, event.clientY);
   }
 
+  _beginPinch() {
+    const points = [...this.touchPointers.values()];
+    if (points.length !== 2) return;
+    if (this.manipulation?.before) {
+      Object.assign(this.doc, restoreSnapshot(this.manipulation.before));
+    }
+    this.drawSession = null;
+    this.marquee = null;
+    this.manipulation = null;
+    this.pan = null;
+    this.canvas.classList.remove('sdm-map-panning');
+    const center = {
+      x: (points[0].x + points[1].x) / 2,
+      y: (points[0].y + points[1].y) / 2
+    };
+    const rect = this.canvas.getBoundingClientRect();
+    this.pinch = {
+      distance: Math.max(1, Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y)),
+      zoom: this.zoom,
+      mapPoint: {
+        x: (center.x - rect.left) / this.zoom,
+        y: (center.y - rect.top) / this.zoom
+      }
+    };
+    this._render();
+  }
+
   _render() {
     if (!this.doc || !this.canvas || !this.overlay) return;
     renderMap(this.canvas, this.doc, this.doc.theme, this._makeDraft(), null, this.zoom);
@@ -904,6 +933,16 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   _onPointerDown(event) {
     if (![0, 1, 2].includes(event.button)) return;
     this.canvas.focus({ preventScroll: true });
+    if (event.pointerType === 'touch') {
+      this.touchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (this.touchPointers.size === 2) {
+        this._beginPinch();
+        this.canvas.setPointerCapture(event.pointerId);
+        event.preventDefault();
+        return;
+      }
+      if (this.touchPointers.size > 2) return;
+    }
     const p = this._pointerPosition(event);
 
     if (event.button === 1 || event.button === 2) {
@@ -961,6 +1000,24 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   _onPointerMove(event) {
+    if (event.pointerType === 'touch' && this.touchPointers.has(event.pointerId)) {
+      this.touchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    }
+    if (this.pinch && this.touchPointers.size >= 2) {
+      const points = [...this.touchPointers.values()].slice(0, 2);
+      const center = {
+        x: (points[0].x + points[1].x) / 2,
+        y: (points[0].y + points[1].y) / 2
+      };
+      const distanceNow = Math.max(1, Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y));
+      this.zoom = this.pinch.zoom * (distanceNow / this.pinch.distance);
+      this._applyZoom();
+      const after = this.canvas.getBoundingClientRect();
+      this.viewport.scrollLeft += after.left + this.pinch.mapPoint.x * this.zoom - center.x;
+      this.viewport.scrollTop += after.top + this.pinch.mapPoint.y * this.zoom - center.y;
+      event.preventDefault();
+      return;
+    }
     const p = this._pointerPosition(event);
     this.hoverPoint = p;
 
@@ -1066,7 +1123,14 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   }
 
-  _onPointerUp() {
+  _onPointerUp(event = null) {
+    if (event?.pointerType === 'touch') {
+      this.touchPointers.delete(event.pointerId);
+      if (this.pinch && this.touchPointers.size < 2) {
+        this.pinch = null;
+        return;
+      }
+    }
     if (this.pan) {
       this.pan = null;
       this.canvas.classList.remove('sdm-map-panning');
@@ -1742,8 +1806,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
     on(this.canvas, 'pointerdown', event => this._onPointerDown(event));
     on(this.canvas, 'pointermove', event => this._onPointerMove(event));
-    on(this.canvas, 'pointerup', () => this._onPointerUp());
-    on(this.canvas, 'pointercancel', () => this._onPointerUp());
+    on(this.canvas, 'pointerup', event => this._onPointerUp(event));
+    on(this.canvas, 'pointercancel', event => this._onPointerUp(event));
     on(this.canvas, 'dblclick', event => this._onDoubleClick(event));
     on(this.canvas, 'contextmenu', event => event.preventDefault());
     on(this.canvas, 'wheel', event => this._onWheel(event), { passive: false });
