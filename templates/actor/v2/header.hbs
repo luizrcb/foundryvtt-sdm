@@ -39,7 +39,8 @@
     </div>
 
     {{! What it is: the whole width of the sheet, so the chips fill one line before wrapping }}
-    {{#if (or sdmTags isEditMode)}}
+    {{! With no tags the row still shows in edit mode: `or` returns the empty array, and Handlebars reads it as false }}
+    {{#if (or sdmTags.length isEditMode)}}
     <div class="v2-tags">
       <span class="v2-label">{{localize 'SDM.Tag.Label'}}</span>
       {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=(and @root.editable isEditMode)}}
