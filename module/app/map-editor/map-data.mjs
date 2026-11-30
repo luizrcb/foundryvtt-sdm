@@ -247,12 +247,21 @@ function normalizePath(raw) {
   const points = normalizePoints(raw.points, 2);
   if (!points.length) return null;
   const links = ['route', 'route2', 'paleWay'].includes(variant);
+  const width = clamp(number(raw.width, PATH_VARIANTS[variant].width), 0.5, 150);
+  let widths = null;
+  if (Array.isArray(raw.widths)) {
+    widths = raw.widths
+      .slice(0, points.length)
+      .map(value => clamp(number(value, width), 0.5, 150));
+    while (widths.length < points.length) widths.push(widths[widths.length - 1] ?? width);
+  }
   return {
     id: typeof raw.id === 'string' && raw.id ? raw.id : newId(),
     type: 'path',
     layerId: typeof raw.layerId === 'string' && raw.layerId ? raw.layerId : null,
     variant,
-    width: clamp(number(raw.width, PATH_VARIANTS[variant].width), 0.5, 150),
+    width,
+    widths,
     points,
     startNodeId: links && typeof raw.startNodeId === 'string' ? raw.startNodeId : null,
     endNodeId: links && typeof raw.endNodeId === 'string' ? raw.endNodeId : null
@@ -299,6 +308,7 @@ export function newElement(type, variant, x, y, options = {}) {
       layerId: options.layerId ?? null,
       variant: Object.prototype.hasOwnProperty.call(PATH_VARIANTS, variant) ? variant : 'route',
       width: clamp(number(options.width, PATH_VARIANTS[variant]?.width ?? 3.5), 0.5, 150),
+      widths: null,
       points: [point(x, y)],
       startNodeId: options.startNodeId ?? null,
       endNodeId: null

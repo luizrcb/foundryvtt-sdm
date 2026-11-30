@@ -56,6 +56,17 @@
           <input id="sdm-map-edit-fill" type="range" min="0" max="1" step="0.05" value="0.25">
         </div>
       </div>
+      <div class="sdm-map-field" id="sdm-map-inspector-taper-row">
+        <label for="sdm-map-edit-width-start">{{localize 'SDM.MapEditor.Field.RiverWidths'}}</label>
+        <div class="sdm-map-inline">
+          <div class="sdm-map-field">
+            <input id="sdm-map-edit-width-start" type="number" min="0.5" max="150" step="0.5" aria-label="{{localize 'SDM.MapEditor.Field.StartWidth'}}">
+          </div>
+          <div class="sdm-map-field">
+            <input id="sdm-map-edit-width-end" type="number" min="0.5" max="150" step="0.5" aria-label="{{localize 'SDM.MapEditor.Field.EndWidth'}}">
+          </div>
+        </div>
+      </div>
       <div id="sdm-map-rotation-group">
         <div class="sdm-map-field">
           <label for="sdm-map-rotation-slider">{{localize 'SDM.MapEditor.Field.Rotation'}}</label>

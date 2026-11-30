@@ -37,7 +37,8 @@ import {
   simplification,
   softenAnchors,
   splitSegment,
-  syncLinked
+  syncLinked,
+  taperWidths
 } from './map-geometry.mjs';
 import { applyThemeCss, isTheme, THEME_OPTIONS } from './map-themes.mjs';
 import { TOOLS, DEFAULT_TOOL, isDrawingTool, toolFor } from './map-tools.mjs';
@@ -423,13 +424,17 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   _simplifyPath() {
     const element = this._selected();
     if (!element || element.type !== 'path' || !element.points || element.points.length < 3) return;
-    const points = simplification(
-      element.points.map(point => ({ x: point.x, y: point.y })),
-      Math.max(4, 8 / this.zoom)
-    );
-    if (points.length < 2 || points.length >= element.points.length) return;
+    const widths = Array.isArray(element.widths) ? element.widths : null;
+    const source = element.points.map((point, index) => ({
+      x: point.x,
+      y: point.y,
+      w: widths ? widths[index] : undefined
+    }));
+    const kept = simplification(source, Math.max(4, 8 / this.zoom));
+    if (kept.length < 2 || kept.length >= element.points.length) return;
     const before = snapshot(this.doc);
-    element.points = softenAnchors(points);
+    element.points = softenAnchors(kept);
+    if (widths) element.widths = kept.map(point => point.w ?? element.width);
     syncLinked(this.doc.elements);
     this._commitBefore(before);
     this._markDirtyImage();
@@ -1546,6 +1551,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         'sdm-map-inspector-text-row',
         'sdm-map-inspector-scale-row',
         'sdm-map-inspector-width-row',
+        'sdm-map-inspector-taper-row',
         'sdm-map-inspector-label-row',
         'sdm-map-inspector-fill-row',
         'sdm-map-rotation-group'
@@ -1561,12 +1567,14 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     apply?.classList.remove('hidden');
     field('sdm-map-simplify')?.classList.toggle('hidden', !isPath(element));
     const curve = isPath(element) || isBlob(element);
+    const river = isPath(element) && ['river', 'stream'].includes(element.variant);
     if (editing) editing.textContent = `${game.i18n.localize('SDM.MapEditor.Editing')} · ${this._typeLabel(element)}`;
 
     show('sdm-map-inspector-type-row', !curve);
     show('sdm-map-inspector-text-row', !curve);
     show('sdm-map-inspector-scale-row', !curve);
-    show('sdm-map-inspector-width-row', isPath(element));
+    show('sdm-map-inspector-width-row', isPath(element) && !river);
+    show('sdm-map-inspector-taper-row', river);
     show('sdm-map-inspector-label-row', element.type === 'node');
     show('sdm-map-inspector-fill-row', element.type === 'time');
     show('sdm-map-rotation-group', !curve);
@@ -1579,6 +1587,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (scale) scale.value = element.scale ?? 1;
     const width = field('sdm-map-edit-width');
     if (width) width.value = element.width ?? 3.5;
+    const startWidth = field('sdm-map-edit-width-start');
+    if (startWidth) startWidth.value = element.widths?.[0] ?? element.width ?? 3.5;
+    const endWidth = field('sdm-map-edit-width-end');
+    if (endWidth) endWidth.value = element.widths?.[element.widths.length - 1] ?? element.width ?? 3.5;
     const labelPos = field('sdm-map-edit-label-pos');
     if (labelPos) labelPos.value = element.labelPos ?? 'right';
     const fill = field('sdm-map-edit-fill');
@@ -1633,6 +1645,13 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this._modifySelected(item => {
       if (item.type === 'path') {
         item.width = Math.max(1, Math.min(150, number(this.element.querySelector('#sdm-map-edit-width')?.value, 3)));
+        if (['river', 'stream'].includes(item.variant)) {
+          const start = Math.max(0.5, Math.min(150, number(this.element.querySelector('#sdm-map-edit-width-start')?.value, item.width)));
+          const end = Math.max(0.5, Math.min(150, number(this.element.querySelector('#sdm-map-edit-width-end')?.value, item.width)));
+          item.widths = taperWidths(item.points.length, start, end);
+        } else {
+          item.widths = null;
+        }
       } else {
         item.text = cleanLabel(this.element.querySelector('#sdm-map-edit-text')?.value, item.text);
         item.scale = Math.max(0.5, Math.min(3, number(this.element.querySelector('#sdm-map-edit-scale')?.value, 1)));
@@ -2364,6 +2383,17 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       });
       this._finishInspectorEdit();
     });
+    for (const id of ['sdm-map-edit-width-start', 'sdm-map-edit-width-end']) {
+      on(field(id), 'input', () => {
+        const start = Math.max(0.5, Math.min(150, number(field('sdm-map-edit-width-start')?.value, 3)));
+        const end = Math.max(0.5, Math.min(150, number(field('sdm-map-edit-width-end')?.value, 3)));
+        this._modifySelected(element => {
+          if (element.type !== 'path') return;
+          element.widths = taperWidths(element.points.length, start, end);
+        });
+      });
+      on(field(id), 'change', () => this._finishInspectorEdit());
+    }
     on(field('sdm-map-rotation-slider'), 'input', event => this._setRotation(number(event.target.value, 0)));
     on(field('sdm-map-rotation-number'), 'input', event => this._setRotation(number(event.target.value, 0)));
     for (const id of ['sdm-map-rotation-slider', 'sdm-map-rotation-number']) {

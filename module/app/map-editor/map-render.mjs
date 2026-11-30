@@ -8,7 +8,7 @@
 
 import { isBlob, isPath } from './map-data.mjs';
 import { getTheme } from './map-themes.mjs';
-import { clamp, syncLinked } from './map-geometry.mjs';
+import { clamp, cubicSample, syncLinked } from './map-geometry.mjs';
 
 export function drawPaper(ctx, doc, theme) {
   ctx.save();
@@ -91,28 +91,45 @@ export function drawLine(ctx, element, theme) {
 }
 
 export function drawRivers(ctx, rivers, theme) {
-  for (const element of rivers) {
-    if (element.points.length < 2) continue;
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = theme.riverBank;
-    ctx.lineWidth = (element.width || 20) + 4;
+  for (const element of rivers) drawRiverStroke(ctx, element, theme.riverBank, 4);
+  for (const element of rivers) drawRiverStroke(ctx, element, theme.riverWater, 0);
+}
+
+/** A constant stroke for old rivers, or a tapered stroke sampled along the Bézier. */
+function drawRiverStroke(ctx, element, color, widthOffset) {
+  if (element.points.length < 2) return;
+  const points = element.points;
+  const widths =
+    Array.isArray(element.widths) && element.widths.length === points.length ? element.widths : null;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = color;
+  if (!widths) {
+    ctx.lineWidth = (element.width || 20) + widthOffset;
     pathShape(ctx, element);
     ctx.stroke();
     ctx.restore();
+    return;
   }
-  for (const element of rivers) {
-    if (element.points.length < 2) continue;
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = theme.riverWater;
-    ctx.lineWidth = element.width || 20;
-    pathShape(ctx, element);
-    ctx.stroke();
-    ctx.restore();
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i];
+    const b = points[i + 1];
+    const widthA = widths[i] + widthOffset;
+    const widthB = widths[i + 1] + widthOffset;
+    let previous = cubicSample(a, b, 0);
+    for (let step = 1; step <= 16; step++) {
+      const t = step / 16;
+      const current = cubicSample(a, b, t);
+      ctx.lineWidth = widthA + (widthB - widthA) * t;
+      ctx.beginPath();
+      ctx.moveTo(previous.x, previous.y);
+      ctx.lineTo(current.x, current.y);
+      ctx.stroke();
+      previous = current;
+    }
   }
+  ctx.restore();
 }
 
 function drawNodeLabel(ctx, element, radius, theme) {

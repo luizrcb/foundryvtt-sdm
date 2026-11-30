@@ -139,6 +139,11 @@ export function splitSegment(element, part, t) {
   middle.ox = r1.x - s.x;
   middle.oy = r1.y - s.y;
   element.points.splice(part + 1, 0, middle);
+  if (Array.isArray(element.widths)) {
+    const start = number(element.widths[part]);
+    const end = number(element.widths[part + 1], start);
+    element.widths.splice(part + 1, 0, start + (end - start) * t);
+  }
 }
 
 export function rotateAround(p, element, direction = 1) {
@@ -402,7 +407,17 @@ export function moveElement(element, origin, dx, dy) {
 export function removeAnchor(element, index) {
   if (!isPath(element) || element.points.length <= 2) return false;
   element.points.splice(index, 1);
+  if (Array.isArray(element.widths)) element.widths.splice(index, 1);
   delete element.startNodeId;
   delete element.endNodeId;
   return true;
+}
+
+/** Linearly interpolated per-anchor widths for a tapered river. */
+export function taperWidths(count, start, end) {
+  if (count <= 0) return null;
+  const first = number(start);
+  const last = number(end);
+  if (count === 1) return [first];
+  return Array.from({ length: count }, (_, i) => first + (last - first) * (i / (count - 1)));
 }
