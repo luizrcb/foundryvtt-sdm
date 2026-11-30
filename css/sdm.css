@@ -9122,6 +9122,11 @@ a.sdm-proto-link.warn {
   background: color-mix(in srgb, var(--sdm-map-accent) 8%, var(--sdm-map-panel));
 }
 
+.sdm-map-tool .sdm-map-tool-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
 .sdm-map-theme-row {
   display: flex;
   gap: 5px;

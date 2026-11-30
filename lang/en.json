@@ -4251,6 +4251,7 @@
   "SDM.MapEditor.Tool.region": "Region label",
   "SDM.MapEditor.Tool.riverLabel": "River label",
   "SDM.MapEditor.Image": "Map image",
+  "SDM.MapEditor.ReferenceSample": "Reference sample",
   "SDM.MapEditor.UpdateImage": "Update image",
   "SDM.MapEditor.Bake": "Bake…",
   "SDM.MapEditor.BakeTitle": "Bake the map",

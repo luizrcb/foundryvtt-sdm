@@ -4251,6 +4251,7 @@
   "SDM.MapEditor.Tool.region": "Rótulo de região",
   "SDM.MapEditor.Tool.riverLabel": "Rótulo de rio",
   "SDM.MapEditor.Image": "Imagem do mapa",
+  "SDM.MapEditor.ReferenceSample": "Amostra da referência",
   "SDM.MapEditor.UpdateImage": "Atualizar imagem",
   "SDM.MapEditor.Bake": "Gerar imagem…",
   "SDM.MapEditor.BakeTitle": "Gerar a imagem do mapa",

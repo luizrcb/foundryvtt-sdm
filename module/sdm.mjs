@@ -67,7 +67,7 @@ import { setupLifeHiding } from './helpers/lifeVisibility.mjs';
 import { setupDefenseHiding } from './helpers/attackVisibility.mjs';
 import { newDay, newSession, newWeek, setupOnceAbilities } from './helpers/onceAbilities.mjs';
 import WtfTab from './app/wtf-tab.mjs';
-import { MapEditor, openMapEditor, setupMapEditor } from './app/map-editor/index.mjs';
+import { MapEditor, openMapEditor, openReferenceSample, setupMapEditor } from './app/map-editor/index.mjs';
 import { setupSummons } from './helpers/summons.mjs';
 import { setupInitiativeHeroDice } from './helpers/initiativeHeroDice.mjs';
 import { availableForms, dismissForm, formNow, setupForms, takeOneForm } from './helpers/forms.mjs';
@@ -228,7 +228,8 @@ globalThis.sdm = {
     },
     // Scene map editor (app/map-editor): open the current scene's editable map
     mapEditor: {
-      open: openMapEditor
+      open: openMapEditor,
+      sample: openReferenceSample
     }
   },
   apps: {

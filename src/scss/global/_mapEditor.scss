@@ -436,6 +436,11 @@
     height: 28px;
     border-radius: 8px;
     background: color-mix(in srgb, var(--sdm-map-accent) 8%, var(--sdm-map-panel));
+
+    svg {
+      width: 22px;
+      height: 22px;
+    }
   }
 }
 

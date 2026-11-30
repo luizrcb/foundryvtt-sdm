@@ -86,7 +86,7 @@
         <div id="sdm-map-tool-grid" class="sdm-map-tool-grid">
           {{#each tools}}
           <button type="button" class="sdm-map-tool" data-tool="{{this.id}}">
-            <span class="sdm-map-tool-icon"><i class="{{this.icon}}"></i></span>
+            <span class="sdm-map-tool-icon">{{{this.svg}}}</span>
             <span>{{localize this.label}}</span>
           </button>
           {{/each}}
