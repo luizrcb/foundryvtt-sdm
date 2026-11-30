@@ -87,15 +87,65 @@ export function cubicSample(a, b, t) {
   };
 }
 
+/** Append a closed cubic loop to the current canvas path. */
+export function appendClosedPath(ctx, points) {
+  if (!points?.length) return;
+  ctx.moveTo(points[0].x, points[0].y);
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i];
+    const b = points[(i + 1) % points.length];
+    ctx.bezierCurveTo(
+      a.x + (a.ox || 0),
+      a.y + (a.oy || 0),
+      b.x + (b.ix || 0),
+      b.y + (b.iy || 0),
+      b.x,
+      b.y
+    );
+  }
+  ctx.closePath();
+}
+
+/** Build a blob path, including any island holes, for hit testing or painting. */
+export function traceBlobPath(ctx, element) {
+  ctx.beginPath();
+  appendClosedPath(ctx, element.points);
+  for (const hole of element.holes ?? []) {
+    if ((hole.points?.length ?? 0) >= 3) appendClosedPath(ctx, hole.points);
+  }
+}
+
+export function pointInBlobShape(element, p, ctx) {
+  if (!ctx) return true;
+  traceBlobPath(ctx, element);
+  return ctx.isPointInPath(p.x, p.y, 'evenodd');
+}
+
+/** Scale a closed shape's points and Bézier handles around a centre. */
+export function scalePoints(points, center, factor) {
+  return (points ?? []).map(p => ({
+    x: center.x + (p.x - center.x) * factor,
+    y: center.y + (p.y - center.y) * factor,
+    ix: (p.ix || 0) * factor,
+    iy: (p.iy || 0) * factor,
+    ox: (p.ox || 0) * factor,
+    oy: (p.oy || 0) * factor
+  }));
+}
+
 /** The closest sampled point of a path, used for hit testing and adding anchors. */
-export function nearestSegment(p, element) {
+export function nearestSegment(p, element, closed = false) {
   let best = Infinity;
   let where = null;
   const points = element.points || [];
-  for (let j = 0; j < points.length - 1; j++) {
-    let previous = cubicSample(points[j], points[j + 1], 0);
+  const limit = closed ? points.length : points.length - 1;
+  for (let j = 0; j < limit; j++) {
+    const a = points[j];
+    const b = points[(j + 1) % points.length];
+    if (!a || !b) continue;
+    let previous = cubicSample(a, b, 0);
     for (let k = 1; k <= 24; k++) {
-      const current = cubicSample(points[j], points[j + 1], k / 24);
+      const current = cubicSample(a, b, k / 24);
       const vx = current.x - previous.x;
       const vy = current.y - previous.y;
       const length2 = vx * vx + vy * vy;
@@ -116,9 +166,10 @@ export function nearestSegment(p, element) {
 }
 
 /** Split a cubic at t, keeping the curve's shape and adding one anchor. */
-export function splitSegment(element, part, t) {
-  const a = element.points[part];
-  const b = element.points[part + 1];
+export function splitSegment(element, part, t, closed = false) {
+  const points = element.points;
+  const a = points[part];
+  const b = closed ? points[(part + 1) % points.length] : points[part + 1];
   if (!a || !b) return;
   const p0 = { x: a.x, y: a.y };
   const p1 = anchorCoords(a, 'out');
@@ -139,10 +190,14 @@ export function splitSegment(element, part, t) {
   middle.iy = r0.y - s.y;
   middle.ox = r1.x - s.x;
   middle.oy = r1.y - s.y;
-  element.points.splice(part + 1, 0, middle);
+  if (closed && part === points.length - 1) {
+    points.push(middle);
+  } else {
+    points.splice(part + 1, 0, middle);
+  }
   if (Array.isArray(element.widths)) {
     const start = number(element.widths[part]);
-    const end = number(element.widths[part + 1], start);
+    const end = number(element.widths[(part + 1) % element.widths.length], start);
     element.widths.splice(part + 1, 0, start + (end - start) * t);
   }
 }
@@ -295,7 +350,7 @@ export function groupRotationHandle(elements, zoom, ctx = null) {
   return { x: box.x + box.w / 2, y: box.y - 32 / zoom };
 }
 
-export function hitBezier(p, element, zoom) {
+export function hitBezier(p, element, zoom, closed = false) {
   const tolerance = 10 / zoom;
   const points = element.points || [];
   for (let i = 0; i < points.length; i++) {
@@ -303,8 +358,10 @@ export function hitBezier(p, element, zoom) {
     if (distance(p, anchor) < tolerance) return { kind: 'anchor', index: i };
     const incoming = anchorCoords(anchor, 'in');
     const outgoing = anchorCoords(anchor, 'out');
-    if (i > 0 && distance(p, incoming) < tolerance) return { kind: 'in', index: i };
-    if (i < points.length - 1 && distance(p, outgoing) < tolerance) return { kind: 'out', index: i };
+    if ((closed || i > 0) && distance(p, incoming) < tolerance) return { kind: 'in', index: i };
+    if ((closed || i < points.length - 1) && distance(p, outgoing) < tolerance) {
+      return { kind: 'out', index: i };
+    }
   }
   return null;
 }
@@ -341,7 +398,15 @@ export function hitTest(p, elements, zoom, ctx = null) {
       if (segment && segment.d < Math.max(9 / zoom, (element.width || 4) / 2 + 7 / zoom)) return element;
     } else if (isBlob(element)) {
       const box = bounds(element);
-      if (p.x >= box.x && p.x <= box.x + box.w && p.y >= box.y && p.y <= box.y + box.h) return element;
+      if (
+        p.x >= box.x &&
+        p.x <= box.x + box.w &&
+        p.y >= box.y &&
+        p.y <= box.y + box.h &&
+        pointInBlobShape(element, p, ctx)
+      ) {
+        return element;
+      }
     }
   }
   return null;
@@ -415,8 +480,15 @@ export function nearestAnchor(elements, p, zoom, excludeIds = null) {
 }
 
 export function moveElement(element, origin, dx, dy) {
+  const move = p => ({ ...p, x: p.x + dx, y: p.y + dy });
   if (isPath(element) || isBlob(element)) {
-    element.points = origin.points.map(p => ({ ...p, x: p.x + dx, y: p.y + dy }));
+    element.points = origin.points.map(move);
+    if (isBlob(element)) {
+      element.holes = (origin.holes ?? []).map(hole => ({
+        ...hole,
+        points: hole.points.map(move)
+      }));
+    }
     if (isPath(element)) {
       delete element.startNodeId;
       delete element.endNodeId;
@@ -428,11 +500,15 @@ export function moveElement(element, origin, dx, dy) {
 }
 
 export function removeAnchor(element, index) {
-  if (!isPath(element) || element.points.length <= 2) return false;
+  const closed = isBlob(element);
+  const minimum = closed ? 3 : 2;
+  if ((!isPath(element) && !closed) || element.points.length <= minimum) return false;
   element.points.splice(index, 1);
   if (Array.isArray(element.widths)) element.widths.splice(index, 1);
-  delete element.startNodeId;
-  delete element.endNodeId;
+  if (isPath(element)) {
+    delete element.startNodeId;
+    delete element.endNodeId;
+  }
   return true;
 }
 

@@ -20,7 +20,8 @@ import {
   pruneVersionStates,
   restoreSnapshot,
   snapshot,
-  PATH_VARIANTS
+  PATH_VARIANTS,
+  WATER_STYLES
 } from './map-data.mjs';
 import {
   bounds,
@@ -33,8 +34,10 @@ import {
   nearestAnchor,
   nearestNode,
   nearestSegment,
+  pointInBlobShape,
   removeAnchor,
   rotationHandlePos,
+  scalePoints,
   simplification,
   softenAnchors,
   splitSegment,
@@ -84,6 +87,9 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this.tool = toolFor(DEFAULT_TOOL);
     this.selectedIds = new Set();
     this.editBezier = false;
+    this.activeHoleId = null;
+    this.islandTargetId = null;
+    this.blobResize = null;
     this.zoom = 1;
     this.history = [];
     this.future = [];
@@ -220,6 +226,15 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     return this.doc?.elements.find(element => element.id === id) ?? null;
   }
 
+  _activeHole(element = this._selected()) {
+    if (!isBlob(element) || !this.activeHoleId) return null;
+    return element.holes?.find(hole => hole.id === this.activeHoleId) ?? null;
+  }
+
+  _canEditShape(element) {
+    return !!element && (element.type === 'path' || element.type === 'blob');
+  }
+
   _selectedElements() {
     return (this.doc?.elements ?? []).filter(element => this.selectedIds.has(element.id));
   }
@@ -319,6 +334,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     Object.assign(this.doc, state);
     this.selectedIds.clear();
     this.editBezier = false;
+    this.activeHoleId = null;
     this.drawSession = null;
     this.manipulation = null;
     this.marquee = null;
@@ -337,6 +353,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     Object.assign(this.doc, state);
     this.selectedIds.clear();
     this.editBezier = false;
+    this.activeHoleId = null;
     this.drawSession = null;
     this.manipulation = null;
     this.marquee = null;
@@ -374,6 +391,20 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _removeSelected() {
     this._finishInspectorEdit();
+    const selected = this._selected();
+    if (this.activeHoleId && isBlob(selected)) {
+      const hole = this._activeHole(selected);
+      if (hole) {
+        this._commitAction(() => {
+          selected.holes = (selected.holes ?? []).filter(item => item.id !== hole.id);
+          this.activeHoleId = null;
+        });
+        this._syncInspector();
+        this._updateBezierButton();
+        ui.notifications.info(game.i18n.localize('SDM.MapEditor.IslandRemoved'));
+        return;
+      }
+    }
     const elements = this._selectedElements();
     if (!elements.length) return;
     const ids = new Set(elements.map(element => element.id));
@@ -388,6 +419,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       }
       this.selectedIds.clear();
       this.editBezier = false;
+      this.activeHoleId = null;
     });
     this._syncInspector();
     this._updateBezierButton();
@@ -407,6 +439,17 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
             point.x += 28;
             point.y += 28;
           });
+          if (copy.holes) {
+            copy.holes = copy.holes.map(hole => ({
+              ...hole,
+              id: newId(),
+              points: hole.points.map(point => ({
+                ...point,
+                x: point.x + 28,
+                y: point.y + 28
+              }))
+            }));
+          }
           delete copy.startNodeId;
           delete copy.endNodeId;
         } else {
@@ -418,6 +461,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       }
       this.selectedIds = new Set(copyIds);
       this.editBezier = false;
+      this.activeHoleId = null;
     });
     this._syncInspector();
     this._updateBezierButton();
@@ -465,6 +509,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this.doc.elements = [];
     this.selectedIds.clear();
     this.editBezier = false;
+    this.activeHoleId = null;
     this.drawSession = null;
     this.manipulation = null;
     this.marquee = null;
@@ -721,6 +766,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const rotating = this.manipulation?.kind === 'rotate-group';
     renderOverlay(this.overlay, this.doc, this._selectedElements(), this.zoom, {
       editBezier: this.editBezier,
+      activeHoleId: this.activeHoleId,
       ctx,
       snapNode: this._snapNode(),
       marquee: this.marquee,
@@ -785,25 +831,67 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.drawSession.mode === 'click' && this.hoverPoint) points.push(this._snapPoint(this.hoverPoint));
     const simplified = simplification(points, Math.max(3, 4 / this.zoom));
     if (simplified.length < 2) return null;
+    if (this.drawSession.kind === 'island') {
+      return { type: 'island', points: softenAnchors(simplified, true) };
+    }
+    const closed = this.drawSession.kind === 'blob';
+    const variant = closed ? this.drawSession.variant ?? 'pool' : this.drawSession.variant;
     return {
-      type: this.drawSession.kind === 'blob' ? 'blob' : 'path',
-      variant: this.drawSession.variant,
+      type: closed ? 'blob' : 'path',
+      variant,
+      shoreWidth: closed && variant !== 'pool' ? 4 : 0,
       width: this.drawSession.width,
-      points: softenAnchors(simplified, this.drawSession.kind === 'blob')
+      points: softenAnchors(simplified, closed)
     };
   }
 
+  _islandTarget(p) {
+    const remembered = this.islandTargetId
+      ? this._selectableElements().find(
+          element => element.id === this.islandTargetId && isBlob(element)
+        )
+      : null;
+    if (remembered) return remembered;
+    const hit = hitTest(
+      p,
+      this._selectableElements(),
+      this.zoom,
+      this.canvas.getContext('2d')
+    );
+    return isBlob(hit) ? hit : null;
+  }
+
   _beginDrawing(p) {
-    if (!this._canDraw()) {
+    const kind = this.tool.kind;
+    if (kind !== 'island' && !this._canDraw()) {
       ui.notifications.warn(game.i18n.localize('SDM.MapEditor.LayerUnavailable'));
       return;
     }
-    const kind = this.tool.kind;
     const mode = this.doc.settings.clickDraw ? 'click' : 'freehand';
     let position = this._snapPoint(p);
     const first = nearestNode(this.doc.elements, p, this.zoom, this.doc.settings.snapNodes);
     if (kind === 'path' && ['route', 'route2', 'paleWay'].includes(this.tool.variant) && first) {
       position = { x: first.x, y: first.y };
+    }
+    if (kind === 'island') {
+      const target = this._islandTarget(p);
+      if (!target) {
+        ui.notifications.warn(game.i18n.localize('SDM.MapEditor.IslandTarget'));
+        return;
+      }
+      this.islandTargetId = target.id;
+      this.drawSession = {
+        kind,
+        mode,
+        variant: 'island',
+        width: 0,
+        layerId: target.layerId,
+        targetId: target.id,
+        points: [position],
+        startNodeId: null
+      };
+      this.hoverPoint = null;
+      return;
     }
     this.drawSession = {
       kind,
@@ -836,6 +924,44 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!session) return;
     const simplified = simplification(session.points, Math.max(2.5, 4 / this.zoom));
     this.drawSession = null;
+    if (session.kind === 'island') {
+      if (simplified.length < 3) {
+        this.hoverPoint = null;
+        this._render();
+        return;
+      }
+      const points = softenAnchors(simplified, true);
+      const target = this._selectableElements().find(
+        element => element.id === session.targetId && isBlob(element)
+      );
+      if (!target) {
+        ui.notifications.warn(game.i18n.localize('SDM.MapEditor.IslandTarget'));
+        this.hoverPoint = null;
+        this._render();
+        return;
+      }
+      const ctx = this.canvas.getContext('2d');
+      const inside = points.every(point => pointInBlobShape(target, point, ctx));
+      if (!inside) {
+        ui.notifications.warn(game.i18n.localize('SDM.MapEditor.IslandOutside'));
+        this.hoverPoint = null;
+        this._render();
+        return;
+      }
+      const hole = { id: newId(), points };
+      this._commitAction(() => {
+        target.holes ??= [];
+        target.holes.push(hole);
+        this.selectedIds = new Set([target.id]);
+        this.activeHoleId = hole.id;
+        this.editBezier = true;
+      });
+      this._syncInspector();
+      this._updateBezierButton();
+      this.hoverPoint = null;
+      ui.notifications.info(game.i18n.localize('SDM.MapEditor.IslandAdded'));
+      return;
+    }
     if (simplified.length < 2 || (session.kind === 'blob' && simplified.length < 3)) {
       this.hoverPoint = null;
       this._render();
@@ -845,7 +971,9 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       simplified[0] = this._snapPoint(simplified[0]);
       simplified[simplified.length - 1] = this._snapPoint(simplified[simplified.length - 1]);
     }
-    const points = softenAnchors(simplified, session.kind === 'blob');
+    const closed = session.kind === 'blob';
+    const variant = closed ? session.variant ?? 'pool' : session.variant;
+    const points = softenAnchors(simplified, closed);
     const layer = this.doc.layers.find(item => item.id === session.layerId);
     if (!layer || layer.visible === false || layer.locked) {
       this.hoverPoint = null;
@@ -854,11 +982,12 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     const element = {
       id: newId(),
-      type: session.kind === 'blob' ? 'blob' : 'path',
+      type: closed ? 'blob' : 'path',
       layerId: layer.id,
-      variant: session.variant,
+      variant,
       width: session.width,
-      points
+      points,
+      ...(closed ? { shoreWidth: variant === 'pool' ? 0 : 4, holes: [] } : {})
     };
     if (
       element.type === 'path' &&
@@ -973,24 +1102,35 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       return true;
     }
 
-    if (this.editBezier && single?.type === 'path') {
-      const handle = hitBezier(p, single, this.zoom);
+    if (this.editBezier && single && this._canEditShape(single)) {
+      const hole = isBlob(single) ? this._activeHole(single) : null;
+      const shape = hole ? { type: 'blob', points: hole.points } : single;
+      const closed = isBlob(single);
+      const handle = hitBezier(p, shape, this.zoom, closed);
       if (handle) {
-        if (event.altKey && handle.kind === 'anchor' && single.points.length > 2) {
-          const before = snapshot(this.doc);
-          removeAnchor(single, handle.index);
-          single.points = softenAnchors(single.points);
-          this._commitBefore(before);
-          this._markDirtyImage();
-          this._scheduleSave();
-          this._render();
+        if (event.altKey && handle.kind === 'anchor') {
+          const minimum = closed ? 3 : 2;
+          if (shape.points.length > minimum) {
+            const before = snapshot(this.doc);
+            removeAnchor(shape, handle.index);
+            shape.points = softenAnchors(shape.points, closed);
+            if (hole) hole.points = shape.points;
+            else single.points = shape.points;
+            this._commitBefore(before);
+            this._markDirtyImage();
+            this._scheduleSave();
+            this._render();
+          } else {
+            ui.notifications.warn(game.i18n.localize('SDM.MapEditor.MinAnchors'));
+          }
           return true;
         }
         this.manipulation = {
           kind: 'handle',
           id: single.id,
+          holeId: hole?.id ?? null,
           handle,
-          origin: clone(single),
+          originPoints: clone(shape.points),
           before: snapshot(this.doc),
           moved: false
         };
@@ -1046,13 +1186,19 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       .map(element => element.id);
     if (marquee.subtractive) {
       for (const id of hits) this.selectedIds.delete(id);
-      if (this.selectedIds.size !== 1 || this._selected()?.type !== 'path') this.editBezier = false;
+      if (!this._canEditShape(this._selected())) {
+        this.editBezier = false;
+        this.activeHoleId = null;
+      }
       this._syncInspector();
       this._updateBezierButton();
       this._renderSelection();
     } else if (marquee.additive) {
       for (const id of hits) this.selectedIds.add(id);
-      if (this.selectedIds.size !== 1 || this._selected()?.type !== 'path') this.editBezier = false;
+      if (!this._canEditShape(this._selected())) {
+        this.editBezier = false;
+        this.activeHoleId = null;
+      }
       this._syncInspector();
       this._updateBezierButton();
       this._renderSelection();
@@ -1064,15 +1210,24 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   _transformHandle(manipulation, p, event) {
     const element = this._selected();
     if (!element) return;
+    const hole = manipulation.holeId
+      ? element.holes?.find(item => item.id === manipulation.holeId) ?? null
+      : null;
+    const points = hole ? hole.points : element.points;
     const { kind, index } = manipulation.handle;
-    const anchor = element.points[index];
+    const anchor = points[index];
+    if (!anchor) return;
     if (kind === 'anchor') {
-      const origin = manipulation.origin.points[index];
+      const origin = manipulation.originPoints[index];
       const dx = p.x - origin.x;
       const dy = p.y - origin.y;
       anchor.x = origin.x + dx;
       anchor.y = origin.y + dy;
-      if ((index === 0 && element.startNodeId) || (index === element.points.length - 1 && element.endNodeId)) {
+      if (
+        !hole &&
+        isPath(element) &&
+        ((index === 0 && element.startNodeId) || (index === points.length - 1 && element.endNodeId))
+      ) {
         delete element.startNodeId;
         delete element.endNodeId;
       }
@@ -1080,8 +1235,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       if (near) {
         anchor.x = near.x;
         anchor.y = near.y;
-        if (index === 0) element.startNodeId = near.id;
-        if (index === element.points.length - 1) element.endNodeId = near.id;
+        if (!hole && isPath(element)) {
+          if (index === 0) element.startNodeId = near.id;
+          if (index === points.length - 1) element.endNodeId = near.id;
+        }
       } else if (this.doc.settings.snapGrid || this.doc.settings.snapAnchors) {
         const snapped = this._snapPoint(anchor, new Set([element.id]));
         anchor.x = snapped.x;
@@ -1238,23 +1395,31 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
           y: center.y + (x - center.x) * sin + (y - center.y) * cos
         });
         const rotateVector = (x, y) => ({ x: x * cos - y * sin, y: x * sin + y * cos });
+        const rotatePoints = points =>
+          points.map(point => {
+            const position = rotatePoint(point.x, point.y);
+            const incoming = rotateVector(point.ix, point.iy);
+            const outgoing = rotateVector(point.ox, point.oy);
+            return {
+              x: position.x,
+              y: position.y,
+              ix: incoming.x,
+              iy: incoming.y,
+              ox: outgoing.x,
+              oy: outgoing.y
+            };
+          });
         for (const origin of origins) {
           const element = this.doc.elements.find(item => item.id === origin.id);
           if (!element) continue;
           if (isPath(element) || isBlob(element)) {
-            element.points = origin.points.map(point => {
-              const position = rotatePoint(point.x, point.y);
-              const incoming = rotateVector(point.ix, point.iy);
-              const outgoing = rotateVector(point.ox, point.oy);
-              return {
-                x: position.x,
-                y: position.y,
-                ix: incoming.x,
-                iy: incoming.y,
-                ox: outgoing.x,
-                oy: outgoing.y
-              };
-            });
+            element.points = rotatePoints(origin.points);
+            if (isBlob(element)) {
+              element.holes = (origin.holes ?? []).map(hole => ({
+                ...hole,
+                points: rotatePoints(hole.points)
+              }));
+            }
             if (isPath(element)) {
               if (element.startNodeId && !selectedIds.has(element.startNodeId)) {
                 delete element.startNodeId;
@@ -1348,12 +1513,19 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       }
       return;
     }
-    if (!this.editBezier || !selected || selected.type !== 'path') return;
+    if (!this.editBezier || !selected || !this._canEditShape(selected)) return;
+    const hole = isBlob(selected) ? this._activeHole(selected) : null;
+    const shape = hole ? { type: 'blob', points: hole.points } : selected;
+    const closed = isBlob(selected);
     const p = this._pointerPosition(event);
-    const segment = nearestSegment(p, selected);
-    if (segment && segment.d < Math.max(10 / this.zoom, (selected.width || 4) / 2 + 8 / this.zoom)) {
+    const segment = nearestSegment(p, shape, closed);
+    if (
+      segment &&
+      segment.d < Math.max(10 / this.zoom, (selected.width || 4) / 2 + 8 / this.zoom)
+    ) {
       const before = snapshot(this.doc);
-      splitSegment(selected, segment.segment, Math.max(0.04, Math.min(0.96, segment.t)));
+      splitSegment(shape, segment.segment, Math.max(0.04, Math.min(0.96, segment.t)), closed);
+      if (hole) hole.points = shape.points;
       this._commitBefore(before);
       this._markDirtyImage();
       this._scheduleSave();
@@ -1488,8 +1660,12 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   _setSelection(ids) {
     const allowed = new Set(this._selectableElements().map(element => element.id));
     this._finishInspectorEdit();
+    this.activeHoleId = null;
     this.selectedIds = new Set(ids.filter(id => allowed.has(id)));
-    if (this.selectedIds.size !== 1 || this._selected()?.type !== 'path') this.editBezier = false;
+    if (!this._canEditShape(this._selected())) {
+      this.editBezier = false;
+      this.activeHoleId = null;
+    }
     this._syncInspector();
     this._updateBezierButton();
     this._renderSelection();
@@ -1498,9 +1674,13 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   _toggleSelection(id) {
     if (!this._selectableElements().some(element => element.id === id)) return;
     this._finishInspectorEdit();
+    this.activeHoleId = null;
     if (this.selectedIds.has(id)) this.selectedIds.delete(id);
     else this.selectedIds.add(id);
-    if (this.selectedIds.size !== 1 || this._selected()?.type !== 'path') this.editBezier = false;
+    if (!this._canEditShape(this._selected())) {
+      this.editBezier = false;
+      this.activeHoleId = null;
+    }
     this._syncInspector();
     this._updateBezierButton();
     this._renderSelection();
@@ -1510,9 +1690,13 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!element) return game.i18n.localize('SDM.MapEditor.NoSelection');
     if (element.type === 'path') return game.i18n.localize(PATH_VARIANTS[element.variant]?.label ?? 'SDM.MapEditor.Tool.route');
     if (element.type === 'blob') {
-      return game.i18n.localize(
-        element.variant === 'lake' ? 'SDM.MapEditor.Tool.lake' : 'SDM.MapEditor.Tool.blob'
-      );
+      const label = {
+        lake: 'SDM.MapEditor.Tool.lake',
+        sea: 'SDM.MapEditor.Tool.sea',
+        marsh: 'SDM.MapEditor.Tool.marsh',
+        pool: 'SDM.MapEditor.Tool.blob'
+      }[element.variant ?? 'pool'] ?? 'SDM.MapEditor.Tool.blob';
+      return game.i18n.localize(label);
     }
     return game.i18n.localize(`SDM.MapEditor.Type.${element.type}`);
   }
@@ -1560,6 +1744,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         'sdm-map-inspector-label-row',
         'sdm-map-inspector-fill-row',
         'sdm-map-inspector-compass-row',
+        'sdm-map-inspector-blob-style-row',
+        'sdm-map-inspector-blob-shore-row',
+        'sdm-map-inspector-blob-size-row',
+        'sdm-map-inspector-islands-row',
         'sdm-map-rotation-group'
       ]) {
         show(id, false);
@@ -1575,6 +1763,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const curve = isPath(element) || isBlob(element);
     const river = isPath(element) && ['river', 'stream'].includes(element.variant);
     const compass = element.type === 'compass';
+    const blob = isBlob(element);
     if (editing) editing.textContent = `${game.i18n.localize('SDM.MapEditor.Editing')} · ${this._typeLabel(element)}`;
 
     show('sdm-map-inspector-type-row', !curve);
@@ -1585,6 +1774,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     show('sdm-map-inspector-label-row', element.type === 'node');
     show('sdm-map-inspector-fill-row', element.type === 'time');
     show('sdm-map-inspector-compass-row', compass);
+    show('sdm-map-inspector-blob-style-row', blob);
+    show('sdm-map-inspector-blob-shore-row', blob && element.variant !== 'pool');
+    show('sdm-map-inspector-blob-size-row', blob);
+    show('sdm-map-inspector-islands-row', blob);
     show('sdm-map-rotation-group', !curve);
 
     const type = field('sdm-map-edit-type');
@@ -1593,6 +1786,15 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (text) text.value = element.text ?? '';
     const scale = field('sdm-map-edit-scale');
     if (scale) scale.value = element.scale ?? 1;
+    if (blob) {
+      const style = field('sdm-map-blob-style');
+      if (style) style.value = element.variant ?? 'pool';
+      const shore = field('sdm-map-blob-shore');
+      if (shore) shore.value = element.shoreWidth ?? (element.variant === 'pool' ? 0 : 4);
+      const size = field('sdm-map-blob-size');
+      if (size && !this.blobResize) size.value = 100;
+      this._syncIslandList(element);
+    }
     if (compass) {
       const labels = compassPlaceholders();
       for (const direction of COMPASS_DIRECTIONS) {
@@ -1618,6 +1820,55 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const rotation = field('sdm-map-rotation-number');
     if (slider) slider.value = Math.max(-180, Math.min(180, element.rotation || 0));
     if (rotation) rotation.value = element.rotation || 0;
+  }
+
+  _syncIslandList(element) {
+    const host = this.element?.querySelector('#sdm-map-island-list');
+    if (!host) return;
+    host.replaceChildren();
+    const holes = element.holes ?? [];
+    if (!holes.length) {
+      const empty = document.createElement('p');
+      empty.className = 'sdm-map-note';
+      empty.textContent = game.i18n.localize('SDM.MapEditor.NoIslands');
+      host.append(empty);
+      return;
+    }
+    holes.forEach((hole, index) => {
+      const row = document.createElement('div');
+      row.className = 'sdm-map-island-row';
+      row.classList.toggle('active', hole.id === this.activeHoleId);
+      const name = document.createElement('span');
+      name.className = 'sdm-map-island-name';
+      name.textContent = game.i18n.format('SDM.MapEditor.IslandName', { number: index + 1 });
+      const actions = document.createElement('span');
+      actions.className = 'sdm-map-island-actions';
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'sdm-map-btn tiny';
+      edit.dataset.islandAction = 'edit';
+      edit.dataset.holeId = hole.id;
+      edit.textContent = game.i18n.localize('SDM.MapEditor.EditIsland');
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'sdm-map-btn tiny';
+      remove.dataset.islandAction = 'remove';
+      remove.dataset.holeId = hole.id;
+      remove.textContent = game.i18n.localize('SDM.MapEditor.RemoveIsland');
+      actions.append(edit, remove);
+      row.append(name, actions);
+      host.append(row);
+    });
+  }
+
+  _startIslandDrawing() {
+    const element = this._selected();
+    if (!isBlob(element)) return;
+    this.islandTargetId = element.id;
+    this.activeHoleId = null;
+    this.editBezier = false;
+    this._setTool('island');
+    ui.notifications.info(game.i18n.localize('SDM.MapEditor.IslandDrawHint'));
   }
 
   _beginInspectorEdit() {
@@ -1660,9 +1911,16 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       ui.notifications.warn(game.i18n.localize('SDM.MapEditor.SelectFirst'));
       return;
     }
-    if (element.type === 'blob') return;
     this._modifySelected(item => {
-      if (item.type === 'path') {
+      if (item.type === 'blob') {
+        const style = this.element.querySelector('#sdm-map-blob-style')?.value;
+        if (WATER_STYLES.includes(style)) item.variant = style;
+        item.shoreWidth = Math.max(
+          0,
+          Math.min(24, number(this.element.querySelector('#sdm-map-blob-shore')?.value, 0))
+        );
+        if (item.variant === 'pool') item.shoreWidth = 0;
+      } else if (item.type === 'path') {
         item.width = Math.max(1, Math.min(150, number(this.element.querySelector('#sdm-map-edit-width')?.value, 3)));
         if (['river', 'stream'].includes(item.variant)) {
           const start = Math.max(0.5, Math.min(150, number(this.element.querySelector('#sdm-map-edit-width-start')?.value, item.width)));
@@ -1703,6 +1961,12 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _setTool(id) {
     this._finishInspectorEdit();
+    const selected = this._selected();
+    if (id === 'island') {
+      this.islandTargetId = isBlob(selected) ? selected.id : null;
+    } else {
+      this.islandTargetId = null;
+    }
     this.tool = toolFor(id);
     if (this.tool.kind === 'path') {
       const width = this.element.querySelector('#sdm-map-path-width');
@@ -1711,6 +1975,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (id !== 'pointer') {
       this.selectedIds.clear();
       this.editBezier = false;
+      this.activeHoleId = null;
     }
     this._updateToolUi();
     this._syncInspector();
@@ -1733,14 +1998,15 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!this.element) return;
     const button = this.element.querySelector('#sdm-map-bezier');
     if (!button) return;
-    const canEdit = this.selectedIds.size === 1 && this._selected()?.type === 'path';
+    const selected = this._selected();
+    const canEdit = this.selectedIds.size === 1 && this._canEditShape(selected);
     button.disabled = !canEdit;
     button.setAttribute('aria-pressed', String(this.editBezier));
     button.textContent = game.i18n.format('SDM.MapEditor.BezierState', {
       state: game.i18n.localize(this.editBezier ? 'SDM.MapEditor.On' : 'SDM.MapEditor.Off')
     });
     const unlink = this.element.querySelector('#sdm-map-unlink');
-    if (unlink) unlink.disabled = !canEdit;
+    if (unlink) unlink.disabled = !canEdit || selected?.type !== 'path';
   }
 
   _updateStatus() {
@@ -2525,7 +2791,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     on(field('sdm-map-fit'), 'click', () => this._fitWidth());
 
     on(field('sdm-map-bezier'), 'click', () => {
-      if (this._selected()?.type !== 'path') return;
+      if (!this._canEditShape(this._selected())) return;
       this.editBezier = !this.editBezier;
       this._updateBezierButton();
       this._render();
@@ -2671,6 +2937,94 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       });
       on(field(id), 'change', () => this._finishInspectorEdit());
     }
+    on(field('sdm-map-blob-style'), 'change', event => {
+      const style = event.target.value;
+      if (!WATER_STYLES.includes(style)) return;
+      this._modifySelected(element => {
+        if (!isBlob(element)) return;
+        element.variant = style;
+        if (style === 'pool') element.shoreWidth = 0;
+        else if (!element.shoreWidth) element.shoreWidth = 4;
+      });
+      this._finishInspectorEdit();
+      this._syncInspector();
+    });
+    on(field('sdm-map-blob-shore'), 'input', event => {
+      const value = Math.max(0, Math.min(24, number(event.target.value, 0)));
+      this._modifySelected(element => {
+        if (isBlob(element)) element.shoreWidth = value;
+      });
+    });
+    on(field('sdm-map-blob-shore'), 'change', () => this._finishInspectorEdit());
+    on(field('sdm-map-blob-size'), 'input', event => {
+      const element = this._selected();
+      if (!isBlob(element)) return;
+      const factor = Math.max(0.5, Math.min(2, number(event.target.value, 100) / 100));
+      if (!this.blobResize || this.blobResize.id !== element.id) {
+        const ctx = this.canvas.getContext('2d');
+        const box = bounds(element, ctx);
+        this.blobResize = {
+          id: element.id,
+          before: snapshot(this.doc),
+          center: { x: box.x + box.w / 2, y: box.y + box.h / 2 },
+          origin: clone(element)
+        };
+      }
+      const { center, origin } = this.blobResize;
+      element.points = scalePoints(origin.points, center, factor);
+      element.holes = (origin.holes ?? []).map(hole => ({
+        ...hole,
+        points: scalePoints(hole.points, center, factor)
+      }));
+      this._requestRender();
+    });
+    on(field('sdm-map-blob-size'), 'change', event => {
+      const resize = this.blobResize;
+      this.blobResize = null;
+      if (resize && snapshot(this.doc) !== resize.before) {
+        this._commitBefore(resize.before);
+        this._markDirtyImage();
+        this._scheduleSave();
+      }
+      event.target.value = 100;
+      this._syncInspector();
+    });
+    on(field('sdm-map-add-island'), 'click', () => this._startIslandDrawing());
+    on(field('sdm-map-main-shape'), 'click', () => {
+      const element = this._selected();
+      if (!isBlob(element)) return;
+      this.activeHoleId = null;
+      this.editBezier = true;
+      this._syncInspector();
+      this._updateBezierButton();
+      this._render();
+    });
+    on(field('sdm-map-island-list'), 'click', event => {
+      const button = event.target.closest('[data-island-action]');
+      if (!button) return;
+      const element = this._selected();
+      if (!isBlob(element)) return;
+      const holeId = button.dataset.holeId;
+      if (button.dataset.islandAction === 'edit') {
+        this.activeHoleId = holeId;
+        this.editBezier = true;
+        this._syncInspector();
+        this._updateBezierButton();
+        this._render();
+        return;
+      }
+      if (button.dataset.islandAction === 'remove') {
+        const hole = element.holes?.find(item => item.id === holeId);
+        if (!hole) return;
+        this._commitAction(() => {
+          element.holes = (element.holes ?? []).filter(item => item.id !== holeId);
+          if (this.activeHoleId === holeId) this.activeHoleId = null;
+        });
+        this._syncInspector();
+        this._updateBezierButton();
+        ui.notifications.info(game.i18n.localize('SDM.MapEditor.IslandRemoved'));
+      }
+    });
     on(field('sdm-map-rotation-slider'), 'input', event => this._setRotation(number(event.target.value, 0)));
     on(field('sdm-map-rotation-number'), 'input', event => this._setRotation(number(event.target.value, 0)));
     for (const id of ['sdm-map-rotation-slider', 'sdm-map-rotation-number']) {

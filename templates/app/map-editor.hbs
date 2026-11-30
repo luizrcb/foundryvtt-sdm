@@ -52,6 +52,31 @@
           </select>
         </div>
       </div>
+      <div class="sdm-map-field hidden" id="sdm-map-inspector-blob-style-row">
+        <label for="sdm-map-blob-style">{{localize 'SDM.MapEditor.Field.WaterStyle'}}</label>
+        <select id="sdm-map-blob-style">
+          <option value="lake">{{localize 'SDM.MapEditor.WaterStyle.lake'}}</option>
+          <option value="sea">{{localize 'SDM.MapEditor.WaterStyle.sea'}}</option>
+          <option value="marsh">{{localize 'SDM.MapEditor.WaterStyle.marsh'}}</option>
+          <option value="pool">{{localize 'SDM.MapEditor.WaterStyle.pool'}}</option>
+        </select>
+      </div>
+      <div class="sdm-map-field hidden" id="sdm-map-inspector-blob-shore-row">
+        <label for="sdm-map-blob-shore">{{localize 'SDM.MapEditor.Field.ShoreWidth'}}</label>
+        <input id="sdm-map-blob-shore" type="range" min="0" max="24" step="0.5" value="4">
+      </div>
+      <div class="sdm-map-field hidden" id="sdm-map-inspector-blob-size-row">
+        <label for="sdm-map-blob-size">{{localize 'SDM.MapEditor.Field.ShapeSize'}}</label>
+        <input id="sdm-map-blob-size" type="range" min="50" max="200" step="5" value="100">
+      </div>
+      <div class="sdm-map-field hidden" id="sdm-map-inspector-islands-row">
+        <label>{{localize 'SDM.MapEditor.Field.Islands'}}</label>
+        <div class="sdm-map-action-row">
+          <button type="button" class="sdm-map-btn tiny" id="sdm-map-add-island">{{localize 'SDM.MapEditor.AddIsland'}}</button>
+          <button type="button" class="sdm-map-btn tiny" id="sdm-map-main-shape">{{localize 'SDM.MapEditor.MainShape'}}</button>
+        </div>
+        <div class="sdm-map-island-list" id="sdm-map-island-list"></div>
+      </div>
       <div class="sdm-map-inline">
         <div class="sdm-map-field" id="sdm-map-inspector-scale-row">
           <label for="sdm-map-edit-scale">{{localize 'SDM.MapEditor.Field.Size'}}</label>

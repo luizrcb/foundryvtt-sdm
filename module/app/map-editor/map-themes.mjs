@@ -33,6 +33,12 @@ export const THEMES = {
       riverBank: '#99b4b4',
       riverWater: '#d1ebeb',
       blob: '#e8e2e8',
+      water: {
+        lake: { fill: '#d1ebeb', shore: '#99b4b4' },
+        sea: { fill: '#bfe3ea', shore: '#6f9aa0' },
+        marsh: { fill: '#dbe6cf', shore: '#8a9a72' },
+        pool: { fill: '#e8e2e8', shore: null }
+      },
       label: '#86008b',
       region: '#c5b99a',
       regionHalo: '#ffffff',
@@ -86,6 +92,12 @@ export const THEMES = {
       riverBank: '#5d8a91',
       riverWater: '#9ecbd0',
       blob: '#d6bf93',
+      water: {
+        lake: { fill: '#9ecbd0', shore: '#5d8a91' },
+        sea: { fill: '#8fbfc9', shore: '#4f7f88' },
+        marsh: { fill: '#c3cfa8', shore: '#7b8a5a' },
+        pool: { fill: '#d6bf93', shore: null }
+      },
       label: '#5a2a3f',
       region: '#7b5c33',
       regionHalo: '#f1e3c6',
@@ -139,6 +151,12 @@ export const THEMES = {
       riverBank: '#4f97a3',
       riverWater: '#8fe3ec',
       blob: '#332a40',
+      water: {
+        lake: { fill: '#8fe3ec', shore: '#4f97a3' },
+        sea: { fill: '#7cc9e8', shore: '#3d7f9a' },
+        marsh: { fill: '#a8c49a', shore: '#6b8a5a' },
+        pool: { fill: '#332a40', shore: null }
+      },
       label: '#f5efff',
       region: '#e8cf96',
       regionHalo: '#1e1826',

@@ -102,6 +102,35 @@ export const TOOLS = [
     )
   },
   {
+    id: 'sea',
+    kind: 'blob',
+    variant: 'sea',
+    label: 'SDM.MapEditor.Tool.sea',
+    icon: 'fa-solid fa-water',
+    svg: svg(
+      '<path d="M2 9q3-3 5 0t5 0 5 0 5 0M2 15q3-3 5 0t5 0 5 0 5 0" stroke-width="1.5"/>'
+    )
+  },
+  {
+    id: 'marsh',
+    kind: 'blob',
+    variant: 'marsh',
+    label: 'SDM.MapEditor.Tool.marsh',
+    icon: 'fa-solid fa-seedling',
+    svg: svg(
+      '<path d="M3 18q4-2 4-6t4-6M21 18q-4-2-4-6t-4-6" stroke-width="1.4"/><path d="M8 8l-3 1M16 8l3 1" stroke-width="1.2"/>'
+    )
+  },
+  {
+    id: 'island',
+    kind: 'island',
+    label: 'SDM.MapEditor.Tool.island',
+    icon: 'fa-solid fa-umbrella-beach',
+    svg: svg(
+      '<path d="M3 17q4-6 9-6t9 6q-9 3-18 0Z" stroke-width="1.3"/><path d="M12 11V4M8 5l4-1 4 1" stroke-width="1.2"/>'
+    )
+  },
+  {
     id: 'node',
     kind: 'node',
     label: 'SDM.MapEditor.Tool.node',
@@ -168,9 +197,9 @@ export function toolFor(id) {
 }
 
 export function isDrawingTool(tool) {
-  return tool?.kind === 'path' || tool?.kind === 'blob';
+  return tool?.kind === 'path' || tool?.kind === 'blob' || tool?.kind === 'island';
 }
 
 export function isPlacementTool(tool) {
-  return !['pointer', 'path', 'blob'].includes(tool?.kind);
+  return !['pointer', 'path', 'blob', 'island'].includes(tool?.kind);
 }

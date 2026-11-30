@@ -28,6 +28,7 @@ export const PATH_VARIANTS = {
 export const SYMBOL_TYPES = ['node', 'badge', 'diamond', 'time', 'compass'];
 export const LABEL_TYPES = ['label', 'region', 'riverLabel'];
 export const LABEL_POSITIONS = ['right', 'below', 'above', 'left'];
+export const WATER_STYLES = ['lake', 'sea', 'marsh', 'pool'];
 
 const DEFAULT_TEXT = {
   node: 'LOCATION',
@@ -307,12 +308,27 @@ function normalizePath(raw) {
 function normalizeBlob(raw) {
   const points = normalizePoints(raw.points, 3);
   if (!points.length) return null;
+  const variant = WATER_STYLES.includes(raw.variant) ? raw.variant : 'pool';
+  const holes = Array.isArray(raw.holes)
+    ? raw.holes
+        .map(hole => {
+          const holePoints = normalizePoints(hole?.points, 3);
+          if (!holePoints.length) return null;
+          return {
+            id: typeof hole.id === 'string' && hole.id ? hole.id : newId(),
+            points: holePoints
+          };
+        })
+        .filter(Boolean)
+    : [];
   return {
     id: typeof raw.id === 'string' && raw.id ? raw.id : newId(),
     type: 'blob',
     layerId: typeof raw.layerId === 'string' && raw.layerId ? raw.layerId : null,
-    variant: raw.variant === 'lake' ? 'lake' : 'pool',
-    points
+    variant,
+    shoreWidth: clamp(number(raw.shoreWidth, variant === 'pool' ? 0 : 4), 0, 24),
+    points,
+    holes
   };
 }
 
@@ -361,12 +377,15 @@ export function newElement(type, variant, x, y, options = {}) {
     };
   }
   if (type === 'blob') {
+    const water = WATER_STYLES.includes(variant) ? variant : 'pool';
     return {
       id: newId(),
       type: 'blob',
       layerId: options.layerId ?? null,
-      variant: variant === 'lake' ? 'lake' : 'pool',
-      points: [point(x, y)]
+      variant: water,
+      shoreWidth: water === 'pool' ? 0 : 4,
+      points: [point(x, y)],
+      holes: []
     };
   }
   if (type === 'compass') {

@@ -8,7 +8,7 @@
 
 import { isBlob, isPath } from './map-data.mjs';
 import { getTheme } from './map-themes.mjs';
-import { clamp, cubicSample, syncLinked } from './map-geometry.mjs';
+import { appendClosedPath, clamp, cubicSample, syncLinked, traceBlobPath } from './map-geometry.mjs';
 import { compassLabels } from './map-compass.mjs';
 
 export function drawPaper(ctx, doc, theme) {
@@ -45,15 +45,26 @@ export function drawFrame(ctx, doc, theme) {
 
 export function drawBlob(ctx, element, theme) {
   if (element.points.length < 3) return;
-  const lake = element.variant === 'lake';
+  const variant = ['lake', 'sea', 'marsh', 'pool'].includes(element.variant)
+    ? element.variant
+    : 'pool';
+  const water = theme.water?.[variant] ?? { fill: theme.blob, shore: null };
   ctx.save();
-  ctx.fillStyle = lake ? theme.riverWater : theme.blob;
-  pathShape(ctx, element);
-  ctx.fill();
-  if (lake) {
-    ctx.strokeStyle = theme.riverBank;
-    ctx.lineWidth = 4;
+  traceBlobPath(ctx, element);
+  ctx.fillStyle = water.fill;
+  ctx.fill('evenodd');
+  if (water.shore && Number(element.shoreWidth) > 0) {
+    ctx.strokeStyle = water.shore;
+    ctx.lineWidth = element.shoreWidth;
+    ctx.beginPath();
+    appendClosedPath(ctx, element.points);
     ctx.stroke();
+    for (const hole of element.holes ?? []) {
+      if ((hole.points?.length ?? 0) < 3) continue;
+      ctx.beginPath();
+      appendClosedPath(ctx, hole.points);
+      ctx.stroke();
+    }
   }
   ctx.restore();
 }
@@ -439,7 +450,16 @@ export function drawDocument(ctx, doc, themeId, options = {}) {
 export function drawDraft(ctx, draft, themeId) {
   if (!draft) return;
   const theme = getTheme(themeId).map;
-  if (draft.type === 'blob') drawBlob(ctx, draft, theme);
+  if (draft.type === 'island') {
+    ctx.save();
+    ctx.beginPath();
+    appendClosedPath(ctx, draft.points);
+    ctx.strokeStyle = theme.selection;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.stroke();
+    ctx.restore();
+  } else if (draft.type === 'blob') drawBlob(ctx, draft, theme);
   else if (['river', 'stream'].includes(draft.variant)) drawRivers(ctx, [draft], theme);
   else drawLine(ctx, draft, theme);
 }

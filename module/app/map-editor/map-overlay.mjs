@@ -44,7 +44,11 @@ export function renderOverlay(svg, doc, selection, zoom, options = {}) {
   if (elements.length === 1) {
     const selected = elements[0];
     if (isPath(selected) && options.editBezier) {
-      append(svg, bezierUi(selected, theme, zoom));
+      append(svg, bezierUi(selected, theme, zoom, false));
+      return;
+    }
+    if (isBlob(selected) && options.editBezier) {
+      append(svg, blobBezierUi(selected, theme, zoom, options.activeHoleId));
       return;
     }
     append(svg, selectionBox(selected, theme, zoom, ctx));
@@ -248,7 +252,47 @@ function selectionBox(element, theme, zoom, ctx) {
   return group;
 }
 
-function bezierUi(element, theme, zoom) {
+function closedPathData(points) {
+  if (!points?.length) return '';
+  const parts = [`M${points[0].x} ${points[0].y}`];
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i];
+    const b = points[(i + 1) % points.length];
+    parts.push(
+      `C${a.x + (a.ox || 0)} ${a.y + (a.oy || 0)} ${b.x + (b.ix || 0)} ${b.y + (b.iy || 0)} ${b.x} ${b.y}`
+    );
+  }
+  parts.push('Z');
+  return parts.join('');
+}
+
+function blobBezierUi(element, theme, zoom, activeHoleId = null) {
+  const group = node('g', { 'pointer-events': 'none' });
+  for (const hole of element.holes ?? []) {
+    append(
+      group,
+      node('path', {
+        d: closedPathData(hole.points),
+        fill: 'none',
+        stroke: theme.selection,
+        'stroke-opacity': 0.5,
+        'stroke-width': Math.max(0.8, 1.1 / zoom),
+        'stroke-dasharray': `${4 / zoom} ${4 / zoom}`
+      })
+    );
+  }
+  const hole = activeHoleId
+    ? element.holes?.find(item => item.id === activeHoleId) ?? null
+    : null;
+  if (hole) {
+    append(group, bezierUi({ points: hole.points }, theme, zoom, true));
+  } else {
+    append(group, bezierUi(element, theme, zoom, true));
+  }
+  return group;
+}
+
+function bezierUi(element, theme, zoom, closed = false) {
   const group = node('g', { 'pointer-events': 'none' });
   const points = element.points || [];
   for (let i = 0; i < points.length; i++) {
@@ -270,7 +314,12 @@ function bezierUi(element, theme, zoom) {
       { ...incoming, kind: 'in' },
       { ...outgoing, kind: 'out' }
     ]) {
-      if ((i === 0 && handle.kind === 'in') || (i === points.length - 1 && handle.kind === 'out')) continue;
+      if (
+        (!closed && i === 0 && handle.kind === 'in') ||
+        (!closed && i === points.length - 1 && handle.kind === 'out')
+      ) {
+        continue;
+      }
       append(
         group,
         node('circle', {
@@ -284,7 +333,8 @@ function bezierUi(element, theme, zoom) {
       );
     }
     const linked =
-      (element.startNodeId && i === 0) || (element.endNodeId && i === points.length - 1);
+      !closed &&
+      ((element.startNodeId && i === 0) || (element.endNodeId && i === points.length - 1));
     const size = 6 / zoom;
     append(
       group,

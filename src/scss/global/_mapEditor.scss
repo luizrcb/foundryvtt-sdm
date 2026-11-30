@@ -315,6 +315,38 @@
   }
 }
 
+.sdm-map-island-list {
+  display: grid;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.sdm-map-island-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 1px solid var(--sdm-map-line);
+  border-radius: 7px;
+  background: var(--sdm-map-panel);
+
+  &.active {
+    border-color: var(--sdm-map-accent);
+    background: var(--sdm-map-accent-soft);
+  }
+}
+
+.sdm-map-island-name {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sdm-map-island-actions {
+  display: flex;
+  gap: 4px;
+}
+
 .sdm-map-check {
   display: flex;
   align-items: center;
