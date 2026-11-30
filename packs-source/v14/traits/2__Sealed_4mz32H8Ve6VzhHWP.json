@@ -61,7 +61,12 @@
     "categories": [
       "protection",
       "resistance"
-    ]
+    ],
+    "resistances": {
+      "immune": [
+        "radiation"
+      ]
+    }
   },
   "effects": [],
   "sort": 0,

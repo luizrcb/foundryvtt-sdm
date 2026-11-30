@@ -62,7 +62,12 @@
       "golem",
       "resistance",
       "stun"
-    ]
+    ],
+    "resistances": {
+      "half": [
+        "radiation"
+      ]
+    }
   },
   "effects": [],
   "sort": 0,

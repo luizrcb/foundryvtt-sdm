@@ -90,7 +90,8 @@
         "changes": [],
         "resistances": {
           "half": [
-            "radiant"
+            "radiant",
+            "radiation"
           ]
         }
       },

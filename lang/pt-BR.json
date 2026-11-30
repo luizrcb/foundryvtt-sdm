@@ -1665,6 +1665,7 @@
   "SDM.DamageType.piercing": "Perfurante",
   "SDM.DamageType.psychic": "Psíquico",
   "SDM.DamageType.radiant": "Radiante",
+  "SDM.DamageType.radiation": "Radiação",
   "SDM.DamageType.slashing": "Cortante",
   "SDM.Danger": "Perigo",
   "SDM.DangerRollFailureMessage": "1. Imediatamente ganhe um fardo\n2. [[corruption roll]]",
