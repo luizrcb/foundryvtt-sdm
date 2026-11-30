@@ -685,8 +685,11 @@ export const DAMAGE_THEMES = {
   acid: 'acid',
   radiant: 'radiant',
   necrotic: 'necrotic',
+  poison: 'poison',
   psychic: 'psychic',
-  radiation: 'radiant'
+  radiation: 'radiant',
+  sonic: 'psychic',
+  stuckforce: 'void'
 };
 
 /** The theme a damage type asks for ('' for a physical one, or none). */

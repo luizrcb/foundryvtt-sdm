@@ -542,8 +542,11 @@ SDM.damageTypes = {
   acid: 'SDM.DamageType.acid',
   radiant: 'SDM.DamageType.radiant',
   necrotic: 'SDM.DamageType.necrotic',
+  poison: 'SDM.DamageType.poison',
   psychic: 'SDM.DamageType.psychic',
-  radiation: 'SDM.DamageType.radiation'
+  radiation: 'SDM.DamageType.radiation',
+  sonic: 'SDM.DamageType.sonic',
+  stuckforce: 'SDM.DamageType.stuckforce'
 };
 
 SDM.damageGroups = {

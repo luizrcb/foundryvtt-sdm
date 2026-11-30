@@ -57,7 +57,7 @@
       "area_resolve": "attack",
       "area_overcharge": "",
       "area_overcharge_across": 4.5,
-      "damage_type": "slashing"
+      "damage_type": "stuckforce"
     },
     "powers_current_index": 0,
     "max_powers": 3,

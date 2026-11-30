@@ -62,7 +62,7 @@
         "base": "1d6",
         "versatile": "1d4",
         "bonus": "",
-        "type": "acid"
+        "type": "poison"
       },
       "range": "short",
       "versatile": false

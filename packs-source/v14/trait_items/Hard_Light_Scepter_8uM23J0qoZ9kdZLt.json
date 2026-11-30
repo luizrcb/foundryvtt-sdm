@@ -72,7 +72,7 @@
         "base": "1d8",
         "versatile": "1d4",
         "bonus": "",
-        "type": "blunt"
+        "type": "radiant"
       },
       "range": "short",
       "versatile": false

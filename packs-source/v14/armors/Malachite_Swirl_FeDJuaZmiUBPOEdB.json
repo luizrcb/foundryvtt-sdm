@@ -17,8 +17,7 @@
     "features": [
       "bulletproof",
       "burn",
-      "replenish",
-      "resistant"
+      "replenish"
     ],
     "attributes": {
       "initiative": "",
@@ -83,11 +82,17 @@
       "value": 4
     },
     "resistant": {
-      "value": "energy"
+      "value": ""
     },
     "categories": [
       "ability"
-    ]
+    ],
+    "resistances": {
+      "half": [
+        "energy",
+        "piercing"
+      ]
+    }
   },
   "effects": [
     {
