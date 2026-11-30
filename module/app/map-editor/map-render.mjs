@@ -167,19 +167,13 @@ function riverColors(element, theme) {
   };
 }
 
-function strokeRiverMouth(ctx, from, to, width, element, theme) {
-  const colors = riverColors(element, theme);
+function strokeShoreGap(ctx, from, to, width, blob, theme) {
+  const water = blobWater(blob, theme);
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = colors.bank;
-  ctx.lineWidth = (width || 20) + 4;
-  ctx.beginPath();
-  ctx.moveTo(from.x, from.y);
-  ctx.lineTo(to.x, to.y);
-  ctx.stroke();
-  ctx.strokeStyle = colors.water;
-  ctx.lineWidth = width || 20;
+  ctx.strokeStyle = water.fill;
+  ctx.lineWidth = Math.max(6, (width || 20) + 2);
   ctx.beginPath();
   ctx.moveTo(from.x, from.y);
   ctx.lineTo(to.x, to.y);
@@ -191,20 +185,28 @@ function strokeRiverMouth(ctx, from, to, width, element, theme) {
 export function drawRiverMouths(ctx, rivers, blobs, theme) {
   const candidates = blobs.map(blob => ({ blob, box: bounds(blob) }));
   if (!candidates.length) return;
-  const insideAny = p =>
-    candidates.some(({ blob, box }) => {
+  const blobAt = p => {
+    let found = null;
+    for (const { blob, box } of candidates) {
       if (p.x < box.x || p.x > box.x + box.w || p.y < box.y || p.y > box.y + box.h) {
-        return false;
+        continue;
       }
-      return pointInBlobShape(blob, p, ctx);
-    });
+      if (pointInBlobShape(blob, p, ctx)) found = blob;
+    }
+    return found;
+  };
   for (const river of rivers) {
     const samples = riverSamples(river);
     if (samples.length < 2) continue;
-    let previous = insideAny(samples[0]);
+    let previous = blobAt(samples[0]);
     for (let i = 1; i < samples.length; i++) {
-      const inside = insideAny(samples[i]);
-      if (inside === previous) continue;
+      const current = blobAt(samples[i]);
+      if (current === previous) continue;
+      if (previous && current) {
+        previous = current;
+        continue;
+      }
+      const blob = current ?? previous;
       const a = samples[i - 1];
       const b = samples[i];
       const dx = b.x - a.x;
@@ -213,16 +215,17 @@ export function drawRiverMouths(ctx, rivers, blobs, theme) {
       const ux = dx / length;
       const uy = dy / length;
       const cross = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-      const reach = Math.max(24, Math.min(60, (a.width + b.width) / 2));
-      strokeRiverMouth(
+      const reach = Math.max(14, (Number(blob.shoreWidth) || 4) * 2 + 8);
+      const half = reach / 2;
+      strokeShoreGap(
         ctx,
-        { x: cross.x - ux * reach, y: cross.y - uy * reach },
-        { x: cross.x + ux * reach, y: cross.y + uy * reach },
+        { x: cross.x - ux * half, y: cross.y - uy * half },
+        { x: cross.x + ux * half, y: cross.y + uy * half },
         (a.width + b.width) / 2,
-        river,
+        blob,
         theme
       );
-      previous = inside;
+      previous = current;
     }
   }
 }

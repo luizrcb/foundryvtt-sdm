@@ -40,7 +40,7 @@ export const THEMES = {
         pool: { fill: '#e8e2e8', shore: null }
       },
       waterColors: {
-        wine: { fill: '#3f1b2d', shore: '#250f1a' },
+        wine: { fill: '#3d1f3e', shore: '#261029' },
         radioactive: { fill: '#a8e33a', shore: '#527a12' },
         lava: { fill: '#e86a2a', shore: '#89290d' },
         frozen: { fill: '#e4f7ff', shore: '#8fc7d8' },
@@ -106,7 +106,7 @@ export const THEMES = {
         pool: { fill: '#d6bf93', shore: null }
       },
       waterColors: {
-        wine: { fill: '#472130', shore: '#2b101a' },
+        wine: { fill: '#45233d', shore: '#2a1226' },
         radioactive: { fill: '#b7d94a', shore: '#5e7320' },
         lava: { fill: '#d9652b', shore: '#7c2a10' },
         frozen: { fill: '#dff2f6', shore: '#7fa9b4' },
@@ -172,7 +172,7 @@ export const THEMES = {
         pool: { fill: '#332a40', shore: null }
       },
       waterColors: {
-        wine: { fill: '#512238', shore: '#c06a8a' },
+        wine: { fill: '#522a51', shore: '#c47ac4' },
         radioactive: { fill: '#7fe000', shore: '#b6ff4d' },
         lava: { fill: '#ff7a2f', shore: '#ffc46b' },
         frozen: { fill: '#bfefff', shore: '#5fa8c7' },
