@@ -8975,6 +8975,28 @@ a.sdm-proto-link.warn {
   flex: 1;
 }
 
+.sdm-map-compass-block {
+  display: grid;
+  gap: 9px;
+  margin-bottom: 11px;
+}
+
+.sdm-map-compass-block .sdm-map-field {
+  margin-bottom: 0;
+}
+
+.sdm-map-compass-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.sdm-map-compass-grid input {
+  text-align: center;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+
 .sdm-map-check {
   display: flex;
   align-items: center;

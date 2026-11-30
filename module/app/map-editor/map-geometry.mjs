@@ -5,6 +5,7 @@
  */
 
 import { isBlob, isPath, number, point } from './map-data.mjs';
+import { compassLabels } from './map-compass.mjs';
 
 export function clamp(value, low, high) {
   return Math.max(low, Math.min(high, value));
@@ -238,6 +239,28 @@ export function bounds(element, ctx = null) {
       y: element.y - height / 2 - 2,
       w: width + 4,
       h: height + 4
+    };
+  }
+
+  if (element.type === 'compass') {
+    const fontSize = 20 * scale;
+    let halfWidth = 80 * scale;
+    if (ctx) {
+      ctx.save();
+      ctx.font = `800 ${fontSize}px Arial, sans-serif`;
+      halfWidth = Math.max(
+        halfWidth,
+        ...Object.values(compassLabels(element)).map(
+          label => ctx.measureText(label).width / 2 + 46 * scale
+        )
+      );
+      ctx.restore();
+    }
+    return {
+      x: element.x - halfWidth,
+      y: element.y - 125 * scale,
+      w: halfWidth * 2,
+      h: 250 * scale
     };
   }
 

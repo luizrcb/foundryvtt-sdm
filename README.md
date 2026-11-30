@@ -130,6 +130,18 @@ The WTF system provides companion add-on modules to integrate with the following
 - **Referee utility functions** are available directly as buttons in the token controls left menu (no need to use macros).
 - Referee and Player utility functions are exposed in the system API for automation.
 
+### Map Editor
+
+- Per-level vector maps, opened from a level's configuration sheet with the **Edit map** button.
+- Ultraviolet, sepia and dark themes with a live preview and a baked scene image.
+- Tools for routes, rivers and streams, contours, labels, nodes, badges, diamonds, clocks, regions, river labels, compasses and lakes.
+- Compass roses with four editable labels (defaults follow the system language), two styles, rotation and resize.
+- Lakes and terrain pools as closed, smooth shapes rendered with the theme's water or terrain fill.
+- Freehand or click-to-place paths, Bézier anchor editing, simplification and variable-width rivers.
+- Multi-select with Shift-click or marquee, group move/delete/duplicate/rotation, grid and anchor snapping, and Alt+arrow nudging.
+- Named layers with visibility and lock, an object list, and z-order controls.
+- Bake to a level background or tile, with resolution/quality options and versioned image files.
+
 ### Customization & UI
 
 - Highly configurable core game values (base defenses, item and trait slots, etc.).

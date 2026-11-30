@@ -27,11 +27,30 @@
           <option value="badge">{{localize 'SDM.MapEditor.Type.badge'}}</option>
           <option value="diamond">{{localize 'SDM.MapEditor.Type.diamond'}}</option>
           <option value="time">{{localize 'SDM.MapEditor.Type.time'}}</option>
+          <option value="compass">{{localize 'SDM.MapEditor.Type.compass'}}</option>
         </select>
       </div>
       <div class="sdm-map-field" id="sdm-map-inspector-text-row">
         <label for="sdm-map-edit-text">{{localize 'SDM.MapEditor.Field.Text'}}</label>
         <textarea id="sdm-map-edit-text" rows="2" maxlength="160"></textarea>
+      </div>
+      <div class="sdm-map-compass-block hidden" id="sdm-map-inspector-compass-row">
+        <div class="sdm-map-field">
+          <label>{{localize 'SDM.MapEditor.Field.CompassLabels'}}</label>
+          <div class="sdm-map-compass-grid">
+            <input id="sdm-map-compass-north" type="text" maxlength="24" placeholder="N" aria-label="{{localize 'SDM.MapEditor.Field.CompassNorth'}}">
+            <input id="sdm-map-compass-east" type="text" maxlength="24" placeholder="EAST" aria-label="{{localize 'SDM.MapEditor.Field.CompassEast'}}">
+            <input id="sdm-map-compass-south" type="text" maxlength="24" placeholder="S" aria-label="{{localize 'SDM.MapEditor.Field.CompassSouth'}}">
+            <input id="sdm-map-compass-west" type="text" maxlength="24" placeholder="WEST" aria-label="{{localize 'SDM.MapEditor.Field.CompassWest'}}">
+          </div>
+        </div>
+        <div class="sdm-map-field">
+          <label for="sdm-map-compass-style">{{localize 'SDM.MapEditor.Field.CompassStyle'}}</label>
+          <select id="sdm-map-compass-style">
+            <option value="arrow">{{localize 'SDM.MapEditor.CompassStyle.arrow'}}</option>
+            <option value="ring">{{localize 'SDM.MapEditor.CompassStyle.ring'}}</option>
+          </select>
+        </div>
       </div>
       <div class="sdm-map-inline">
         <div class="sdm-map-field" id="sdm-map-inspector-scale-row">

@@ -293,6 +293,28 @@
   }
 }
 
+.sdm-map-compass-block {
+  display: grid;
+  gap: 9px;
+  margin-bottom: 11px;
+
+  .sdm-map-field {
+    margin-bottom: 0;
+  }
+}
+
+.sdm-map-compass-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+
+  input {
+    text-align: center;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+}
+
 .sdm-map-check {
   display: flex;
   align-items: center;

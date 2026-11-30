@@ -41,6 +41,7 @@ import {
   taperWidths
 } from './map-geometry.mjs';
 import { applyThemeCss, isTheme, THEME_OPTIONS } from './map-themes.mjs';
+import { COMPASS_DIRECTIONS, compassPlaceholders } from './map-compass.mjs';
 import { TOOLS, DEFAULT_TOOL, isDrawingTool, toolFor } from './map-tools.mjs';
 import { renderMap, createBakeCanvas } from './map-render.mjs';
 import { renderOverlay } from './map-overlay.mjs';
@@ -695,9 +696,9 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
     for (const element of [...elements].reverse()) {
-      const tool = TOOLS.find(
-        item => (item.variant && item.variant === element.variant) || item.kind === element.type
-      );
+      const tool =
+        TOOLS.find(item => item.variant && item.variant === element.variant) ??
+        TOOLS.find(item => item.kind === element.type);
       const row = document.createElement('button');
       row.type = 'button';
       row.className = 'sdm-map-object-row';
@@ -1508,7 +1509,11 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   _typeLabel(element) {
     if (!element) return game.i18n.localize('SDM.MapEditor.NoSelection');
     if (element.type === 'path') return game.i18n.localize(PATH_VARIANTS[element.variant]?.label ?? 'SDM.MapEditor.Tool.route');
-    if (element.type === 'blob') return game.i18n.localize('SDM.MapEditor.Tool.blob');
+    if (element.type === 'blob') {
+      return game.i18n.localize(
+        element.variant === 'lake' ? 'SDM.MapEditor.Tool.lake' : 'SDM.MapEditor.Tool.blob'
+      );
+    }
     return game.i18n.localize(`SDM.MapEditor.Type.${element.type}`);
   }
 
@@ -1554,6 +1559,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         'sdm-map-inspector-taper-row',
         'sdm-map-inspector-label-row',
         'sdm-map-inspector-fill-row',
+        'sdm-map-inspector-compass-row',
         'sdm-map-rotation-group'
       ]) {
         show(id, false);
@@ -1568,15 +1574,17 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     field('sdm-map-simplify')?.classList.toggle('hidden', !isPath(element));
     const curve = isPath(element) || isBlob(element);
     const river = isPath(element) && ['river', 'stream'].includes(element.variant);
+    const compass = element.type === 'compass';
     if (editing) editing.textContent = `${game.i18n.localize('SDM.MapEditor.Editing')} · ${this._typeLabel(element)}`;
 
     show('sdm-map-inspector-type-row', !curve);
-    show('sdm-map-inspector-text-row', !curve);
+    show('sdm-map-inspector-text-row', !curve && !compass);
     show('sdm-map-inspector-scale-row', !curve);
     show('sdm-map-inspector-width-row', isPath(element) && !river);
     show('sdm-map-inspector-taper-row', river);
     show('sdm-map-inspector-label-row', element.type === 'node');
     show('sdm-map-inspector-fill-row', element.type === 'time');
+    show('sdm-map-inspector-compass-row', compass);
     show('sdm-map-rotation-group', !curve);
 
     const type = field('sdm-map-edit-type');
@@ -1585,6 +1593,17 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (text) text.value = element.text ?? '';
     const scale = field('sdm-map-edit-scale');
     if (scale) scale.value = element.scale ?? 1;
+    if (compass) {
+      const labels = compassPlaceholders();
+      for (const direction of COMPASS_DIRECTIONS) {
+        const input = field(`sdm-map-compass-${direction}`);
+        if (!input) continue;
+        input.value = element.labels?.[direction] ?? '';
+        input.placeholder = labels[direction];
+      }
+      const style = field('sdm-map-compass-style');
+      if (style) style.value = element.style === 'ring' ? 'ring' : 'arrow';
+    }
     const width = field('sdm-map-edit-width');
     if (width) width.value = element.width ?? 3.5;
     const startWidth = field('sdm-map-edit-width-start');
@@ -1652,6 +1671,19 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         } else {
           item.widths = null;
         }
+      } else if (item.type === 'compass') {
+        item.scale = Math.max(0.5, Math.min(3, number(this.element.querySelector('#sdm-map-edit-scale')?.value, 1)));
+        item.rotation = Math.max(-360, Math.min(360, number(this.element.querySelector('#sdm-map-rotation-number')?.value, 0)));
+        const style = this.element.querySelector('#sdm-map-compass-style')?.value;
+        item.style = style === 'ring' ? 'ring' : 'arrow';
+        const labels = {};
+        for (const direction of COMPASS_DIRECTIONS) {
+          labels[direction] = cleanLabel(
+            this.element.querySelector(`#sdm-map-compass-${direction}`)?.value,
+            ''
+          );
+        }
+        item.labels = labels;
       } else {
         item.text = cleanLabel(this.element.querySelector('#sdm-map-edit-text')?.value, item.text);
         item.scale = Math.max(0.5, Math.min(3, number(this.element.querySelector('#sdm-map-edit-scale')?.value, 1)));
@@ -2073,7 +2105,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     let files = [];
     try {
       const listing = await foundry.applications.apps.FilePicker.implementation.browse('data', directory);
-      files = (listing?.files ?? []).filter(file => /map-v\d+\.(webp|png)$/i.test(file));
+      const versionOf = file => Number(file.match(/map-v(\d+)\./i)?.[1] ?? 0);
+      files = (listing?.files ?? [])
+        .filter(file => /map-v\d+\.(webp|png)$/i.test(file))
+        .sort((a, b) => versionOf(b) - versionOf(a));
     } catch (error) {
       console.warn('SDM | Map editor: could not list the baked versions', error);
     }
@@ -2361,6 +2396,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
           element.roman = element.roman ?? '';
         }
         if (type === 'time') element.fill = element.fill ?? 0.25;
+        if (type === 'compass') {
+          element.style = element.style === 'ring' ? 'ring' : 'arrow';
+          element.labels ??= { north: '', east: '', south: '', west: '' };
+        }
       });
       this._finishInspectorEdit();
       this._syncInspector();
@@ -2380,6 +2419,22 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     on(field('sdm-map-edit-label-pos'), 'change', event => {
       this._modifySelected(element => {
         element.labelPos = event.target.value;
+      });
+      this._finishInspectorEdit();
+    });
+    for (const direction of COMPASS_DIRECTIONS) {
+      const id = `sdm-map-compass-${direction}`;
+      on(field(id), 'input', event => {
+        this._modifySelected(element => {
+          if (element.type !== 'compass') return;
+          element.labels = { ...(element.labels ?? {}), [direction]: cleanLabel(event.target.value, '') };
+        });
+      });
+      on(field(id), 'change', () => this._finishInspectorEdit());
+    }
+    on(field('sdm-map-compass-style'), 'change', event => {
+      this._modifySelected(element => {
+        if (element.type === 'compass') element.style = event.target.value === 'ring' ? 'ring' : 'arrow';
       });
       this._finishInspectorEdit();
     });

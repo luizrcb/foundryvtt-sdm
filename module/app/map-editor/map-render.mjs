@@ -9,6 +9,7 @@
 import { isBlob, isPath } from './map-data.mjs';
 import { getTheme } from './map-themes.mjs';
 import { clamp, cubicSample, syncLinked } from './map-geometry.mjs';
+import { compassLabels } from './map-compass.mjs';
 
 export function drawPaper(ctx, doc, theme) {
   ctx.save();
@@ -44,10 +45,16 @@ export function drawFrame(ctx, doc, theme) {
 
 export function drawBlob(ctx, element, theme) {
   if (element.points.length < 3) return;
+  const lake = element.variant === 'lake';
   ctx.save();
-  ctx.fillStyle = theme.blob;
+  ctx.fillStyle = lake ? theme.riverWater : theme.blob;
   pathShape(ctx, element);
   ctx.fill();
+  if (lake) {
+    ctx.strokeStyle = theme.riverBank;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -274,6 +281,72 @@ function drawLabel(ctx, element, theme) {
   ctx.restore();
 }
 
+/** The reference compass rose: east at the top, west at the bottom, north left and south right. */
+function drawCompass(ctx, element, theme) {
+  const scale = element.scale || 1;
+  const labels = compassLabels(element);
+  const x = element.x;
+  const y = element.y;
+  const top = y - 72 * scale;
+  const bottom = y + 72 * scale;
+  const barY = y - 16 * scale;
+  const halfBar = 34 * scale;
+  const ring = element.style === 'ring';
+  const ringRadius = 9 * scale;
+  ctx.save();
+  ctx.strokeStyle = theme.label;
+  ctx.fillStyle = theme.label;
+  ctx.lineWidth = Math.max(1.2, 2.4 * scale);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  const shaftTop = ring ? top + ringRadius * 2 : top;
+  ctx.beginPath();
+  ctx.moveTo(x, shaftTop);
+  ctx.lineTo(x, bottom);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(x - halfBar, barY);
+  ctx.lineTo(x + halfBar, barY);
+  ctx.stroke();
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(x + side * halfBar, barY - 6 * scale);
+    ctx.lineTo(x + side * halfBar, barY + 6 * scale);
+    ctx.stroke();
+  }
+
+  if (ring) {
+    ctx.beginPath();
+    ctx.arc(x, top + ringRadius, ringRadius, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(x - 12 * scale, top + 15 * scale);
+    ctx.lineTo(x, top);
+    ctx.lineTo(x + 12 * scale, top + 15 * scale);
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.moveTo(x - 12 * scale, bottom - 15 * scale);
+  ctx.lineTo(x, bottom);
+  ctx.lineTo(x + 12 * scale, bottom - 15 * scale);
+  ctx.stroke();
+
+  const size = 20 * scale;
+  ctx.font = `800 ${size}px Arial, sans-serif`;
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  ctx.fillText(labels.east, x, y - 98 * scale);
+  ctx.fillText(labels.west, x, y + 100 * scale);
+  ctx.textAlign = 'right';
+  ctx.fillText(labels.north, x - halfBar - 10 * scale, barY);
+  ctx.textAlign = 'left';
+  ctx.fillText(labels.south, x + halfBar + 10 * scale, barY);
+  ctx.restore();
+}
+
 function drawSymbol(ctx, element, theme) {
   ctx.save();
   if (element.rotation) {
@@ -285,6 +358,7 @@ function drawSymbol(ctx, element, theme) {
   else if (element.type === 'badge') drawBadge(ctx, element, theme);
   else if (element.type === 'diamond') drawDiamond(ctx, element, theme);
   else if (element.type === 'time') drawTime(ctx, element, theme);
+  else if (element.type === 'compass') drawCompass(ctx, element, theme);
   else if (['label', 'region', 'riverLabel'].includes(element.type)) drawLabel(ctx, element, theme);
   ctx.restore();
 }

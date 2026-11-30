@@ -92,6 +92,16 @@ export const TOOLS = [
     svg: svg('<path d="M4 8Q1 3 9 2T18 8Q23 14 15 20T4 8Z" fill="currentColor" stroke="none" opacity=".45"/>')
   },
   {
+    id: 'lake',
+    kind: 'blob',
+    variant: 'lake',
+    label: 'SDM.MapEditor.Tool.lake',
+    icon: 'fa-solid fa-water',
+    svg: svg(
+      '<path d="M4 8Q1 3 9 2T18 8Q23 14 15 20T4 8Z" stroke-width="1.4"/><path d="M7 10q2-2 4 0t4 0M7 14q2-2 4 0t4 0" stroke-width="1.2"/>'
+    )
+  },
+  {
     id: 'node',
     kind: 'node',
     label: 'SDM.MapEditor.Tool.node',
@@ -139,6 +149,15 @@ export const TOOLS = [
     label: 'SDM.MapEditor.Tool.riverLabel',
     icon: 'fa-solid fa-water',
     svg: svg('<path d="M2 15q6-8 10 0t10 0M5 5h14"/>')
+  },
+  {
+    id: 'compass',
+    kind: 'compass',
+    label: 'SDM.MapEditor.Tool.compass',
+    icon: 'fa-regular fa-compass',
+    svg: svg(
+      '<path d="M12 2v20M5 8h14"/><path d="M9 5l3-3 3 3M9 19l3 3 3-3"/><path d="M5 4v8M19 4v8"/>'
+    )
   }
 ];
 

@@ -24,7 +24,7 @@ export const PATH_VARIANTS = {
   contourPurple: { width: 1.6, label: 'SDM.MapEditor.Tool.contourPurple' }
 };
 
-export const SYMBOL_TYPES = ['node', 'badge', 'diamond', 'time'];
+export const SYMBOL_TYPES = ['node', 'badge', 'diamond', 'time', 'compass'];
 export const LABEL_TYPES = ['label', 'region', 'riverLabel'];
 export const LABEL_POSITIONS = ['right', 'below', 'above', 'left'];
 
@@ -275,6 +275,7 @@ function normalizeBlob(raw) {
     id: typeof raw.id === 'string' && raw.id ? raw.id : newId(),
     type: 'blob',
     layerId: typeof raw.layerId === 'string' && raw.layerId ? raw.layerId : null,
+    variant: raw.variant === 'lake' ? 'lake' : 'pool',
     points
   };
 }
@@ -295,6 +296,15 @@ function normalizeSymbol(raw, type) {
     element.labelPos = LABEL_POSITIONS.includes(raw.labelPos) ? raw.labelPos : 'right';
   }
   if (type === 'time') element.fill = clamp(number(raw.fill, 0.25), 0, 1);
+  if (type === 'compass') {
+    element.style = raw.style === 'ring' ? 'ring' : 'arrow';
+    element.labels = {
+      north: cleanLabel(raw.labels?.north, ''),
+      east: cleanLabel(raw.labels?.east, ''),
+      south: cleanLabel(raw.labels?.south, ''),
+      west: cleanLabel(raw.labels?.west, '')
+    };
+  }
   return element;
 }
 
@@ -315,7 +325,26 @@ export function newElement(type, variant, x, y, options = {}) {
     };
   }
   if (type === 'blob') {
-    return { id: newId(), type: 'blob', layerId: options.layerId ?? null, points: [point(x, y)] };
+    return {
+      id: newId(),
+      type: 'blob',
+      layerId: options.layerId ?? null,
+      variant: variant === 'lake' ? 'lake' : 'pool',
+      points: [point(x, y)]
+    };
+  }
+  if (type === 'compass') {
+    return {
+      id: newId(),
+      type: 'compass',
+      layerId: options.layerId ?? null,
+      x: number(x),
+      y: number(y),
+      scale,
+      rotation: 0,
+      style: 'arrow',
+      labels: { north: '', east: '', south: '', west: '' }
+    };
   }
   const element = {
     id: newId(),
