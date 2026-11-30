@@ -24,6 +24,8 @@ import {
 import {
   bounds,
   distance,
+  groupBounds,
+  groupRotationHandle,
   hitBezier,
   hitTest,
   moveElement,
@@ -635,6 +637,26 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _beginHandleManipulation(p, event) {
     this._finishInspectorEdit();
+    const elements = this._selectedElements();
+    if (elements.length > 1) {
+      const ctx = this.canvas.getContext('2d');
+      const handle = groupRotationHandle(elements, this.zoom, ctx);
+      if (distance(p, handle) <= 14 / this.zoom) {
+        const box = groupBounds(elements, ctx);
+        const center = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+        const angle = (Math.atan2(p.y - center.y, p.x - center.x) * 180) / Math.PI;
+        this.manipulation = {
+          kind: 'rotate-group',
+          ids: elements.map(element => element.id),
+          origins: elements.map(element => clone(element)),
+          center,
+          startAngle: angle,
+          before: snapshot(this.doc),
+          moved: false
+        };
+        return true;
+      }
+    }
     const single = this._selected();
     if (
       single &&
@@ -863,6 +885,51 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         const field = this.element.querySelector('#sdm-map-rotation-number');
         if (slider) slider.value = Math.max(-180, Math.min(180, element.rotation));
         if (field) field.value = element.rotation;
+      } else if (this.manipulation.kind === 'rotate-group') {
+        const { center, startAngle, origins } = this.manipulation;
+        const angle = (Math.atan2(p.y - center.y, p.x - center.x) * 180) / Math.PI;
+        const rawDelta = angle - startAngle;
+        const delta = event.shiftKey ? Math.round(rawDelta / 15) * 15 : rawDelta;
+        if (Math.abs(delta) > 0.6) this.manipulation.moved = true;
+        const radians = (delta * Math.PI) / 180;
+        const cos = Math.cos(radians);
+        const sin = Math.sin(radians);
+        const rotatePoint = (x, y) => ({
+          x: center.x + (x - center.x) * cos - (y - center.y) * sin,
+          y: center.y + (x - center.x) * sin + (y - center.y) * cos
+        });
+        const rotateVector = (x, y) => ({ x: x * cos - y * sin, y: x * sin + y * cos });
+        for (const origin of origins) {
+          const element = this.doc.elements.find(item => item.id === origin.id);
+          if (!element) continue;
+          if (isPath(element) || isBlob(element)) {
+            element.points = origin.points.map(point => {
+              const position = rotatePoint(point.x, point.y);
+              const incoming = rotateVector(point.ix, point.iy);
+              const outgoing = rotateVector(point.ox, point.oy);
+              return {
+                x: position.x,
+                y: position.y,
+                ix: incoming.x,
+                iy: incoming.y,
+                ox: outgoing.x,
+                oy: outgoing.y
+              };
+            });
+            if (isPath(element)) {
+              delete element.startNodeId;
+              delete element.endNodeId;
+            }
+          } else {
+            const position = rotatePoint(origin.x, origin.y);
+            element.x = position.x;
+            element.y = position.y;
+            element.rotation = Math.round(
+              Math.max(-360, Math.min(360, (origin.rotation || 0) + delta))
+            );
+          }
+        }
+        syncLinked(this.doc.elements);
       } else {
         const dx = p.x - this.manipulation.start.x;
         const dy = p.y - this.manipulation.start.y;

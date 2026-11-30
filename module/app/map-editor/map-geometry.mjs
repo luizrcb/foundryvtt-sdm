@@ -245,6 +245,28 @@ export function rotationHandlePos(element, zoom, ctx = null) {
   return rotateAround({ x: box.x + box.w / 2, y: box.y - 32 / zoom }, element);
 }
 
+/** Union of the bounds of several elements. */
+export function groupBounds(elements, ctx = null) {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const element of elements) {
+    const box = bounds(element, ctx);
+    minX = Math.min(minX, box.x);
+    minY = Math.min(minY, box.y);
+    maxX = Math.max(maxX, box.x + box.w);
+    maxY = Math.max(maxY, box.y + box.h);
+  }
+  if (!Number.isFinite(minX)) return { x: 0, y: 0, w: 0, h: 0 };
+  return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+}
+
+export function groupRotationHandle(elements, zoom, ctx = null) {
+  const box = groupBounds(elements, ctx);
+  return { x: box.x + box.w / 2, y: box.y - 32 / zoom };
+}
+
 export function hitBezier(p, element, zoom) {
   const tolerance = 10 / zoom;
   const points = element.points || [];

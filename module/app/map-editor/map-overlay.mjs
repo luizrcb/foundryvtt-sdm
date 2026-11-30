@@ -5,7 +5,7 @@
 
 import { isBlob, isPath } from './map-data.mjs';
 import { getTheme } from './map-themes.mjs';
-import { anchorCoords, bounds } from './map-geometry.mjs';
+import { anchorCoords, bounds, groupBounds } from './map-geometry.mjs';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -74,16 +74,8 @@ function marqueeBox(marquee, theme, zoom) {
 
 function multiSelection(elements, theme, zoom, ctx) {
   const group = node('g', { 'pointer-events': 'none' });
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
   for (const element of elements) {
     const box = bounds(element, ctx);
-    minX = Math.min(minX, box.x);
-    minY = Math.min(minY, box.y);
-    maxX = Math.max(maxX, box.x + box.w);
-    maxY = Math.max(maxY, box.y + box.h);
     const item = node('g');
     if (!isPath(element) && !isBlob(element) && element.rotation) {
       item.setAttribute('transform', `rotate(${element.rotation} ${element.x} ${element.y})`);
@@ -104,18 +96,44 @@ function multiSelection(elements, theme, zoom, ctx) {
     );
     append(group, item);
   }
+  const box = groupBounds(elements, ctx);
   const padding = 6 / zoom;
+  const cx = box.x + box.w / 2;
+  const top = box.y - padding;
+  const handle = box.y - 32 / zoom;
   append(
     group,
     node('rect', {
-      x: minX - padding,
-      y: minY - padding,
-      width: maxX - minX + padding * 2,
-      height: maxY - minY + padding * 2,
+      x: box.x - padding,
+      y: box.y - padding,
+      width: box.w + padding * 2,
+      height: box.h + padding * 2,
       fill: 'none',
       stroke: theme.selection,
       'stroke-width': Math.max(1, 1.4 / zoom),
       'stroke-dasharray': `${5 / zoom} ${4 / zoom}`
+    })
+  );
+  append(
+    group,
+    node('line', {
+      x1: cx,
+      y1: top,
+      x2: cx,
+      y2: handle,
+      stroke: theme.selection,
+      'stroke-width': Math.max(1, 1.1 / zoom)
+    })
+  );
+  append(
+    group,
+    node('circle', {
+      cx,
+      cy: handle,
+      r: 7 / zoom,
+      fill: theme.paper,
+      stroke: theme.rotation,
+      'stroke-width': 2 / zoom
     })
   );
   return group;
