@@ -24,7 +24,9 @@ export function createDemoMap(scene = null) {
   const water = layer('LayerWater');
   const routes = layer('LayerRoutes');
   const labels = layer('LayerLabels');
-  doc.layers = [terrain, water, routes, labels];
+  const gm = layer('LayerGM');
+  gm.visible = false;
+  doc.layers = [terrain, water, routes, labels, gm];
   doc.activeLayerId = terrain.id;
 
   const P = ([x, y]) => ({ x, y });
@@ -48,8 +50,8 @@ export function createDemoMap(scene = null) {
     doc.elements.push(element);
     return element;
   };
-  const addSymbol = (type, x, y, options = {}) => {
-    const element = newElement(type, type, x, y, { layerId: labels.id, ...options });
+  const addSymbol = (type, x, y, options = {}, layerId = labels.id) => {
+    const element = newElement(type, type, x, y, { layerId, ...options });
     Object.assign(element, options);
     doc.elements.push(element);
     return element;
@@ -170,6 +172,7 @@ export function createDemoMap(scene = null) {
   addSymbol('riverLabel', 430, 850, { text: name('RiverSable'), scale: 0.7, rotation: -55 });
   addSymbol('label', 180, 2240, { text: name('LegendWeeks'), scale: 0.65 });
   addSymbol('label', 180, 2300, { text: name('LegendHaze'), scale: 0.6 });
+  addSymbol('region', 980, 1120, { text: name('Secret'), scale: 0.6 }, gm.id);
 
   return normalizeMap(doc, scene);
 }

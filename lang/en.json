@@ -4205,6 +4205,8 @@
   "SDM.MapEditor.Demo.LayerWater": "Water",
   "SDM.MapEditor.Demo.LayerRoutes": "Routes",
   "SDM.MapEditor.Demo.LayerLabels": "Labels",
+  "SDM.MapEditor.Demo.LayerGM": "GM Notes",
+  "SDM.MapEditor.Demo.Secret": "Secret ford",
   "SDM.MapEditor.BezierOff": "Edit Bézier: off",
   "SDM.MapEditor.BezierState": "Edit Bézier: {state}",
   "SDM.MapEditor.On": "on",
@@ -4394,5 +4396,12 @@
   "SDM.MapEditor.BakeHint": "Re-baking overwrites the current image; use Save version to keep a copy.",
   "SDM.MapEditor.BakeSnapshot": "Also keep a saved version",
   "SDM.MapEditor.BakeVersionHint": "Normal updates do not accumulate files. This option keeps one numbered copy besides the current image.",
-  "SDM.MapEditor.BakeResizeHint": "Resizing may move tokens, tiles and drawings on every level."
+  "SDM.MapEditor.BakeResizeHint": "Resizing may move tokens, tiles and drawings on every level.",
+  "SDM.MapEditor.BakeAspectWarning": "Scene: {sceneWidth} × {sceneHeight}. Map: {mapWidth} × {mapHeight}. A background always fills the scene; different proportions distort the image. Enable “Resize the scene” or use the Tile target.",
+  "SDM.MapEditor.ResizeScene": "Resize scene",
+  "SDM.MapEditor.ResizeSceneTitle": "Resize the scene",
+  "SDM.MapEditor.ResizeSceneConfirm": "Resize the scene from {sceneWidth} × {sceneHeight} to {mapWidth} × {mapHeight} to match the map?",
+  "SDM.MapEditor.ResizeSceneHint": "Tokens, tiles and drawings keep their coordinates and may end up outside the new bounds. This cannot be undone.",
+  "SDM.MapEditor.ResizeSceneDone": "Scene resized to match the map.",
+  "SDM.MapEditor.ResizeSceneFailed": "Could not resize the scene: {error}"
 }

@@ -4205,6 +4205,8 @@
   "SDM.MapEditor.Demo.LayerWater": "Água",
   "SDM.MapEditor.Demo.LayerRoutes": "Rotas",
   "SDM.MapEditor.Demo.LayerLabels": "Rótulos",
+  "SDM.MapEditor.Demo.LayerGM": "Notas do GM",
+  "SDM.MapEditor.Demo.Secret": "Vau secreto",
   "SDM.MapEditor.BezierOff": "Editar Bézier: desligado",
   "SDM.MapEditor.BezierState": "Editar Bézier: {state}",
   "SDM.MapEditor.On": "ligado",
@@ -4394,5 +4396,12 @@
   "SDM.MapEditor.BakeHint": "Gerar de novo substitui a imagem atual; use Salvar versão para guardar uma cópia.",
   "SDM.MapEditor.BakeSnapshot": "Também manter uma versão salva",
   "SDM.MapEditor.BakeVersionHint": "Atualizações normais não acumulam arquivos. Esta opção guarda uma cópia numerada além da imagem atual.",
-  "SDM.MapEditor.BakeResizeHint": "Redimensionar pode mover tokens, tiles e desenhos em todos os níveis."
+  "SDM.MapEditor.BakeResizeHint": "Redimensionar pode mover tokens, tiles e desenhos em todos os níveis.",
+  "SDM.MapEditor.BakeAspectWarning": "Cena: {sceneWidth} × {sceneHeight}. Mapa: {mapWidth} × {mapHeight}. O fundo sempre preenche a cena; proporções diferentes distorcem a imagem. Ative “Redimensionar a cena” ou use o destino Tile.",
+  "SDM.MapEditor.ResizeScene": "Redimensionar cena",
+  "SDM.MapEditor.ResizeSceneTitle": "Redimensionar a cena",
+  "SDM.MapEditor.ResizeSceneConfirm": "Redimensionar a cena de {sceneWidth} × {sceneHeight} para {mapWidth} × {mapHeight} para coincidir com o mapa?",
+  "SDM.MapEditor.ResizeSceneHint": "Tokens, tiles e desenhos mantêm suas coordenadas e podem ficar fora dos novos limites. Isto não pode ser desfeito.",
+  "SDM.MapEditor.ResizeSceneDone": "Cena redimensionada para coincidir com o mapa.",
+  "SDM.MapEditor.ResizeSceneFailed": "Não foi possível redimensionar a cena: {error}"
 }

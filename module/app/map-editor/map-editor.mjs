@@ -692,6 +692,11 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       const exists = [...preset.options].some(option => option.value === value);
       preset.value = exists ? value : 'custom';
     }
+    const resizeScene = el('sdm-map-resize-scene');
+    if (resizeScene) {
+      resizeScene.disabled =
+        this.scene?.width === this.doc.width && this.scene?.height === this.doc.height;
+    }
     applyThemeCss(this.root, this.doc.theme);
     this._updateThemeButtons();
     this._syncCanvasSize();
@@ -2473,9 +2478,66 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     });
   }
 
+  async _resizeSceneToMap() {
+    if (!this.scene || !this.doc) return;
+    if (this.scene.width === this.doc.width && this.scene.height === this.doc.height) return;
+    const l = key => game.i18n.localize(`SDM.MapEditor.${key}`);
+    const confirmed = await foundry.applications.api.DialogV2.confirm({
+      window: {
+        title: l('ResizeSceneTitle'),
+        icon: 'fa-solid fa-expand'
+      },
+      content: `<p>${game.i18n.format('SDM.MapEditor.ResizeSceneConfirm', {
+        sceneWidth: this.scene.width,
+        sceneHeight: this.scene.height,
+        mapWidth: this.doc.width,
+        mapHeight: this.doc.height
+      })}</p><p class="hint">${l('ResizeSceneHint')}</p>`,
+      yes: {
+        label: l('ResizeScene'),
+        icon: 'fa-solid fa-expand'
+      },
+      no: { label: l('Cancel') },
+      rejectClose: false
+    });
+    if (!confirmed) return;
+    try {
+      await this.scene.update({
+        width: this.doc.width,
+        height: this.doc.height,
+        'grid.size': this.doc.grid.size
+      });
+      this._syncFromDoc();
+      this._render();
+      this._updateImageStatus();
+      ui.notifications.info(l('ResizeSceneDone'));
+    } catch (error) {
+      console.error('SDM | Map editor: could not resize the scene', error);
+      ui.notifications.error(
+        game.i18n.format('SDM.MapEditor.ResizeSceneFailed', {
+          error: error?.message ?? String(error)
+        })
+      );
+    }
+  }
+
   async _openBakeDialog() {
     const l = key => game.i18n.localize(`SDM.MapEditor.${key}`);
     const target = this.doc.bake?.target?.type ?? 'background';
+    const sceneWidth = this.scene?.width ?? this.doc.width;
+    const sceneHeight = this.scene?.height ?? this.doc.height;
+    const sizeMismatch = sceneWidth !== this.doc.width || sceneHeight !== this.doc.height;
+    const resizeHint = sizeMismatch
+      ? `<p class="hint" id="sdm-map-bake-aspect-hint">${game.i18n.format(
+          'SDM.MapEditor.BakeAspectWarning',
+          {
+            sceneWidth,
+            sceneHeight,
+            mapWidth: this.doc.width,
+            mapHeight: this.doc.height
+          }
+        )}</p>`
+      : '';
     let preview = '';
     try {
       const scale = Math.min(1, 360 / this.doc.width, 240 / this.doc.height);
@@ -2535,20 +2597,35 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         </div>
       </div>
       <label class="checkbox"><input type="checkbox" name="transparent" ${this.doc.bake.transparent ? 'checked' : ''}> ${l('BakeTransparent')}</label>
-      <label class="checkbox"><input type="checkbox" name="resize"> ${l('BakeResize')}</label>
+      <label class="checkbox"><input type="checkbox" name="resize" ${sizeMismatch ? 'checked' : ''}> ${l('BakeResize')}</label>
       <label class="checkbox"><input type="checkbox" name="grid" ${Number(this.scene.grid?.size) !== Number(this.doc.grid.size) ? 'checked' : ''}> ${l('BakeGrid')}</label>
       <label class="checkbox"><input type="checkbox" name="autoUpdate" ${this.doc.bake.autoUpdate ? 'checked' : ''}> ${l('AutoUpdate')}</label>
       <label class="checkbox"><input type="checkbox" name="snapshot"> ${l('BakeSnapshot')}</label>
       <p class="hint">${l('BakeScaleHint')}</p>
       <p class="hint">${l('BakeHint')}</p>
       <p class="hint">${l('BakeVersionHint')}</p>
-      <p class="hint">${l('BakeResizeHint')}</p>`;
+      <p class="hint">${l('BakeResizeHint')}</p>
+      ${resizeHint}`;
     const data = await foundry.applications.api.DialogV2.prompt({
       window: { title: l('BakeTitle'), icon: 'fa-solid fa-image' },
       position: { width: 520 },
       content,
       modal: true,
       rejectClose: false,
+      render: (event, dialog) => {
+        const root = dialog?.element ?? event?.target?.element;
+        const select = root?.querySelector('[name="target"]');
+        if (!select) return;
+        const hint = root.querySelector('#sdm-map-bake-aspect-hint');
+        const resize = root.querySelector('[name="resize"]');
+        const update = () => {
+          const background = select.value === 'background';
+          if (hint) hint.style.display = background ? '' : 'none';
+          if (resize) resize.disabled = !background;
+        };
+        select.addEventListener('change', update);
+        update();
+      },
       ok: {
         label: l('Bake'),
         icon: 'fa-solid fa-image',
@@ -2942,6 +3019,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     on(field('sdm-map-import-file'), 'change', event => this._importMapJson(event));
     on(field('sdm-map-load-demo'), 'click', () => this._loadDemoMap());
     on(field('sdm-map-update-image'), 'click', () => this._updateImage());
+    on(field('sdm-map-resize-scene'), 'click', () => this._resizeSceneToMap());
     on(field('sdm-map-bake'), 'click', () => this._openBakeDialog());
     on(field('sdm-map-save-version'), 'click', () => this._saveVersion());
     on(field('sdm-map-versions'), 'click', () => this._openBakeVersions());
