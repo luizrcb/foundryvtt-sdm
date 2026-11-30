@@ -1924,18 +1924,41 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const layer = this.doc.layers.find(item => item.id === layerId);
     if (!layer) return;
     const fallback = this.doc.layers.find(item => item.id !== layer.id);
-    const confirmed = await foundry.applications.api.DialogV2.confirm({
+    const count = this.doc.elements.filter(element => element.layerId === layer.id).length;
+    const choice = await foundry.applications.api.DialogV2.wait({
       window: { title: game.i18n.localize('SDM.MapEditor.DeleteLayerTitle'), icon: 'fa-solid fa-trash' },
-      content: `<p>${game.i18n.format('SDM.MapEditor.DeleteLayerConfirm', { name: foundry.utils.escapeHTML(fallback.name) })}</p>`,
-      yes: { label: game.i18n.localize('SDM.MapEditor.DeleteLayer'), icon: 'fa-solid fa-trash' },
-      no: { label: game.i18n.localize('SDM.MapEditor.Cancel') },
+      content: `<p>${game.i18n.format('SDM.MapEditor.DeleteLayerChoice', { count })}</p>`,
+      buttons: [
+        {
+          action: 'move',
+          label: game.i18n.format('SDM.MapEditor.MoveToLayer', {
+            name: foundry.utils.escapeHTML(fallback.name)
+          }),
+          icon: 'fa-solid fa-arrow-right',
+          default: true
+        },
+        {
+          action: 'delete-all',
+          label: game.i18n.localize('SDM.MapEditor.DeleteLayerElements'),
+          icon: 'fa-solid fa-trash'
+        },
+        {
+          action: 'cancel',
+          label: game.i18n.localize('SDM.MapEditor.Cancel'),
+          icon: 'fa-solid fa-xmark'
+        }
+      ],
       rejectClose: false
     });
-    if (!confirmed) return;
+    if (!choice || choice === 'cancel') return;
     this._commitLayerChange(() => {
       this._clearSelectedLayer(layer.id);
-      for (const element of this.doc.elements) {
-        if (element.layerId === layer.id) element.layerId = fallback.id;
+      if (choice === 'delete-all') {
+        this.doc.elements = this.doc.elements.filter(element => element.layerId !== layer.id);
+      } else {
+        for (const element of this.doc.elements) {
+          if (element.layerId === layer.id) element.layerId = fallback.id;
+        }
       }
       this.doc.layers = this.doc.layers.filter(item => item.id !== layer.id);
       if (this.doc.activeLayerId === layer.id) this.doc.activeLayerId = fallback.id;
@@ -1966,7 +1989,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _setBaking(busy) {
     this.busy = busy;
-    for (const id of ['sdm-map-bake', 'sdm-map-update-image', 'sdm-map-save']) {
+    for (const id of ['sdm-map-bake', 'sdm-map-update-image', 'sdm-map-save-version', 'sdm-map-save']) {
       const button = this.element?.querySelector(`#${id}`);
       if (button) button.disabled = busy;
     }
@@ -1998,6 +2021,23 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       resizeScene: false,
       useGrid: false,
       autoUpdate: this.doc.bake.autoUpdate
+    });
+  }
+
+  /** Explicitly keep a numbered copy; ordinary saves only overwrite the current image. */
+  async _saveVersion() {
+    if (this.busy || !this.doc) return;
+    const type = this.doc.bake?.target?.type;
+    return this._bakeAndApply({
+      target: ['background', 'tile'].includes(type) ? type : 'none',
+      format: this.doc.bake.format,
+      quality: this.doc.bake.quality,
+      scale: this.doc.bake.scale,
+      transparent: this.doc.bake.transparent,
+      resizeScene: false,
+      useGrid: false,
+      autoUpdate: this.doc.bake.autoUpdate,
+      snapshot: true
     });
   }
 
@@ -2066,8 +2106,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       <label class="checkbox"><input type="checkbox" name="resize"> ${l('BakeResize')}</label>
       <label class="checkbox"><input type="checkbox" name="grid" ${Number(this.scene.grid?.size) !== Number(this.doc.grid.size) ? 'checked' : ''}> ${l('BakeGrid')}</label>
       <label class="checkbox"><input type="checkbox" name="autoUpdate" ${this.doc.bake.autoUpdate ? 'checked' : ''}> ${l('AutoUpdate')}</label>
+      <label class="checkbox"><input type="checkbox" name="snapshot"> ${l('BakeSnapshot')}</label>
       <p class="hint">${l('BakeScaleHint')}</p>
       <p class="hint">${l('BakeHint')}</p>
+      <p class="hint">${l('BakeVersionHint')}</p>
       <p class="hint">${l('BakeResizeHint')}</p>`;
     const data = await foundry.applications.api.DialogV2.prompt({
       window: { title: l('BakeTitle'), icon: 'fa-solid fa-image' },
@@ -2089,7 +2131,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
             transparent: form.elements.transparent.checked,
             resizeScene: form.elements.resize.checked,
             useGrid: form.elements.grid.checked,
-            autoUpdate: form.elements.autoUpdate.checked
+            autoUpdate: form.elements.autoUpdate.checked,
+            snapshot: form.elements.snapshot.checked
           };
         }
       }
@@ -2102,6 +2145,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const l = key => game.i18n.localize(`SDM.MapEditor.${key}`);
     const escape = foundry.utils.escapeHTML;
     const directory = mapDirectory(this.doc, this.scene);
+    const currentPath = this.doc.bake?.path ?? null;
+    const currentName = currentPath ? currentPath.split('/').pop() : null;
     let files = [];
     try {
       const listing = await foundry.applications.apps.FilePicker.implementation.browse('data', directory);
@@ -2112,17 +2157,17 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     } catch (error) {
       console.warn('SDM | Map editor: could not list the baked versions', error);
     }
-    const rows = files
-      .map(
-        file =>
-          `<li>${escape(file.split('/').pop())}${file === this.doc.bake?.path ? ` — ${l('CurrentVersion')}` : ''}</li>`
-      )
+    const versions = files.filter(file => file !== currentPath);
+    const rows = versions
+      .map(file => `<li>${escape(file.split('/').pop())}</li>`)
       .join('');
     await foundry.applications.api.DialogV2.prompt({
       window: { title: l('Versions'), icon: 'fa-solid fa-clock-rotate-left' },
-      content: `<p>${l('VersionsHint')}</p><p class="notes">${escape(directory)}</p>${
-        files.length ? `<ul>${rows}</ul>` : `<p>${l('NoVersions')}</p>`
-      }`,
+      content: `<p>${l('VersionsHint')}</p><p class="notes">${escape(directory)}</p>
+        <h3>${l('CurrentImage')}</h3>
+        ${currentName ? `<ul><li><strong>${escape(currentName)}</strong></li></ul>` : `<p>${l('ImageNotBaked')}</p>`}
+        <h3>${l('SavedVersions')}</h3>
+        ${versions.length ? `<ul>${rows}</ul>` : `<p>${l('NoSavedVersions')}</p>`}`,
       ok: { label: l('Close'), icon: 'fa-solid fa-check' },
       rejectClose: false
     });
@@ -2139,11 +2184,11 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
     if (options.target === 'background') {
-      const existing = this.level?.background?.src;
+      const existing = this.level?.background?.src?.split('?')[0];
       const ownImage =
         this.doc.bake?.target?.type === 'background' &&
         existing &&
-        existing === this.doc.bake.path;
+        existing === this.doc.bake.path?.split('?')[0];
       if (existing && !ownImage) {
         const confirmed = await foundry.applications.api.DialogV2.confirm({
           window: {
@@ -2168,7 +2213,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         format: options.format,
         quality: options.quality,
         scale,
-        transparent: options.transparent
+        transparent: options.transparent,
+        snapshot: !!options.snapshot
       });
       const applied = await applyBakeTarget(this.doc, this.scene, result, {
         target: options.target,
@@ -2194,7 +2240,9 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       await this._saveNow();
       this._syncFromDoc();
       this._updateImageStatus();
-      ui.notifications.info(game.i18n.localize('SDM.MapEditor.Baked'));
+      ui.notifications.info(
+        game.i18n.localize(options.snapshot ? 'SDM.MapEditor.VersionSaved' : 'SDM.MapEditor.Baked')
+      );
     } catch (error) {
       console.error('SDM | Map editor: bake failed', error);
       if (error?.code === 'tile-missing') {
@@ -2286,6 +2334,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     on(field('sdm-map-save'), 'click', () => this._onSave());
     on(field('sdm-map-update-image'), 'click', () => this._updateImage());
     on(field('sdm-map-bake'), 'click', () => this._openBakeDialog());
+    on(field('sdm-map-save-version'), 'click', () => this._saveVersion());
     on(field('sdm-map-versions'), 'click', () => this._openBakeVersions());
     on(field('sdm-map-auto-update'), 'change', event => {
       this.doc.bake.autoUpdate = !!event.target.checked;

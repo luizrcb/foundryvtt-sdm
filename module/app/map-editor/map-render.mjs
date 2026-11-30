@@ -46,13 +46,14 @@ export function drawFrame(ctx, doc, theme) {
 export function drawBlob(ctx, element, theme) {
   if (element.points.length < 3) return;
   const lake = element.variant === 'lake';
+  const stroke = lake ? theme.riverBank : theme.blobStroke;
   ctx.save();
   ctx.fillStyle = lake ? theme.riverWater : theme.blob;
   pathShape(ctx, element);
   ctx.fill();
-  if (lake) {
-    ctx.strokeStyle = theme.riverBank;
-    ctx.lineWidth = 4;
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lake ? 4 : 2.5;
     ctx.stroke();
   }
   ctx.restore();
