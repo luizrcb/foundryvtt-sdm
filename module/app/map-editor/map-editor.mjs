@@ -846,11 +846,43 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   }
 
+  /** Keys the map editor owns; Foundry's global keyboard manager must not see them. */
+  _ownsKey(event) {
+    const key = event.key;
+    if (event.ctrlKey || event.metaKey) return ['z', 'y', 'd'].includes(key.toLowerCase());
+    if (
+      [
+        'Delete',
+        'Backspace',
+        'Enter',
+        'Escape',
+        'Space',
+        'ArrowUp',
+        'ArrowDown',
+        'ArrowLeft',
+        'ArrowRight'
+      ].includes(key)
+    ) {
+      return true;
+    }
+    return key.length === 1;
+  }
+
   _onKeyDown(event) {
-    if (!this.element.contains(document.activeElement)) return;
+    const inside =
+      this.element?.contains(event.target) ||
+      this.element?.contains(document.activeElement);
+    if (!inside) return;
+    if (this._ownsKey(event)) event.stopImmediatePropagation();
     const isField =
       ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName) ||
       !!event.target?.isContentEditable;
+    const command = event.ctrlKey || event.metaKey;
+    if (command && event.key.toLowerCase() === 'd') {
+      event.preventDefault();
+      if (!isField) this._duplicateSelected();
+      return;
+    }
     if (event.code === 'Space' && !isField) {
       this.spaceHeld = true;
       event.preventDefault();
@@ -882,10 +914,6 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {
       event.preventDefault();
       this._redo();
-    }
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'd') {
-      event.preventDefault();
-      this._duplicateSelected();
     }
 
     const noCommand = !event.ctrlKey && !event.metaKey && !event.altKey;
@@ -1384,7 +1412,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     on(this.canvas, 'dblclick', event => this._onDoubleClick(event));
     on(this.canvas, 'contextmenu', event => event.preventDefault());
     on(this.canvas, 'wheel', event => this._onWheel(event), { passive: false });
-    on(window, 'keydown', event => this._onKeyDown(event));
+    on(window, 'keydown', event => this._onKeyDown(event), { capture: true });
     on(window, 'keyup', event => {
       if (event.code === 'Space') this.spaceHeld = false;
     });
