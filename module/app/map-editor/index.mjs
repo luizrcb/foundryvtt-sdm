@@ -58,4 +58,8 @@ export function setupMapEditor() {
     instance.close();
     instance = null;
   });
+
+  Hooks.on('closeApplication', app => {
+    if (app === instance) instance = null;
+  });
 }

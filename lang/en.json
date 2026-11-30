@@ -4166,6 +4166,7 @@
   "SDM.MapEditor.Saved": "Map saved.",
   "SDM.MapEditor.SaveFailed": "Could not save the map.",
   "SDM.MapEditor.SizeRange": "Width and height must be between 400 and 8,192 px.",
+  "SDM.MapEditor.SizeTooLarge": "This map is too large to draw. Reduce its width or height.",
   "SDM.MapEditor.SizeChanged": "Canvas resized to {width} × {height}.",
   "SDM.MapEditor.SelectFirst": "Select an item first.",
   "SDM.MapEditor.Updated": "Item updated.",

@@ -4166,6 +4166,7 @@
   "SDM.MapEditor.Saved": "Mapa salvo.",
   "SDM.MapEditor.SaveFailed": "Não foi possível salvar o mapa.",
   "SDM.MapEditor.SizeRange": "Largura e altura devem ficar entre 400 e 8.192 px.",
+  "SDM.MapEditor.SizeTooLarge": "Este mapa é grande demais para desenhar. Reduza a largura ou a altura.",
   "SDM.MapEditor.SizeChanged": "Tela redimensionada para {width} × {height}.",
   "SDM.MapEditor.SelectFirst": "Selecione um item primeiro.",
   "SDM.MapEditor.Updated": "Item atualizado.",

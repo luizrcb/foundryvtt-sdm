@@ -38,6 +38,7 @@ export async function bakeMap(doc, scene, { format = 'webp', quality = 0.92, tra
   if (!scene) throw bakeError('no-scene', 'The scene is missing.');
 
   const canvas = createBakeCanvas(doc, doc.theme, { transparent });
+  const theme = doc.theme;
   const type = format === 'png' ? 'image/png' : 'image/webp';
   const blob = await new Promise((resolve, reject) => {
     canvas.toBlob(result => (result ? resolve(result) : reject(bakeError('blob', 'The canvas could not be exported.'))), type, quality);
@@ -59,7 +60,7 @@ export async function bakeMap(doc, scene, { format = 'webp', quality = 0.92, tra
     format: format === 'png' ? 'png' : 'webp',
     quality,
     transparent,
-    theme: doc.theme
+    theme
   };
 }
 

@@ -290,7 +290,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   /* -------------------------------------------- */
 
   _syncFromDoc() {
-    if (!this.doc) return;
+    if (!this.doc || !this.element) return;
     const el = id => this.element.querySelector(`#${id}`);
     const title = el('sdm-map-title');
     if (title) title.value = this.doc.title;
@@ -336,7 +336,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this.paper.style.height = `${height}px`;
     this.canvas.style.width = `${width}px`;
     this.canvas.style.height = `${height}px`;
-    const zoomStatus = this.element.querySelector('#sdm-map-zoom-status');
+    const zoomStatus = this.element?.querySelector('#sdm-map-zoom-status');
     if (zoomStatus) zoomStatus.textContent = `${Math.round(this.zoom * 100)}%`;
     this._renderOverlay();
   }
@@ -802,6 +802,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   _syncInspector() {
+    if (!this.element) return;
     const element = this._selected();
     const panel = this.element.querySelector('#sdm-map-selection-editor');
     if (!panel) return;
@@ -923,6 +924,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   _updateToolUi() {
+    if (!this.element) return;
     for (const button of this.element.querySelectorAll('[data-tool]')) {
       const active = button.dataset.tool === this.tool.id;
       button.classList.toggle('active', active);
@@ -933,6 +935,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   _updateBezierButton() {
+    if (!this.element) return;
     const button = this.element.querySelector('#sdm-map-bezier');
     if (!button) return;
     const canEdit = this._selected()?.type === 'path';
@@ -946,6 +949,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   _updateStatus() {
+    if (!this.element) return;
     const selected = this._selected();
     const selectionStatus = this.element.querySelector('#sdm-map-selection-status');
     if (selectionStatus) {
@@ -969,6 +973,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   _updateThemeButtons() {
+    if (!this.element) return;
     for (const button of this.element.querySelectorAll('[data-theme]')) {
       button.classList.toggle('active', button.dataset.theme === this.doc.theme);
     }
@@ -991,6 +996,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const height = Math.round(number(this.element.querySelector('#sdm-map-height')?.value, this.doc.height));
     if (width < 400 || height < 400 || width > 8192 || height > 8192) {
       ui.notifications.warn(game.i18n.localize('SDM.MapEditor.SizeRange'));
+      return;
+    }
+    if (mapSizeProblem({ width, height })) {
+      ui.notifications.warn(game.i18n.localize('SDM.MapEditor.SizeTooLarge'));
       return;
     }
     const before = snapshot(this.doc);
