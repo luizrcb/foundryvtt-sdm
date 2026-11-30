@@ -118,7 +118,10 @@ export function traceBlobPath(ctx, element) {
 export function pointInBlobShape(element, p, ctx) {
   if (!ctx) return true;
   traceBlobPath(ctx, element);
-  return ctx.isPointInPath(p.x, p.y, 'evenodd');
+  const matrix = typeof ctx.getTransform === 'function' ? ctx.getTransform() : null;
+  const x = matrix ? matrix.a * p.x + matrix.c * p.y + matrix.e : p.x;
+  const y = matrix ? matrix.b * p.x + matrix.d * p.y + matrix.f : p.y;
+  return ctx.isPointInPath(x, y, 'evenodd');
 }
 
 /** Scale a closed shape's points and Bézier handles around a centre. */
