@@ -176,7 +176,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
     if (this.firstRender) {
       this.firstRender = false;
-      requestAnimationFrame(() => this._fitWidth());
+      requestAnimationFrame(() => {
+        this._fitWidth();
+        this.canvas.focus({ preventScroll: true });
+      });
     } else {
       this._applyZoom();
     }
@@ -420,6 +423,37 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const ratio = width / this.doc.width;
     this.zoom = this.doc.height > 2.2 * this.doc.width ? Math.min(1.5, ratio) : Math.min(1.5, ratio, height / this.doc.height);
     this._applyZoom();
+  }
+
+  _viewportCenter() {
+    const rect = this.viewport?.getBoundingClientRect();
+    if (!rect) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  }
+
+  /** Zoom keeping the map point under the cursor (or the viewport centre) in place. */
+  _zoomAt(nextZoom, clientX, clientY) {
+    if (!this.doc || !this.canvas || !this.viewport) return;
+    const target = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(nextZoom * 1000) / 1000));
+    if (Math.abs(target - this.zoom) < 0.0001) return;
+    const before = this.canvas.getBoundingClientRect();
+    const mapX = (clientX - before.left) / this.zoom;
+    const mapY = (clientY - before.top) / this.zoom;
+    this.zoom = target;
+    this._applyZoom();
+    const after = this.canvas.getBoundingClientRect();
+    this.viewport.scrollLeft += after.left + mapX * this.zoom - clientX;
+    this.viewport.scrollTop += after.top + mapY * this.zoom - clientY;
+  }
+
+  _onWheel(event) {
+    if (!this.doc || !this.canvas || !this.viewport) return;
+    event.preventDefault();
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? this.viewport.clientHeight : 1;
+    const delta = event.deltaY * unit;
+    if (!delta) return;
+    const factor = Math.exp(-delta * (event.ctrlKey ? 0.003 : 0.0015));
+    this._zoomAt(this.zoom * factor, event.clientX, event.clientY);
   }
 
   _render() {
@@ -814,7 +848,9 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _onKeyDown(event) {
     if (!this.element.contains(document.activeElement)) return;
-    const isField = ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName);
+    const isField =
+      ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName) ||
+      !!event.target?.isContentEditable;
     if (event.code === 'Space' && !isField) {
       this.spaceHeld = true;
       event.preventDefault();
@@ -850,6 +886,30 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'd') {
       event.preventDefault();
       this._duplicateSelected();
+    }
+
+    const noCommand = !event.ctrlKey && !event.metaKey && !event.altKey;
+    if (noCommand && ['+', '='].includes(event.key)) {
+      const center = this._viewportCenter();
+      this._zoomAt(this.zoom * 1.2, center.x, center.y);
+      event.preventDefault();
+      return;
+    }
+    if (noCommand && ['-', '_'].includes(event.key)) {
+      const center = this._viewportCenter();
+      this._zoomAt(this.zoom / 1.2, center.x, center.y);
+      event.preventDefault();
+      return;
+    }
+    if (noCommand && event.key === '0') {
+      this._fitWidth();
+      event.preventDefault();
+      return;
+    }
+    if (noCommand && event.key === '1') {
+      const center = this._viewportCenter();
+      this._zoomAt(1, center.x, center.y);
+      event.preventDefault();
     }
   }
 
@@ -1313,7 +1373,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this.abortController?.abort();
     this.abortController = new AbortController();
     const signal = this.abortController.signal;
-    const on = (element, event, handler) => element?.addEventListener(event, handler, { signal });
+    const on = (element, event, handler, options = {}) =>
+      element?.addEventListener(event, handler, { signal, ...options });
     const field = id => this.element.querySelector(`#${id}`);
 
     on(this.canvas, 'pointerdown', event => this._onPointerDown(event));
@@ -1322,6 +1383,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     on(this.canvas, 'pointercancel', () => this._onPointerUp());
     on(this.canvas, 'dblclick', event => this._onDoubleClick(event));
     on(this.canvas, 'contextmenu', event => event.preventDefault());
+    on(this.canvas, 'wheel', event => this._onWheel(event), { passive: false });
     on(window, 'keydown', event => this._onKeyDown(event));
     on(window, 'keyup', event => {
       if (event.code === 'Space') this.spaceHeld = false;
@@ -1351,12 +1413,12 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       this._updateImageStatus();
     });
     on(field('sdm-map-zoom-out'), 'click', () => {
-      this.zoom /= 1.2;
-      this._applyZoom();
+      const center = this._viewportCenter();
+      this._zoomAt(this.zoom / 1.2, center.x, center.y);
     });
     on(field('sdm-map-zoom-in'), 'click', () => {
-      this.zoom *= 1.2;
-      this._applyZoom();
+      const center = this._viewportCenter();
+      this._zoomAt(this.zoom * 1.2, center.x, center.y);
     });
     on(field('sdm-map-fit'), 'click', () => this._fitWidth());
 
