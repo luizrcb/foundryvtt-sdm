@@ -1,0 +1,131 @@
+/**
+ * Bake and apply the map image.
+ *
+ * The canvas comes from map-render.mjs, so the PNG/WebP is exactly the editor preview without the
+ * selection overlay. Files are versioned (map-v3.webp) so players never keep an old cached image.
+ */
+
+import { mapSizeProblem } from './map-data.mjs';
+import { createBakeCanvas } from './map-render.mjs';
+
+const FilePicker = foundry.applications.apps.FilePicker.implementation;
+
+function bakeError(code, message) {
+  const error = new Error(message);
+  error.code = code;
+  return error;
+}
+
+async function ensureDirectory(path) {
+  let current = '';
+  for (const part of path.split('/').filter(Boolean)) {
+    current = current ? `${current}/${part}` : part;
+    try {
+      await FilePicker.createDirectory('data', current);
+    } catch (error) {
+      if (!String(error?.message ?? '').toLowerCase().includes('exist')) throw error;
+    }
+  }
+}
+
+/**
+ * Render the map to a blob and upload it under a new version.
+ * @returns {Promise<{path: string, version: number, format: string, quality: number, transparent: boolean, theme: string}>}
+ */
+export async function bakeMap(doc, scene, { format = 'webp', quality = 0.92, transparent = false } = {}) {
+  const problem = mapSizeProblem(doc);
+  if (problem) throw bakeError('too-large', 'The map is too large to bake.');
+  if (!scene) throw bakeError('no-scene', 'The scene is missing.');
+
+  const canvas = createBakeCanvas(doc, doc.theme, { transparent });
+  const type = format === 'png' ? 'image/png' : 'image/webp';
+  const blob = await new Promise((resolve, reject) => {
+    canvas.toBlob(result => (result ? resolve(result) : reject(bakeError('blob', 'The canvas could not be exported.'))), type, quality);
+  });
+
+  const extension = format === 'png' ? 'png' : 'webp';
+  const version = Math.max(0, Math.trunc(Number(doc.bake?.version) || 0)) + 1;
+  const world = game.world?.id ?? game.world?._id ?? 'world';
+  const directory = `worlds/${world}/sdm-maps/${scene.id}/${doc.id}`;
+  await ensureDirectory(directory);
+
+  const file = new File([blob], `map-v${version}.${extension}`, { type });
+  const response = await FilePicker.upload('data', directory, file, {}, { notify: false });
+  if (!response?.path) throw bakeError('upload', 'The image could not be uploaded.');
+
+  return {
+    path: response.path,
+    version,
+    format: format === 'png' ? 'png' : 'webp',
+    quality,
+    transparent,
+    theme: doc.theme
+  };
+}
+
+/**
+ * Apply a baked image to the scene, a tile or an image popout.
+ * @returns {Promise<{target: object|null}>}
+ */
+export async function applyBakeTarget(doc, scene, result, options = {}) {
+  const target = options.target ?? 'none';
+  let stored = null;
+
+  if (target === 'background') {
+    if (options.resizeScene && (scene.width !== doc.width || scene.height !== doc.height)) {
+      await scene.update({ width: doc.width, height: doc.height });
+    }
+    if (options.useGrid && Number(scene.grid?.size) !== Number(doc.grid.size)) {
+      await scene.update({ 'grid.size': doc.grid.size });
+    }
+    const level =
+      (options.levelId && scene.levels?.get?.(options.levelId)) ||
+      scene.initialLevel ||
+      scene.levels?.first?.() ||
+      null;
+    if (level) {
+      await scene.updateEmbeddedDocuments('Level', [
+        {
+          _id: level.id,
+          background: {
+            src: result.path,
+            alphaThreshold: result.transparent ? 0 : 0.75
+          }
+        }
+      ]);
+      stored = { type: 'background', levelId: level.id };
+    } else {
+      await scene.update({ 'background.src': result.path });
+      stored = { type: 'background', levelId: null };
+    }
+  } else if (target === 'tile') {
+    const existing = options.tileId ? scene.tiles?.get?.(options.tileId) : null;
+    if (options.tileId && !existing) throw bakeError('tile-missing', 'The tile was removed.');
+    if (existing) {
+      await existing.update({ 'texture.src': result.path });
+      stored = { type: 'tile', tileId: existing.id };
+    } else {
+      const [tile] = await scene.createEmbeddedDocuments('Tile', [
+        {
+          name: doc.title,
+          texture: { src: result.path, anchorX: 0.5, anchorY: 0.5 },
+          x: Math.round(scene.width / 2),
+          y: Math.round(scene.height / 2),
+          width: doc.width,
+          height: doc.height
+        }
+      ]);
+      stored = { type: 'tile', tileId: tile.id };
+    }
+  } else if (target === 'share') {
+    const popout = new foundry.applications.apps.ImagePopout({
+      src: result.path,
+      window: { title: doc.title }
+    });
+    popout.render({ force: true });
+    popout.shareImage();
+    stored = null;
+  }
+
+  return { target: stored };
+}

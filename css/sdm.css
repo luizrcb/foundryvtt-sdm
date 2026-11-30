@@ -8889,6 +8889,20 @@ a.sdm-proto-link.warn {
   background: var(--sdm-map-line);
 }
 
+.sdm-map-note {
+  margin: 7px 0 0;
+  color: var(--sdm-map-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.sdm-map-image-status {
+  margin: 0 0 8px;
+  color: var(--sdm-map-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
 .sdm-map-btn {
   display: inline-flex;
   align-items: center;

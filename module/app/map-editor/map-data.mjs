@@ -113,6 +113,7 @@ export function defaultMap(scene = null) {
       quality: 0.92,
       transparent: false,
       autoUpdate: true,
+      dirty: false,
       target: null
     }
   };
@@ -156,6 +157,7 @@ export function normalizeMap(raw, scene = null) {
       quality: clamp(number(bake.quality, 0.92), 0.1, 1),
       transparent: !!bake.transparent,
       autoUpdate: bake.autoUpdate !== false,
+      dirty: !!bake.dirty,
       target: normalizeTarget(bake.target)
     }
   };

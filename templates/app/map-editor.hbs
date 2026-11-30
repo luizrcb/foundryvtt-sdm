@@ -176,6 +176,19 @@
       </section>
 
       <section class="sdm-map-section">
+        <h2>{{localize 'SDM.MapEditor.Image'}}</h2>
+        <div class="sdm-map-panel">
+          <p class="sdm-map-image-status" id="sdm-map-image-status"></p>
+          <div class="sdm-map-action-row">
+            <button type="button" class="sdm-map-btn" id="sdm-map-update-image">{{localize 'SDM.MapEditor.UpdateImage'}}</button>
+            <button type="button" class="sdm-map-btn" id="sdm-map-bake">{{localize 'SDM.MapEditor.Bake'}}</button>
+          </div>
+          <label class="sdm-map-check"><input type="checkbox" id="sdm-map-auto-update"> {{localize 'SDM.MapEditor.AutoUpdate'}}</label>
+          <p class="sdm-map-note">{{localize 'SDM.MapEditor.ImageHint'}}</p>
+        </div>
+      </section>
+
+      <section class="sdm-map-section">
         <h2>{{localize 'SDM.MapEditor.Save'}}</h2>
         <div class="sdm-map-action-grid">
           <button type="button" class="sdm-map-btn" id="sdm-map-undo">{{localize 'SDM.MapEditor.Undo'}}</button>

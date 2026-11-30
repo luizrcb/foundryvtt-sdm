@@ -12,6 +12,7 @@ import {
   clone,
   isBlob,
   isPath,
+  mapSizeProblem,
   newElement,
   newId,
   normalizeMap,
@@ -34,10 +35,11 @@ import {
   splitSegment,
   syncLinked
 } from './map-geometry.mjs';
-import { applyThemeCss, DEFAULT_THEME, isTheme, THEME_OPTIONS } from './map-themes.mjs';
+import { applyThemeCss, isTheme, THEME_OPTIONS } from './map-themes.mjs';
 import { TOOLS, DEFAULT_TOOL, isDrawingTool, toolFor } from './map-tools.mjs';
 import { renderMap } from './map-render.mjs';
 import { renderOverlay } from './map-overlay.mjs';
+import { bakeMap, applyBakeTarget } from './map-bake.mjs';
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -82,6 +84,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this.saveTimer = null;
     this.abortController = null;
     this.dirtyImage = false;
+    this.busy = false;
+    this.revision = 0;
     this.firstRender = true;
   }
 
@@ -181,6 +185,9 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _markDirtyImage() {
     this.dirtyImage = true;
+    this.revision += 1;
+    if (this.doc?.bake) this.doc.bake.dirty = true;
+    this._updateImageStatus();
   }
 
   _commitBefore(before) {
@@ -299,6 +306,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (snap) snap.checked = this.doc.settings.snapNodes !== false;
     const clickDraw = el('sdm-map-click-draw');
     if (clickDraw) clickDraw.checked = !!this.doc.settings.clickDraw;
+    const autoUpdate = el('sdm-map-auto-update');
+    if (autoUpdate) autoUpdate.checked = this.doc.bake.autoUpdate !== false;
     const preset = el('sdm-map-preset');
     if (preset) {
       const value = `${this.doc.width}x${this.doc.height}`;
@@ -309,6 +318,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this._updateThemeButtons();
     this._syncCanvasSize();
     this._updateStatus();
+    this._updateImageStatus();
   }
 
   _syncCanvasSize() {
@@ -855,6 +865,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     fn(element);
     this._markDirtyImage();
     this._render();
+    this._scheduleSave();
   }
 
   _setRotation(value) {
@@ -873,6 +884,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       ui.notifications.warn(game.i18n.localize('SDM.MapEditor.SelectFirst'));
       return;
     }
+    if (element.type === 'blob') return;
     this._modifySelected(item => {
       if (item.type === 'path') {
         item.width = Math.max(1, Math.min(150, number(this.element.querySelector('#sdm-map-edit-width')?.value, 3)));
@@ -986,13 +998,193 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this.doc.height = height;
     this._commitBefore(before);
     this._markDirtyImage();
-    this._syncCanvasSize();
+    this._syncFromDoc();
     this._fitWidth();
     this._render();
     this._scheduleSave();
     ui.notifications.info(
       game.i18n.format('SDM.MapEditor.SizeChanged', { width: width.toLocaleString(), height: height.toLocaleString() })
     );
+  }
+
+  /* -------------------------------------------- */
+  /*  Baked image                                 */
+  /* -------------------------------------------- */
+
+  _updateImageStatus() {
+    const status = this.element?.querySelector('#sdm-map-image-status');
+    if (!status) return;
+    if (this.busy) {
+      status.textContent = game.i18n.localize('SDM.MapEditor.Baking');
+      return;
+    }
+    if (!this.doc?.bake?.path) {
+      status.textContent = game.i18n.localize('SDM.MapEditor.ImageNotBaked');
+      return;
+    }
+    if (this.dirtyImage || this.doc.bake.dirty || this.doc.bake.theme !== this.doc.theme) {
+      status.textContent = game.i18n.localize('SDM.MapEditor.ImageOutOfDate');
+      return;
+    }
+    status.textContent = game.i18n.localize('SDM.MapEditor.ImageUpToDate');
+  }
+
+  _setBaking(busy) {
+    this.busy = busy;
+    for (const id of ['sdm-map-bake', 'sdm-map-update-image', 'sdm-map-save']) {
+      const button = this.element?.querySelector(`#${id}`);
+      if (button) button.disabled = busy;
+    }
+    this._updateImageStatus();
+  }
+
+  async _onSave() {
+    await this._saveNow();
+    if (
+      this.doc.bake.autoUpdate &&
+      this.doc.bake.target &&
+      (this.dirtyImage || this.doc.bake.dirty || this.doc.bake.theme !== this.doc.theme)
+    ) {
+      await this._updateImage();
+      return;
+    }
+    ui.notifications.info(game.i18n.localize('SDM.MapEditor.Saved'));
+  }
+
+  async _updateImage() {
+    const target = this.doc.bake?.target;
+    if (!target) return this._openBakeDialog();
+    return this._bakeAndApply({
+      target: target.type,
+      format: this.doc.bake.format,
+      quality: this.doc.bake.quality,
+      transparent: this.doc.bake.transparent,
+      resizeScene: false,
+      useGrid: false,
+      autoUpdate: this.doc.bake.autoUpdate
+    });
+  }
+
+  async _openBakeDialog() {
+    const l = key => game.i18n.localize(`SDM.MapEditor.${key}`);
+    const target = this.doc.bake?.target?.type ?? 'background';
+    const content = `
+      <div class="form-group">
+        <label>${l('BakeTarget')}</label>
+        <div class="form-fields">
+          <select name="target">
+            <option value="background" ${target === 'background' ? 'selected' : ''}>${l('BakeTarget.background')}</option>
+            <option value="tile" ${target === 'tile' ? 'selected' : ''}>${l('BakeTarget.tile')}</option>
+            <option value="share">${l('BakeTarget.share')}</option>
+            <option value="none">${l('BakeTarget.none')}</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>${l('BakeFormat')}</label>
+        <div class="form-fields">
+          <select name="format">
+            <option value="webp" ${this.doc.bake.format !== 'png' ? 'selected' : ''}>WebP</option>
+            <option value="png" ${this.doc.bake.format === 'png' ? 'selected' : ''}>PNG</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>${l('BakeQuality')}</label>
+        <div class="form-fields">
+          <input type="range" name="quality" min="0.5" max="1" step="0.01" value="${this.doc.bake.quality}">
+        </div>
+      </div>
+      <label class="checkbox"><input type="checkbox" name="transparent" ${this.doc.bake.transparent ? 'checked' : ''}> ${l('BakeTransparent')}</label>
+      <label class="checkbox"><input type="checkbox" name="resize"> ${l('BakeResize')}</label>
+      <label class="checkbox"><input type="checkbox" name="grid" ${Number(this.scene.grid?.size) !== Number(this.doc.grid.size) ? 'checked' : ''}> ${l('BakeGrid')}</label>
+      <label class="checkbox"><input type="checkbox" name="autoUpdate" ${this.doc.bake.autoUpdate ? 'checked' : ''}> ${l('AutoUpdate')}</label>
+      <p class="hint">${l('BakeHint')}</p>
+      <p class="hint">${l('BakeResizeHint')}</p>`;
+    const data = await foundry.applications.api.DialogV2.prompt({
+      window: { title: l('BakeTitle'), icon: 'fa-solid fa-image' },
+      position: { width: 520 },
+      content,
+      modal: true,
+      rejectClose: false,
+      ok: {
+        label: l('Bake'),
+        icon: 'fa-solid fa-image',
+        callback: (event, button) => {
+          const form = button.form;
+          return {
+            target: form.elements.target.value,
+            format: form.elements.format.value,
+            quality: Number(form.elements.quality.value),
+            transparent: form.elements.transparent.checked,
+            resizeScene: form.elements.resize.checked,
+            useGrid: form.elements.grid.checked,
+            autoUpdate: form.elements.autoUpdate.checked
+          };
+        }
+      }
+    });
+    if (!data) return;
+    return this._bakeAndApply(data);
+  }
+
+  async _bakeAndApply(options) {
+    if (this.busy) return;
+    const problem = mapSizeProblem(this.doc);
+    if (problem) {
+      ui.notifications.error(game.i18n.localize('SDM.MapEditor.BakeTooLarge'));
+      return;
+    }
+    this._setBaking(true);
+    const revision = this.revision;
+    try {
+      const result = await bakeMap(this.doc, this.scene, {
+        format: options.format,
+        quality: options.quality,
+        transparent: options.transparent
+      });
+      const applied = await applyBakeTarget(this.doc, this.scene, result, {
+        target: options.target,
+        resizeScene: options.resizeScene,
+        useGrid: options.useGrid,
+        levelId:
+          this.doc.bake?.target?.levelId ??
+          (canvas?.scene?.id === this.scene.id ? canvas.level?.id : null) ??
+          this.scene.initialLevel?.id ??
+          null,
+        tileId: this.doc.bake?.target?.tileId ?? null
+      });
+      this.doc.bake = {
+        version: result.version,
+        path: result.path,
+        theme: result.theme,
+        format: result.format,
+        quality: result.quality,
+        transparent: result.transparent,
+        autoUpdate: !!options.autoUpdate,
+        dirty: this.revision !== revision,
+        target: applied.target
+      };
+      this.dirtyImage = this.revision !== revision;
+      await this._saveNow();
+      this._syncFromDoc();
+      this._updateImageStatus();
+      ui.notifications.info(game.i18n.localize('SDM.MapEditor.Baked'));
+    } catch (error) {
+      console.error('SDM | Map editor: bake failed', error);
+      if (error?.code === 'tile-missing') {
+        this.doc.bake.target = null;
+        await this._saveNow();
+        this._updateImageStatus();
+        ui.notifications.warn(game.i18n.localize('SDM.MapEditor.TileMissing'));
+      } else {
+        ui.notifications.error(
+          game.i18n.format('SDM.MapEditor.BakeFailed', { error: error?.message ?? String(error) })
+        );
+      }
+    } finally {
+      this._setBaking(false);
+    }
   }
 
   /* -------------------------------------------- */
@@ -1031,9 +1223,13 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     on(field('sdm-map-redo'), 'click', () => this._redo());
     on(field('sdm-map-duplicate'), 'click', () => this._duplicateSelected());
     on(field('sdm-map-delete'), 'click', () => this._removeSelected());
-    on(field('sdm-map-save'), 'click', async () => {
-      await this._saveNow();
-      ui.notifications.info(game.i18n.localize('SDM.MapEditor.Saved'));
+    on(field('sdm-map-save'), 'click', () => this._onSave());
+    on(field('sdm-map-update-image'), 'click', () => this._updateImage());
+    on(field('sdm-map-bake'), 'click', () => this._openBakeDialog());
+    on(field('sdm-map-auto-update'), 'change', event => {
+      this.doc.bake.autoUpdate = !!event.target.checked;
+      this._scheduleSave();
+      this._updateImageStatus();
     });
     on(field('sdm-map-zoom-out'), 'click', () => {
       this.zoom /= 1.2;
