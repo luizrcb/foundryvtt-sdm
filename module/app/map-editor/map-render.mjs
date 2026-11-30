@@ -158,17 +158,27 @@ function riverSamples(element) {
   return samples;
 }
 
-function strokeRiverMouth(ctx, from, to, width, theme) {
+function riverColors(element, theme) {
+  const custom =
+    element.color && element.color !== 'natural' ? theme.waterColors?.[element.color] : null;
+  return {
+    bank: custom?.shore ?? theme.riverBank,
+    water: custom?.fill ?? theme.riverWater
+  };
+}
+
+function strokeRiverMouth(ctx, from, to, width, element, theme) {
+  const colors = riverColors(element, theme);
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = theme.riverBank;
+  ctx.strokeStyle = colors.bank;
   ctx.lineWidth = (width || 20) + 4;
   ctx.beginPath();
   ctx.moveTo(from.x, from.y);
   ctx.lineTo(to.x, to.y);
   ctx.stroke();
-  ctx.strokeStyle = theme.riverWater;
+  ctx.strokeStyle = colors.water;
   ctx.lineWidth = width || 20;
   ctx.beginPath();
   ctx.moveTo(from.x, from.y);
@@ -209,6 +219,7 @@ export function drawRiverMouths(ctx, rivers, blobs, theme) {
         { x: cross.x - ux * reach, y: cross.y - uy * reach },
         { x: cross.x + ux * reach, y: cross.y + uy * reach },
         (a.width + b.width) / 2,
+        river,
         theme
       );
       previous = inside;
@@ -256,20 +267,21 @@ export function drawLine(ctx, element, theme) {
 }
 
 export function drawRivers(ctx, rivers, theme) {
-  for (const element of rivers) drawRiverStroke(ctx, element, theme.riverBank, 4);
-  for (const element of rivers) drawRiverStroke(ctx, element, theme.riverWater, 0);
+  for (const element of rivers) drawRiverStroke(ctx, element, theme, 'bank', 4);
+  for (const element of rivers) drawRiverStroke(ctx, element, theme, 'water', 0);
 }
 
 /** A constant stroke for old rivers, or a tapered stroke sampled along the Bézier. */
-function drawRiverStroke(ctx, element, color, widthOffset) {
+function drawRiverStroke(ctx, element, theme, part, widthOffset) {
   if (element.points.length < 2) return;
   const points = element.points;
   const widths =
     Array.isArray(element.widths) && element.widths.length === points.length ? element.widths : null;
+  const colors = riverColors(element, theme);
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = color;
+  ctx.strokeStyle = part === 'bank' ? colors.bank : colors.water;
   if (!widths) {
     ctx.lineWidth = (element.width || 20) + widthOffset;
     pathShape(ctx, element);

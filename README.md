@@ -140,7 +140,7 @@ The WTF system provides companion add-on modules to integrate with the following
 - Water bodies that overlap are painted with a single outer rim, and rivers are drawn beneath lakes so their mouths merge.
 - River mouths cut a short gap in the lake/ocean shoreline, so rivers open into the water instead of stopping at the rim.
 - Water styles (lake, sea, marsh, pool) use theme-specific colours; pools have no shore by default.
-- Water colour variants: natural, dark wine, radioactive, lava, frozen and oil/petrol.
+- Water colour variants: natural, dark wine, radioactive, lava, frozen and oil/petrol. Rivers and streams use the same variants.
 - Islands are drawn inside a lake and become true holes, with their own editable anchors, shore outline and removal controls.
 - Freehand or click-to-place paths, Bézier anchor editing, simplification and variable-width rivers.
 - Multi-select with Shift-click or marquee, group move/delete/duplicate/rotation, grid and anchor snapping, and Alt+arrow nudging.

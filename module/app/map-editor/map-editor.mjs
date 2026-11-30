@@ -992,7 +992,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       variant,
       width: session.width,
       points,
-      ...(closed ? { shoreWidth: variant === 'pool' ? 0 : 4, holes: [], color: 'natural' } : {})
+      color: 'natural',
+      ...(closed ? { shoreWidth: variant === 'pool' ? 0 : 4, holes: [] } : {})
     };
     if (
       element.type === 'path' &&
@@ -1693,7 +1694,18 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _typeLabel(element) {
     if (!element) return game.i18n.localize('SDM.MapEditor.NoSelection');
-    if (element.type === 'path') return game.i18n.localize(PATH_VARIANTS[element.variant]?.label ?? 'SDM.MapEditor.Tool.route');
+    if (element.type === 'path') {
+      const base = game.i18n.localize(
+        PATH_VARIANTS[element.variant]?.label ?? 'SDM.MapEditor.Tool.route'
+      );
+      const color =
+        ['river', 'stream'].includes(element.variant) &&
+        element.color &&
+        element.color !== 'natural'
+          ? ` · ${game.i18n.localize(`SDM.MapEditor.WaterColor.${element.color}`)}`
+          : '';
+      return `${base}${color}`;
+    }
     if (element.type === 'blob') {
       const label = {
         lake: 'SDM.MapEditor.Tool.lake',
@@ -1785,7 +1797,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     show('sdm-map-inspector-fill-row', element.type === 'time');
     show('sdm-map-inspector-compass-row', compass);
     show('sdm-map-inspector-blob-style-row', blob);
-    show('sdm-map-inspector-blob-color-row', blob);
+    show('sdm-map-inspector-blob-color-row', blob || river);
     show(
       'sdm-map-inspector-blob-shore-row',
       blob && (element.variant !== 'pool' || element.color !== 'natural')
@@ -1800,11 +1812,13 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (text) text.value = element.text ?? '';
     const scale = field('sdm-map-edit-scale');
     if (scale) scale.value = element.scale ?? 1;
+    if (blob || river) {
+      const color = field('sdm-map-blob-color');
+      if (color) color.value = element.color ?? 'natural';
+    }
     if (blob) {
       const style = field('sdm-map-blob-style');
       if (style) style.value = element.variant ?? 'pool';
-      const color = field('sdm-map-blob-color');
-      if (color) color.value = element.color ?? 'natural';
       const shore = field('sdm-map-blob-shore');
       if (shore) shore.value = element.shoreWidth ?? (element.variant === 'pool' ? 0 : 4);
       const size = field('sdm-map-blob-size');
@@ -1941,6 +1955,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       } else if (item.type === 'path') {
         item.width = Math.max(1, Math.min(150, number(this.element.querySelector('#sdm-map-edit-width')?.value, 3)));
         if (['river', 'stream'].includes(item.variant)) {
+          const color = this.element.querySelector('#sdm-map-blob-color')?.value;
+          if (WATER_COLORS.includes(color)) item.color = color;
           const start = Math.max(0.5, Math.min(150, number(this.element.querySelector('#sdm-map-edit-width-start')?.value, item.width)));
           const end = Math.max(0.5, Math.min(150, number(this.element.querySelector('#sdm-map-edit-width-end')?.value, item.width)));
           item.widths = taperWidths(item.points.length, start, end);
@@ -2971,10 +2987,13 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       const color = event.target.value;
       if (!WATER_COLORS.includes(color)) return;
       this._modifySelected(element => {
-        if (!isBlob(element)) return;
-        element.color = color;
-        if (color !== 'natural' && !element.shoreWidth) element.shoreWidth = 4;
-        if (color === 'natural' && element.variant === 'pool') element.shoreWidth = 0;
+        if (isBlob(element)) {
+          element.color = color;
+          if (color !== 'natural' && !element.shoreWidth) element.shoreWidth = 4;
+          if (color === 'natural' && element.variant === 'pool') element.shoreWidth = 0;
+        } else if (isPath(element) && ['river', 'stream'].includes(element.variant)) {
+          element.color = color;
+        }
       });
       this._finishInspectorEdit();
       this._syncInspector();
