@@ -28,22 +28,97 @@ export function ensureOverlaySize(svg, doc) {
   svg.setAttribute('preserveAspectRatio', 'none');
 }
 
-export function renderOverlay(svg, doc, selected, zoom, options = {}) {
+export function renderOverlay(svg, doc, selection, zoom, options = {}) {
   if (!svg) return;
   const theme = getTheme(doc.theme).map;
   const ctx = options.ctx ?? null;
+  const elements = Array.isArray(selection) ? selection : selection ? [selection] : [];
   ensureOverlaySize(svg, doc);
   svg.replaceChildren();
 
   if (doc.grid?.show) append(svg, gridPath(doc, theme, zoom));
   if (options.snapNode) append(svg, snapRing(options.snapNode, theme, zoom));
-  if (!selected) return;
+  if (options.marquee) append(svg, marqueeBox(options.marquee, theme, zoom));
+  if (!elements.length) return;
 
-  if (isPath(selected) && options.editBezier) {
-    append(svg, bezierUi(selected, theme, zoom));
+  if (elements.length === 1) {
+    const selected = elements[0];
+    if (isPath(selected) && options.editBezier) {
+      append(svg, bezierUi(selected, theme, zoom));
+      return;
+    }
+    append(svg, selectionBox(selected, theme, zoom, ctx));
     return;
   }
-  append(svg, selectionBox(selected, theme, zoom, ctx));
+  append(svg, multiSelection(elements, theme, zoom, ctx));
+}
+
+function marqueeBox(marquee, theme, zoom) {
+  const x = Math.min(marquee.start.x, marquee.current.x);
+  const y = Math.min(marquee.start.y, marquee.current.y);
+  const width = Math.abs(marquee.current.x - marquee.start.x);
+  const height = Math.abs(marquee.current.y - marquee.start.y);
+  return node('rect', {
+    x,
+    y,
+    width,
+    height,
+    fill: theme.selection,
+    'fill-opacity': 0.08,
+    stroke: theme.selection,
+    'stroke-width': 1 / zoom,
+    'stroke-dasharray': `${5 / zoom} ${4 / zoom}`,
+    'pointer-events': 'none'
+  });
+}
+
+function multiSelection(elements, theme, zoom, ctx) {
+  const group = node('g', { 'pointer-events': 'none' });
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const element of elements) {
+    const box = bounds(element, ctx);
+    minX = Math.min(minX, box.x);
+    minY = Math.min(minY, box.y);
+    maxX = Math.max(maxX, box.x + box.w);
+    maxY = Math.max(maxY, box.y + box.h);
+    const item = node('g');
+    if (!isPath(element) && !isBlob(element) && element.rotation) {
+      item.setAttribute('transform', `rotate(${element.rotation} ${element.x} ${element.y})`);
+    }
+    append(
+      item,
+      node('rect', {
+        x: box.x,
+        y: box.y,
+        width: box.w,
+        height: box.h,
+        fill: 'none',
+        stroke: theme.selection,
+        'stroke-opacity': 0.55,
+        'stroke-width': 1 / zoom,
+        'stroke-dasharray': `${3 / zoom} ${3 / zoom}`
+      })
+    );
+    append(group, item);
+  }
+  const padding = 6 / zoom;
+  append(
+    group,
+    node('rect', {
+      x: minX - padding,
+      y: minY - padding,
+      width: maxX - minX + padding * 2,
+      height: maxY - minY + padding * 2,
+      fill: 'none',
+      stroke: theme.selection,
+      'stroke-width': Math.max(1, 1.4 / zoom),
+      'stroke-dasharray': `${5 / zoom} ${4 / zoom}`
+    })
+  );
+  return group;
 }
 
 function gridPath(doc, theme, zoom) {

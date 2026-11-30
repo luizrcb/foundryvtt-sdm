@@ -22,6 +22,7 @@ import {
   PATH_VARIANTS
 } from './map-data.mjs';
 import {
+  bounds,
   distance,
   hitBezier,
   hitTest,
@@ -75,13 +76,14 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       null;
     this.doc = null;
     this.tool = toolFor(DEFAULT_TOOL);
-    this.selectedId = null;
+    this.selectedIds = new Set();
     this.editBezier = false;
     this.zoom = 1;
     this.history = [];
     this.future = [];
     this.drawSession = null;
     this.manipulation = null;
+    this.marquee = null;
     this.pan = null;
     this.hoverPoint = null;
     this.inspectorBefore = null;
@@ -198,7 +200,13 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   /* -------------------------------------------- */
 
   _selected() {
-    return this.doc?.elements.find(element => element.id === this.selectedId) ?? null;
+    if (this.selectedIds.size !== 1) return null;
+    const [id] = this.selectedIds;
+    return this.doc?.elements.find(element => element.id === id) ?? null;
+  }
+
+  _selectedElements() {
+    return (this.doc?.elements ?? []).filter(element => this.selectedIds.has(element.id));
   }
 
   async _saveNow() {
@@ -252,10 +260,11 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this.future.push(snapshot(this.doc));
     const state = restoreSnapshot(this.history.pop());
     Object.assign(this.doc, state);
-    this.selectedId = null;
+    this.selectedIds.clear();
     this.editBezier = false;
     this.drawSession = null;
     this.manipulation = null;
+    this.marquee = null;
     this._markDirtyImage();
     this._syncFromDoc();
     this._syncInspector();
@@ -269,10 +278,11 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this.history.push(snapshot(this.doc));
     const state = restoreSnapshot(this.future.pop());
     Object.assign(this.doc, state);
-    this.selectedId = null;
+    this.selectedIds.clear();
     this.editBezier = false;
     this.drawSession = null;
     this.manipulation = null;
+    this.marquee = null;
     this._markDirtyImage();
     this._syncFromDoc();
     this._syncInspector();
@@ -282,17 +292,19 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _removeSelected() {
     this._finishInspectorEdit();
-    const element = this._selected();
-    if (!element) return;
+    const elements = this._selectedElements();
+    if (!elements.length) return;
+    const ids = new Set(elements.map(element => element.id));
+    const nodes = new Set(elements.filter(element => element.type === 'node').map(element => element.id));
     this._commitAction(() => {
-      this.doc.elements = this.doc.elements.filter(item => item.id !== element.id);
-      if (element.type === 'node') {
+      this.doc.elements = this.doc.elements.filter(element => !ids.has(element.id));
+      if (nodes.size) {
         for (const path of this.doc.elements) {
-          if (path.startNodeId === element.id) delete path.startNodeId;
-          if (path.endNodeId === element.id) delete path.endNodeId;
+          if (nodes.has(path.startNodeId)) delete path.startNodeId;
+          if (nodes.has(path.endNodeId)) delete path.endNodeId;
         }
       }
-      this.selectedId = null;
+      this.selectedIds.clear();
       this.editBezier = false;
     });
     this._syncInspector();
@@ -301,24 +313,29 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _duplicateSelected() {
     this._finishInspectorEdit();
-    const element = this._selected();
-    if (!element) return;
+    const elements = this._selectedElements();
+    if (!elements.length) return;
     this._commitAction(() => {
-      const copy = clone(element);
-      copy.id = newId();
-      if (copy.points) {
-        copy.points.forEach(point => {
-          point.x += 28;
-          point.y += 28;
-        });
-        delete copy.startNodeId;
-        delete copy.endNodeId;
-      } else {
-        copy.x += 28;
-        copy.y += 28;
+      const copyIds = [];
+      for (const element of elements) {
+        const copy = clone(element);
+        copy.id = newId();
+        if (copy.points) {
+          copy.points.forEach(point => {
+            point.x += 28;
+            point.y += 28;
+          });
+          delete copy.startNodeId;
+          delete copy.endNodeId;
+        } else {
+          copy.x += 28;
+          copy.y += 28;
+        }
+        this.doc.elements.push(copy);
+        copyIds.push(copy.id);
       }
-      this.doc.elements.push(copy);
-      this.selectedId = copy.id;
+      this.selectedIds = new Set(copyIds);
+      this.editBezier = false;
     });
     this._syncInspector();
     this._updateBezierButton();
@@ -342,10 +359,11 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this._finishInspectorEdit();
     const before = snapshot(this.doc);
     this.doc.elements = [];
-    this.selectedId = null;
+    this.selectedIds.clear();
     this.editBezier = false;
     this.drawSession = null;
     this.manipulation = null;
+    this.marquee = null;
     this._commitBefore(before);
     this._markDirtyImage();
     this._syncInspector();
@@ -465,10 +483,11 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   _renderOverlay() {
     if (!this.doc || !this.overlay) return;
     const ctx = this.canvas?.getContext?.('2d') ?? null;
-    renderOverlay(this.overlay, this.doc, this._selected(), this.zoom, {
+    renderOverlay(this.overlay, this.doc, this._selectedElements(), this.zoom, {
       editBezier: this.editBezier,
       ctx,
-      snapNode: this._snapNode()
+      snapNode: this._snapNode(),
+      marquee: this.marquee
     });
   }
 
@@ -592,7 +611,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     this._commitAction(() => {
       this.doc.elements.push(element);
-      this.selectedId = element.id;
+      this.selectedIds = new Set([element.id]);
     });
     this._syncInspector();
     this.hoverPoint = null;
@@ -609,67 +628,109 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     });
     this._commitAction(() => {
       this.doc.elements.push(element);
-      this.selectedId = element.id;
+      this.selectedIds = new Set([element.id]);
     });
     this._syncInspector();
   }
 
-  _beginManipulation(p, event) {
-    const selected = this._selected();
+  _beginHandleManipulation(p, event) {
+    this._finishInspectorEdit();
+    const single = this._selected();
     if (
-      selected &&
-      !isPath(selected) &&
-      !isBlob(selected) &&
-      distance(p, rotationHandlePos(selected, this.zoom, this.canvas.getContext('2d'))) <= 14 / this.zoom
+      single &&
+      !isPath(single) &&
+      !isBlob(single) &&
+      distance(p, rotationHandlePos(single, this.zoom, this.canvas.getContext('2d'))) <= 14 / this.zoom
     ) {
-      const angle = (Math.atan2(p.y - selected.y, p.x - selected.x) * 180) / Math.PI;
+      const angle = (Math.atan2(p.y - single.y, p.x - single.x) * 180) / Math.PI;
       this.manipulation = {
         kind: 'rotate',
-        id: selected.id,
-        origin: clone(selected),
+        id: single.id,
+        origin: clone(single),
         startAngle: angle,
         before: snapshot(this.doc),
         moved: false
       };
-      return;
+      return true;
     }
 
-    if (this.editBezier && selected?.type === 'path') {
-      const handle = hitBezier(p, selected, this.zoom);
+    if (this.editBezier && single?.type === 'path') {
+      const handle = hitBezier(p, single, this.zoom);
       if (handle) {
-        if (event.altKey && handle.kind === 'anchor' && selected.points.length > 2) {
+        if (event.altKey && handle.kind === 'anchor' && single.points.length > 2) {
           const before = snapshot(this.doc);
-          removeAnchor(selected, handle.index);
-          selected.points = softenAnchors(selected.points);
+          removeAnchor(single, handle.index);
+          single.points = softenAnchors(single.points);
           this._commitBefore(before);
           this._markDirtyImage();
           this._scheduleSave();
           this._render();
-          return;
+          return true;
         }
         this.manipulation = {
           kind: 'handle',
-          id: selected.id,
+          id: single.id,
           handle,
-          origin: clone(selected),
+          origin: clone(single),
           before: snapshot(this.doc),
           moved: false
         };
-        return;
+        return true;
       }
     }
+    return false;
+  }
 
-    const element = hitTest(p, this.doc.elements, this.zoom, this.canvas.getContext('2d'));
-    this._changeSelection(element?.id ?? null);
-    if (element) {
-      this.manipulation = {
-        kind: 'move',
-        id: element.id,
-        start: p,
-        origin: clone(element),
-        before: snapshot(this.doc),
-        moved: false
-      };
+  _beginMoveManipulation(p) {
+    this._finishInspectorEdit();
+    const selected = this._selectedElements();
+    if (!selected.length) return false;
+    this.manipulation = {
+      kind: 'move',
+      ids: selected.map(element => element.id),
+      origins: selected.map(element => clone(element)),
+      start: p,
+      before: snapshot(this.doc),
+      moved: false
+    };
+    return true;
+  }
+
+  _startMarquee(p, event) {
+    this._finishInspectorEdit();
+    this.marquee = {
+      start: { ...p },
+      current: { ...p },
+      additive: !!event.shiftKey
+    };
+    this._renderOverlay();
+  }
+
+  _finishMarquee(marquee) {
+    const x1 = Math.min(marquee.start.x, marquee.current.x);
+    const y1 = Math.min(marquee.start.y, marquee.current.y);
+    const x2 = Math.max(marquee.start.x, marquee.current.x);
+    const y2 = Math.max(marquee.start.y, marquee.current.y);
+    const tiny = x2 - x1 < 4 / this.zoom && y2 - y1 < 4 / this.zoom;
+    if (tiny) {
+      if (!marquee.additive) this._setSelection([]);
+      return;
+    }
+    const ctx = this.canvas.getContext('2d');
+    const hits = this.doc.elements
+      .filter(element => {
+        const box = bounds(element, ctx);
+        return box.x <= x2 && box.x + box.w >= x1 && box.y <= y2 && box.y + box.h >= y1;
+      })
+      .map(element => element.id);
+    if (marquee.additive) {
+      for (const id of hits) this.selectedIds.add(id);
+      if (this.selectedIds.size !== 1 || this._selected()?.type !== 'path') this.editBezier = false;
+      this._syncInspector();
+      this._updateBezierButton();
+      this._render();
+    } else {
+      this._setSelection(hits);
     }
   }
 
@@ -731,10 +792,26 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    if (this.tool.kind === 'pointer' || (!isDrawingTool(this.tool) && hitTest(p, this.doc.elements, this.zoom, this.canvas.getContext('2d')))) {
+    if (!isDrawingTool(this.tool) && this._beginHandleManipulation(p, event)) {
+      this.canvas.setPointerCapture(event.pointerId);
+      return;
+    }
+
+    const hit = hitTest(p, this.doc.elements, this.zoom, this.canvas.getContext('2d'));
+    if (this.tool.kind === 'pointer' || (!isDrawingTool(this.tool) && hit)) {
       if (this.tool.kind !== 'pointer') this._setTool('pointer');
-      this._beginManipulation(p, event);
-      if (this.manipulation) this.canvas.setPointerCapture(event.pointerId);
+      if (!hit) {
+        this._startMarquee(p, event);
+        this.canvas.setPointerCapture(event.pointerId);
+        return;
+      }
+      if (event.shiftKey) {
+        this._toggleSelection(hit.id);
+        if (!this.selectedIds.has(hit.id)) return;
+      } else if (!this.selectedIds.has(hit.id)) {
+        this._setSelection([hit.id]);
+      }
+      if (this._beginMoveManipulation(p)) this.canvas.setPointerCapture(event.pointerId);
       return;
     }
 
@@ -766,12 +843,18 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
+    if (this.marquee) {
+      this.marquee.current = p;
+      this._renderOverlay();
+      return;
+    }
+
     if (this.manipulation) {
-      const element = this._selected();
-      if (!element) return;
       if (this.manipulation.kind === 'handle') {
         this._transformHandle(this.manipulation, p, event);
       } else if (this.manipulation.kind === 'rotate') {
+        const element = this._selected();
+        if (!element) return;
         const angle = (Math.atan2(p.y - element.y, p.x - element.x) * 180) / Math.PI;
         const change = angle - this.manipulation.startAngle;
         if (Math.abs(change) > 0.6) this.manipulation.moved = true;
@@ -784,7 +867,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         const dx = p.x - this.manipulation.start.x;
         const dy = p.y - this.manipulation.start.y;
         if (Math.abs(dx) + Math.abs(dy) > 0.8) this.manipulation.moved = true;
-        moveElement(element, this.manipulation.origin, dx, dy);
+        for (const origin of this.manipulation.origins) {
+          const element = this.doc.elements.find(item => item.id === origin.id);
+          if (element) moveElement(element, origin, dx, dy);
+        }
         syncLinked(this.doc.elements);
       }
       this._render();
@@ -801,6 +887,13 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.pan) {
       this.pan = null;
       this.canvas.classList.remove('sdm-map-panning');
+      return;
+    }
+    if (this.marquee) {
+      const marquee = this.marquee;
+      this.marquee = null;
+      this._finishMarquee(marquee);
+      this._renderOverlay();
       return;
     }
     if (this.manipulation) {
@@ -903,12 +996,12 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         this.drawSession = null;
         this.hoverPoint = null;
         this._render();
-      } else if (this.selectedId) {
+      } else if (this.selectedIds.size) {
         this._changeSelection(null);
       }
       event.preventDefault();
     }
-    if (['Delete', 'Backspace'].includes(event.key) && this._selected()) {
+    if (['Delete', 'Backspace'].includes(event.key) && this.selectedIds.size) {
       this._removeSelected();
       event.preventDefault();
     }
@@ -952,9 +1045,23 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   /* -------------------------------------------- */
 
   _changeSelection(id) {
+    this._setSelection(id ? [id] : []);
+  }
+
+  _setSelection(ids) {
     this._finishInspectorEdit();
-    this.selectedId = id;
-    if (!this._selected()) this.editBezier = false;
+    this.selectedIds = new Set(ids);
+    if (this.selectedIds.size !== 1 || this._selected()?.type !== 'path') this.editBezier = false;
+    this._syncInspector();
+    this._updateBezierButton();
+    this._render();
+  }
+
+  _toggleSelection(id) {
+    this._finishInspectorEdit();
+    if (this.selectedIds.has(id)) this.selectedIds.delete(id);
+    else this.selectedIds.add(id);
+    if (this.selectedIds.size !== 1 || this._selected()?.type !== 'path') this.editBezier = false;
     this._syncInspector();
     this._updateBezierButton();
     this._render();
@@ -969,20 +1076,40 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _syncInspector() {
     if (!this.element) return;
+    const elements = this._selectedElements();
     const element = this._selected();
     const panel = this.element.querySelector('#sdm-map-selection-editor');
     if (!panel) return;
-    panel.classList.toggle('hidden', !element);
-    if (!element) return;
+    panel.classList.toggle('hidden', !elements.length);
+    if (!elements.length) return;
 
-    const curve = isPath(element) || isBlob(element);
     const show = (id, visible) => {
       const row = this.element.querySelector(`#${id}`);
       if (row) row.classList.toggle('hidden', !visible);
     };
     const field = id => this.element.querySelector(`#${id}`);
-
     const editing = field('sdm-map-editing-type');
+    const apply = field('sdm-map-apply-edits');
+
+    if (elements.length > 1) {
+      for (const id of [
+        'sdm-map-inspector-type-row',
+        'sdm-map-inspector-text-row',
+        'sdm-map-inspector-scale-row',
+        'sdm-map-inspector-width-row',
+        'sdm-map-inspector-label-row',
+        'sdm-map-inspector-fill-row',
+        'sdm-map-rotation-group'
+      ]) {
+        show(id, false);
+      }
+      apply?.classList.add('hidden');
+      if (editing) editing.textContent = game.i18n.format('SDM.MapEditor.SelectedCount', { count: elements.length });
+      return;
+    }
+
+    apply?.classList.remove('hidden');
+    const curve = isPath(element) || isBlob(element);
     if (editing) editing.textContent = `${game.i18n.localize('SDM.MapEditor.Editing')} · ${this._typeLabel(element)}`;
 
     show('sdm-map-inspector-type-row', !curve);
@@ -1080,7 +1207,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       if (width) width.value = this.tool.width;
     }
     if (id !== 'pointer') {
-      this.selectedId = null;
+      this.selectedIds.clear();
       this.editBezier = false;
     }
     this._updateToolUi();
@@ -1104,7 +1231,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!this.element) return;
     const button = this.element.querySelector('#sdm-map-bezier');
     if (!button) return;
-    const canEdit = this._selected()?.type === 'path';
+    const canEdit = this.selectedIds.size === 1 && this._selected()?.type === 'path';
     button.disabled = !canEdit;
     button.setAttribute('aria-pressed', String(this.editBezier));
     button.textContent = game.i18n.format('SDM.MapEditor.BezierState', {
@@ -1116,12 +1243,16 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _updateStatus() {
     if (!this.element) return;
+    const count = this.selectedIds.size;
     const selected = this._selected();
     const selectionStatus = this.element.querySelector('#sdm-map-selection-status');
     if (selectionStatus) {
-      selectionStatus.textContent = selected
-        ? this._typeLabel(selected)
-        : game.i18n.localize('SDM.MapEditor.NoSelection');
+      selectionStatus.textContent =
+        count === 0
+          ? game.i18n.localize('SDM.MapEditor.NoSelection')
+          : count === 1
+            ? this._typeLabel(selected)
+            : game.i18n.format('SDM.MapEditor.SelectedCount', { count });
     }
     const stats = this.element.querySelector('#sdm-map-stats');
     if (stats) {
@@ -1133,8 +1264,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (redo) redo.disabled = !this.future.length;
     const duplicate = this.element.querySelector('#sdm-map-duplicate');
     const remove = this.element.querySelector('#sdm-map-delete');
-    if (duplicate) duplicate.disabled = !selected;
-    if (remove) remove.disabled = !selected;
+    if (duplicate) duplicate.disabled = count === 0;
+    if (remove) remove.disabled = count === 0;
     this._updateBezierButton();
   }
 
