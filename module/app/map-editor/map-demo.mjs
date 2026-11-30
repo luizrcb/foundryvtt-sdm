@@ -1,7 +1,7 @@
 /**
- * A cohesive regional demo: the Vell Coast. Mountains feed a frozen tarn and the River Vell,
- * which crosses a lake with an island before splitting into a delta and a coastal marsh.
- * Roads connect the inland town, the river crossing and the port.
+ * A tall travel map in the spirit of the reference: a single westward road, numbered stops,
+ * week diamonds between stops, and a column of clocks showing when the purple haze clears.
+ * All names and geography are original.
  */
 
 import { defaultMap, newElement, newId, normalizeMap } from './map-data.mjs';
@@ -11,7 +11,7 @@ const name = key =>
   globalThis.game?.i18n?.localize?.(`SDM.MapEditor.Demo.${key}`) ?? key;
 
 export function createDemoMap(scene = null) {
-  const doc = defaultMap({ width: 1360, height: 1100, grid: { size: 68 } });
+  const doc = defaultMap({ width: 1360, height: 2400, grid: { size: 68 } });
   doc.title = name('Title');
   doc.theme = 'ultraviolet';
   doc.frame = true;
@@ -35,7 +35,6 @@ export function createDemoMap(scene = null) {
     doc.elements.push(element);
     return element;
   };
-
   const addBlob = (variant, color, points, layerId, { shoreWidth, holes = [] } = {}) => {
     const element = newElement('blob', variant, 0, 0, { layerId });
     element.variant = variant;
@@ -49,7 +48,6 @@ export function createDemoMap(scene = null) {
     doc.elements.push(element);
     return element;
   };
-
   const addSymbol = (type, x, y, options = {}) => {
     const element = newElement(type, type, x, y, { layerId: labels.id, ...options });
     Object.assign(element, options);
@@ -58,128 +56,120 @@ export function createDemoMap(scene = null) {
   };
 
   /* -------------------------------------------- */
-  /*  Terrain                                     */
+  /*  Geography                                   */
   /* -------------------------------------------- */
 
-  addPath('contourOrange', 2, [[70, 190], [220, 120], [360, 170], [500, 110], [590, 150]], terrain.id);
-  addPath('contourPurple', 1.8, [[60, 240], [200, 180], [340, 230], [480, 170], [580, 210]], terrain.id);
-  addPath('contourOrange', 1.6, [[80, 300], [220, 250], [360, 290], [500, 230], [600, 270]], terrain.id);
-  addPath('paleWay', 6, [[90, 380], [210, 340], [310, 300]], terrain.id);
-  addBlob(
-    'pool',
-    'natural',
-    [[700, 230], [880, 210], [950, 360], [880, 460], [720, 470], [640, 350]],
-    terrain.id,
-    { shoreWidth: 0 }
-  );
-
-  /* -------------------------------------------- */
-  /*  Water                                       */
-  /* -------------------------------------------- */
-
-  addBlob(
-    'lake',
-    'frozen',
-    [[150, 260], [270, 250], [290, 330], [190, 370], [130, 330]],
-    water.id,
-    { shoreWidth: 4 }
-  );
-  addPath('river', 28, [[240, 330], [320, 430], [440, 520]], water.id, [18, 24, 30]);
-  addBlob(
-    'lake',
-    'natural',
-    [[300, 540], [540, 500], [650, 620], [600, 760], [380, 800], [240, 700]],
-    water.id,
-    {
-      shoreWidth: 6,
-      holes: [[[410, 620], [500, 600], [520, 680], [430, 700]]]
-    }
-  );
-  addPath('river', 26, [[600, 720], [700, 780], [800, 840]], water.id, [30, 26, 20]);
   addBlob(
     'sea',
     'natural',
-    [[980, 380], [1280, 360], [1330, 650], [1300, 1000], [1050, 1080], [940, 900], [960, 680]],
+    [[0, 60], [360, 60], [420, 220], [320, 320], [120, 300], [0, 240]],
     water.id,
-    { shoreWidth: 9 }
+    { shoreWidth: 7 }
   );
-  addPath('river', 16, [[800, 840], [900, 800], [1000, 760]], water.id, [18, 12, 6]);
-  addPath('river', 14, [[800, 840], [930, 850], [1040, 850]], water.id, [16, 10, 5]);
-  addPath('river', 12, [[800, 840], [960, 920], [1060, 940]], water.id, [14, 9, 4]);
+  addPath(
+    'river',
+    24,
+    [[260, 1200], [330, 1050], [420, 850], [500, 650], [440, 450], [360, 320]],
+    water.id,
+    [16, 18, 20, 22, 26, 30]
+  );
+  addBlob(
+    'lake',
+    'natural',
+    [[150, 1200], [350, 1180], [380, 1360], [300, 1440], [170, 1400], [120, 1300]],
+    water.id,
+    {
+      shoreWidth: 6,
+      holes: [[[240, 1280], [300, 1260], [310, 1330], [250, 1350]]]
+    }
+  );
   addBlob(
     'marsh',
     'natural',
-    [[660, 980], [860, 960], [940, 1040], [800, 1090], [680, 1050]],
+    [[140, 1560], [320, 1540], [360, 1720], [220, 1800], [120, 1700]],
     water.id,
     { shoreWidth: 4 }
   );
+  addBlob(
+    'pool',
+    'natural',
+    [[880, 880], [1120, 850], [1160, 1120], [980, 1220], [860, 1100]],
+    terrain.id,
+    { shoreWidth: 0 }
+  );
+  addPath('contourOrange', 2, [[80, 500], [200, 450], [300, 520], [380, 470]], terrain.id);
+  addPath('contourPurple', 1.8, [[70, 560], [190, 510], [290, 580], [370, 530]], terrain.id);
+  addPath('contourOrange', 1.8, [[80, 1980], [200, 1920], [320, 2000], [430, 1940]], terrain.id);
+  addPath('contourPurple', 1.6, [[70, 2040], [190, 1980], [310, 2060], [420, 2000]], terrain.id);
 
   /* -------------------------------------------- */
-  /*  Roads and settlements                       */
+  /*  Road and stops                              */
   /* -------------------------------------------- */
 
-  const dunhollow = addSymbol('node', 180, 820, {
-    text: name('Dunhollow'),
-    roman: 'I',
-    labelPos: 'below',
-    scale: 0.9
-  });
-  const greyford = addSymbol('node', 660, 760, {
-    text: name('Greyford'),
-    roman: 'II',
-    labelPos: 'below',
-    scale: 0.9
-  });
-  const portVale = addSymbol('node', 940, 560, {
-    text: name('PortVale'),
-    roman: 'III',
-    labelPos: 'left',
-    scale: 0.9
-  });
-  const shrine = addSymbol('node', 820, 420, {
-    text: name('ShrineOfTheBell'),
-    roman: 'IV',
-    labelPos: 'above',
-    scale: 0.85
-  });
-
-  const mainRoad = addPath(
+  const stops = [
+    { key: 'AmberGate', x: 480, y: 220, labelPos: 'right', roman: 'I' },
+    { key: 'Thornwatch', x: 800, y: 380, labelPos: 'left', roman: 'II' },
+    { key: 'Saltbridge', x: 500, y: 620, labelPos: 'right', roman: 'III' },
+    { key: 'HollowSpire', x: 860, y: 800, labelPos: 'left', roman: 'IV' },
+    { key: 'MothMarket', x: 520, y: 1020, labelPos: 'right', roman: 'V' },
+    { key: 'Greywater', x: 400, y: 1280, labelPos: 'left', roman: 'VI' },
+    { key: 'SunkenSteps', x: 820, y: 1480, labelPos: 'right', roman: 'VII' },
+    { key: 'CopperFlats', x: 500, y: 1680, labelPos: 'left', roman: 'VIII' },
+    { key: 'LongKiln', x: 860, y: 1880, labelPos: 'right', roman: 'IX' },
+    { key: 'Westreach', x: 600, y: 2120, labelPos: 'left', roman: 'X' }
+  ];
+  const nodes = stops.map(stop =>
+    addSymbol('node', stop.x, stop.y, {
+      text: name(stop.key),
+      roman: stop.roman,
+      labelPos: stop.labelPos,
+      scale: 0.9
+    })
+  );
+  const road = addPath(
     'route',
     3.5,
-    [[180, 820], [330, 850], [520, 820], [660, 760], [800, 720], [900, 660], [940, 560]],
+    stops.map(stop => [stop.x, stop.y]),
     routes.id
   );
-  mainRoad.startNodeId = dunhollow.id;
-  mainRoad.endNodeId = portVale.id;
-  const shrineRoad = addPath(
-    'route2',
-    2.5,
-    [[660, 760], [720, 620], [780, 500], [820, 420]],
-    routes.id
-  );
-  shrineRoad.startNodeId = greyford.id;
-  shrineRoad.endNodeId = shrine.id;
+  road.startNodeId = nodes[0].id;
+  road.endNodeId = nodes[nodes.length - 1].id;
 
-  addSymbol('badge', 880, 700, { text: '1', scale: 0.8 });
-  addSymbol('region', 880, 745, { text: name('Watchtower'), scale: 0.5 });
-  addSymbol('diamond', 720, 320, { text: 'R', scale: 0.8 });
-  addSymbol('region', 720, 370, { text: name('Ruins'), scale: 0.5 });
-  addSymbol('time', 420, 870, { text: name('TwoDays'), scale: 0.8, fill: 0.3 });
+  const weeks = [
+    [640, 300, '1'],
+    [650, 500, '2'],
+    [680, 710, '1'],
+    [690, 910, '2'],
+    [460, 1150, '1'],
+    [610, 1380, '2'],
+    [660, 1580, '1'],
+    [680, 1780, '2'],
+    [730, 2000, '3']
+  ];
+  for (const [x, y, text] of weeks) addSymbol('diamond', x, y, { text, scale: 0.7 });
 
   /* -------------------------------------------- */
-  /*  Labels and compass                          */
+  /*  Haze clocks                                 */
   /* -------------------------------------------- */
 
-  addSymbol('compass', 1180, 180, { scale: 0.8, style: 'arrow' });
-  addSymbol('label', 680, 70, { text: name('Cartouche'), scale: 1.3 });
-  addSymbol('region', 280, 120, { text: name('IronTeeth'), scale: 0.8 });
-  addSymbol('region', 790, 260, { text: name('AshenWaste'), scale: 0.7 });
-  addSymbol('region', 1150, 700, { text: name('SeaOfGlass'), scale: 0.8 });
-  addSymbol('region', 400, 735, { text: name('LakeOfWhispers'), scale: 0.65 });
-  addSymbol('riverLabel', 310, 430, { text: name('RiverVell'), scale: 0.8, rotation: 30 });
-  addSymbol('riverLabel', 930, 820, { text: name('BrokenDelta'), scale: 0.65 });
-  addSymbol('region', 800, 1000, { text: name('Mirefen'), scale: 0.65 });
-  addSymbol('region', 200, 390, { text: name('FrostMere'), scale: 0.6 });
+  const clockTimes = ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00'];
+  clockTimes.forEach((time, index) => {
+    addSymbol('time', 1260, 240 + index * 240, { text: time, scale: 0.75, fill: 0.3 });
+  });
+
+  /* -------------------------------------------- */
+  /*  Labels, legend and compass                  */
+  /* -------------------------------------------- */
+
+  addSymbol('compass', 1080, 140, { scale: 0.6, style: 'arrow' });
+  addSymbol('label', 680, 90, { text: name('Cartouche'), scale: 1.15 });
+  addSymbol('region', 200, 180, { text: name('PaleSea'), scale: 0.6 });
+  addSymbol('region', 220, 420, { text: name('IronHills'), scale: 0.6 });
+  addSymbol('region', 1000, 1040, { text: name('DryBasin'), scale: 0.65 });
+  addSymbol('region', 240, 1650, { text: name('Mire'), scale: 0.65 });
+  addSymbol('riverLabel', 430, 850, { text: name('RiverSable'), scale: 0.7, rotation: -55 });
+  addSymbol('label', 180, 2240, { text: name('LegendWeeks'), scale: 0.65 });
+  addSymbol('label', 180, 2300, { text: name('LegendHaze'), scale: 0.6 });
 
   return normalizeMap(doc, scene);
 }
