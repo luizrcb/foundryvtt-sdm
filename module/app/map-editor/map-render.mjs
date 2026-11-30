@@ -8,7 +8,7 @@
 
 import { isBlob, isPath } from './map-data.mjs';
 import { getTheme } from './map-themes.mjs';
-import { appendClosedPath, bounds, clamp, cubicSample, syncLinked, traceBlobPath } from './map-geometry.mjs';
+import { appendClosedPath, bounds, clamp, cubicSample, pointInBlobShape, syncLinked, traceBlobPath } from './map-geometry.mjs';
 import { compassLabels } from './map-compass.mjs';
 
 export function drawPaper(ctx, doc, theme) {
@@ -131,6 +131,88 @@ export function drawBlobs(ctx, elements, theme) {
     }
     for (const element of group) drawBlobShore(ctx, element, theme, 2);
     for (const element of group) drawBlobFill(ctx, element, theme);
+  }
+}
+
+function riverSamples(element) {
+  const points = element.points ?? [];
+  if (points.length < 2) return [];
+  const widths =
+    Array.isArray(element.widths) && element.widths.length === points.length
+      ? element.widths
+      : null;
+  const samples = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i];
+    const b = points[i + 1];
+    for (let step = i === 0 ? 0 : 1; step <= 24; step++) {
+      const t = step / 24;
+      const p = cubicSample(a, b, t);
+      samples.push({
+        x: p.x,
+        y: p.y,
+        width: widths ? widths[i] + (widths[i + 1] - widths[i]) * t : element.width || 20
+      });
+    }
+  }
+  return samples;
+}
+
+function strokeRiverMouth(ctx, from, to, width, theme) {
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = theme.riverBank;
+  ctx.lineWidth = (width || 20) + 4;
+  ctx.beginPath();
+  ctx.moveTo(from.x, from.y);
+  ctx.lineTo(to.x, to.y);
+  ctx.stroke();
+  ctx.strokeStyle = theme.riverWater;
+  ctx.lineWidth = width || 20;
+  ctx.beginPath();
+  ctx.moveTo(from.x, from.y);
+  ctx.lineTo(to.x, to.y);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** Cut a gap in the water-body rim where a river crosses it, so the mouth is open. */
+export function drawRiverMouths(ctx, rivers, blobs, theme) {
+  const candidates = blobs.map(blob => ({ blob, box: bounds(blob) }));
+  if (!candidates.length) return;
+  const insideAny = p =>
+    candidates.some(({ blob, box }) => {
+      if (p.x < box.x || p.x > box.x + box.w || p.y < box.y || p.y > box.y + box.h) {
+        return false;
+      }
+      return pointInBlobShape(blob, p, ctx);
+    });
+  for (const river of rivers) {
+    const samples = riverSamples(river);
+    if (samples.length < 2) continue;
+    let previous = insideAny(samples[0]);
+    for (let i = 1; i < samples.length; i++) {
+      const inside = insideAny(samples[i]);
+      if (inside === previous) continue;
+      const a = samples[i - 1];
+      const b = samples[i];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const length = Math.hypot(dx, dy) || 1;
+      const ux = dx / length;
+      const uy = dy / length;
+      const cross = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      const reach = Math.max(24, Math.min(60, (a.width + b.width) / 2));
+      strokeRiverMouth(
+        ctx,
+        { x: cross.x - ux * reach, y: cross.y - uy * reach },
+        { x: cross.x + ux * reach, y: cross.y + uy * reach },
+        (a.width + b.width) / 2,
+        theme
+      );
+      previous = inside;
+    }
   }
 }
 
@@ -499,9 +581,14 @@ export function drawDocument(ctx, doc, themeId, options = {}) {
     ),
     theme
   );
-  drawBlobs(
+  const blobs = doc.elements.filter(element => visible(element) && isBlob(element));
+  drawBlobs(ctx, blobs, theme);
+  drawRiverMouths(
     ctx,
-    doc.elements.filter(element => visible(element) && isBlob(element)),
+    doc.elements.filter(
+      element => visible(element) && isPath(element) && ['river', 'stream'].includes(element.variant)
+    ),
+    blobs,
     theme
   );
   for (const element of doc.elements) {
