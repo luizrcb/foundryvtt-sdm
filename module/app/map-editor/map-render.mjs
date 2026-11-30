@@ -364,11 +364,12 @@ export function renderMap(canvas, doc, themeId, draft = null, snapNode = null, z
   return ctx;
 }
 
-export function createBakeCanvas(doc, themeId, { transparent = false } = {}) {
+export function createBakeCanvas(doc, themeId, { transparent = false, scale = 1 } = {}) {
   const canvas = document.createElement('canvas');
-  canvas.width = doc.width;
-  canvas.height = doc.height;
+  canvas.width = Math.max(1, Math.round(doc.width * scale));
+  canvas.height = Math.max(1, Math.round(doc.height * scale));
   const ctx = canvas.getContext('2d');
+  if (scale !== 1) ctx.scale(scale, scale);
   drawDocument(ctx, doc, themeId, { paper: !transparent });
   return canvas;
 }

@@ -32,12 +32,12 @@ async function ensureDirectory(path) {
  * Render the map to a blob and upload it under a new version.
  * @returns {Promise<{path: string, version: number, format: string, quality: number, transparent: boolean, theme: string}>}
  */
-export async function bakeMap(doc, scene, { format = 'webp', quality = 0.92, transparent = false } = {}) {
-  const problem = mapSizeProblem(doc);
+export async function bakeMap(doc, scene, { format = 'webp', quality = 0.92, scale = 2, transparent = false } = {}) {
+  const problem = mapSizeProblem(doc, scale);
   if (problem) throw bakeError('too-large', 'The map is too large to bake.');
   if (!scene) throw bakeError('no-scene', 'The scene is missing.');
 
-  const canvas = createBakeCanvas(doc, doc.theme, { transparent });
+  const canvas = createBakeCanvas(doc, doc.theme, { transparent, scale });
   const theme = doc.theme;
   const type = format === 'png' ? 'image/png' : 'image/webp';
   const blob = await new Promise((resolve, reject) => {
@@ -59,6 +59,7 @@ export async function bakeMap(doc, scene, { format = 'webp', quality = 0.92, tra
     version,
     format: format === 'png' ? 'png' : 'webp',
     quality,
+    scale,
     transparent,
     theme
   };

@@ -1139,6 +1139,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       target: target.type,
       format: this.doc.bake.format,
       quality: this.doc.bake.quality,
+      scale: this.doc.bake.scale,
       transparent: this.doc.bake.transparent,
       resizeScene: false,
       useGrid: false,
@@ -1176,10 +1177,21 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
           <input type="range" name="quality" min="0.5" max="1" step="0.01" value="${this.doc.bake.quality}">
         </div>
       </div>
+      <div class="form-group">
+        <label>${l('BakeScale')}</label>
+        <div class="form-fields">
+          <select name="scale">
+            <option value="1" ${this.doc.bake.scale === 1 ? 'selected' : ''}>${l('BakeScale1')}</option>
+            <option value="2" ${this.doc.bake.scale !== 1 && this.doc.bake.scale !== 3 ? 'selected' : ''}>${l('BakeScale2')}</option>
+            <option value="3" ${this.doc.bake.scale === 3 ? 'selected' : ''}>${l('BakeScale3')}</option>
+          </select>
+        </div>
+      </div>
       <label class="checkbox"><input type="checkbox" name="transparent" ${this.doc.bake.transparent ? 'checked' : ''}> ${l('BakeTransparent')}</label>
       <label class="checkbox"><input type="checkbox" name="resize"> ${l('BakeResize')}</label>
       <label class="checkbox"><input type="checkbox" name="grid" ${Number(this.scene.grid?.size) !== Number(this.doc.grid.size) ? 'checked' : ''}> ${l('BakeGrid')}</label>
       <label class="checkbox"><input type="checkbox" name="autoUpdate" ${this.doc.bake.autoUpdate ? 'checked' : ''}> ${l('AutoUpdate')}</label>
+      <p class="hint">${l('BakeScaleHint')}</p>
       <p class="hint">${l('BakeHint')}</p>
       <p class="hint">${l('BakeResizeHint')}</p>`;
     const data = await foundry.applications.api.DialogV2.prompt({
@@ -1197,6 +1209,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
             target: form.elements.target.value,
             format: form.elements.format.value,
             quality: Number(form.elements.quality.value),
+            scale: Number(form.elements.scale.value),
             transparent: form.elements.transparent.checked,
             resizeScene: form.elements.resize.checked,
             useGrid: form.elements.grid.checked,
@@ -1211,10 +1224,36 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _bakeAndApply(options) {
     if (this.busy) return;
-    const problem = mapSizeProblem(this.doc);
+    const scale = [1, 2, 3].includes(Number(options.scale))
+      ? Number(options.scale)
+      : (this.doc.bake?.scale ?? 2);
+    const problem = mapSizeProblem(this.doc, scale);
     if (problem) {
       ui.notifications.error(game.i18n.localize('SDM.MapEditor.BakeTooLarge'));
       return;
+    }
+    if (options.target === 'background') {
+      const existing = this.level?.background?.src;
+      const ownImage =
+        this.doc.bake?.target?.type === 'background' &&
+        existing &&
+        existing === this.doc.bake.path;
+      if (existing && !ownImage) {
+        const confirmed = await foundry.applications.api.DialogV2.confirm({
+          window: {
+            title: game.i18n.localize('SDM.MapEditor.ReplaceBackgroundTitle'),
+            icon: 'fa-solid fa-image'
+          },
+          content: `<p>${game.i18n.localize('SDM.MapEditor.ReplaceBackgroundConfirm')}</p>`,
+          yes: {
+            label: game.i18n.localize('SDM.MapEditor.ReplaceBackground'),
+            icon: 'fa-solid fa-image'
+          },
+          no: { label: game.i18n.localize('SDM.MapEditor.Cancel') },
+          rejectClose: false
+        });
+        if (!confirmed) return;
+      }
     }
     this._setBaking(true);
     const revision = this.revision;
@@ -1222,6 +1261,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       const result = await bakeMap(this.doc, this.scene, {
         format: options.format,
         quality: options.quality,
+        scale,
         transparent: options.transparent
       });
       const applied = await applyBakeTarget(this.doc, this.scene, result, {
@@ -1237,6 +1277,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         theme: result.theme,
         format: result.format,
         quality: result.quality,
+        scale: result.scale,
         transparent: result.transparent,
         autoUpdate: !!options.autoUpdate,
         dirty: this.revision !== revision,

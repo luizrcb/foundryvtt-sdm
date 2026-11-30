@@ -113,6 +113,7 @@ export function defaultMap(scene = null) {
       theme: null,
       format: 'webp',
       quality: 0.92,
+      scale: 2,
       transparent: false,
       autoUpdate: true,
       dirty: false,
@@ -159,6 +160,7 @@ export function normalizeMap(raw, scene = null) {
       theme: isTheme(bake.theme) ? bake.theme : null,
       format: bake.format === 'png' ? 'png' : 'webp',
       quality: clamp(number(bake.quality, 0.92), 0.1, 1),
+      scale: [1, 2, 3].includes(Number(bake.scale)) ? Number(bake.scale) : 2,
       transparent: !!bake.transparent,
       autoUpdate: bake.autoUpdate !== false,
       dirty: !!bake.dirty,
@@ -306,11 +308,13 @@ export function clone(value) {
 }
 
 /** The map size fits a canvas: warn early instead of failing inside toBlob. */
-export function mapSizeProblem(doc) {
-  if (doc.width > MAP_MAX_SIDE || doc.height > MAP_MAX_SIDE) {
+export function mapSizeProblem(doc, scale = 1) {
+  const width = doc.width * scale;
+  const height = doc.height * scale;
+  if (width > MAP_MAX_SIDE || height > MAP_MAX_SIDE) {
     return { code: 'side', max: MAP_MAX_SIDE };
   }
-  if (doc.width * doc.height > MAP_MAX_PIXELS) {
+  if (width * height > MAP_MAX_PIXELS) {
     return { code: 'pixels', max: MAP_MAX_PIXELS };
   }
   return null;
