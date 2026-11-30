@@ -442,14 +442,13 @@ function drawLabel(ctx, element, theme) {
   ctx.translate(element.x, element.y);
   lines.forEach((line, index) => {
     const y = (index - (lines.length - 1) / 2) * size * 1.15;
-    if (kind === 'region') {
+    if (kind === 'region' || kind === 'riverLabel') {
       ctx.strokeStyle = theme.regionHalo;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = kind === 'riverLabel' ? Math.max(3, 3.4 * scale) : 3;
+      ctx.lineJoin = 'round';
       ctx.strokeText(line, 0, y);
-      ctx.fillText(line, 0, y);
-    } else {
-      ctx.fillText(line, 0, y);
     }
+    ctx.fillText(line, 0, y);
   });
   ctx.restore();
 }
