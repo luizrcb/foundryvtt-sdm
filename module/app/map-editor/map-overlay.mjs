@@ -48,6 +48,7 @@ export function renderOverlay(svg, doc, selection, zoom, options = {}) {
       return;
     }
     append(svg, selectionBox(selected, theme, zoom, ctx));
+    if (options.pivot) append(svg, rotationPivot(options.pivot, options.angle, theme, zoom));
     return;
   }
   append(svg, multiSelection(elements, theme, zoom, ctx));
@@ -219,33 +220,31 @@ function selectionBox(element, theme, zoom, ctx) {
       'stroke-dasharray': `${5 / zoom} ${4 / zoom}`
     })
   );
-  if (!isPath(element) && !isBlob(element)) {
-    const cx = box.x + box.w / 2;
-    const top = box.y - 8 / zoom;
-    const handle = box.y - 32 / zoom;
-    append(
-      group,
-      node('line', {
-        x1: cx,
-        y1: top,
-        x2: cx,
-        y2: handle,
-        stroke: theme.selection,
-        'stroke-width': Math.max(1, 1.3 / zoom)
-      })
-    );
-    append(
-      group,
-      node('circle', {
-        cx,
-        cy: handle,
-        r: 7 / zoom,
-        fill: theme.paper,
-        stroke: theme.rotation,
-        'stroke-width': 2 / zoom
-      })
-    );
-  }
+  const cx = box.x + box.w / 2;
+  const top = box.y - 8 / zoom;
+  const handle = box.y - 32 / zoom;
+  append(
+    group,
+    node('line', {
+      x1: cx,
+      y1: top,
+      x2: cx,
+      y2: handle,
+      stroke: theme.selection,
+      'stroke-width': Math.max(1, 1.3 / zoom)
+    })
+  );
+  append(
+    group,
+    node('circle', {
+      cx,
+      cy: handle,
+      r: 7 / zoom,
+      fill: theme.paper,
+      stroke: theme.rotation,
+      'stroke-width': 2 / zoom
+    })
+  );
   return group;
 }
 

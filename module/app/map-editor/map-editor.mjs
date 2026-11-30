@@ -415,6 +415,24 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this._updateBezierButton();
   }
 
+  _simplifyPath() {
+    const element = this._selected();
+    if (!element || element.type !== 'path' || !element.points || element.points.length < 3) return;
+    const points = simplification(
+      element.points.map(point => ({ x: point.x, y: point.y })),
+      Math.max(4, 8 / this.zoom)
+    );
+    if (points.length < 2 || points.length >= element.points.length) return;
+    const before = snapshot(this.doc);
+    element.points = softenAnchors(points);
+    syncLinked(this.doc.elements);
+    this._commitBefore(before);
+    this._markDirtyImage();
+    this._render();
+    this._scheduleSave();
+    ui.notifications.info(game.i18n.localize('SDM.MapEditor.Simplified'));
+  }
+
   async _clearMap() {
     const confirmed = await foundry.applications.api.DialogV2.confirm({
       window: {
@@ -864,6 +882,29 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   _beginHandleManipulation(p, event) {
     this._finishInspectorEdit();
     const elements = this._selectedElements();
+    if (
+      elements.length === 1 &&
+      !this.editBezier &&
+      (isPath(elements[0]) || isBlob(elements[0]))
+    ) {
+      const ctx = this.canvas.getContext('2d');
+      const handle = groupRotationHandle(elements, this.zoom, ctx);
+      if (distance(p, handle) <= 14 / this.zoom) {
+        const box = groupBounds(elements, ctx);
+        const center = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+        const angle = (Math.atan2(p.y - center.y, p.x - center.x) * 180) / Math.PI;
+        this.manipulation = {
+          kind: 'rotate-group',
+          ids: [elements[0].id],
+          origins: [clone(elements[0])],
+          center,
+          startAngle: angle,
+          before: snapshot(this.doc),
+          moved: false
+        };
+        return true;
+      }
+    }
     if (elements.length > 1) {
       const ctx = this.canvas.getContext('2d');
       const handle = groupRotationHandle(elements, this.zoom, ctx);
@@ -1488,11 +1529,13 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         show(id, false);
       }
       apply?.classList.add('hidden');
+      field('sdm-map-simplify')?.classList.add('hidden');
       if (editing) editing.textContent = game.i18n.format('SDM.MapEditor.SelectedCount', { count: elements.length });
       return;
     }
 
     apply?.classList.remove('hidden');
+    field('sdm-map-simplify')?.classList.toggle('hidden', !isPath(element));
     const curve = isPath(element) || isBlob(element);
     if (editing) editing.textContent = `${game.i18n.localize('SDM.MapEditor.Editing')} · ${this._typeLabel(element)}`;
 
@@ -2212,6 +2255,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     on(field('sdm-map-apply-edits'), 'click', () => this._applyInspectorChanges());
     on(field('sdm-map-inspector-duplicate'), 'click', () => this._duplicateSelected());
     on(field('sdm-map-inspector-delete'), 'click', () => this._removeSelected());
+    on(field('sdm-map-simplify'), 'click', () => this._simplifyPath());
     on(field('sdm-map-bring-front'), 'click', () => this._bringSelection('front'));
     on(field('sdm-map-send-back'), 'click', () => this._bringSelection('back'));
     on(field('sdm-map-edit-type'), 'change', event => {

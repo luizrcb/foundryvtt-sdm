@@ -4152,6 +4152,8 @@
   "SDM.MapEditor.MapFraming": "Mapa e enquadramento",
   "SDM.MapEditor.Save": "Salvar e editar",
   "SDM.MapEditor.Apply": "Aplicar",
+  "SDM.MapEditor.Simplify": "Simplificar",
+  "SDM.MapEditor.Simplified": "Caminho simplificado.",
   "SDM.MapEditor.BringFront": "Para frente",
   "SDM.MapEditor.SendBack": "Para trás",
   "SDM.MapEditor.Duplicate": "Duplicar",
