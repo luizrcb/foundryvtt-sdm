@@ -65,7 +65,7 @@
     ],
     "resistances": {
       "half": [
-        "radiation"
+        "radiant"
       ]
     }
   },

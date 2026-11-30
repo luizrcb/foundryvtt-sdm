@@ -62,7 +62,7 @@
         "base": "1d12x",
         "versatile": "1d4",
         "bonus": "",
-        "type": "piercing"
+        "type": "electric"
       },
       "range": "close",
       "versatile": false

@@ -687,7 +687,6 @@ export const DAMAGE_THEMES = {
   necrotic: 'necrotic',
   poison: 'poison',
   psychic: 'psychic',
-  radiation: 'radiant',
   sonic: 'psychic',
   stuckforce: 'void'
 };

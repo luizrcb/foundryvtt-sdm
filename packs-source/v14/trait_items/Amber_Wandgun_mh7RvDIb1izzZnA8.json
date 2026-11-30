@@ -72,7 +72,7 @@
         "base": "2d6",
         "versatile": "1d4",
         "bonus": "",
-        "type": "piercing"
+        "type": "fire"
       },
       "range": "short",
       "versatile": false

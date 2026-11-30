@@ -63,7 +63,7 @@
         "base": "2d4x",
         "versatile": "1d4",
         "bonus": "",
-        "type": "radiation"
+        "type": "radiant"
       },
       "range": "short",
       "versatile": false

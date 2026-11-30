@@ -2,6 +2,7 @@ import { ItemType } from '../helpers/constants.mjs';
 import { areaBlock, areaDamageReduction, areaState, itemArea, lingerEffects, placeArea, requestAreaSaves } from '../helpers/areas.mjs';
 import { createChatMessage } from '../helpers/chatUtils.mjs';
 import { cardHeader, cardWrap } from '../rolls/ui/cardParts.mjs';
+import { damageTypeLabel, resolveDamage } from '../helpers/damage.mjs';
 import { resolveFormula, showSideDice } from '../helpers/formulas.mjs';
 import { lastChargeUpdate } from '../helpers/itemUtils.mjs';
 import { canRefillUses, getUsesCounter, spendUsesUpdate, usesLeft } from '../helpers/itemUses.mjs';
@@ -618,7 +619,10 @@ export function describeUse(item) {
   }
   // Always happen (not options)
   const always = [];
-  if (use.harm?.trim()) always.push($fmt('SDM.Use.Tip.Harm', { formula: esc(use.harm) }));
+  if (use.harm?.trim()) {
+    const type = use.harm_type ? ` (${damageTypeLabel(use.harm_type)})` : '';
+    always.push($fmt('SDM.Use.Tip.Harm', { formula: esc(use.harm) }) + type);
+  }
   if (use.cures?.length) always.push($fmt('SDM.Use.ChatCures', { conditions: esc(statusNames(use.cures)) }));
   if (use.rest) always.push($l10n('SDM.Use.ChatRest'));
   if (hasUseActions(use.actions)) always.push($l10n('SDM.Use.Tip.Actions'));
@@ -711,7 +715,13 @@ export async function useItem(item) {
     });
   }
   // Harm always happens (not an option)
-  if (use.harm?.trim()) restores.push({ kind: 'harm', amount: await rollFormula(use.harm) });
+  if (use.harm?.trim()) {
+    restores.push({
+      kind: 'harm',
+      amount: await rollFormula(use.harm),
+      type: `${use.harm_type ?? ''}`.trim()
+    });
+  }
   // Cures always happen too
   const cures = (use.cures ?? []).filter(id => CONFIG.statusEffects.some(s => s.id === id));
   if (cures.length) restores.push({ kind: 'cure', statuses: cures });
@@ -825,9 +835,14 @@ export async function useItem(item) {
     // In an area: harm less its reduction (Bystander); a save area's harm is on its card
     const own = areaSave
       ? restores.filter(r => r.kind !== 'harm')
-      : areaTargets
-        ? restores.map(r => (r.kind === 'harm' ? { ...r, amount: Math.max(r.amount - areaDamageReduction(target), 0) } : r))
-        : restores;
+      : restores.map(r => {
+          if (r.kind !== 'harm') return r;
+          const amount = areaTargets ? Math.max(r.amount - areaDamageReduction(target), 0) : r.amount;
+          // Its resistance to the Harm's type (none: the whole amount), then Bystander's level
+          if (!r.type) return areaTargets ? { ...r, amount } : r;
+          const resisted = resolveDamage(target, { total: amount, type: r.type });
+          return { ...r, amount: resisted.amount, mode: resisted.mode };
+        });
     // The recharged / oiled item went above, to its own bearer
     const perTarget = own.filter(r => r.kind !== 'replenish' && r.kind !== 'onItem');
     const payload = { actorUuid: target.uuid, restores: perTarget, effects };

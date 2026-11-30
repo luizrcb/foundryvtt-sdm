@@ -64,7 +64,7 @@
     ],
     "resistances": {
       "immune": [
-        "radiation"
+        "radiant"
       ]
     }
   },

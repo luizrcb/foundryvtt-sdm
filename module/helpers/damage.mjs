@@ -24,14 +24,14 @@ export function currentPowerOf(item) {
 
 /**
  * What an item's damage is: its weapon's, or its power's (`power`: the roll is the power, not the
- * weapon). `{ type: '', ignores: '' }` when it has none.
+ * weapon); a consumable's Harm, when neither says. `{ type: '', ignores: '' }` when it has none.
  */
 export function damageKindOfItem(item, { power = false } = {}) {
   if (!item) return { type: '', ignores: '' };
   const weapon = power ? null : item.system?.weapon?.damage;
   const source = weapon ?? currentPowerOf(item);
   return {
-    type: `${source?.type ?? source?.damage_type ?? ''}`,
+    type: `${source?.type || source?.damage_type || item.system?.use?.harm_type || ''}`,
     ignores: `${source?.ignores ?? ''}`
   };
 }
@@ -44,11 +44,11 @@ export function damageKindOfRoll(roll) {
 }
 
 /**
- * The damage type an item declares, whichever way it rolls (its weapon's, else its power's): what its
- * visuals are guessed from (helpers/visualThemes.mjs).
+ * The damage type an item declares, whichever way it rolls (its weapon's, else its power's, else a
+ * consumable's Harm): what its visuals are guessed from (helpers/visualThemes.mjs).
  */
 export function declaredDamageType(item) {
-  return `${item?.system?.weapon?.damage?.type || currentPowerOf(item)?.damage_type || ''}`;
+  return `${item?.system?.weapon?.damage?.type || currentPowerOf(item)?.damage_type || item?.system?.use?.harm_type || ''}`;
 }
 
 /** A type's name (or a group's), in the current language. */

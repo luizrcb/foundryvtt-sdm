@@ -90,7 +90,8 @@
         "status_save_difficulty": "",
         "status_duration": "1",
         "status_duration_units": "hours"
-      }
+      },
+      "harm_type": "poison"
     },
     "area": {
       "value": "",

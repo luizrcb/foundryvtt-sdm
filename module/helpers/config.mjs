@@ -544,7 +544,6 @@ SDM.damageTypes = {
   necrotic: 'SDM.DamageType.necrotic',
   poison: 'SDM.DamageType.poison',
   psychic: 'SDM.DamageType.psychic',
-  radiation: 'SDM.DamageType.radiation',
   sonic: 'SDM.DamageType.sonic',
   stuckforce: 'SDM.DamageType.stuckforce'
 };

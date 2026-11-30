@@ -104,6 +104,15 @@ export default class SdmGear extends SdmItemBase {
       temp_life: new fields.StringField({ required: true, blank: true, initial: '' }),
       // Life it costs the user (Kaffetropist: lose 1d3 life throwing up), every time
       harm: new fields.StringField({ required: true, blank: true, initial: '' }),
+      // What its Harm damage is (SDM.damageTypes): the target's resistance applies. Blank: no type
+      harm_type: new fields.StringField({
+        required: true,
+        blank: true,
+        initial: '',
+        choices: ['', ...Object.keys(CONFIG.SDM.damageTypes ?? {})],
+        label: game.i18n.localize('SDM.Use.HarmTypeLabel'),
+        hint: game.i18n.localize('SDM.Use.HarmTypeHint')
+      }),
       // Conditions it removes from its targets, every time (a bandage stops bleeding, an antidote cures poison)
       cures: new fields.ArrayField(new fields.StringField({ blank: false }), { initial: [] }),
       // Every use is a rest for its targets (Red Nutrislurry): the rest dialog opens for each one

@@ -72,7 +72,7 @@
         "base": "1d4",
         "versatile": "1d4",
         "bonus": "",
-        "type": "slashing"
+        "type": "stuckforce"
       },
       "range": "close",
       "versatile": false

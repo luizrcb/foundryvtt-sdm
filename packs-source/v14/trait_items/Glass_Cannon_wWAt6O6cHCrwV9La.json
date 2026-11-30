@@ -73,7 +73,7 @@
         "base": "1d12",
         "versatile": "1d4",
         "bonus": "",
-        "type": "piercing"
+        "type": "poison"
       },
       "range": "long",
       "versatile": false
