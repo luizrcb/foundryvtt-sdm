@@ -292,6 +292,31 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this._scheduleSave();
   }
 
+  _bringSelection(direction) {
+    const selected = this._selectedElements();
+    if (!selected.length) return;
+    const ids = new Set(selected.map(element => element.id));
+    const chosen = this.doc.elements.filter(element => ids.has(element.id));
+    const rest = this.doc.elements.filter(element => !ids.has(element.id));
+    const next = direction === 'front' ? [...rest, ...chosen] : [...chosen, ...rest];
+    if (next.every((element, index) => element === this.doc.elements[index])) return;
+    this._commitAction(() => {
+      this.doc.elements = next;
+    });
+  }
+
+  _nudgeSelection(dx, dy) {
+    const selected = this._selectedElements();
+    if (!selected.length) return;
+    const before = snapshot(this.doc);
+    for (const element of selected) moveElement(element, clone(element), dx, dy);
+    syncLinked(this.doc.elements);
+    this._commitBefore(before);
+    this._markDirtyImage();
+    this._render();
+    this._scheduleSave();
+  }
+
   _removeSelected() {
     this._finishInspectorEdit();
     const elements = this._selectedElements();
@@ -1010,7 +1035,6 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Keys the map editor owns; Foundry's global keyboard manager must not see them. */
   _ownsKey(event) {
     const key = event.key;
-    if (event.ctrlKey || event.metaKey) return ['z', 'y', 'd'].includes(key.toLowerCase());
     if (
       [
         'Delete',
@@ -1026,6 +1050,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     ) {
       return true;
     }
+    if (event.ctrlKey || event.metaKey) return ['z', 'y', 'd'].includes(key.toLowerCase());
     return key.length === 1;
   }
 
@@ -1045,6 +1070,16 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
     if (isField) return;
+    if (event.altKey && !event.ctrlKey && !event.metaKey && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+      if (this.selectedIds.size) {
+        const step = event.shiftKey ? 10 : 1;
+        const dx = event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0;
+        const dy = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0;
+        this._nudgeSelection(dx, dy);
+      }
+      event.preventDefault();
+      return;
+    }
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
       const step = event.shiftKey ? 160 : 48;
       if (event.key === 'ArrowUp') this.viewport.scrollTop -= step;
@@ -1725,6 +1760,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     on(field('sdm-map-apply-edits'), 'click', () => this._applyInspectorChanges());
     on(field('sdm-map-inspector-duplicate'), 'click', () => this._duplicateSelected());
     on(field('sdm-map-inspector-delete'), 'click', () => this._removeSelected());
+    on(field('sdm-map-bring-front'), 'click', () => this._bringSelection('front'));
+    on(field('sdm-map-send-back'), 'click', () => this._bringSelection('back'));
     on(field('sdm-map-edit-type'), 'change', event => {
       const type = event.target.value;
       this._modifySelected(element => {
