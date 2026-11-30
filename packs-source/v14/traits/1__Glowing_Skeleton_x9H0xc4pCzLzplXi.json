@@ -10,7 +10,7 @@
     "resources": "",
     "cost": 0,
     "cost_frequency": "",
-    "description": "<p>Cast of your heavy boots of lead, your rubbered suit, your hazard gloves. Let them see your radioactive bones. You are resistant to radiant damage and corruption. When unclothed, adjacent creatures lose life equal to your level each round.</p>",
+    "description": "<p>Cast of your heavy boots of lead, your rubbered suit, your hazard gloves. Let them see your radioactive bones. You are resistant to radiant damage and corruption. <span style=\"text-decoration:underline\">+3 on corruption rolls.</span> When unclothed, adjacent creatures lose life equal to your level each round.</p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -147,6 +147,50 @@
         "initiative": null
       },
       "_key": "!items.effects!x9H0xc4pCzLzplXi.dRgP4mKPWeTeSg9f"
+    },
+    {
+      "name": "Resistant to corruption",
+      "origin": null,
+      "img": "icons/magic/death/undead-skeleton-energy-green.webp",
+      "disabled": false,
+      "_id": "m1EwRp3Uiz35WYvP",
+      "type": "base",
+      "system": {
+        "changes": [
+          {
+            "key": "system.corruption.roll_bonus",
+            "type": "add",
+            "value": 3,
+            "priority": null,
+            "phase": "initial"
+          }
+        ]
+      },
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "<p>+3 on corruption rolls.</p>",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "showIcon": 1,
+      "folder": null,
+      "start": null,
+      "_key": "!items.effects!x9H0xc4pCzLzplXi.m1EwRp3Uiz35WYvP"
     }
   ],
   "sort": 0,
