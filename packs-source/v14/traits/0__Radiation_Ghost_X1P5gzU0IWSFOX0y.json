@@ -10,7 +10,7 @@
     "resources": "",
     "cost": 0,
     "cost_frequency": "",
-    "description": "<p>A glitching, glowing blue silhouette: a personality fried into the fabric of space. Physical attacks pass through you, mechanical eyes and synthetic ears fail near you, and everything close to you rots — each round, creatures close to you take 1 radiant damage.</p><p><span style=\"text-decoration:underline\">Immune to physical damage (blunt, slashing, piercing).</span></p><p><span style=\"text-decoration:underline\">Weightless: no body weight.</span></p>",
+    "description": "<p>A glitching, glowing blue silhouette: a personality fried into the fabric of space. Physical attacks pass through you, mechanical eyes and synthetic ears fail near you, and everything close to you rots — each round, creatures close to you take 1 radiation damage.</p><p><span style=\"text-decoration:underline\">Immune to physical damage (blunt, slashing, piercing).</span></p><p><span style=\"text-decoration:underline\">Weightless: no body weight.</span></p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -153,7 +153,7 @@
         "expiry": null,
         "expired": false
       },
-      "description": "<p>Each round, every creature close to you takes 1 radiant damage; the target's resistance applies.</p>",
+      "description": "<p>Each round, every creature close to you takes 1 radiation damage; the target's resistance applies.</p>",
       "tint": "#ffffff",
       "transfer": true,
       "statuses": [],
