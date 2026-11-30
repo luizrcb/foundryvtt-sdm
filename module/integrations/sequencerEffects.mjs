@@ -83,6 +83,19 @@ function resolveSound(file, fallbacks = []) {
   return '';
 }
 
+/**
+ * The animations test's cue: the tested item's own sound (presets/wtf-sounds.json) when the pack has
+ * one, else a generic impact (melee) or cast; at the token, through PSFX like every other sound.
+ */
+export function playTestSound(name = '', token = null, menu = 'melee') {
+  const sound = itemSounds.get(name) || '';
+  const fallbacks =
+    menu === 'melee'
+      ? ['psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1', 'psfx.casting.generic.001']
+      : ['psfx.casting.generic.001', 'psfx.casting.on-token.001'];
+  return playSound(sound, { token, fallbacks });
+}
+
 /** A sound at a token / point, played through Sequencer (its own per-player volume and sound switch). */
 function playSound(
   file,

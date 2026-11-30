@@ -1,4 +1,5 @@
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
+import { playTestSound } from './sequencerEffects.mjs';
 
 /**
  * Visual effects (optional): attacks, powers, areas, consumables, hazards and auras animate when
@@ -672,8 +673,29 @@ export async function previewPresets() {
   return { ...counts, total: countPack(pack) };
 }
 
+/** The names the pack always has (and AA resolves without an item type): the test's fallback. */
+const GENERIC_TESTS = [
+  { label: 'Generic Melee Attack', menu: 'melee' },
+  { label: 'Generic Ranged Attack', menu: 'range' },
+  { label: 'Generic Fantascience Attack', menu: 'range' },
+  { label: 'Generic Oldtech Attack', menu: 'range' },
+  { label: 'Generic Magitech Attack', menu: 'range' }
+];
+
+/** A random entry of the pack that this client's JB2A actually has: the test plays a different one each click. */
+async function randomTestEntry() {
+  const pack = await loadPresetPack();
+  const entries = existingEntries(pack?.entries ?? {});
+  const pool = ['melee', 'range', 'ontoken'].flatMap(menu =>
+    (entries[menu] ?? []).map(entry => ({ label: `${entry.label ?? ''}`.trim(), menu }))
+  );
+  const playable = pool.filter(entry => entry.label);
+  return playable[Math.floor(Math.random() * playable.length)] ?? null;
+}
+
 /**
- * Try the whole chain on the selected token: AA → JB2A → Sequencer (a generic melee attack).
+ * Try the whole chain on the selected token: AA → JB2A → Sequencer (a random preset of the pack,
+ * with its sound when PSFX is there). A preset that AA cannot resolve falls back to the generic ones.
  */
 export async function testVisualAnimation() {
   if (!automatedAnimationsActive()) {
@@ -686,25 +708,37 @@ export async function testVisualAnimation() {
     return false;
   }
   const target = [...(game.user?.targets ?? [])][0] ?? source;
-  try {
-    const handler = await globalThis.AutomatedAnimations.playAnimation(
-      source,
-      { name: 'Generic Melee Attack' },
-      { targets: [target], hitTargets: [target] }
-    );
-    if (!handler) {
-      noteVisualError('No Automated Animations preset for Generic Melee Attack', 'test');
-      ui.notifications.warn($l10n('SDM.VisualImportTestMissing'));
-      return false;
+  const first = (await randomTestEntry()) ?? GENERIC_TESTS[0];
+  const candidates = [first, ...GENERIC_TESTS.filter(entry => entry.label !== first.label)];
+  let failure = null;
+  for (const entry of candidates) {
+    try {
+      const handler = await globalThis.AutomatedAnimations.playAnimation(
+        source,
+        { name: entry.label },
+        {
+          targets: [target],
+          hitTargets: [target],
+          playOnMiss: playsMisses(),
+          overrideNames: [entry.label]
+        }
+      );
+      if (!handler) {
+        failure = new Error(`No Automated Animations preset for ${entry.label}`);
+        continue;
+      }
+      clearVisualError();
+      // The tested item's own sound, else a generic impact / cast (silent without PSFX)
+      playTestSound(entry.label, entry.menu === 'melee' ? target : source, entry.menu);
+      ui.notifications.info($fmt('SDM.VisualImportTestPlayed', { name: entry.label }));
+      return true;
+    } catch (error) {
+      failure = error;
     }
-    clearVisualError();
-    ui.notifications.info($l10n('SDM.VisualImportTestPlayed'));
-    return true;
-  } catch (error) {
-    noteVisualError(error, 'test');
-    ui.notifications.error($l10n('SDM.VisualImportTestMissing'));
-    return false;
   }
+  noteVisualError(failure ?? 'No Automated Animations preset', 'test');
+  ui.notifications.warn($l10n('SDM.VisualImportTestMissing'));
+  return false;
 }
 
 /**

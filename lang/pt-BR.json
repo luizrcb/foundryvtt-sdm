@@ -4115,7 +4115,7 @@
   "SDM.VisualImportTest": "Testar animação",
   "SDM.VisualImportTestNoToken": "Controle um token na cena para testar a animação.",
   "SDM.VisualImportTestNoAA": "O Automated Animations precisa estar ativo para testar.",
-  "SDM.VisualImportTestPlayed": "Animação de teste executada.",
+  "SDM.VisualImportTestPlayed": "Animação de teste executada: {name}.",
   "SDM.VisualImportTestMissing": "A animação de teste não tocou: veja o console e game.sdm.api.visuals.status().",
   "SDM.VisualImportPreview": "{added} para adicionar, {updated} para atualizar, {removed} para remover, {kept} mantidas.",
   "SDM.SettingsAmbientAreaSounds": "Som ambiente de áreas",
