@@ -4149,6 +4149,8 @@
   "SDM.MapEditor.SnapNodes": "Prender rotas aos nós de local",
   "SDM.MapEditor.ClickDraw": "Desenhar caminhos clicando pontos",
   "SDM.MapEditor.ShowGrid": "Mostrar grid",
+  "SDM.MapEditor.DecoratedFrame": "Faixas laterais decoradas",
+  "SDM.MapEditor.TopBorder": "Borda violeta no topo",
   "SDM.MapEditor.Colors": "Cores",
   "SDM.MapEditor.Theme.ultraviolet": "Ultravioleta",
   "SDM.MapEditor.Theme.sepia": "Sépia",

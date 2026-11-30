@@ -302,6 +302,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (gridSize) gridSize.value = this.doc.grid.size;
     const gridShow = el('sdm-map-grid-show');
     if (gridShow) gridShow.checked = !!this.doc.grid.show;
+    const frame = el('sdm-map-frame');
+    if (frame) frame.checked = !!this.doc.frame;
+    const topLine = el('sdm-map-top-line');
+    if (topLine) topLine.checked = !!this.doc.topLine;
     const snap = el('sdm-map-snap');
     if (snap) snap.checked = this.doc.settings.snapNodes !== false;
     const clickDraw = el('sdm-map-click-draw');
@@ -1301,6 +1305,16 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       this.doc.grid.show = !!event.target.checked;
       this._scheduleSave();
       this._renderOverlay();
+    });
+    on(field('sdm-map-frame'), 'change', event => {
+      this._commitAction(() => {
+        this.doc.frame = !!event.target.checked;
+      });
+    });
+    on(field('sdm-map-top-line'), 'change', event => {
+      this._commitAction(() => {
+        this.doc.topLine = !!event.target.checked;
+      });
     });
     on(field('sdm-map-title'), 'change', event => {
       const before = snapshot(this.doc);

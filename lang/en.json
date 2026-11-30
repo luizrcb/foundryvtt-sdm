@@ -4149,6 +4149,8 @@
   "SDM.MapEditor.SnapNodes": "Snap routes to location nodes",
   "SDM.MapEditor.ClickDraw": "Draw paths by clicking points",
   "SDM.MapEditor.ShowGrid": "Show grid",
+  "SDM.MapEditor.DecoratedFrame": "Decorated side rails",
+  "SDM.MapEditor.TopBorder": "Violet border at top",
   "SDM.MapEditor.Colors": "Colours",
   "SDM.MapEditor.Theme.ultraviolet": "Ultraviolet",
   "SDM.MapEditor.Theme.sepia": "Sepia",

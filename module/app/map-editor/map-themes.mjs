@@ -22,6 +22,9 @@ export const THEMES = {
   ultraviolet: {
     map: {
       paper: '#ffffff',
+      frame: '#e8dceb',
+      frameStripe: '#b695c1',
+      topLine: '#86008b',
       route: '#86008b',
       route2: '#ac8abc',
       paleWay: '#e7dfe9',
@@ -70,6 +73,9 @@ export const THEMES = {
   sepia: {
     map: {
       paper: '#f1e3c6',
+      frame: '#e4d3b4',
+      frameStripe: '#b99a6b',
+      topLine: '#6b2f4f',
       route: '#6b2f4f',
       route2: '#a67c8f',
       paleWay: '#d9c39a',
@@ -118,6 +124,9 @@ export const THEMES = {
   dark: {
     map: {
       paper: '#1b1622',
+      frame: '#2c2338',
+      frameStripe: '#4b3b5e',
+      topLine: '#d46bff',
       route: '#d46bff',
       route2: '#9b7bb5',
       paleWay: '#6b5b7a',

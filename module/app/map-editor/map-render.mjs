@@ -17,6 +17,31 @@ export function drawPaper(ctx, doc, theme) {
   ctx.restore();
 }
 
+/** The reference's framed layout: decorated side rails and the violet top border. */
+export function drawFrame(ctx, doc, theme) {
+  if (doc.topLine) {
+    ctx.save();
+    ctx.fillStyle = theme.topLine;
+    ctx.fillRect(0, 0, doc.width, 4);
+    ctx.restore();
+  }
+  if (doc.frame) {
+    const left = doc.width * 0.064;
+    const right = doc.width * 0.9;
+    const width = 14;
+    ctx.save();
+    ctx.fillStyle = theme.frame;
+    ctx.fillRect(left, 0, width, doc.height);
+    ctx.fillRect(right, 0, width, doc.height);
+    ctx.fillStyle = theme.frameStripe;
+    for (let y = 0; y < doc.height; y += 76) {
+      ctx.fillRect(left, y, width, 38);
+      ctx.fillRect(right, y, width, 38);
+    }
+    ctx.restore();
+  }
+}
+
 export function drawBlob(ctx, element, theme) {
   if (element.points.length < 3) return;
   ctx.save();
@@ -285,6 +310,7 @@ export function drawDocument(ctx, doc, themeId, options = {}) {
   const theme = getTheme(themeId).map;
   syncLinked(doc.elements);
   if (options.paper !== false) drawPaper(ctx, doc, theme);
+  drawFrame(ctx, doc, theme);
   for (const element of doc.elements) {
     if (isBlob(element)) drawBlob(ctx, element, theme);
   }

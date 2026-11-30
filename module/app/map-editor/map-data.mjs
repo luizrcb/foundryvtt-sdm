@@ -99,6 +99,8 @@ export function defaultMap(scene = null) {
     title: cleanTitle(scene?.name),
     width,
     height,
+    frame: false,
+    topLine: false,
     grid: {
       size: clamp(number(scene?.grid?.size, 100), 8, 1000),
       show: false
@@ -140,6 +142,8 @@ export function normalizeMap(raw, scene = null) {
     title: cleanTitle(raw.title, fallback.title),
     width,
     height,
+    frame: !!raw.frame,
+    topLine: !!raw.topLine,
     grid: {
       size: clamp(number(grid.size, fallback.grid.size), 8, 1000),
       show: !!grid.show
@@ -285,6 +289,8 @@ export function snapshot(doc) {
     title: doc.title,
     width: doc.width,
     height: doc.height,
+    frame: doc.frame,
+    topLine: doc.topLine,
     grid: doc.grid,
     settings: doc.settings,
     elements: doc.elements
