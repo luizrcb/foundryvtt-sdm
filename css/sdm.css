@@ -9359,6 +9359,24 @@ a.sdm-proto-link.warn {
   overflow-wrap: anywhere;
 }
 
+.sdm-map-versions-dialog .sdm-map-version-state {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--font-primary, sans-serif);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sdm-map-versions-dialog .sdm-map-version-state.image-only {
+  opacity: 0.55;
+}
+
 .sdm-map-versions-dialog .sdm-map-version-actions {
   display: flex;
   flex: none;

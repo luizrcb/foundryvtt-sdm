@@ -10,6 +10,7 @@
 import { DEFAULT_THEME, isTheme } from './map-themes.mjs';
 
 export const MAP_VERSION = 1;
+export const MAX_VERSION_STATES = 20;
 export const MAP_MAX_SIDE = 8192;
 export const MAP_BAKE_MAX_SIDE = 10000;
 export const MAP_MAX_PIXELS = 64 * 1024 * 1024;
@@ -127,7 +128,8 @@ export function defaultMap(scene = null) {
       autoUpdate: true,
       dirty: false,
       target: null
-    }
+    },
+    versionStates: {}
   };
 }
 
@@ -203,8 +205,42 @@ export function normalizeMap(raw, scene = null) {
       autoUpdate: bake.autoUpdate !== false,
       dirty: !!bake.dirty,
       target: normalizeTarget(bake.target)
-    }
+    },
+    versionStates: normalizeVersionStates(raw.versionStates)
   };
+}
+
+/** Keep only the newest editable states; saved images are not removed. */
+export function pruneVersionStates(states) {
+  const entries = Object.entries(states)
+    .filter(([key, value]) => /^\d+$/.test(key) && value?.state)
+    .sort((a, b) => Number(b[0]) - Number(a[0]))
+    .slice(0, MAX_VERSION_STATES);
+  return Object.fromEntries(entries);
+}
+
+function normalizeVersionStates(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (!/^\d+$/.test(key) || !value || typeof value !== 'object') continue;
+    if (!value.state || typeof value.state !== 'object') continue;
+    out[key] = {
+      savedAt: Math.max(0, Math.trunc(number(value.savedAt, 0))),
+      bake:
+        value.bake && typeof value.bake === 'object'
+          ? {
+              format: value.bake.format === 'png' ? 'png' : 'webp',
+              quality: clamp(number(value.bake.quality, 0.92), 0.1, 1),
+              scale: [1, 2, 3].includes(Number(value.bake.scale)) ? Number(value.bake.scale) : 2,
+              transparent: !!value.bake.transparent,
+              theme: isTheme(value.bake.theme) ? value.bake.theme : null
+            }
+          : null,
+      state: value.state
+    };
+  }
+  return pruneVersionStates(out);
 }
 
 function normalizeTarget(target) {

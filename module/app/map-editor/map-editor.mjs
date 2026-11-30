@@ -17,6 +17,7 @@ import {
   newId,
   normalizeMap,
   number,
+  pruneVersionStates,
   restoreSnapshot,
   snapshot,
   PATH_VARIANTS
@@ -2156,14 +2157,22 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       console.warn('SDM | Map editor: could not list the baked versions', error);
     }
     const versions = files.filter(file => file !== currentPath);
-    const row = (path, withRestore) =>
-      `<li class="sdm-map-version-row">
-        <span class="sdm-map-version-name">${escape(path.split('/').pop())}</span>
+    const hasState = path => {
+      const version = path.match(/map-v(\d+)\./i)?.[1];
+      return !!(version && this.doc.versionStates?.[version]);
+    };
+    const row = (path, withRestore) => {
+      const badge = withRestore
+        ? `<span class="sdm-map-version-state ${hasState(path) ? 'has-state' : 'image-only'}">${l(hasState(path) ? 'VersionHasState' : 'VersionImageOnly')}</span>`
+        : '';
+      return `<li class="sdm-map-version-row">
+        <span class="sdm-map-version-name">${escape(path.split('/').pop())} ${badge}</span>
         <span class="sdm-map-version-actions">
           <button type="button" data-version-action="preview" data-version-path="${escape(path)}">${l('VersionPreview')}</button>
           ${withRestore ? `<button type="button" data-version-action="restore" data-version-path="${escape(path)}">${l('VersionRestore')}</button>` : ''}
         </span>
       </li>`;
+    };
     const rows = versions.map(path => row(path, true)).join('');
     await foundry.applications.api.DialogV2.wait({
       window: { title: l('Versions'), icon: 'fa-solid fa-clock-rotate-left' },
@@ -2214,6 +2223,26 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       ui.notifications.warn(game.i18n.localize('SDM.MapEditor.VersionNoTarget'));
       return;
     }
+    const version = path.match(/map-v(\d+)\./i)?.[1] ?? null;
+    const entry = version ? this.doc.versionStates?.[version] : null;
+    if (entry) {
+      const confirmed = await foundry.applications.api.DialogV2.confirm({
+        window: {
+          title: game.i18n.localize('SDM.MapEditor.VersionRestore'),
+          icon: 'fa-solid fa-clock-rotate-left'
+        },
+        content: `<p>${game.i18n.format('SDM.MapEditor.VersionRestoreConfirm', {
+          name: foundry.utils.escapeHTML(path.split('/').pop())
+        })}</p>`,
+        yes: {
+          label: game.i18n.localize('SDM.MapEditor.VersionRestore'),
+          icon: 'fa-solid fa-rotate-left'
+        },
+        no: { label: game.i18n.localize('SDM.MapEditor.Cancel') },
+        rejectClose: false
+      });
+      if (!confirmed) return;
+    }
     this._setBaking(true);
     try {
       const extension = path.split('.').pop().toLowerCase() === 'png' ? 'png' : 'webp';
@@ -2233,30 +2262,61 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       const result = {
         path: upload.path,
         src: `${upload.path}?v=${Date.now()}`,
-        format: extension,
-        quality: this.doc.bake.quality,
-        scale: this.doc.bake.scale,
-        transparent: this.doc.bake.transparent,
-        theme: this.doc.bake.theme ?? this.doc.theme
+        format: entry?.bake?.format ?? extension,
+        quality: entry?.bake?.quality ?? this.doc.bake.quality,
+        scale: entry?.bake?.scale ?? this.doc.bake.scale,
+        transparent: entry?.bake?.transparent ?? this.doc.bake.transparent,
+        theme:
+          entry?.bake?.theme ?? entry?.state?.theme ?? this.doc.bake.theme ?? this.doc.theme
       };
       const applied = await applyBakeTarget(this.doc, this.scene, result, {
         target,
         levelId: this.level?.id ?? this.scene.initialLevel?.id ?? null,
         tileId: this.doc.bake?.target?.tileId ?? null
       });
-      this.doc.bake = {
+      const bake = {
         ...this.doc.bake,
         path: result.path,
         format: result.format,
+        quality: result.quality,
+        scale: result.scale,
+        transparent: result.transparent,
         theme: result.theme,
         dirty: false,
         target: applied.target ?? this.doc.bake.target
       };
-      this.dirtyImage = false;
-      await this._saveNow();
-      this._syncFromDoc();
-      this._updateImageStatus();
-      ui.notifications.info(game.i18n.localize('SDM.MapEditor.VersionRestored'));
+      if (entry) {
+        this._commitBefore(snapshot(this.doc));
+        this.doc = normalizeMap(
+          { ...entry.state, bake, versionStates: this.doc.versionStates ?? {} },
+          this.scene
+        );
+        this.selectedIds.clear();
+        this.editBezier = false;
+        this.drawSession = null;
+        this.manipulation = null;
+        this.marquee = null;
+        this.pan = null;
+        this.inspectorBefore = null;
+        this.objectListSignature = null;
+        this.dirtyImage = false;
+        this._syncFromDoc();
+        this._syncLayerList();
+        this._syncObjectList();
+        this._syncInspector();
+        this._updateBezierButton();
+        this._render();
+        this._fitWidth();
+        await this._saveNow();
+        ui.notifications.info(game.i18n.localize('SDM.MapEditor.VersionRestored'));
+      } else {
+        this.doc.bake = bake;
+        this.dirtyImage = false;
+        await this._saveNow();
+        this._syncFromDoc();
+        this._updateImageStatus();
+        ui.notifications.warn(game.i18n.localize('SDM.MapEditor.VersionImageOnlyRestored'));
+      }
       dialog?.close?.();
     } catch (error) {
       console.error('SDM | Map editor: could not restore the version', error);
@@ -2321,6 +2381,22 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         levelId: this.level?.id ?? this.scene.initialLevel?.id ?? null,
         tileId: this.doc.bake?.target?.tileId ?? null
       });
+      if (options.snapshot && result.snapshotPath) {
+        this.doc.versionStates = pruneVersionStates({
+          ...(this.doc.versionStates ?? {}),
+          [String(result.version)]: {
+            savedAt: Date.now(),
+            bake: {
+              format: result.format,
+              quality: result.quality,
+              scale: result.scale,
+              transparent: result.transparent,
+              theme: result.theme
+            },
+            state: JSON.parse(snapshot(this.doc))
+          }
+        });
+      }
       this.doc.bake = {
         version: result.version,
         path: result.path,

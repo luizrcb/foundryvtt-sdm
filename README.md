@@ -140,7 +140,7 @@ The WTF system provides companion add-on modules to integrate with the following
 - Freehand or click-to-place paths, Bézier anchor editing, simplification and variable-width rivers.
 - Multi-select with Shift-click or marquee, group move/delete/duplicate/rotation, grid and anchor snapping, and Alt+arrow nudging.
 - Named layers with visibility and lock, an object list, and z-order controls.
-- Bake to a level background or tile, with resolution/quality options. Updates overwrite one current image; **Save version** keeps numbered snapshots on purpose. Saved versions can be previewed or restored as the current image.
+- Bake to a level background or tile, with resolution/quality options. Updates overwrite one current image; **Save version** keeps numbered snapshots on purpose. Saved versions keep the editable map state and can be previewed or fully restored.
 - Layers can be deleted with their elements or have those elements moved to another layer.
 
 ### Customization & UI
