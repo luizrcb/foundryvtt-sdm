@@ -4155,6 +4155,8 @@
   "SDM.MapEditor.Finish": "Terminar caminho",
   "SDM.MapEditor.Cancel": "Cancelar",
   "SDM.MapEditor.SnapNodes": "Prender rotas aos nós de local",
+  "SDM.MapEditor.SnapGrid": "Prender ao grid",
+  "SDM.MapEditor.SnapAnchors": "Prender às âncoras",
   "SDM.MapEditor.ClickDraw": "Desenhar caminhos clicando pontos",
   "SDM.MapEditor.ShowGrid": "Mostrar grid",
   "SDM.MapEditor.DecoratedFrame": "Faixas laterais decoradas",

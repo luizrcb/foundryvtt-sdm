@@ -4155,6 +4155,8 @@
   "SDM.MapEditor.Finish": "Finish path",
   "SDM.MapEditor.Cancel": "Cancel",
   "SDM.MapEditor.SnapNodes": "Snap routes to location nodes",
+  "SDM.MapEditor.SnapGrid": "Snap to grid",
+  "SDM.MapEditor.SnapAnchors": "Snap to anchors",
   "SDM.MapEditor.ClickDraw": "Draw paths by clicking points",
   "SDM.MapEditor.ShowGrid": "Show grid",
   "SDM.MapEditor.DecoratedFrame": "Decorated side rails",

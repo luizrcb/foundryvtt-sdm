@@ -106,7 +106,7 @@ export function defaultMap(scene = null) {
       size: clamp(number(scene?.grid?.size, 100), 8, 1000),
       show: false
     },
-    settings: { snapNodes: true, clickDraw: false },
+    settings: { snapNodes: true, snapGrid: false, snapAnchors: false, clickDraw: false },
     elements: [],
     bake: {
       version: 0,
@@ -152,6 +152,8 @@ export function normalizeMap(raw, scene = null) {
     },
     settings: {
       snapNodes: settings.snapNodes !== false,
+      snapGrid: !!settings.snapGrid,
+      snapAnchors: !!settings.snapAnchors,
       clickDraw: !!settings.clickDraw
     },
     elements,

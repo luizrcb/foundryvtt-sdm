@@ -29,6 +29,7 @@ import {
   hitBezier,
   hitTest,
   moveElement,
+  nearestAnchor,
   nearestNode,
   nearestSegment,
   removeAnchor,
@@ -423,6 +424,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (topLine) topLine.checked = !!this.doc.topLine;
     const snap = el('sdm-map-snap');
     if (snap) snap.checked = this.doc.settings.snapNodes !== false;
+    const snapGrid = el('sdm-map-snap-grid');
+    if (snapGrid) snapGrid.checked = !!this.doc.settings.snapGrid;
+    const snapAnchors = el('sdm-map-snap-anchors');
+    if (snapAnchors) snapAnchors.checked = !!this.doc.settings.snapAnchors;
     const clickDraw = el('sdm-map-click-draw');
     if (clickDraw) clickDraw.checked = !!this.doc.settings.clickDraw;
     const autoUpdate = el('sdm-map-auto-update');
@@ -523,6 +528,22 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     return nearestNode(this.doc.elements, this.hoverPoint, this.zoom, true);
   }
 
+  _snapPoint(point, excludeIds = null) {
+    if (!this.doc) return { x: point.x, y: point.y };
+    if (this.doc.settings.snapAnchors) {
+      const anchor = nearestAnchor(this.doc.elements, point, this.zoom, excludeIds);
+      if (anchor) return anchor;
+    }
+    if (this.doc.settings.snapGrid) {
+      const size = Math.max(8, this.doc.grid?.size || 100);
+      return {
+        x: Math.round(point.x / size) * size,
+        y: Math.round(point.y / size) * size
+      };
+    }
+    return { x: point.x, y: point.y };
+  }
+
   _pointerPosition(event) {
     const rect = this.canvas.getBoundingClientRect();
     return { x: (event.clientX - rect.left) / this.zoom, y: (event.clientY - rect.top) / this.zoom };
@@ -555,7 +576,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   _makeDraft() {
     if (!this.drawSession?.points.length) return null;
     const points = this.drawSession.points.slice();
-    if (this.drawSession.mode === 'click' && this.hoverPoint) points.push(this.hoverPoint);
+    if (this.drawSession.mode === 'click' && this.hoverPoint) points.push(this._snapPoint(this.hoverPoint));
     const simplified = simplification(points, Math.max(3, 4 / this.zoom));
     if (simplified.length < 2) return null;
     return {
@@ -569,7 +590,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   _beginDrawing(p) {
     const kind = this.tool.kind;
     const mode = this.doc.settings.clickDraw ? 'click' : 'freehand';
-    let position = { ...p };
+    let position = this._snapPoint(p);
     const first = nearestNode(this.doc.elements, p, this.zoom, this.doc.settings.snapNodes);
     if (kind === 'path' && ['route', 'route2', 'paleWay'].includes(this.tool.variant) && first) {
       position = { x: first.x, y: first.y };
@@ -587,7 +608,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _addPointToDrawing(p) {
     if (!this.drawSession) return;
-    let position = { ...p };
+    let position = this.drawSession.mode === 'click' ? this._snapPoint(p) : { ...p };
     if (
       this.drawSession.kind === 'path' &&
       ['route', 'route2', 'paleWay'].includes(this.drawSession.variant)
@@ -608,6 +629,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       this.hoverPoint = null;
       this._render();
       return;
+    }
+    if (this.doc.settings.snapGrid || this.doc.settings.snapAnchors) {
+      simplified[0] = this._snapPoint(simplified[0]);
+      simplified[simplified.length - 1] = this._snapPoint(simplified[simplified.length - 1]);
     }
     const points = softenAnchors(simplified, session.kind === 'blob');
     const element = {
@@ -646,7 +671,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   _placeElement(tool, p) {
-    const element = newElement(tool.kind, tool.id, p.x, p.y, {
+    const snapped = this._snapPoint(p);
+    const element = newElement(tool.kind, tool.id, snapped.x, snapped.y, {
       text: this._currentText(),
       scale: this._currentScale(),
       width: this._currentWidth(),
@@ -737,6 +763,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       ids: selected.map(element => element.id),
       origins: selected.map(element => clone(element)),
       start: p,
+      snapIds: new Set(selected.map(element => element.id)),
       before: snapshot(this.doc),
       moved: false
     };
@@ -802,6 +829,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         anchor.y = near.y;
         if (index === 0) element.startNodeId = near.id;
         if (index === element.points.length - 1) element.endNodeId = near.id;
+      } else if (this.doc.settings.snapGrid || this.doc.settings.snapAnchors) {
+        const snapped = this._snapPoint(anchor, new Set([element.id]));
+        anchor.x = snapped.x;
+        anchor.y = snapped.y;
       }
     } else {
       const dx = p.x - anchor.x;
@@ -956,8 +987,13 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         }
         syncLinked(this.doc.elements);
       } else {
-        const dx = p.x - this.manipulation.start.x;
-        const dy = p.y - this.manipulation.start.y;
+        let dx = p.x - this.manipulation.start.x;
+        let dy = p.y - this.manipulation.start.y;
+        if (this.doc.settings.snapGrid || this.doc.settings.snapAnchors) {
+          const snapped = this._snapPoint(p, this.manipulation.snapIds);
+          dx += snapped.x - p.x;
+          dy += snapped.y - p.y;
+        }
         if (Math.abs(dx) + Math.abs(dy) > 0.8) this.manipulation.moved = true;
         for (const origin of this.manipulation.origins) {
           const element = this.doc.elements.find(item => item.id === origin.id);
@@ -1712,6 +1748,14 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       this.doc.settings.snapNodes = !!event.target.checked;
       this._scheduleSave();
       this._render();
+    });
+    on(field('sdm-map-snap-grid'), 'change', event => {
+      this.doc.settings.snapGrid = !!event.target.checked;
+      this._scheduleSave();
+    });
+    on(field('sdm-map-snap-anchors'), 'change', event => {
+      this.doc.settings.snapAnchors = !!event.target.checked;
+      this._scheduleSave();
     });
     on(field('sdm-map-click-draw'), 'change', event => {
       this.doc.settings.clickDraw = !!event.target.checked;

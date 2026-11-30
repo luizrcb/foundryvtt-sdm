@@ -361,6 +361,31 @@ export function nearestNode(elements, p, zoom, enabled = true, exclude = null) {
   return best;
 }
 
+/** The nearest path/blob anchor or location node, for the generic anchor snap. */
+export function nearestAnchor(elements, p, zoom, excludeIds = null) {
+  let best = null;
+  let minimum = Math.max(8, 12 / zoom);
+  for (const element of elements) {
+    if (excludeIds?.has?.(element.id)) continue;
+    if (isPath(element) || isBlob(element)) {
+      for (const point of element.points ?? []) {
+        const d = distance(p, point);
+        if (d < minimum) {
+          minimum = d;
+          best = { x: point.x, y: point.y };
+        }
+      }
+    } else if (element.type === 'node') {
+      const d = distance(p, element);
+      if (d < minimum) {
+        minimum = d;
+        best = { x: element.x, y: element.y };
+      }
+    }
+  }
+  return best;
+}
+
 export function moveElement(element, origin, dx, dy) {
   if (isPath(element) || isBlob(element)) {
     element.points = origin.points.map(p => ({ ...p, x: p.x + dx, y: p.y + dy }));
