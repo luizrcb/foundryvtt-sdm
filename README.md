@@ -137,7 +137,9 @@ The WTF system provides companion add-on modules to integrate with the following
 - Tools for routes, rivers and streams, contours, labels, nodes, badges, diamonds, clocks, regions, river labels, compasses and lakes.
 - Compass roses with four editable labels (defaults follow the system language), two styles, rotation and resize.
 - Lakes, seas, marshes and terrain pools as closed, editable shapes with Bézier anchors, resize and configurable shore width.
+- Water bodies that overlap are painted with a single outer rim, and rivers are drawn beneath lakes so their mouths merge.
 - Water styles (lake, sea, marsh, pool) use theme-specific colours; pools have no shore by default.
+- Water colour variants: natural, dark wine, radioactive, lava, frozen and oil/petrol.
 - Islands are drawn inside a lake and become true holes, with their own editable anchors, shore outline and removal controls.
 - Freehand or click-to-place paths, Bézier anchor editing, simplification and variable-width rivers.
 - Multi-select with Shift-click or marquee, group move/delete/duplicate/rotation, grid and anchor snapping, and Alt+arrow nudging.

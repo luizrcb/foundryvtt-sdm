@@ -29,6 +29,7 @@ export const SYMBOL_TYPES = ['node', 'badge', 'diamond', 'time', 'compass'];
 export const LABEL_TYPES = ['label', 'region', 'riverLabel'];
 export const LABEL_POSITIONS = ['right', 'below', 'above', 'left'];
 export const WATER_STYLES = ['lake', 'sea', 'marsh', 'pool'];
+export const WATER_COLORS = ['natural', 'wine', 'radioactive', 'lava', 'frozen', 'oil'];
 
 const DEFAULT_TEXT = {
   node: 'LOCATION',
@@ -326,6 +327,7 @@ function normalizeBlob(raw) {
     type: 'blob',
     layerId: typeof raw.layerId === 'string' && raw.layerId ? raw.layerId : null,
     variant,
+    color: WATER_COLORS.includes(raw.color) ? raw.color : 'natural',
     shoreWidth: clamp(number(raw.shoreWidth, variant === 'pool' ? 0 : 4), 0, 24),
     points,
     holes
@@ -383,6 +385,7 @@ export function newElement(type, variant, x, y, options = {}) {
       type: 'blob',
       layerId: options.layerId ?? null,
       variant: water,
+      color: 'natural',
       shoreWidth: water === 'pool' ? 0 : 4,
       points: [point(x, y)],
       holes: []

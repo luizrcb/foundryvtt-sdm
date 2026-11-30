@@ -8,7 +8,7 @@
 
 import { isBlob, isPath } from './map-data.mjs';
 import { getTheme } from './map-themes.mjs';
-import { appendClosedPath, clamp, cubicSample, syncLinked, traceBlobPath } from './map-geometry.mjs';
+import { appendClosedPath, bounds, clamp, cubicSample, syncLinked, traceBlobPath } from './map-geometry.mjs';
 import { compassLabels } from './map-compass.mjs';
 
 export function drawPaper(ctx, doc, theme) {
@@ -44,29 +44,94 @@ export function drawFrame(ctx, doc, theme) {
 }
 
 export function drawBlob(ctx, element, theme) {
-  if (element.points.length < 3) return;
+  drawBlobFill(ctx, element, theme);
+  drawBlobShore(ctx, element, theme, 1);
+}
+
+function blobWater(element, theme) {
   const variant = ['lake', 'sea', 'marsh', 'pool'].includes(element.variant)
     ? element.variant
     : 'pool';
-  const water = theme.water?.[variant] ?? { fill: theme.blob, shore: null };
+  const custom = element.color && element.color !== 'natural'
+    ? theme.waterColors?.[element.color]
+    : null;
+  return custom ?? theme.water?.[variant] ?? { fill: theme.blob, shore: null };
+}
+
+function drawBlobFill(ctx, element, theme) {
+  if ((element.points?.length ?? 0) < 3) return;
+  const water = blobWater(element, theme);
   ctx.save();
   traceBlobPath(ctx, element);
   ctx.fillStyle = water.fill;
   ctx.fill('evenodd');
-  if (water.shore && Number(element.shoreWidth) > 0) {
-    ctx.strokeStyle = water.shore;
-    ctx.lineWidth = element.shoreWidth;
+  ctx.restore();
+}
+
+function drawBlobShore(ctx, element, theme, widthScale = 1) {
+  if ((element.points?.length ?? 0) < 3) return;
+  const water = blobWater(element, theme);
+  const width = Number(element.shoreWidth) || 0;
+  if (!water.shore || width <= 0) return;
+  ctx.save();
+  ctx.strokeStyle = water.shore;
+  ctx.lineWidth = width * widthScale;
+  ctx.beginPath();
+  appendClosedPath(ctx, element.points);
+  ctx.stroke();
+  for (const hole of element.holes ?? []) {
+    if ((hole.points?.length ?? 0) < 3) continue;
     ctx.beginPath();
-    appendClosedPath(ctx, element.points);
+    appendClosedPath(ctx, hole.points);
     ctx.stroke();
-    for (const hole of element.holes ?? []) {
-      if ((hole.points?.length ?? 0) < 3) continue;
-      ctx.beginPath();
-      appendClosedPath(ctx, hole.points);
-      ctx.stroke();
-    }
   }
   ctx.restore();
+}
+
+function blobBox(element) {
+  const box = bounds(element);
+  const pad = Math.max(50, (Number(element.shoreWidth) || 0) * 2);
+  return { x: box.x - pad, y: box.y - pad, w: box.w + pad * 2, h: box.h + pad * 2 };
+}
+
+function boxesOverlap(a, b) {
+  return a.x <= b.x + b.w && a.x + a.w >= b.x && a.y <= b.y + b.h && a.y + a.h >= b.y;
+}
+
+function blobGroups(elements) {
+  const boxes = elements.map(blobBox);
+  const used = new Set();
+  const groups = [];
+  for (let i = 0; i < elements.length; i++) {
+    if (used.has(i)) continue;
+    const group = [elements[i]];
+    used.add(i);
+    const queue = [i];
+    while (queue.length) {
+      const current = queue.pop();
+      for (let j = 0; j < elements.length; j++) {
+        if (used.has(j) || !boxesOverlap(boxes[current], boxes[j])) continue;
+        used.add(j);
+        group.push(elements[j]);
+        queue.push(j);
+      }
+    }
+    groups.push(group);
+  }
+  return groups;
+}
+
+/** Overlapping water bodies are painted as one rim: strokes first, then all fills. */
+export function drawBlobs(ctx, elements, theme) {
+  for (const group of blobGroups(elements)) {
+    if (group.length === 1) {
+      drawBlobFill(ctx, group[0], theme);
+      drawBlobShore(ctx, group[0], theme, 1);
+      continue;
+    }
+    for (const element of group) drawBlobShore(ctx, element, theme, 2);
+    for (const element of group) drawBlobFill(ctx, element, theme);
+  }
 }
 
 export function drawLine(ctx, element, theme) {
@@ -419,9 +484,6 @@ export function drawDocument(ctx, doc, themeId, options = {}) {
   if (options.paper !== false) drawPaper(ctx, doc, theme);
   drawFrame(ctx, doc, theme);
   for (const element of doc.elements) {
-    if (visible(element) && isBlob(element)) drawBlob(ctx, element, theme);
-  }
-  for (const element of doc.elements) {
     if (
       visible(element) &&
       isPath(element) &&
@@ -435,6 +497,11 @@ export function drawDocument(ctx, doc, themeId, options = {}) {
     doc.elements.filter(
       element => visible(element) && isPath(element) && ['river', 'stream'].includes(element.variant)
     ),
+    theme
+  );
+  drawBlobs(
+    ctx,
+    doc.elements.filter(element => visible(element) && isBlob(element)),
     theme
   );
   for (const element of doc.elements) {

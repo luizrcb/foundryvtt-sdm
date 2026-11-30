@@ -21,6 +21,7 @@ import {
   restoreSnapshot,
   snapshot,
   PATH_VARIANTS,
+  WATER_COLORS,
   WATER_STYLES
 } from './map-data.mjs';
 import {
@@ -728,7 +729,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const elements = this._selectableElements();
     const signature =
       elements
-        .map(element => `${element.id}:${element.type}:${element.variant ?? ''}:${element.text ?? ''}`)
+        .map(
+          element =>
+            `${element.id}:${element.type}:${element.variant ?? ''}:${element.color ?? ''}:${element.text ?? ''}`
+        )
         .join('|') + `#${[...this.selectedIds].sort().join(',')}`;
     if (signature === this.objectListSignature) return;
     this.objectListSignature = signature;
@@ -839,6 +843,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     return {
       type: closed ? 'blob' : 'path',
       variant,
+      color: closed ? 'natural' : undefined,
       shoreWidth: closed && variant !== 'pool' ? 4 : 0,
       width: this.drawSession.width,
       points: softenAnchors(simplified, closed)
@@ -987,7 +992,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       variant,
       width: session.width,
       points,
-      ...(closed ? { shoreWidth: variant === 'pool' ? 0 : 4, holes: [] } : {})
+      ...(closed ? { shoreWidth: variant === 'pool' ? 0 : 4, holes: [], color: 'natural' } : {})
     };
     if (
       element.type === 'path' &&
@@ -1696,7 +1701,11 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         marsh: 'SDM.MapEditor.Tool.marsh',
         pool: 'SDM.MapEditor.Tool.blob'
       }[element.variant ?? 'pool'] ?? 'SDM.MapEditor.Tool.blob';
-      return game.i18n.localize(label);
+      const color =
+        element.color && element.color !== 'natural'
+          ? ` · ${game.i18n.localize(`SDM.MapEditor.WaterColor.${element.color}`)}`
+          : '';
+      return `${game.i18n.localize(label)}${color}`;
     }
     return game.i18n.localize(`SDM.MapEditor.Type.${element.type}`);
   }
@@ -1745,6 +1754,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         'sdm-map-inspector-fill-row',
         'sdm-map-inspector-compass-row',
         'sdm-map-inspector-blob-style-row',
+        'sdm-map-inspector-blob-color-row',
         'sdm-map-inspector-blob-shore-row',
         'sdm-map-inspector-blob-size-row',
         'sdm-map-inspector-islands-row',
@@ -1775,7 +1785,11 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     show('sdm-map-inspector-fill-row', element.type === 'time');
     show('sdm-map-inspector-compass-row', compass);
     show('sdm-map-inspector-blob-style-row', blob);
-    show('sdm-map-inspector-blob-shore-row', blob && element.variant !== 'pool');
+    show('sdm-map-inspector-blob-color-row', blob);
+    show(
+      'sdm-map-inspector-blob-shore-row',
+      blob && (element.variant !== 'pool' || element.color !== 'natural')
+    );
     show('sdm-map-inspector-blob-size-row', blob);
     show('sdm-map-inspector-islands-row', blob);
     show('sdm-map-rotation-group', !curve);
@@ -1789,6 +1803,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (blob) {
       const style = field('sdm-map-blob-style');
       if (style) style.value = element.variant ?? 'pool';
+      const color = field('sdm-map-blob-color');
+      if (color) color.value = element.color ?? 'natural';
       const shore = field('sdm-map-blob-shore');
       if (shore) shore.value = element.shoreWidth ?? (element.variant === 'pool' ? 0 : 4);
       const size = field('sdm-map-blob-size');
@@ -1915,11 +1931,13 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       if (item.type === 'blob') {
         const style = this.element.querySelector('#sdm-map-blob-style')?.value;
         if (WATER_STYLES.includes(style)) item.variant = style;
+        const color = this.element.querySelector('#sdm-map-blob-color')?.value;
+        if (WATER_COLORS.includes(color)) item.color = color;
         item.shoreWidth = Math.max(
           0,
           Math.min(24, number(this.element.querySelector('#sdm-map-blob-shore')?.value, 0))
         );
-        if (item.variant === 'pool') item.shoreWidth = 0;
+        if (item.variant === 'pool' && item.color === 'natural') item.shoreWidth = 0;
       } else if (item.type === 'path') {
         item.width = Math.max(1, Math.min(150, number(this.element.querySelector('#sdm-map-edit-width')?.value, 3)));
         if (['river', 'stream'].includes(item.variant)) {
@@ -2943,8 +2961,20 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       this._modifySelected(element => {
         if (!isBlob(element)) return;
         element.variant = style;
-        if (style === 'pool') element.shoreWidth = 0;
+        if (style === 'pool' && element.color === 'natural') element.shoreWidth = 0;
         else if (!element.shoreWidth) element.shoreWidth = 4;
+      });
+      this._finishInspectorEdit();
+      this._syncInspector();
+    });
+    on(field('sdm-map-blob-color'), 'change', event => {
+      const color = event.target.value;
+      if (!WATER_COLORS.includes(color)) return;
+      this._modifySelected(element => {
+        if (!isBlob(element)) return;
+        element.color = color;
+        if (color !== 'natural' && !element.shoreWidth) element.shoreWidth = 4;
+        if (color === 'natural' && element.variant === 'pool') element.shoreWidth = 0;
       });
       this._finishInspectorEdit();
       this._syncInspector();

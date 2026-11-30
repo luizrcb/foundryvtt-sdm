@@ -39,6 +39,13 @@ export const THEMES = {
         marsh: { fill: '#dbe6cf', shore: '#8a9a72' },
         pool: { fill: '#e8e2e8', shore: null }
       },
+      waterColors: {
+        wine: { fill: '#5f1c2d', shore: '#3b0e19' },
+        radioactive: { fill: '#a8e33a', shore: '#527a12' },
+        lava: { fill: '#e86a2a', shore: '#89290d' },
+        frozen: { fill: '#e4f7ff', shore: '#8fc7d8' },
+        oil: { fill: '#1b2327', shore: '#0a0f12' }
+      },
       label: '#86008b',
       region: '#c5b99a',
       regionHalo: '#ffffff',
@@ -98,6 +105,13 @@ export const THEMES = {
         marsh: { fill: '#c3cfa8', shore: '#7b8a5a' },
         pool: { fill: '#d6bf93', shore: null }
       },
+      waterColors: {
+        wine: { fill: '#6f2536', shore: '#42121f' },
+        radioactive: { fill: '#b7d94a', shore: '#5e7320' },
+        lava: { fill: '#d9652b', shore: '#7c2a10' },
+        frozen: { fill: '#dff2f6', shore: '#7fa9b4' },
+        oil: { fill: '#2b2622', shore: '#14110f' }
+      },
       label: '#5a2a3f',
       region: '#7b5c33',
       regionHalo: '#f1e3c6',
@@ -156,6 +170,13 @@ export const THEMES = {
         sea: { fill: '#7cc9e8', shore: '#3d7f9a' },
         marsh: { fill: '#a8c49a', shore: '#6b8a5a' },
         pool: { fill: '#332a40', shore: null }
+      },
+      waterColors: {
+        wine: { fill: '#6e1f38', shore: '#d06085' },
+        radioactive: { fill: '#7fe000', shore: '#b6ff4d' },
+        lava: { fill: '#ff7a2f', shore: '#ffc46b' },
+        frozen: { fill: '#bfefff', shore: '#5fa8c7' },
+        oil: { fill: '#0b1114', shore: '#3c5a66' }
       },
       label: '#f5efff',
       region: '#e8cf96',
