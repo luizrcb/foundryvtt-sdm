@@ -1,0 +1,348 @@
+/**
+ * The map painter. The editor preview and the baked image call the same functions, so what the
+ * Referee sees while drawing is exactly what the scene receives.
+ *
+ * The drawing rules, widths, dashes, font sizes and draw order are the reference's. Only the
+ * colours are indirected through map-themes.mjs.
+ */
+
+import { isBlob, isPath } from './map-data.mjs';
+import { getTheme } from './map-themes.mjs';
+import { clamp, syncLinked } from './map-geometry.mjs';
+
+export function drawPaper(ctx, doc, theme) {
+  ctx.save();
+  ctx.fillStyle = theme.paper;
+  ctx.fillRect(0, 0, doc.width, doc.height);
+  ctx.restore();
+}
+
+export function drawBlob(ctx, element, theme) {
+  if (element.points.length < 3) return;
+  ctx.save();
+  ctx.fillStyle = theme.blob;
+  pathShape(ctx, element);
+  ctx.fill();
+  ctx.restore();
+}
+
+export function drawLine(ctx, element, theme) {
+  if ((element.points || []).length < 2) return;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  switch (element.variant) {
+    case 'route':
+      ctx.strokeStyle = theme.route;
+      ctx.lineWidth = element.width || 3.5;
+      ctx.setLineDash([1, 7]);
+      break;
+    case 'route2':
+      ctx.strokeStyle = theme.route2;
+      ctx.lineWidth = element.width || 2.5;
+      ctx.setLineDash([1, 6]);
+      break;
+    case 'paleWay':
+      ctx.strokeStyle = theme.paleWay;
+      ctx.lineWidth = element.width || 7;
+      break;
+    case 'contourOrange':
+      ctx.strokeStyle = theme.contourOrange;
+      ctx.lineWidth = element.width || 1.5;
+      ctx.setLineDash([3, 5]);
+      break;
+    case 'contourPurple':
+      ctx.strokeStyle = theme.contourPurple;
+      ctx.lineWidth = element.width || 1.6;
+      ctx.setLineDash([1, 6]);
+      break;
+    default:
+      ctx.restore();
+      return;
+  }
+  pathShape(ctx, element);
+  ctx.stroke();
+  ctx.restore();
+}
+
+export function drawRivers(ctx, rivers, theme) {
+  for (const element of rivers) {
+    if (element.points.length < 2) continue;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = theme.riverBank;
+    ctx.lineWidth = (element.width || 20) + 4;
+    pathShape(ctx, element);
+    ctx.stroke();
+    ctx.restore();
+  }
+  for (const element of rivers) {
+    if (element.points.length < 2) continue;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = theme.riverWater;
+    ctx.lineWidth = element.width || 20;
+    pathShape(ctx, element);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawNodeLabel(ctx, element, radius, theme) {
+  const lines = (element.text || '').split('\n').filter(Boolean);
+  if (!lines.length) return;
+  const size = Math.round(25 * (element.scale || 1));
+  ctx.save();
+  ctx.fillStyle = theme.nodeText;
+  ctx.textBaseline = 'middle';
+  ctx.font = `800 ${size}px Arial, sans-serif`;
+  ctx.textAlign = 'center';
+  let x = element.x;
+  let y = element.y + radius + 22;
+  const lineHeight = size * 1.04;
+  if (element.labelPos === 'above') y = element.y - radius - size - 10 - (lines.length - 1) * lineHeight;
+  if (element.labelPos === 'left') {
+    x = element.x - radius - 14;
+    y = element.y - ((lines.length - 1) * lineHeight) / 2;
+    ctx.textAlign = 'right';
+  }
+  if (element.labelPos === 'right') {
+    x = element.x + radius + 12;
+    y = element.y - ((lines.length - 1) * lineHeight) / 2;
+    ctx.textAlign = 'left';
+  }
+  lines.forEach((line, index) => ctx.fillText(line, x, y + index * lineHeight));
+  ctx.restore();
+}
+
+function drawNode(ctx, element, theme) {
+  const radius = 26 * (element.scale || 1);
+  ctx.save();
+  ctx.fillStyle = theme.nodeFill;
+  ctx.strokeStyle = theme.nodeStroke;
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(element.x, element.y, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  if (element.roman) {
+    ctx.fillStyle = theme.nodeText;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `800 ${Math.max(13, radius * 0.65)}px Arial`;
+    ctx.fillText(element.roman, element.x, element.y + 1);
+  }
+  ctx.restore();
+  drawNodeLabel(ctx, element, radius, theme);
+}
+
+function drawBadge(ctx, element, theme) {
+  const radius = 15 * (element.scale || 1);
+  ctx.save();
+  ctx.fillStyle = theme.badgeFill;
+  ctx.strokeStyle = theme.badgeStroke;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.arc(element.x, element.y, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = theme.badgeText;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `800 ${Math.max(11, 17 * (element.scale || 1))}px Arial`;
+  ctx.fillText(element.text || '1', element.x, element.y + 1);
+  ctx.restore();
+}
+
+function drawDiamond(ctx, element, theme) {
+  const radius = 17 * (element.scale || 1);
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(element.x, element.y - radius);
+  ctx.lineTo(element.x + radius, element.y);
+  ctx.lineTo(element.x, element.y + radius);
+  ctx.lineTo(element.x - radius, element.y);
+  ctx.closePath();
+  ctx.fillStyle = theme.diamondFill;
+  ctx.fill();
+  ctx.font = `800 ${Math.max(12, 16 * (element.scale || 1))}px Arial`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = theme.diamondText;
+  ctx.fillText(element.text || '1', element.x, element.y + 1);
+  ctx.restore();
+}
+
+function drawTime(ctx, element, theme) {
+  const scale = element.scale || 1;
+  const radius = 15 * scale;
+  ctx.save();
+  ctx.fillStyle = theme.timeText;
+  ctx.font = `800 ${20 * scale}px Arial`;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(element.text || '09:30', element.x - 24 * scale, element.y);
+  ctx.fillStyle = theme.timeCircle;
+  ctx.strokeStyle = theme.timeStroke;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(element.x, element.y, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = theme.timeFill;
+  ctx.beginPath();
+  ctx.moveTo(element.x, element.y);
+  ctx.arc(
+    element.x,
+    element.y,
+    radius - 1,
+    -Math.PI / 2,
+    -Math.PI / 2 + Math.PI * 2 * clamp(element.fill ?? 0.25, 0, 1)
+  );
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawLabel(ctx, element, theme) {
+  const lines = (element.text || 'LABEL').split('\n');
+  const scale = element.scale || 1;
+  const kind = element.type;
+  ctx.save();
+  ctx.fillStyle =
+    kind === 'riverLabel' ? theme.riverLabel : kind === 'region' ? theme.region : theme.label;
+  const size = kind === 'region' ? 22 * scale : kind === 'riverLabel' ? 19 * scale : 26 * scale;
+  ctx.font = `${kind === 'region' ? 600 : 800} ${size}px Arial, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.translate(element.x, element.y);
+  lines.forEach((line, index) => {
+    const y = (index - (lines.length - 1) / 2) * size * 1.15;
+    if (kind === 'region') {
+      ctx.strokeStyle = theme.regionHalo;
+      ctx.lineWidth = 3;
+      ctx.strokeText(line, 0, y);
+      ctx.fillText(line, 0, y);
+    } else {
+      ctx.fillText(line, 0, y);
+    }
+  });
+  ctx.restore();
+}
+
+function drawSymbol(ctx, element, theme) {
+  ctx.save();
+  if (element.rotation) {
+    ctx.translate(element.x, element.y);
+    ctx.rotate((element.rotation * Math.PI) / 180);
+    ctx.translate(-element.x, -element.y);
+  }
+  if (element.type === 'node') drawNode(ctx, element, theme);
+  else if (element.type === 'badge') drawBadge(ctx, element, theme);
+  else if (element.type === 'diamond') drawDiamond(ctx, element, theme);
+  else if (element.type === 'time') drawTime(ctx, element, theme);
+  else if (['label', 'region', 'riverLabel'].includes(element.type)) drawLabel(ctx, element, theme);
+  ctx.restore();
+}
+
+/** The reference's path builder: open curves, closed only for terrain pools. */
+function pathShape(ctx, element) {
+  const points = element.points;
+  if (!points?.length) return;
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i];
+    const b = points[i + 1];
+    ctx.bezierCurveTo(
+      a.x + (a.ox || 0),
+      a.y + (a.oy || 0),
+      b.x + (b.ix || 0),
+      b.y + (b.iy || 0),
+      b.x,
+      b.y
+    );
+  }
+  if (element.type === 'blob' && points.length > 2) {
+    const a = points[points.length - 1];
+    const b = points[0];
+    ctx.bezierCurveTo(
+      a.x + (a.ox || 0),
+      a.y + (a.oy || 0),
+      b.x + (b.ix || 0),
+      b.y + (b.iy || 0),
+      b.x,
+      b.y
+    );
+    ctx.closePath();
+  }
+}
+
+/** The whole map, in the reference's draw order. */
+export function drawDocument(ctx, doc, themeId, options = {}) {
+  const theme = getTheme(themeId).map;
+  syncLinked(doc.elements);
+  if (options.paper !== false) drawPaper(ctx, doc, theme);
+  for (const element of doc.elements) {
+    if (isBlob(element)) drawBlob(ctx, element, theme);
+  }
+  for (const element of doc.elements) {
+    if (isPath(element) && !['river', 'stream', 'route', 'route2'].includes(element.variant)) {
+      drawLine(ctx, element, theme);
+    }
+  }
+  drawRivers(
+    ctx,
+    doc.elements.filter(element => isPath(element) && ['river', 'stream'].includes(element.variant)),
+    theme
+  );
+  for (const element of doc.elements) {
+    if (isPath(element) && ['route', 'route2'].includes(element.variant)) drawLine(ctx, element, theme);
+  }
+  for (const element of doc.elements) {
+    if (!isPath(element) && !isBlob(element)) drawSymbol(ctx, element, theme);
+  }
+}
+
+export function drawDraft(ctx, draft, themeId) {
+  if (!draft) return;
+  const theme = getTheme(themeId).map;
+  if (draft.type === 'blob') drawBlob(ctx, draft, theme);
+  else if (['river', 'stream'].includes(draft.variant)) drawRivers(ctx, [draft], theme);
+  else drawLine(ctx, draft, theme);
+}
+
+export function drawSnapRing(ctx, node, zoom, themeId) {
+  if (!node) return;
+  const theme = getTheme(themeId).map;
+  ctx.save();
+  ctx.strokeStyle = theme.selection;
+  ctx.lineWidth = 3 / zoom;
+  ctx.beginPath();
+  ctx.arc(node.x, node.y, 36, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+export function renderMap(canvas, doc, themeId, draft = null, snapNode = null, zoom = 1) {
+  if (!canvas) return null;
+  if (canvas.width !== doc.width) canvas.width = doc.width;
+  if (canvas.height !== doc.height) canvas.height = doc.height;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, doc.width, doc.height);
+  drawDocument(ctx, doc, themeId);
+  drawDraft(ctx, draft, themeId);
+  drawSnapRing(ctx, snapNode, zoom, themeId);
+  return ctx;
+}
+
+export function createBakeCanvas(doc, themeId, { transparent = false } = {}) {
+  const canvas = document.createElement('canvas');
+  canvas.width = doc.width;
+  canvas.height = doc.height;
+  const ctx = canvas.getContext('2d');
+  drawDocument(ctx, doc, themeId, { paper: !transparent });
+  return canvas;
+}

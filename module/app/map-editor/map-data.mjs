@@ -1,0 +1,309 @@
+/**
+ * The editable map document stored in flags.sdm.mapEditor.
+ *
+ * The shape follows the reference editor closely (elements, relative Bézier handles, variants),
+ * with the additions the Foundry integration needs: theme, grid, settings and bake metadata.
+ * Colours are deliberately absent from elements: they come from map-themes.mjs so switching a
+ * theme recolours the whole map and the baked image stays consistent.
+ */
+
+import { DEFAULT_THEME, isTheme } from './map-themes.mjs';
+
+export const MAP_VERSION = 1;
+export const MAP_MAX_SIDE = 8192;
+export const MAP_MAX_PIXELS = 64 * 1024 * 1024;
+
+export const PATH_VARIANTS = {
+  route: { width: 3.5, label: 'SDM.MapEditor.Tool.route' },
+  route2: { width: 2.5, label: 'SDM.MapEditor.Tool.route2' },
+  river: { width: 30, label: 'SDM.MapEditor.Tool.river' },
+  stream: { width: 12, label: 'SDM.MapEditor.Tool.stream' },
+  paleWay: { width: 7, label: 'SDM.MapEditor.Tool.paleWay' },
+  contourOrange: { width: 1.5, label: 'SDM.MapEditor.Tool.contourOrange' },
+  contourPurple: { width: 1.6, label: 'SDM.MapEditor.Tool.contourPurple' }
+};
+
+export const SYMBOL_TYPES = ['node', 'badge', 'diamond', 'time'];
+export const LABEL_TYPES = ['label', 'region', 'riverLabel'];
+export const LABEL_POSITIONS = ['right', 'below', 'above', 'left'];
+
+const DEFAULT_TEXT = {
+  node: 'LOCATION',
+  badge: '1',
+  diamond: '1',
+  time: '09:30',
+  label: 'LABEL',
+  region: 'REGION',
+  riverLabel: 'LABEL'
+};
+
+export function newId() {
+  return globalThis.foundry?.utils?.randomID?.() ?? `m${Math.random().toString(36).slice(2, 12)}`;
+}
+
+/** Uppercase, trimmed, at most 160 characters — the reference's label rule. */
+export function cleanLabel(value, fallback = '') {
+  const text = String(value ?? '')
+    .slice(0, 160)
+    .split('\n')
+    .map(line => line.trim())
+    .join('\n')
+    .toUpperCase();
+  return text || fallback;
+}
+
+export function cleanTitle(value, fallback = 'UNTITLED ATLAS') {
+  return String(value ?? '')
+    .slice(0, 100)
+    .trim()
+    .toUpperCase() || fallback;
+}
+
+export function isPath(element) {
+  return element?.type === 'path';
+}
+
+export function isBlob(element) {
+  return element?.type === 'blob';
+}
+
+export function isSymbol(element) {
+  return SYMBOL_TYPES.includes(element?.type) || LABEL_TYPES.includes(element?.type);
+}
+
+export function isTextLike(element) {
+  return SYMBOL_TYPES.includes(element?.type) || LABEL_TYPES.includes(element?.type);
+}
+
+export function number(value, fallback = 0) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+export function clamp(value, low, high) {
+  return Math.max(low, Math.min(high, value));
+}
+
+export function point(x = 0, y = 0) {
+  return { x: number(x), y: number(y), ix: 0, iy: 0, ox: 0, oy: 0 };
+}
+
+/** The map of a scene that has never been edited. */
+export function defaultMap(scene = null) {
+  const width = clamp(number(scene?.width, 1360), 400, MAP_MAX_SIDE);
+  const height = clamp(number(scene?.height, 756), 400, MAP_MAX_SIDE);
+  return {
+    version: MAP_VERSION,
+    id: newId(),
+    theme: DEFAULT_THEME,
+    title: cleanTitle(scene?.name),
+    width,
+    height,
+    grid: {
+      size: clamp(number(scene?.grid?.size, 100), 8, 1000),
+      show: false
+    },
+    settings: { snapNodes: true, clickDraw: false },
+    elements: [],
+    bake: {
+      version: 0,
+      path: null,
+      theme: null,
+      format: 'webp',
+      quality: 0.92,
+      transparent: false,
+      autoUpdate: true,
+      target: null
+    }
+  };
+}
+
+/** A complete, safe document from whatever is in the flag. */
+export function normalizeMap(raw, scene = null) {
+  const fallback = defaultMap(scene);
+  if (!raw || typeof raw !== 'object') return fallback;
+
+  const width = clamp(number(raw.width, fallback.width), 400, MAP_MAX_SIDE);
+  const height = clamp(number(raw.height, fallback.height), 400, MAP_MAX_SIDE);
+  const elements = Array.isArray(raw.elements)
+    ? raw.elements.map(normalizeElement).filter(Boolean)
+    : [];
+  const grid = raw.grid && typeof raw.grid === 'object' ? raw.grid : {};
+  const settings = raw.settings && typeof raw.settings === 'object' ? raw.settings : {};
+  const bake = raw.bake && typeof raw.bake === 'object' ? raw.bake : {};
+
+  return {
+    version: MAP_VERSION,
+    id: typeof raw.id === 'string' && raw.id ? raw.id : newId(),
+    theme: isTheme(raw.theme) ? raw.theme : DEFAULT_THEME,
+    title: cleanTitle(raw.title, fallback.title),
+    width,
+    height,
+    grid: {
+      size: clamp(number(grid.size, fallback.grid.size), 8, 1000),
+      show: !!grid.show
+    },
+    settings: {
+      snapNodes: settings.snapNodes !== false,
+      clickDraw: !!settings.clickDraw
+    },
+    elements,
+    bake: {
+      version: Math.max(0, Math.trunc(number(bake.version, 0))),
+      path: typeof bake.path === 'string' && bake.path ? bake.path : null,
+      theme: isTheme(bake.theme) ? bake.theme : null,
+      format: bake.format === 'png' ? 'png' : 'webp',
+      quality: clamp(number(bake.quality, 0.92), 0.1, 1),
+      transparent: !!bake.transparent,
+      autoUpdate: bake.autoUpdate !== false,
+      target: normalizeTarget(bake.target)
+    }
+  };
+}
+
+function normalizeTarget(target) {
+  if (!target || typeof target !== 'object') return null;
+  if (target.type === 'background') {
+    return { type: 'background', levelId: typeof target.levelId === 'string' ? target.levelId : null };
+  }
+  if (target.type === 'tile' && typeof target.tileId === 'string' && target.tileId) {
+    return { type: 'tile', tileId: target.tileId };
+  }
+  return null;
+}
+
+export function normalizeElement(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const type = String(raw.type ?? '');
+  if (type === 'path') return normalizePath(raw);
+  if (type === 'blob') return normalizeBlob(raw);
+  if (SYMBOL_TYPES.includes(type) || LABEL_TYPES.includes(type)) return normalizeSymbol(raw, type);
+  return null;
+}
+
+function normalizePoints(points, minimum) {
+  if (!Array.isArray(points)) return [];
+  const out = points
+    .filter(p => p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)))
+    .map(p => ({
+      x: number(p.x),
+      y: number(p.y),
+      ix: number(p.ix, 0),
+      iy: number(p.iy, 0),
+      ox: number(p.ox, 0),
+      oy: number(p.oy, 0)
+    }));
+  return out.length >= minimum ? out : [];
+}
+
+function normalizePath(raw) {
+  const variant = Object.prototype.hasOwnProperty.call(PATH_VARIANTS, raw.variant) ? raw.variant : 'route';
+  const points = normalizePoints(raw.points, 2);
+  if (!points.length) return null;
+  const links = ['route', 'route2', 'paleWay'].includes(variant);
+  return {
+    id: typeof raw.id === 'string' && raw.id ? raw.id : newId(),
+    type: 'path',
+    variant,
+    width: clamp(number(raw.width, PATH_VARIANTS[variant].width), 0.5, 150),
+    points,
+    startNodeId: links && typeof raw.startNodeId === 'string' ? raw.startNodeId : null,
+    endNodeId: links && typeof raw.endNodeId === 'string' ? raw.endNodeId : null
+  };
+}
+
+function normalizeBlob(raw) {
+  const points = normalizePoints(raw.points, 3);
+  if (!points.length) return null;
+  return {
+    id: typeof raw.id === 'string' && raw.id ? raw.id : newId(),
+    type: 'blob',
+    points
+  };
+}
+
+function normalizeSymbol(raw, type) {
+  const element = {
+    id: typeof raw.id === 'string' && raw.id ? raw.id : newId(),
+    type,
+    x: number(raw.x),
+    y: number(raw.y),
+    scale: clamp(number(raw.scale, 1), 0.2, 4),
+    rotation: clamp(number(raw.rotation, 0), -360, 360),
+    text: cleanLabel(raw.text, DEFAULT_TEXT[type] ?? '')
+  };
+  if (type === 'node') {
+    element.roman = String(raw.roman ?? '').slice(0, 12);
+    element.labelPos = LABEL_POSITIONS.includes(raw.labelPos) ? raw.labelPos : 'right';
+  }
+  if (type === 'time') element.fill = clamp(number(raw.fill, 0.25), 0, 1);
+  return element;
+}
+
+/** The first version of an element placed by a tool. */
+export function newElement(type, variant, x, y, options = {}) {
+  const scale = clamp(number(options.scale, 1), 0.2, 4);
+  if (type === 'path') {
+    return {
+      id: newId(),
+      type: 'path',
+      variant: Object.prototype.hasOwnProperty.call(PATH_VARIANTS, variant) ? variant : 'route',
+      width: clamp(number(options.width, PATH_VARIANTS[variant]?.width ?? 3.5), 0.5, 150),
+      points: [point(x, y)],
+      startNodeId: options.startNodeId ?? null,
+      endNodeId: null
+    };
+  }
+  if (type === 'blob') {
+    return { id: newId(), type: 'blob', points: [point(x, y)] };
+  }
+  const element = {
+    id: newId(),
+    type,
+    x: number(x),
+    y: number(y),
+    scale: ['badge', 'diamond'].includes(type) ? scale * 0.8 : scale,
+    rotation: 0,
+    text: cleanLabel(options.text, DEFAULT_TEXT[type] ?? '')
+  };
+  if (type === 'node') {
+    element.roman = '';
+    element.labelPos = LABEL_POSITIONS.includes(options.labelPos) ? options.labelPos : 'right';
+  }
+  if (type === 'time') element.fill = clamp(number(options.fill, 0.25), 0, 1);
+  return element;
+}
+
+/** History snapshots exclude bake metadata: undo should never roll back a baked file. */
+export function snapshot(doc) {
+  return JSON.stringify({
+    version: MAP_VERSION,
+    id: doc.id,
+    theme: doc.theme,
+    title: doc.title,
+    width: doc.width,
+    height: doc.height,
+    grid: doc.grid,
+    settings: doc.settings,
+    elements: doc.elements
+  });
+}
+
+export function restoreSnapshot(json) {
+  return JSON.parse(json);
+}
+
+export function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+/** The map size fits a canvas: warn early instead of failing inside toBlob. */
+export function mapSizeProblem(doc) {
+  if (doc.width > MAP_MAX_SIDE || doc.height > MAP_MAX_SIDE) {
+    return { code: 'side', max: MAP_MAX_SIDE };
+  }
+  if (doc.width * doc.height > MAP_MAX_PIXELS) {
+    return { code: 'pixels', max: MAP_MAX_PIXELS };
+  }
+  return null;
+}

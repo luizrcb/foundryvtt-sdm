@@ -67,6 +67,7 @@ import { setupLifeHiding } from './helpers/lifeVisibility.mjs';
 import { setupDefenseHiding } from './helpers/attackVisibility.mjs';
 import { newDay, newSession, newWeek, setupOnceAbilities } from './helpers/onceAbilities.mjs';
 import WtfTab from './app/wtf-tab.mjs';
+import { MapEditor, openMapEditor, setupMapEditor } from './app/map-editor/index.mjs';
 import { setupSummons } from './helpers/summons.mjs';
 import { setupInitiativeHeroDice } from './helpers/initiativeHeroDice.mjs';
 import { availableForms, dismissForm, formNow, setupForms, takeOneForm } from './helpers/forms.mjs';
@@ -224,10 +225,15 @@ globalThis.sdm = {
       reset: resetCounters,
       add: promptNewCounter,
       remove: removeCounter
+    },
+    // Scene map editor (app/map-editor): open the current scene's editable map
+    mapEditor: {
+      open: openMapEditor
     }
   },
   apps: {
-    CompendiumBrowser
+    CompendiumBrowser,
+    MapEditor
   }
 };
 
@@ -286,6 +292,18 @@ Hooks.on('getSceneControlButtons', function (controls) {
         }
       }
     };
+    // Draw the scene's map in advance or during play (app/map-editor)
+    if (controls.tiles) {
+      controls.tiles.tools['sdm-map-editor'] = {
+        icon: 'fa-solid fa-pen-ruler',
+        name: 'sdm-map-editor',
+        title: 'SDM.MapEditor.Open',
+        button: true,
+        onChange: async () => {
+          await openMapEditor();
+        }
+      };
+    }
   }
   // Draw an area on the map (no item, roll or card): helpers/areas.mjs
   controls.tokens.tools['sdm-area'] = {
@@ -900,6 +918,7 @@ Hooks.once('init', function () {
   registerVisualSettings();
   registerSDMGMSettingMenus();
   registerGroupCheckSettings();
+  setupMapEditor();
 
   // What the core ActiveEffectRegistry does with expired effects ("update" marks them expired)
   CONFIG.ActiveEffect.expiryAction = game.settings.get('sdm', 'effectExpiryAction');

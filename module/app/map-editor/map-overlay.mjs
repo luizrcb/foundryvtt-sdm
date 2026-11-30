@@ -1,0 +1,178 @@
+/**
+ * The editing layer above the map canvas: selection box, rotation handle, Bézier anchors and
+ * handles, optional grid and the snap ring. None of this is baked; it exists only in the window.
+ */
+
+import { isBlob, isPath } from './map-data.mjs';
+import { getTheme } from './map-themes.mjs';
+import { anchorCoords, bounds } from './map-geometry.mjs';
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function node(name, attributes = {}) {
+  const element = document.createElementNS(SVG_NS, name);
+  for (const [key, value] of Object.entries(attributes)) {
+    if (value !== undefined && value !== null) element.setAttribute(key, String(value));
+  }
+  return element;
+}
+
+function append(parent, child) {
+  parent.append(child);
+  return child;
+}
+
+export function ensureOverlaySize(svg, doc) {
+  if (!svg) return;
+  svg.setAttribute('viewBox', `0 0 ${doc.width} ${doc.height}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+}
+
+export function renderOverlay(svg, doc, selected, zoom, options = {}) {
+  if (!svg) return;
+  const theme = getTheme(doc.theme).map;
+  const ctx = options.ctx ?? null;
+  ensureOverlaySize(svg, doc);
+  svg.replaceChildren();
+
+  if (doc.grid?.show) append(svg, gridPath(doc, theme, zoom));
+  if (options.snapNode) append(svg, snapRing(options.snapNode, theme, zoom));
+  if (!selected) return;
+
+  if (isPath(selected) && options.editBezier) {
+    append(svg, bezierUi(selected, theme, zoom));
+    return;
+  }
+  append(svg, selectionBox(selected, theme, zoom, ctx));
+}
+
+function gridPath(doc, theme, zoom) {
+  const size = Math.max(8, doc.grid?.size || 100);
+  const parts = [];
+  const step = size;
+  for (let x = step; x < doc.width; x += step) parts.push(`M${x} 0V${doc.height}`);
+  for (let y = step; y < doc.height; y += step) parts.push(`M0 ${y}H${doc.width}`);
+  return node('path', {
+    d: parts.join(''),
+    fill: 'none',
+    stroke: theme.grid,
+    'stroke-width': Math.max(0.5, 1 / zoom),
+    'pointer-events': 'none'
+  });
+}
+
+function snapRing(element, theme, zoom) {
+  return node('circle', {
+    cx: element.x,
+    cy: element.y,
+    r: 36,
+    fill: 'none',
+    stroke: theme.selection,
+    'stroke-width': 3 / zoom,
+    'pointer-events': 'none'
+  });
+}
+
+function selectionBox(element, theme, zoom, ctx) {
+  const box = bounds(element, ctx);
+  const group = node('g', { 'pointer-events': 'none' });
+  const rotated = !isPath(element) && !isBlob(element) && element.rotation;
+  if (rotated) {
+    group.setAttribute('transform', `rotate(${element.rotation} ${element.x} ${element.y})`);
+  }
+  append(
+    group,
+    node('rect', {
+      x: box.x - 8 / zoom,
+      y: box.y - 8 / zoom,
+      width: box.w + 16 / zoom,
+      height: box.h + 16 / zoom,
+      fill: 'none',
+      stroke: theme.selection,
+      'stroke-width': Math.max(1, 1.3 / zoom),
+      'stroke-dasharray': `${5 / zoom} ${4 / zoom}`
+    })
+  );
+  if (!isPath(element) && !isBlob(element)) {
+    const cx = box.x + box.w / 2;
+    const top = box.y - 8 / zoom;
+    const handle = box.y - 32 / zoom;
+    append(
+      group,
+      node('line', {
+        x1: cx,
+        y1: top,
+        x2: cx,
+        y2: handle,
+        stroke: theme.selection,
+        'stroke-width': Math.max(1, 1.3 / zoom)
+      })
+    );
+    append(
+      group,
+      node('circle', {
+        cx,
+        cy: handle,
+        r: 7 / zoom,
+        fill: theme.paper,
+        stroke: theme.rotation,
+        'stroke-width': 2 / zoom
+      })
+    );
+  }
+  return group;
+}
+
+function bezierUi(element, theme, zoom) {
+  const group = node('g', { 'pointer-events': 'none' });
+  const points = element.points || [];
+  for (let i = 0; i < points.length; i++) {
+    const anchor = points[i];
+    const incoming = anchorCoords(anchor, 'in');
+    const outgoing = anchorCoords(anchor, 'out');
+    append(
+      group,
+      node('line', {
+        x1: incoming.x,
+        y1: incoming.y,
+        x2: outgoing.x,
+        y2: outgoing.y,
+        stroke: theme.handleLine,
+        'stroke-width': Math.max(0.7, 1.3 / zoom)
+      })
+    );
+    for (const handle of [
+      { ...incoming, kind: 'in' },
+      { ...outgoing, kind: 'out' }
+    ]) {
+      if ((i === 0 && handle.kind === 'in') || (i === points.length - 1 && handle.kind === 'out')) continue;
+      append(
+        group,
+        node('circle', {
+          cx: handle.x,
+          cy: handle.y,
+          r: 5 / zoom,
+          fill: theme.paper,
+          stroke: theme.handle,
+          'stroke-width': 1.5 / zoom
+        })
+      );
+    }
+    const linked =
+      (element.startNodeId && i === 0) || (element.endNodeId && i === points.length - 1);
+    const size = 6 / zoom;
+    append(
+      group,
+      node('rect', {
+        x: anchor.x - size,
+        y: anchor.y - size,
+        width: size * 2,
+        height: size * 2,
+        fill: theme.paper,
+        stroke: linked ? theme.rotation : theme.selection,
+        'stroke-width': 2 / zoom
+      })
+    );
+  }
+  return group;
+}

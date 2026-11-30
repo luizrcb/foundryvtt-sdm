@@ -1,0 +1,1161 @@
+/**
+ * The map editor window.
+ *
+ * The map is a canvas painted by map-render.mjs (the same painter used by the bake); the SVG
+ * overlay only carries the editing handles. The editable document lives in
+ * flags.sdm.mapEditor on the Scene.
+ */
+
+import {
+  cleanLabel,
+  cleanTitle,
+  clone,
+  isBlob,
+  isPath,
+  newElement,
+  newId,
+  normalizeMap,
+  number,
+  restoreSnapshot,
+  snapshot,
+  PATH_VARIANTS
+} from './map-data.mjs';
+import {
+  distance,
+  hitBezier,
+  hitTest,
+  moveElement,
+  nearestNode,
+  nearestSegment,
+  removeAnchor,
+  rotationHandlePos,
+  simplification,
+  softenAnchors,
+  splitSegment,
+  syncLinked
+} from './map-geometry.mjs';
+import { applyThemeCss, DEFAULT_THEME, isTheme, THEME_OPTIONS } from './map-themes.mjs';
+import { TOOLS, DEFAULT_TOOL, isDrawingTool, toolFor } from './map-tools.mjs';
+import { renderMap } from './map-render.mjs';
+import { renderOverlay } from './map-overlay.mjs';
+
+const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
+
+const MAX_HISTORY = 60;
+const MIN_ZOOM = 0.08;
+const MAX_ZOOM = 3;
+
+export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
+  static DEFAULT_OPTIONS = {
+    id: 'sdm-map-editor',
+    tag: 'div',
+    classes: ['sdm-map-editor-app'],
+    window: {
+      title: 'SDM.MapEditor.Title',
+      icon: 'fa-solid fa-pen-ruler',
+      resizable: true,
+      minimizable: true
+    },
+    position: { width: 1220, height: 820 }
+  };
+
+  static PARTS = {
+    main: { template: 'systems/sdm/templates/app/map-editor.hbs' }
+  };
+
+  constructor(options = {}) {
+    super(options);
+    this.scene = options.scene ?? canvas?.scene ?? null;
+    this.doc = null;
+    this.tool = toolFor(DEFAULT_TOOL);
+    this.selectedId = null;
+    this.editBezier = false;
+    this.zoom = 1;
+    this.history = [];
+    this.future = [];
+    this.drawSession = null;
+    this.manipulation = null;
+    this.pan = null;
+    this.hoverPoint = null;
+    this.spaceHeld = false;
+    this.inspectorBefore = null;
+    this.saveTimer = null;
+    this.abortController = null;
+    this.dirtyImage = false;
+    this.firstRender = true;
+  }
+
+  _initializeApplicationOptions(options) {
+    const initialized = super._initializeApplicationOptions(options);
+    const scene = options.scene ?? canvas?.scene ?? null;
+    initialized.window.title = game.i18n.format('SDM.MapEditor.TitleScene', {
+      scene: scene?.name ?? ''
+    });
+    return initialized;
+  }
+
+  _prepareContext() {
+    return {
+      sceneName: this.scene?.name ?? '',
+      tools: TOOLS,
+      themes: THEME_OPTIONS
+    };
+  }
+
+  async _onRender(context, options) {
+    super._onRender?.(context, options);
+    if (!game.user.isGM) {
+      ui.notifications.warn(game.i18n.localize('SDM.MapEditor.GMOnly'));
+      return this.close();
+    }
+    if (!this.scene) {
+      ui.notifications.warn(game.i18n.localize('SDM.MapEditor.NoScene'));
+      return this.close();
+    }
+
+    this.root = this.element.querySelector('.sdm-map-editor');
+    this.canvas = this.element.querySelector('#sdm-map-canvas');
+    this.overlay = this.element.querySelector('#sdm-map-overlay');
+    this.paper = this.element.querySelector('#sdm-map-paper');
+    this.viewport = this.element.querySelector('#sdm-map-viewport');
+    if (!this.root || !this.canvas || !this.overlay || !this.paper || !this.viewport) return;
+
+    if (!this.doc) {
+      const raw = this.scene.getFlag('sdm', 'mapEditor');
+      this.doc = normalizeMap(raw, this.scene);
+      if (!raw) {
+        // Persist the id and defaults immediately so a bake path has a stable namespace.
+        this._saveNow();
+      }
+    }
+
+    applyThemeCss(this.root, this.doc.theme);
+    this._syncFromDoc();
+    this._bindEvents();
+    this._updateToolUi();
+    this._syncInspector();
+    this._render();
+
+    if (this.firstRender) {
+      this.firstRender = false;
+      requestAnimationFrame(() => this._fitWidth());
+    } else {
+      this._applyZoom();
+    }
+  }
+
+  async close(options = {}) {
+    this.abortController?.abort();
+    this.abortController = null;
+    clearTimeout(this.saveTimer);
+    this.saveTimer = null;
+    await this._saveNow();
+    return super.close(options);
+  }
+
+  /* -------------------------------------------- */
+  /*  Document and persistence                    */
+  /* -------------------------------------------- */
+
+  _selected() {
+    return this.doc?.elements.find(element => element.id === this.selectedId) ?? null;
+  }
+
+  async _saveNow() {
+    if (!this.doc || !this.scene || !game.user.isGM) return;
+    try {
+      await this.scene.setFlag('sdm', 'mapEditor', this.doc);
+    } catch (error) {
+      console.error('SDM | Map editor: could not save the scene flag', error);
+      ui.notifications.error(game.i18n.localize('SDM.MapEditor.SaveFailed'));
+    }
+  }
+
+  _scheduleSave() {
+    clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => {
+      this.saveTimer = null;
+      this._saveNow();
+    }, 800);
+  }
+
+  _markDirtyImage() {
+    this.dirtyImage = true;
+  }
+
+  _commitBefore(before) {
+    if (!before) return;
+    this.history.push(before);
+    if (this.history.length > MAX_HISTORY) this.history.shift();
+    this.future = [];
+    this._updateStatus();
+  }
+
+  _commitAction(fn) {
+    const before = snapshot(this.doc);
+    fn();
+    this._commitBefore(before);
+    this._markDirtyImage();
+    this._render();
+    this._scheduleSave();
+  }
+
+  _undo() {
+    this._finishInspectorEdit();
+    if (!this.history.length) return;
+    this.future.push(snapshot(this.doc));
+    const state = restoreSnapshot(this.history.pop());
+    Object.assign(this.doc, state);
+    this.selectedId = null;
+    this.editBezier = false;
+    this.drawSession = null;
+    this.manipulation = null;
+    this._markDirtyImage();
+    this._syncFromDoc();
+    this._syncInspector();
+    this._render();
+    this._scheduleSave();
+  }
+
+  _redo() {
+    this._finishInspectorEdit();
+    if (!this.future.length) return;
+    this.history.push(snapshot(this.doc));
+    const state = restoreSnapshot(this.future.pop());
+    Object.assign(this.doc, state);
+    this.selectedId = null;
+    this.editBezier = false;
+    this.drawSession = null;
+    this.manipulation = null;
+    this._markDirtyImage();
+    this._syncFromDoc();
+    this._syncInspector();
+    this._render();
+    this._scheduleSave();
+  }
+
+  _removeSelected() {
+    this._finishInspectorEdit();
+    const element = this._selected();
+    if (!element) return;
+    this._commitAction(() => {
+      this.doc.elements = this.doc.elements.filter(item => item.id !== element.id);
+      if (element.type === 'node') {
+        for (const path of this.doc.elements) {
+          if (path.startNodeId === element.id) delete path.startNodeId;
+          if (path.endNodeId === element.id) delete path.endNodeId;
+        }
+      }
+      this.selectedId = null;
+      this.editBezier = false;
+    });
+    this._syncInspector();
+    this._updateBezierButton();
+  }
+
+  _duplicateSelected() {
+    this._finishInspectorEdit();
+    const element = this._selected();
+    if (!element) return;
+    this._commitAction(() => {
+      const copy = clone(element);
+      copy.id = newId();
+      if (copy.points) {
+        copy.points.forEach(point => {
+          point.x += 28;
+          point.y += 28;
+        });
+        delete copy.startNodeId;
+        delete copy.endNodeId;
+      } else {
+        copy.x += 28;
+        copy.y += 28;
+      }
+      this.doc.elements.push(copy);
+      this.selectedId = copy.id;
+    });
+    this._syncInspector();
+    this._updateBezierButton();
+  }
+
+  /* -------------------------------------------- */
+  /*  Canvas and overlay                          */
+  /* -------------------------------------------- */
+
+  _syncFromDoc() {
+    if (!this.doc) return;
+    const el = id => this.element.querySelector(`#${id}`);
+    const title = el('sdm-map-title');
+    if (title) title.value = this.doc.title;
+    const width = el('sdm-map-width');
+    const height = el('sdm-map-height');
+    if (width) width.value = this.doc.width;
+    if (height) height.value = this.doc.height;
+    const gridSize = el('sdm-map-grid-size');
+    if (gridSize) gridSize.value = this.doc.grid.size;
+    const gridShow = el('sdm-map-grid-show');
+    if (gridShow) gridShow.checked = !!this.doc.grid.show;
+    const snap = el('sdm-map-snap');
+    if (snap) snap.checked = this.doc.settings.snapNodes !== false;
+    const clickDraw = el('sdm-map-click-draw');
+    if (clickDraw) clickDraw.checked = !!this.doc.settings.clickDraw;
+    const preset = el('sdm-map-preset');
+    if (preset) {
+      const value = `${this.doc.width}x${this.doc.height}`;
+      const exists = [...preset.options].some(option => option.value === value);
+      preset.value = exists ? value : 'custom';
+    }
+    applyThemeCss(this.root, this.doc.theme);
+    this._updateThemeButtons();
+    this._syncCanvasSize();
+    this._updateStatus();
+  }
+
+  _syncCanvasSize() {
+    if (!this.doc) return;
+    this.overlay?.setAttribute('viewBox', `0 0 ${this.doc.width} ${this.doc.height}`);
+    this._applyZoom();
+  }
+
+  _applyZoom() {
+    if (!this.doc || !this.paper || !this.canvas) return;
+    this.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(this.zoom * 1000) / 1000));
+    const width = Math.round(this.doc.width * this.zoom);
+    const height = Math.round(this.doc.height * this.zoom);
+    this.paper.style.width = `${width}px`;
+    this.paper.style.height = `${height}px`;
+    this.canvas.style.width = `${width}px`;
+    this.canvas.style.height = `${height}px`;
+    const zoomStatus = this.element.querySelector('#sdm-map-zoom-status');
+    if (zoomStatus) zoomStatus.textContent = `${Math.round(this.zoom * 100)}%`;
+    this._renderOverlay();
+  }
+
+  _fitWidth() {
+    if (!this.doc || !this.viewport) return;
+    const width = Math.max(100, this.viewport.clientWidth - 60);
+    const height = Math.max(100, this.viewport.clientHeight - 50);
+    const ratio = width / this.doc.width;
+    this.zoom = this.doc.height > 2.2 * this.doc.width ? Math.min(1.5, ratio) : Math.min(1.5, ratio, height / this.doc.height);
+    this._applyZoom();
+  }
+
+  _render() {
+    if (!this.doc || !this.canvas || !this.overlay) return;
+    renderMap(this.canvas, this.doc, this.doc.theme, this._makeDraft(), null, this.zoom);
+    this._renderOverlay();
+    this._updateStatus();
+  }
+
+  _renderOverlay() {
+    if (!this.doc || !this.overlay) return;
+    const ctx = this.canvas?.getContext?.('2d') ?? null;
+    renderOverlay(this.overlay, this.doc, this._selected(), this.zoom, {
+      editBezier: this.editBezier,
+      ctx,
+      snapNode: this._snapNode()
+    });
+  }
+
+  _snapNode() {
+    if (!this.doc?.settings.snapNodes || !this.hoverPoint || !isDrawingTool(this.tool)) return null;
+    return nearestNode(this.doc.elements, this.hoverPoint, this.zoom, true);
+  }
+
+  _pointerPosition(event) {
+    const rect = this.canvas.getBoundingClientRect();
+    return { x: (event.clientX - rect.left) / this.zoom, y: (event.clientY - rect.top) / this.zoom };
+  }
+
+  /* -------------------------------------------- */
+  /*  Drawing and manipulation                    */
+  /* -------------------------------------------- */
+
+  _currentText() {
+    return cleanLabel(this.element.querySelector('#sdm-map-element-text')?.value);
+  }
+
+  _currentScale() {
+    return number(this.element.querySelector('#sdm-map-element-size')?.value, 1);
+  }
+
+  _currentWidth() {
+    return number(this.element.querySelector('#sdm-map-path-width')?.value, 3.5);
+  }
+
+  _currentLabelPos() {
+    return this.element.querySelector('#sdm-map-label-pos')?.value ?? 'right';
+  }
+
+  _currentFill() {
+    return number(this.element.querySelector('#sdm-map-time-fill')?.value, 0.25);
+  }
+
+  _makeDraft() {
+    if (!this.drawSession?.points.length) return null;
+    const points = this.drawSession.points.slice();
+    if (this.drawSession.mode === 'click' && this.hoverPoint) points.push(this.hoverPoint);
+    const simplified = simplification(points, Math.max(3, 4 / this.zoom));
+    if (simplified.length < 2) return null;
+    return {
+      type: this.drawSession.kind === 'blob' ? 'blob' : 'path',
+      variant: this.drawSession.variant,
+      width: this.drawSession.width,
+      points: softenAnchors(simplified, this.drawSession.kind === 'blob')
+    };
+  }
+
+  _beginDrawing(p) {
+    const kind = this.tool.kind;
+    const mode = this.doc.settings.clickDraw ? 'click' : 'freehand';
+    let position = { ...p };
+    const first = nearestNode(this.doc.elements, p, this.zoom, this.doc.settings.snapNodes);
+    if (kind === 'path' && ['route', 'route2', 'paleWay'].includes(this.tool.variant) && first) {
+      position = { x: first.x, y: first.y };
+    }
+    this.drawSession = {
+      kind,
+      mode,
+      variant: this.tool.variant,
+      width: this._currentWidth(),
+      points: [position],
+      startNodeId: first?.id ?? null
+    };
+    this.hoverPoint = null;
+  }
+
+  _addPointToDrawing(p) {
+    if (!this.drawSession) return;
+    let position = { ...p };
+    if (
+      this.drawSession.kind === 'path' &&
+      ['route', 'route2', 'paleWay'].includes(this.drawSession.variant)
+    ) {
+      const at = nearestNode(this.doc.elements, p, this.zoom, this.doc.settings.snapNodes);
+      if (at) position = { x: at.x, y: at.y };
+    }
+    const points = this.drawSession.points;
+    if (!points.length || distance(position, points[points.length - 1]) > 1.5) points.push(position);
+  }
+
+  _endDrawing() {
+    const session = this.drawSession;
+    if (!session) return;
+    const simplified = simplification(session.points, Math.max(2.5, 4 / this.zoom));
+    this.drawSession = null;
+    if (simplified.length < 2 || (session.kind === 'blob' && simplified.length < 3)) {
+      this.hoverPoint = null;
+      this._render();
+      return;
+    }
+    const points = softenAnchors(simplified, session.kind === 'blob');
+    const element = {
+      id: newId(),
+      type: session.kind === 'blob' ? 'blob' : 'path',
+      variant: session.variant,
+      width: session.width,
+      points
+    };
+    if (
+      element.type === 'path' &&
+      this.doc.settings.snapNodes &&
+      ['route', 'route2', 'paleWay'].includes(session.variant)
+    ) {
+      const start = nearestNode(this.doc.elements, points[0], this.zoom, true);
+      if (start) {
+        points[0].x = start.x;
+        points[0].y = start.y;
+        element.startNodeId = start.id;
+      }
+      const end = nearestNode(this.doc.elements, points[points.length - 1], this.zoom, true);
+      if (end) {
+        const last = points[points.length - 1];
+        last.x = end.x;
+        last.y = end.y;
+        element.endNodeId = end.id;
+      }
+    }
+    this._commitAction(() => {
+      this.doc.elements.push(element);
+      this.selectedId = element.id;
+    });
+    this._syncInspector();
+    this.hoverPoint = null;
+    if (session.mode === 'click') ui.notifications.info(game.i18n.localize('SDM.MapEditor.PathCompleted'));
+  }
+
+  _placeElement(tool, p) {
+    const element = newElement(tool.kind, tool.id, p.x, p.y, {
+      text: this._currentText(),
+      scale: this._currentScale(),
+      width: this._currentWidth(),
+      labelPos: this._currentLabelPos(),
+      fill: this._currentFill()
+    });
+    this._commitAction(() => {
+      this.doc.elements.push(element);
+      this.selectedId = element.id;
+    });
+    this._syncInspector();
+  }
+
+  _beginManipulation(p, event) {
+    const selected = this._selected();
+    if (
+      selected &&
+      !isPath(selected) &&
+      !isBlob(selected) &&
+      distance(p, rotationHandlePos(selected, this.zoom, this.canvas.getContext('2d'))) <= 14 / this.zoom
+    ) {
+      const angle = (Math.atan2(p.y - selected.y, p.x - selected.x) * 180) / Math.PI;
+      this.manipulation = {
+        kind: 'rotate',
+        id: selected.id,
+        origin: clone(selected),
+        startAngle: angle,
+        before: snapshot(this.doc),
+        moved: false
+      };
+      return;
+    }
+
+    if (this.editBezier && selected?.type === 'path') {
+      const handle = hitBezier(p, selected, this.zoom);
+      if (handle) {
+        if (event.altKey && handle.kind === 'anchor' && selected.points.length > 2) {
+          const before = snapshot(this.doc);
+          removeAnchor(selected, handle.index);
+          selected.points = softenAnchors(selected.points);
+          this._commitBefore(before);
+          this._markDirtyImage();
+          this._scheduleSave();
+          this._render();
+          return;
+        }
+        this.manipulation = {
+          kind: 'handle',
+          id: selected.id,
+          handle,
+          origin: clone(selected),
+          before: snapshot(this.doc),
+          moved: false
+        };
+        return;
+      }
+    }
+
+    const element = hitTest(p, this.doc.elements, this.zoom, this.canvas.getContext('2d'));
+    this._changeSelection(element?.id ?? null);
+    if (element) {
+      this.manipulation = {
+        kind: 'move',
+        id: element.id,
+        start: p,
+        origin: clone(element),
+        before: snapshot(this.doc),
+        moved: false
+      };
+    }
+  }
+
+  _transformHandle(manipulation, p, event) {
+    const element = this._selected();
+    if (!element) return;
+    const { kind, index } = manipulation.handle;
+    const anchor = element.points[index];
+    if (kind === 'anchor') {
+      const origin = manipulation.origin.points[index];
+      const dx = p.x - origin.x;
+      const dy = p.y - origin.y;
+      anchor.x = origin.x + dx;
+      anchor.y = origin.y + dy;
+      if ((index === 0 && element.startNodeId) || (index === element.points.length - 1 && element.endNodeId)) {
+        delete element.startNodeId;
+        delete element.endNodeId;
+      }
+      const near = nearestNode(this.doc.elements, anchor, this.zoom, this.doc.settings.snapNodes);
+      if (near) {
+        anchor.x = near.x;
+        anchor.y = near.y;
+        if (index === 0) element.startNodeId = near.id;
+        if (index === element.points.length - 1) element.endNodeId = near.id;
+      }
+    } else {
+      const dx = p.x - anchor.x;
+      const dy = p.y - anchor.y;
+      anchor[kind === 'in' ? 'ix' : 'ox'] = dx;
+      anchor[kind === 'in' ? 'iy' : 'oy'] = dy;
+      if (!event.altKey) {
+        anchor[kind === 'in' ? 'ox' : 'ix'] = -dx;
+        anchor[kind === 'in' ? 'oy' : 'iy'] = -dy;
+      }
+    }
+    manipulation.moved = true;
+    syncLinked(this.doc.elements);
+  }
+
+  /* -------------------------------------------- */
+  /*  Pointer and keyboard                        */
+  /* -------------------------------------------- */
+
+  _onPointerDown(event) {
+    if (event.button !== 0 && event.button !== 1) return;
+    this.canvas.focus({ preventScroll: true });
+    const p = this._pointerPosition(event);
+
+    if (event.button === 1 || this.spaceHeld) {
+      this.pan = {
+        screenX: event.clientX,
+        screenY: event.clientY,
+        left: this.viewport.scrollLeft,
+        top: this.viewport.scrollTop
+      };
+      this.canvas.setPointerCapture(event.pointerId);
+      event.preventDefault();
+      return;
+    }
+
+    if (this.tool.kind === 'pointer' || (!isDrawingTool(this.tool) && hitTest(p, this.doc.elements, this.zoom, this.canvas.getContext('2d')))) {
+      if (this.tool.kind !== 'pointer') this._setTool('pointer');
+      this._beginManipulation(p, event);
+      if (this.manipulation) this.canvas.setPointerCapture(event.pointerId);
+      return;
+    }
+
+    if (isDrawingTool(this.tool)) {
+      if (!this.doc.settings.clickDraw) {
+        if (this.drawSession) this._endDrawing();
+        this._beginDrawing(p);
+        this.canvas.setPointerCapture(event.pointerId);
+      } else if (!this.drawSession) {
+        this._beginDrawing(p);
+      } else {
+        this._addPointToDrawing(p);
+      }
+      this._render();
+      return;
+    }
+
+    this._placeElement(this.tool, p);
+    this._render();
+  }
+
+  _onPointerMove(event) {
+    const p = this._pointerPosition(event);
+    this.hoverPoint = p;
+
+    if (this.pan) {
+      this.viewport.scrollLeft = this.pan.left - (event.clientX - this.pan.screenX);
+      this.viewport.scrollTop = this.pan.top - (event.clientY - this.pan.screenY);
+      return;
+    }
+
+    if (this.manipulation) {
+      const element = this._selected();
+      if (!element) return;
+      if (this.manipulation.kind === 'handle') {
+        this._transformHandle(this.manipulation, p, event);
+      } else if (this.manipulation.kind === 'rotate') {
+        const angle = (Math.atan2(p.y - element.y, p.x - element.x) * 180) / Math.PI;
+        const change = angle - this.manipulation.startAngle;
+        if (Math.abs(change) > 0.6) this.manipulation.moved = true;
+        element.rotation = Math.round(Math.max(-360, Math.min(360, (this.manipulation.origin.rotation || 0) + change)));
+        const slider = this.element.querySelector('#sdm-map-rotation-slider');
+        const field = this.element.querySelector('#sdm-map-rotation-number');
+        if (slider) slider.value = Math.max(-180, Math.min(180, element.rotation));
+        if (field) field.value = element.rotation;
+      } else {
+        const dx = p.x - this.manipulation.start.x;
+        const dy = p.y - this.manipulation.start.y;
+        if (Math.abs(dx) + Math.abs(dy) > 0.8) this.manipulation.moved = true;
+        moveElement(element, this.manipulation.origin, dx, dy);
+        syncLinked(this.doc.elements);
+      }
+      this._render();
+      return;
+    }
+
+    if (this.drawSession) {
+      if (this.drawSession.mode === 'freehand') this._addPointToDrawing(p);
+      this._render();
+    }
+  }
+
+  _onPointerUp() {
+    if (this.pan) {
+      this.pan = null;
+      return;
+    }
+    if (this.manipulation) {
+      if (this.manipulation.moved) {
+        this._commitBefore(this.manipulation.before);
+        this._markDirtyImage();
+        this._scheduleSave();
+      }
+      this.manipulation = null;
+      this._render();
+    }
+    if (this.drawSession?.mode === 'freehand') this._endDrawing();
+  }
+
+  _onDoubleClick(event) {
+    if (isDrawingTool(this.tool)) {
+      if (this.drawSession?.mode === 'click') {
+        this._endDrawing();
+        event.preventDefault();
+      }
+      return;
+    }
+    const selected = this._selected();
+    if (selected && !isPath(selected) && !isBlob(selected)) {
+      const hit = hitTest(this._pointerPosition(event), this.doc.elements, this.zoom, this.canvas.getContext('2d'));
+      if (hit?.id === selected.id) {
+        const text = this.element.querySelector('#sdm-map-edit-text');
+        text?.focus();
+        text?.select();
+      }
+      return;
+    }
+    if (!this.editBezier || !selected || selected.type !== 'path') return;
+    const p = this._pointerPosition(event);
+    const segment = nearestSegment(p, selected);
+    if (segment && segment.d < Math.max(10 / this.zoom, (selected.width || 4) / 2 + 8 / this.zoom)) {
+      const before = snapshot(this.doc);
+      splitSegment(selected, segment.segment, Math.max(0.04, Math.min(0.96, segment.t)));
+      this._commitBefore(before);
+      this._markDirtyImage();
+      this._scheduleSave();
+      this._render();
+      ui.notifications.info(game.i18n.localize('SDM.MapEditor.AnchorAdded'));
+    }
+  }
+
+  _onKeyDown(event) {
+    if (!this.element.contains(document.activeElement)) return;
+    const isField = ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName);
+    if (event.code === 'Space' && !isField) {
+      this.spaceHeld = true;
+      event.preventDefault();
+    }
+    if (isField) return;
+    if (event.key === 'Enter' && this.drawSession) {
+      this._endDrawing();
+      event.preventDefault();
+    }
+    if (event.key === 'Escape') {
+      if (this.drawSession) {
+        this.drawSession = null;
+        this.hoverPoint = null;
+        this._render();
+      } else if (this.selectedId) {
+        this._changeSelection(null);
+      }
+      event.preventDefault();
+    }
+    if (['Delete', 'Backspace'].includes(event.key) && this._selected()) {
+      this._removeSelected();
+      event.preventDefault();
+    }
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+      event.preventDefault();
+      if (event.shiftKey) this._redo();
+      else this._undo();
+    }
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {
+      event.preventDefault();
+      this._redo();
+    }
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'd') {
+      event.preventDefault();
+      this._duplicateSelected();
+    }
+  }
+
+  /* -------------------------------------------- */
+  /*  Selection and inspector                     */
+  /* -------------------------------------------- */
+
+  _changeSelection(id) {
+    this._finishInspectorEdit();
+    this.selectedId = id;
+    if (!this._selected()) this.editBezier = false;
+    this._syncInspector();
+    this._updateBezierButton();
+    this._render();
+  }
+
+  _typeLabel(element) {
+    if (!element) return game.i18n.localize('SDM.MapEditor.NoSelection');
+    if (element.type === 'path') return game.i18n.localize(PATH_VARIANTS[element.variant]?.label ?? 'SDM.MapEditor.Tool.route');
+    if (element.type === 'blob') return game.i18n.localize('SDM.MapEditor.Tool.blob');
+    return game.i18n.localize(`SDM.MapEditor.Type.${element.type}`);
+  }
+
+  _syncInspector() {
+    const element = this._selected();
+    const panel = this.element.querySelector('#sdm-map-selection-editor');
+    if (!panel) return;
+    panel.classList.toggle('hidden', !element);
+    if (!element) return;
+
+    const curve = isPath(element) || isBlob(element);
+    const show = (id, visible) => {
+      const row = this.element.querySelector(`#${id}`);
+      if (row) row.classList.toggle('hidden', !visible);
+    };
+    const field = id => this.element.querySelector(`#${id}`);
+
+    const editing = field('sdm-map-editing-type');
+    if (editing) editing.textContent = `${game.i18n.localize('SDM.MapEditor.Editing')} · ${this._typeLabel(element)}`;
+
+    show('sdm-map-inspector-type-row', !curve);
+    show('sdm-map-inspector-text-row', !curve);
+    show('sdm-map-inspector-scale-row', !curve);
+    show('sdm-map-inspector-width-row', isPath(element));
+    show('sdm-map-inspector-label-row', element.type === 'node');
+    show('sdm-map-inspector-fill-row', element.type === 'time');
+    show('sdm-map-rotation-group', !curve);
+
+    const type = field('sdm-map-edit-type');
+    if (type && !curve) type.value = element.type;
+    const text = field('sdm-map-edit-text');
+    if (text) text.value = element.text ?? '';
+    const scale = field('sdm-map-edit-scale');
+    if (scale) scale.value = element.scale ?? 1;
+    const width = field('sdm-map-edit-width');
+    if (width) width.value = element.width ?? 3.5;
+    const labelPos = field('sdm-map-edit-label-pos');
+    if (labelPos) labelPos.value = element.labelPos ?? 'right';
+    const fill = field('sdm-map-edit-fill');
+    if (fill) fill.value = element.fill ?? 0.25;
+    const slider = field('sdm-map-rotation-slider');
+    const rotation = field('sdm-map-rotation-number');
+    if (slider) slider.value = Math.max(-180, Math.min(180, element.rotation || 0));
+    if (rotation) rotation.value = element.rotation || 0;
+  }
+
+  _beginInspectorEdit() {
+    if (!this.inspectorBefore) this.inspectorBefore = snapshot(this.doc);
+  }
+
+  _finishInspectorEdit() {
+    if (!this.inspectorBefore) return;
+    if (this.inspectorBefore !== snapshot(this.doc)) {
+      this._commitBefore(this.inspectorBefore);
+      this._markDirtyImage();
+      this._scheduleSave();
+    }
+    this.inspectorBefore = null;
+  }
+
+  _modifySelected(fn) {
+    const element = this._selected();
+    if (!element) return;
+    this._beginInspectorEdit();
+    fn(element);
+    this._markDirtyImage();
+    this._render();
+  }
+
+  _setRotation(value) {
+    this._modifySelected(element => {
+      element.rotation = Math.round(Math.max(-360, Math.min(360, value)));
+    });
+    const slider = this.element.querySelector('#sdm-map-rotation-slider');
+    const field = this.element.querySelector('#sdm-map-rotation-number');
+    if (slider) slider.value = Math.max(-180, Math.min(180, value));
+    if (field) field.value = Math.round(value);
+  }
+
+  _applyInspectorChanges() {
+    const element = this._selected();
+    if (!element) {
+      ui.notifications.warn(game.i18n.localize('SDM.MapEditor.SelectFirst'));
+      return;
+    }
+    this._modifySelected(item => {
+      if (item.type === 'path') {
+        item.width = Math.max(1, Math.min(150, number(this.element.querySelector('#sdm-map-edit-width')?.value, 3)));
+      } else {
+        item.text = cleanLabel(this.element.querySelector('#sdm-map-edit-text')?.value, item.text);
+        item.scale = Math.max(0.5, Math.min(3, number(this.element.querySelector('#sdm-map-edit-scale')?.value, 1)));
+        item.rotation = Math.max(-360, Math.min(360, number(this.element.querySelector('#sdm-map-rotation-number')?.value, 0)));
+        if (item.type === 'node') item.labelPos = this.element.querySelector('#sdm-map-edit-label-pos')?.value ?? 'right';
+        if (item.type === 'time') item.fill = Math.max(0, Math.min(1, number(this.element.querySelector('#sdm-map-edit-fill')?.value, 0.25)));
+      }
+    });
+    this._finishInspectorEdit();
+    this._syncInspector();
+    ui.notifications.info(game.i18n.localize('SDM.MapEditor.Updated'));
+  }
+
+  /* -------------------------------------------- */
+  /*  Tool and map settings                       */
+  /* -------------------------------------------- */
+
+  _setTool(id) {
+    this._finishInspectorEdit();
+    this.tool = toolFor(id);
+    if (this.tool.kind === 'path') {
+      const width = this.element.querySelector('#sdm-map-path-width');
+      if (width) width.value = this.tool.width;
+    }
+    if (id !== 'pointer') {
+      this.selectedId = null;
+      this.editBezier = false;
+    }
+    this._updateToolUi();
+    this._syncInspector();
+    this._updateBezierButton();
+    this._render();
+  }
+
+  _updateToolUi() {
+    for (const button of this.element.querySelectorAll('[data-tool]')) {
+      const active = button.dataset.tool === this.tool.id;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    }
+    const status = this.element.querySelector('#sdm-map-tool-status');
+    if (status) status.textContent = game.i18n.localize(this.tool.label);
+  }
+
+  _updateBezierButton() {
+    const button = this.element.querySelector('#sdm-map-bezier');
+    if (!button) return;
+    const canEdit = this._selected()?.type === 'path';
+    button.disabled = !canEdit;
+    button.setAttribute('aria-pressed', String(this.editBezier));
+    button.textContent = game.i18n.format('SDM.MapEditor.BezierState', {
+      state: game.i18n.localize(this.editBezier ? 'SDM.MapEditor.On' : 'SDM.MapEditor.Off')
+    });
+    const unlink = this.element.querySelector('#sdm-map-unlink');
+    if (unlink) unlink.disabled = !canEdit;
+  }
+
+  _updateStatus() {
+    const selected = this._selected();
+    const selectionStatus = this.element.querySelector('#sdm-map-selection-status');
+    if (selectionStatus) {
+      selectionStatus.textContent = selected
+        ? this._typeLabel(selected)
+        : game.i18n.localize('SDM.MapEditor.NoSelection');
+    }
+    const stats = this.element.querySelector('#sdm-map-stats');
+    if (stats) {
+      stats.textContent = `${this.doc?.elements.length ?? 0} ${game.i18n.localize('SDM.MapEditor.Elements')} · ${this.doc?.width ?? 0} × ${this.doc?.height ?? 0} px`;
+    }
+    const undo = this.element.querySelector('#sdm-map-undo');
+    const redo = this.element.querySelector('#sdm-map-redo');
+    if (undo) undo.disabled = !this.history.length;
+    if (redo) redo.disabled = !this.future.length;
+    const duplicate = this.element.querySelector('#sdm-map-duplicate');
+    const remove = this.element.querySelector('#sdm-map-delete');
+    if (duplicate) duplicate.disabled = !selected;
+    if (remove) remove.disabled = !selected;
+    this._updateBezierButton();
+  }
+
+  _updateThemeButtons() {
+    for (const button of this.element.querySelectorAll('[data-theme]')) {
+      button.classList.toggle('active', button.dataset.theme === this.doc.theme);
+    }
+  }
+
+  _setTheme(id) {
+    if (!isTheme(id) || id === this.doc.theme) return;
+    const before = snapshot(this.doc);
+    this.doc.theme = id;
+    this._commitBefore(before);
+    applyThemeCss(this.root, id);
+    this._updateThemeButtons();
+    this._markDirtyImage();
+    this._render();
+    this._scheduleSave();
+  }
+
+  _applySize() {
+    const width = Math.round(number(this.element.querySelector('#sdm-map-width')?.value, this.doc.width));
+    const height = Math.round(number(this.element.querySelector('#sdm-map-height')?.value, this.doc.height));
+    if (width < 400 || height < 400 || width > 8192 || height > 8192) {
+      ui.notifications.warn(game.i18n.localize('SDM.MapEditor.SizeRange'));
+      return;
+    }
+    const before = snapshot(this.doc);
+    this.doc.width = width;
+    this.doc.height = height;
+    this._commitBefore(before);
+    this._markDirtyImage();
+    this._syncCanvasSize();
+    this._fitWidth();
+    this._render();
+    this._scheduleSave();
+    ui.notifications.info(
+      game.i18n.format('SDM.MapEditor.SizeChanged', { width: width.toLocaleString(), height: height.toLocaleString() })
+    );
+  }
+
+  /* -------------------------------------------- */
+  /*  Events                                      */
+  /* -------------------------------------------- */
+
+  _bindEvents() {
+    this.abortController?.abort();
+    this.abortController = new AbortController();
+    const signal = this.abortController.signal;
+    const on = (element, event, handler) => element?.addEventListener(event, handler, { signal });
+    const field = id => this.element.querySelector(`#${id}`);
+
+    on(this.canvas, 'pointerdown', event => this._onPointerDown(event));
+    on(this.canvas, 'pointermove', event => this._onPointerMove(event));
+    on(this.canvas, 'pointerup', () => this._onPointerUp());
+    on(this.canvas, 'pointercancel', () => this._onPointerUp());
+    on(this.canvas, 'dblclick', event => this._onDoubleClick(event));
+    on(this.canvas, 'contextmenu', event => event.preventDefault());
+    on(window, 'keydown', event => this._onKeyDown(event));
+    on(window, 'keyup', event => {
+      if (event.code === 'Space') this.spaceHeld = false;
+    });
+
+    on(this.element.querySelector('#sdm-map-tool-grid'), 'click', event => {
+      const button = event.target.closest('[data-tool]');
+      if (button) this._setTool(button.dataset.tool);
+    });
+
+    on(this.element.querySelector('.sdm-map-theme-row'), 'click', event => {
+      const button = event.target.closest('[data-theme]');
+      if (button) this._setTheme(button.dataset.theme);
+    });
+
+    on(field('sdm-map-undo'), 'click', () => this._undo());
+    on(field('sdm-map-redo'), 'click', () => this._redo());
+    on(field('sdm-map-duplicate'), 'click', () => this._duplicateSelected());
+    on(field('sdm-map-delete'), 'click', () => this._removeSelected());
+    on(field('sdm-map-save'), 'click', async () => {
+      await this._saveNow();
+      ui.notifications.info(game.i18n.localize('SDM.MapEditor.Saved'));
+    });
+    on(field('sdm-map-zoom-out'), 'click', () => {
+      this.zoom /= 1.2;
+      this._applyZoom();
+    });
+    on(field('sdm-map-zoom-in'), 'click', () => {
+      this.zoom *= 1.2;
+      this._applyZoom();
+    });
+    on(field('sdm-map-fit'), 'click', () => this._fitWidth());
+
+    on(field('sdm-map-bezier'), 'click', () => {
+      if (this._selected()?.type !== 'path') return;
+      this.editBezier = !this.editBezier;
+      this._updateBezierButton();
+      this._render();
+    });
+    on(field('sdm-map-unlink'), 'click', () => {
+      const element = this._selected();
+      if (!element || element.type !== 'path') return;
+      this._commitAction(() => {
+        delete element.startNodeId;
+        delete element.endNodeId;
+      });
+      ui.notifications.info(game.i18n.localize('SDM.MapEditor.Unlinked'));
+    });
+    on(field('sdm-map-finish'), 'click', () => this._endDrawing());
+    on(field('sdm-map-cancel'), 'click', () => {
+      this.drawSession = null;
+      this.hoverPoint = null;
+      this._render();
+    });
+
+    on(field('sdm-map-snap'), 'change', event => {
+      this.doc.settings.snapNodes = !!event.target.checked;
+      this._scheduleSave();
+      this._render();
+    });
+    on(field('sdm-map-click-draw'), 'change', event => {
+      this.doc.settings.clickDraw = !!event.target.checked;
+      this._scheduleSave();
+    });
+
+    on(field('sdm-map-apply-size'), 'click', () => this._applySize());
+    on(field('sdm-map-preset'), 'change', event => {
+      if (event.target.value === 'custom') return;
+      const [width, height] = event.target.value.split('x').map(Number);
+      const widthField = field('sdm-map-width');
+      const heightField = field('sdm-map-height');
+      if (widthField) widthField.value = width;
+      if (heightField) heightField.value = height;
+    });
+    on(field('sdm-map-grid-size'), 'change', event => {
+      const size = Math.max(8, Math.min(1000, number(event.target.value, this.doc.grid.size)));
+      this.doc.grid.size = size;
+      this._scheduleSave();
+      this._renderOverlay();
+    });
+    on(field('sdm-map-grid-show'), 'change', event => {
+      this.doc.grid.show = !!event.target.checked;
+      this._scheduleSave();
+      this._renderOverlay();
+    });
+    on(field('sdm-map-title'), 'change', event => {
+      const before = snapshot(this.doc);
+      this.doc.title = cleanTitle(event.target.value);
+      this._commitBefore(before);
+      this._scheduleSave();
+      event.target.value = this.doc.title;
+    });
+
+    on(field('sdm-map-deselect'), 'click', () => this._changeSelection(null));
+    on(field('sdm-map-apply-edits'), 'click', () => this._applyInspectorChanges());
+    on(field('sdm-map-inspector-duplicate'), 'click', () => this._duplicateSelected());
+    on(field('sdm-map-inspector-delete'), 'click', () => this._removeSelected());
+    on(field('sdm-map-edit-type'), 'change', event => {
+      const type = event.target.value;
+      this._modifySelected(element => {
+        element.type = type;
+        if (type === 'node') {
+          element.labelPos = element.labelPos || 'right';
+          element.roman = element.roman ?? '';
+        }
+        if (type === 'time') element.fill = element.fill ?? 0.25;
+      });
+      this._finishInspectorEdit();
+      this._syncInspector();
+    });
+    for (const id of ['sdm-map-edit-text', 'sdm-map-edit-scale', 'sdm-map-edit-width', 'sdm-map-edit-fill']) {
+      on(field(id), 'input', event => {
+        const value = event.target.value;
+        this._modifySelected(element => {
+          if (id === 'sdm-map-edit-text') element.text = cleanLabel(value, element.text);
+          else if (id === 'sdm-map-edit-scale') element.scale = Math.max(0.5, Math.min(3, number(value, 1)));
+          else if (id === 'sdm-map-edit-width') element.width = Math.max(1, Math.min(150, number(value, 3)));
+          else element.fill = Math.max(0, Math.min(1, number(value, 0.25)));
+        });
+      });
+      on(field(id), 'change', () => this._finishInspectorEdit());
+    }
+    on(field('sdm-map-edit-label-pos'), 'change', event => {
+      this._modifySelected(element => {
+        element.labelPos = event.target.value;
+      });
+      this._finishInspectorEdit();
+    });
+    on(field('sdm-map-rotation-slider'), 'input', event => this._setRotation(number(event.target.value, 0)));
+    on(field('sdm-map-rotation-number'), 'input', event => this._setRotation(number(event.target.value, 0)));
+    for (const id of ['sdm-map-rotation-slider', 'sdm-map-rotation-number']) {
+      on(field(id), 'change', () => this._finishInspectorEdit());
+    }
+    on(field('sdm-map-rotate-left'), 'click', () => {
+      this._setRotation((this._selected()?.rotation || 0) - 15);
+      this._finishInspectorEdit();
+    });
+    on(field('sdm-map-rotate-right'), 'click', () => {
+      this._setRotation((this._selected()?.rotation || 0) + 15);
+      this._finishInspectorEdit();
+    });
+    on(field('sdm-map-rotate-reset'), 'click', () => {
+      this._setRotation(0);
+      this._finishInspectorEdit();
+    });
+  }
+}

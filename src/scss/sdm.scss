@@ -18,6 +18,7 @@
 @include meta.load-css('global/itemCondition');
 @include meta.load-css('global/effectsPanel');
 @include meta.load-css('global/chatCards');
+@include meta.load-css('global/mapEditor');
 
 // Estilos específicos para sheets .sdm
 .sdm {
