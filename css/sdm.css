@@ -9203,16 +9203,18 @@ a.sdm-proto-link.warn {
   gap: 7px;
   margin-top: 8px;
   padding: 7px 11px;
-  border: 1px solid var(--color-border-light-primary, #c9c7b8);
+  border: 1px solid var(--button-border-color, #b5b3a4);
   border-radius: 6px;
-  background: var(--color-cool-5, #f0f0e0);
-  color: inherit;
+  background: var(--button-background-color, #f0f0e0);
+  color: var(--button-text-color, var(--color-text-primary, #191813));
   font-size: var(--font-size-13, 13px);
   cursor: pointer;
 }
 
 .sdm-map-editor-open:hover {
-  background: var(--color-cool-4, #e8e8d8);
+  background: var(--button-hover-background-color, #e8e8d8);
+  border-color: var(--button-hover-border-color, #b5b3a4);
+  color: var(--button-hover-text-color, var(--color-text-primary, #191813));
 }
 
 .sdm :root {
