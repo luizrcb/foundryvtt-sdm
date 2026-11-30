@@ -134,6 +134,49 @@
   padding: 12px;
 }
 
+.sdm-map-object-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.sdm-map-object-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 5px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sdm-map-ink);
+  font-size: 11px;
+  text-align: left;
+
+  i {
+    flex: 0 0 14px;
+    color: var(--sdm-map-muted);
+    text-align: center;
+  }
+
+  &:hover {
+    background: var(--sdm-map-accent-soft);
+  }
+
+  &.selected {
+    border-color: var(--sdm-map-accent);
+    background: var(--sdm-map-accent-soft);
+  }
+}
+
+.sdm-map-object-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .sdm-map-field {
   margin: 0 0 11px;
   min-width: 0;

@@ -90,6 +90,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this.pan = null;
     this.hoverPoint = null;
     this.inspectorBefore = null;
+    this.objectListSignature = '';
     this.saveTimer = null;
     this.abortController = null;
     this.dirtyImage = false;
@@ -510,6 +511,44 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     renderMap(this.canvas, this.doc, this.doc.theme, this._makeDraft(), null, this.zoom);
     this._renderOverlay();
     this._updateStatus();
+    this._syncObjectList();
+  }
+
+  _syncObjectList() {
+    const host = this.element?.querySelector('#sdm-map-object-list');
+    if (!host || !this.doc) return;
+    const signature =
+      this.doc.elements
+        .map(element => `${element.id}:${element.type}:${element.variant ?? ''}:${element.text ?? ''}`)
+        .join('|') + `#${[...this.selectedIds].sort().join(',')}`;
+    if (signature === this.objectListSignature) return;
+    this.objectListSignature = signature;
+    host.replaceChildren();
+    if (!this.doc.elements.length) {
+      const empty = document.createElement('p');
+      empty.className = 'sdm-map-note';
+      empty.textContent = game.i18n.localize('SDM.MapEditor.NoObjects');
+      host.append(empty);
+      return;
+    }
+    for (const element of [...this.doc.elements].reverse()) {
+      const tool = TOOLS.find(
+        item => (item.variant && item.variant === element.variant) || item.kind === element.type
+      );
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'sdm-map-object-row';
+      row.dataset.objectId = element.id;
+      row.classList.toggle('selected', this.selectedIds.has(element.id));
+      const icon = document.createElement('i');
+      icon.className = tool?.icon ?? 'fa-solid fa-shapes';
+      const name = document.createElement('span');
+      name.className = 'sdm-map-object-name';
+      const text = element.text ? ` · ${element.text.replace(/\n/g, ' ')}` : '';
+      name.textContent = `${this._typeLabel(element)}${text}`;
+      row.append(icon, name);
+      host.append(row);
+    }
   }
 
   _renderOverlay() {
@@ -778,7 +817,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this.marquee = {
       start: { ...p },
       current: { ...p },
-      additive: !!event.shiftKey
+      additive: event.shiftKey && !event.altKey,
+      subtractive: event.altKey && !event.shiftKey
     };
     this._renderOverlay();
   }
@@ -790,7 +830,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const y2 = Math.max(marquee.start.y, marquee.current.y);
     const tiny = x2 - x1 < 4 / this.zoom && y2 - y1 < 4 / this.zoom;
     if (tiny) {
-      if (!marquee.additive) this._setSelection([]);
+      if (!marquee.additive && !marquee.subtractive) this._setSelection([]);
       return;
     }
     const ctx = this.canvas.getContext('2d');
@@ -800,7 +840,13 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         return box.x <= x2 && box.x + box.w >= x1 && box.y <= y2 && box.y + box.h >= y1;
       })
       .map(element => element.id);
-    if (marquee.additive) {
+    if (marquee.subtractive) {
+      for (const id of hits) this.selectedIds.delete(id);
+      if (this.selectedIds.size !== 1 || this._selected()?.type !== 'path') this.editBezier = false;
+      this._syncInspector();
+      this._updateBezierButton();
+      this._render();
+    } else if (marquee.additive) {
       for (const id of hits) this.selectedIds.add(id);
       if (this.selectedIds.size !== 1 || this._selected()?.type !== 'path') this.editBezier = false;
       this._syncInspector();
@@ -1095,7 +1141,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     ) {
       return true;
     }
-    if (event.ctrlKey || event.metaKey) return ['z', 'y', 'd'].includes(key.toLowerCase());
+    if (event.ctrlKey || event.metaKey) return ['z', 'y', 'd', 'a'].includes(key.toLowerCase());
     return key.length === 1;
   }
 
@@ -1115,6 +1161,11 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
     if (isField) return;
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
+      event.preventDefault();
+      this._setSelection(this.doc.elements.map(element => element.id));
+      return;
+    }
     if (event.altKey && !event.ctrlKey && !event.metaKey && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
       if (this.selectedIds.size) {
         const step = event.shiftKey ? 10 : 1;
@@ -1706,6 +1757,13 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     on(this.element.querySelector('.sdm-map-theme-row'), 'click', event => {
       const button = event.target.closest('[data-theme]');
       if (button) this._setTheme(button.dataset.theme);
+    });
+
+    on(this.element.querySelector('#sdm-map-object-list'), 'click', event => {
+      const row = event.target.closest('[data-object-id]');
+      if (!row) return;
+      if (event.shiftKey) this._toggleSelection(row.dataset.objectId);
+      else this._setSelection([row.dataset.objectId]);
     });
 
     on(field('sdm-map-undo'), 'click', () => this._undo());

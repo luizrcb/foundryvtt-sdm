@@ -59,14 +59,15 @@ function marqueeBox(marquee, theme, zoom) {
   const y = Math.min(marquee.start.y, marquee.current.y);
   const width = Math.abs(marquee.current.x - marquee.start.x);
   const height = Math.abs(marquee.current.y - marquee.start.y);
+  const color = marquee.subtractive ? theme.handle : theme.selection;
   return node('rect', {
     x,
     y,
     width,
     height,
-    fill: theme.selection,
+    fill: color,
     'fill-opacity': 0.08,
-    stroke: theme.selection,
+    stroke: color,
     'stroke-width': 1 / zoom,
     'stroke-dasharray': `${5 / zoom} ${4 / zoom}`,
     'pointer-events': 'none'
