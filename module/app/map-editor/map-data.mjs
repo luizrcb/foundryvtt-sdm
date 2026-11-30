@@ -89,10 +89,16 @@ export function point(x = 0, y = 0) {
   return { x: number(x), y: number(y), ix: 0, iy: 0, ox: 0, oy: 0 };
 }
 
+/** A localized default name for a new layer. */
+function defaultLayerName(index) {
+  return globalThis.game?.i18n?.format?.('SDM.MapEditor.LayerName', { number: index }) ?? `Layer ${index}`;
+}
+
 /** The map of a scene that has never been edited. */
 export function defaultMap(scene = null) {
   const width = clamp(number(scene?.width, 1360), 400, MAP_MAX_SIDE);
   const height = clamp(number(scene?.height, 756), 400, MAP_MAX_SIDE);
+  const layerId = newId();
   return {
     version: MAP_VERSION,
     id: newId(),
@@ -107,6 +113,8 @@ export function defaultMap(scene = null) {
       show: false
     },
     settings: { snapNodes: true, snapGrid: false, snapAnchors: false, clickDraw: false },
+    layers: [{ id: layerId, name: defaultLayerName(1), visible: true, locked: false }],
+    activeLayerId: layerId,
     elements: [],
     bake: {
       version: 0,
@@ -137,6 +145,31 @@ export function normalizeMap(raw, scene = null) {
   const settings = raw.settings && typeof raw.settings === 'object' ? raw.settings : {};
   const bake = raw.bake && typeof raw.bake === 'object' ? raw.bake : {};
 
+  const rawLayers = Array.isArray(raw.layers) ? raw.layers : [];
+  const layerIds = new Set();
+  const layers = [];
+  for (const entry of rawLayers) {
+    if (!entry || typeof entry !== 'object') continue;
+    const id = typeof entry.id === 'string' && entry.id ? entry.id : newId();
+    if (layerIds.has(id)) continue;
+    layerIds.add(id);
+    layers.push({
+      id,
+      name: String(entry.name || '').slice(0, 80) || defaultLayerName(layers.length + 1),
+      visible: entry.visible !== false,
+      locked: !!entry.locked
+    });
+  }
+  if (!layers.length) {
+    const id = newId();
+    layerIds.add(id);
+    layers.push({ id, name: defaultLayerName(1), visible: true, locked: false });
+  }
+  const activeLayerId = layerIds.has(raw.activeLayerId) ? raw.activeLayerId : layers[0].id;
+  for (const element of elements) {
+    if (!layerIds.has(element.layerId)) element.layerId = layers[0].id;
+  }
+
   return {
     version: MAP_VERSION,
     id: typeof raw.id === 'string' && raw.id ? raw.id : newId(),
@@ -156,6 +189,8 @@ export function normalizeMap(raw, scene = null) {
       snapAnchors: !!settings.snapAnchors,
       clickDraw: !!settings.clickDraw
     },
+    layers,
+    activeLayerId,
     elements,
     bake: {
       version: Math.max(0, Math.trunc(number(bake.version, 0))),
@@ -215,6 +250,7 @@ function normalizePath(raw) {
   return {
     id: typeof raw.id === 'string' && raw.id ? raw.id : newId(),
     type: 'path',
+    layerId: typeof raw.layerId === 'string' && raw.layerId ? raw.layerId : null,
     variant,
     width: clamp(number(raw.width, PATH_VARIANTS[variant].width), 0.5, 150),
     points,
@@ -229,6 +265,7 @@ function normalizeBlob(raw) {
   return {
     id: typeof raw.id === 'string' && raw.id ? raw.id : newId(),
     type: 'blob',
+    layerId: typeof raw.layerId === 'string' && raw.layerId ? raw.layerId : null,
     points
   };
 }
@@ -237,6 +274,7 @@ function normalizeSymbol(raw, type) {
   const element = {
     id: typeof raw.id === 'string' && raw.id ? raw.id : newId(),
     type,
+    layerId: typeof raw.layerId === 'string' && raw.layerId ? raw.layerId : null,
     x: number(raw.x),
     y: number(raw.y),
     scale: clamp(number(raw.scale, 1), 0.2, 4),
@@ -258,6 +296,7 @@ export function newElement(type, variant, x, y, options = {}) {
     return {
       id: newId(),
       type: 'path',
+      layerId: options.layerId ?? null,
       variant: Object.prototype.hasOwnProperty.call(PATH_VARIANTS, variant) ? variant : 'route',
       width: clamp(number(options.width, PATH_VARIANTS[variant]?.width ?? 3.5), 0.5, 150),
       points: [point(x, y)],
@@ -266,11 +305,12 @@ export function newElement(type, variant, x, y, options = {}) {
     };
   }
   if (type === 'blob') {
-    return { id: newId(), type: 'blob', points: [point(x, y)] };
+    return { id: newId(), type: 'blob', layerId: options.layerId ?? null, points: [point(x, y)] };
   }
   const element = {
     id: newId(),
     type,
+    layerId: options.layerId ?? null,
     x: number(x),
     y: number(y),
     scale: ['badge', 'diamond'].includes(type) ? scale * 0.8 : scale,
@@ -298,6 +338,8 @@ export function snapshot(doc) {
     topLine: doc.topLine,
     grid: doc.grid,
     settings: doc.settings,
+    layers: doc.layers,
+    activeLayerId: doc.activeLayerId,
     elements: doc.elements
   });
 }

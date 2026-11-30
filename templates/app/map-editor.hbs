@@ -13,6 +13,10 @@
         <strong id="sdm-map-editing-type">{{localize 'SDM.MapEditor.Editing'}}</strong>
         <button type="button" class="sdm-map-btn tiny" id="sdm-map-deselect" title="{{localize 'SDM.MapEditor.Deselect'}}">✕</button>
       </div>
+      <div class="sdm-map-field" id="sdm-map-inspector-layer-row">
+        <label for="sdm-map-edit-layer">{{localize 'SDM.MapEditor.Field.Layer'}}</label>
+        <select id="sdm-map-edit-layer"></select>
+      </div>
       <div class="sdm-map-field" id="sdm-map-inspector-type-row">
         <label for="sdm-map-edit-type">{{localize 'SDM.MapEditor.Field.Type'}}</label>
         <select id="sdm-map-edit-type">
@@ -85,6 +89,14 @@
             <span>{{localize this.label}}</span>
           </button>
           {{/each}}
+        </div>
+      </section>
+
+      <section class="sdm-map-section">
+        <h2>{{localize 'SDM.MapEditor.Layers'}}</h2>
+        <div class="sdm-map-panel">
+          <div id="sdm-map-layer-list" class="sdm-map-layer-list"></div>
+          <button type="button" class="sdm-map-btn" id="sdm-map-layer-add">{{localize 'SDM.MapEditor.AddLayer'}}</button>
         </div>
       </section>
 

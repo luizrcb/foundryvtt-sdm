@@ -308,27 +308,40 @@ function pathShape(ctx, element) {
 /** The whole map, in the reference's draw order. */
 export function drawDocument(ctx, doc, themeId, options = {}) {
   const theme = getTheme(themeId).map;
+  const visible = element => {
+    if (!doc.layers?.length) return true;
+    const layer = doc.layers.find(item => item.id === element.layerId);
+    return !layer || layer.visible !== false;
+  };
   syncLinked(doc.elements);
   if (options.paper !== false) drawPaper(ctx, doc, theme);
   drawFrame(ctx, doc, theme);
   for (const element of doc.elements) {
-    if (isBlob(element)) drawBlob(ctx, element, theme);
+    if (visible(element) && isBlob(element)) drawBlob(ctx, element, theme);
   }
   for (const element of doc.elements) {
-    if (isPath(element) && !['river', 'stream', 'route', 'route2'].includes(element.variant)) {
+    if (
+      visible(element) &&
+      isPath(element) &&
+      !['river', 'stream', 'route', 'route2'].includes(element.variant)
+    ) {
       drawLine(ctx, element, theme);
     }
   }
   drawRivers(
     ctx,
-    doc.elements.filter(element => isPath(element) && ['river', 'stream'].includes(element.variant)),
+    doc.elements.filter(
+      element => visible(element) && isPath(element) && ['river', 'stream'].includes(element.variant)
+    ),
     theme
   );
   for (const element of doc.elements) {
-    if (isPath(element) && ['route', 'route2'].includes(element.variant)) drawLine(ctx, element, theme);
+    if (visible(element) && isPath(element) && ['route', 'route2'].includes(element.variant)) {
+      drawLine(ctx, element, theme);
+    }
   }
   for (const element of doc.elements) {
-    if (!isPath(element) && !isBlob(element)) drawSymbol(ctx, element, theme);
+    if (visible(element) && !isPath(element) && !isBlob(element)) drawSymbol(ctx, element, theme);
   }
 }
 

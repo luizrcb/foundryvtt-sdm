@@ -91,6 +91,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this.hoverPoint = null;
     this.inspectorBefore = null;
     this.objectListSignature = '';
+    this.layerListSignature = '';
     this.touchPointers = new Map();
     this.pinch = null;
     this.saveTimer = null;
@@ -213,6 +214,48 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _selectedElements() {
     return (this.doc?.elements ?? []).filter(element => this.selectedIds.has(element.id));
+  }
+
+  _activeLayer() {
+    return (
+      this.doc?.layers?.find(layer => layer.id === this.doc.activeLayerId) ??
+      this.doc?.layers?.[0] ??
+      null
+    );
+  }
+
+  _layerOf(element) {
+    return this.doc?.layers?.find(layer => layer.id === element.layerId) ?? null;
+  }
+
+  _isElementVisible(element) {
+    const layer = this._layerOf(element);
+    return !layer || layer.visible !== false;
+  }
+
+  _isElementLocked(element) {
+    return !!this._layerOf(element)?.locked;
+  }
+
+  _selectableElements() {
+    return (this.doc?.elements ?? []).filter(
+      element => this._isElementVisible(element) && !this._isElementLocked(element)
+    );
+  }
+
+  _canDraw() {
+    const layer = this._activeLayer();
+    return !!layer && layer.visible !== false && !layer.locked;
+  }
+
+  _clearSelectedLayer(layerId) {
+    for (const element of this.doc.elements) {
+      if (element.layerId === layerId) this.selectedIds.delete(element.id);
+    }
+  }
+
+  _nextUsableLayer() {
+    return this.doc.layers.find(layer => layer.visible !== false && !layer.locked) ?? null;
   }
 
   async _saveNow() {
@@ -541,26 +584,70 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this._renderOverlay();
     this._updateStatus();
     this._syncObjectList();
+    this._syncLayerList();
+  }
+
+  _syncLayerList() {
+    const host = this.element?.querySelector('#sdm-map-layer-list');
+    if (!host || !this.doc) return;
+    const signature =
+      this.doc.layers.map(layer => `${layer.id}:${layer.name}:${layer.visible}:${layer.locked}`).join('|') +
+      `#${this.doc.activeLayerId}`;
+    if (signature === this.layerListSignature) return;
+    this.layerListSignature = signature;
+    host.replaceChildren();
+    for (const layer of this.doc.layers) {
+      const row = document.createElement('div');
+      row.className = 'sdm-map-layer-row';
+      row.classList.toggle('active', layer.id === this.doc.activeLayerId);
+      row.dataset.layerId = layer.id;
+      const name = document.createElement('button');
+      name.type = 'button';
+      name.className = 'sdm-map-layer-name';
+      name.dataset.action = 'select';
+      name.textContent = layer.name;
+      const visible = document.createElement('button');
+      visible.type = 'button';
+      visible.className = 'sdm-map-layer-toggle';
+      visible.dataset.action = 'visible';
+      visible.title = game.i18n.localize(layer.visible ? 'SDM.MapEditor.HideLayer' : 'SDM.MapEditor.ShowLayer');
+      visible.innerHTML = `<i class="fa-solid ${layer.visible ? 'fa-eye' : 'fa-eye-slash'}"></i>`;
+      const lock = document.createElement('button');
+      lock.type = 'button';
+      lock.className = 'sdm-map-layer-toggle';
+      lock.dataset.action = 'lock';
+      lock.title = game.i18n.localize(layer.locked ? 'SDM.MapEditor.UnlockLayer' : 'SDM.MapEditor.LockLayer');
+      lock.innerHTML = `<i class="fa-solid ${layer.locked ? 'fa-lock' : 'fa-lock-open'}"></i>`;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'sdm-map-layer-toggle danger';
+      remove.dataset.action = 'delete';
+      remove.title = game.i18n.localize('SDM.MapEditor.DeleteLayer');
+      remove.innerHTML = '<i class="fa-solid fa-trash"></i>';
+      row.append(name, visible, lock, remove);
+      host.append(row);
+    }
   }
 
   _syncObjectList() {
     const host = this.element?.querySelector('#sdm-map-object-list');
     if (!host || !this.doc) return;
+    const elements = this._selectableElements();
     const signature =
-      this.doc.elements
+      elements
         .map(element => `${element.id}:${element.type}:${element.variant ?? ''}:${element.text ?? ''}`)
         .join('|') + `#${[...this.selectedIds].sort().join(',')}`;
     if (signature === this.objectListSignature) return;
     this.objectListSignature = signature;
     host.replaceChildren();
-    if (!this.doc.elements.length) {
+    if (!elements.length) {
       const empty = document.createElement('p');
       empty.className = 'sdm-map-note';
       empty.textContent = game.i18n.localize('SDM.MapEditor.NoObjects');
       host.append(empty);
       return;
     }
-    for (const element of [...this.doc.elements].reverse()) {
+    for (const element of [...elements].reverse()) {
       const tool = TOOLS.find(
         item => (item.variant && item.variant === element.variant) || item.kind === element.type
       );
@@ -659,6 +746,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   _beginDrawing(p) {
+    if (!this._canDraw()) {
+      ui.notifications.warn(game.i18n.localize('SDM.MapEditor.LayerUnavailable'));
+      return;
+    }
     const kind = this.tool.kind;
     const mode = this.doc.settings.clickDraw ? 'click' : 'freehand';
     let position = this._snapPoint(p);
@@ -671,6 +762,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       mode,
       variant: this.tool.variant,
       width: this._currentWidth(),
+      layerId: this._activeLayer()?.id ?? null,
       points: [position],
       startNodeId: first?.id ?? null
     };
@@ -706,9 +798,16 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       simplified[simplified.length - 1] = this._snapPoint(simplified[simplified.length - 1]);
     }
     const points = softenAnchors(simplified, session.kind === 'blob');
+    const layer = this.doc.layers.find(item => item.id === session.layerId);
+    if (!layer || layer.visible === false || layer.locked) {
+      this.hoverPoint = null;
+      this._render();
+      return;
+    }
     const element = {
       id: newId(),
       type: session.kind === 'blob' ? 'blob' : 'path',
+      layerId: layer.id,
       variant: session.variant,
       width: session.width,
       points
@@ -742,8 +841,13 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   _placeElement(tool, p) {
+    if (!this._canDraw()) {
+      ui.notifications.warn(game.i18n.localize('SDM.MapEditor.LayerUnavailable'));
+      return;
+    }
     const snapped = this._snapPoint(p);
     const element = newElement(tool.kind, tool.id, snapped.x, snapped.y, {
+      layerId: this._activeLayer()?.id ?? null,
       text: this._currentText(),
       scale: this._currentScale(),
       width: this._currentWidth(),
@@ -863,7 +967,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
     const ctx = this.canvas.getContext('2d');
-    const hits = this.doc.elements
+    const hits = this._selectableElements()
       .filter(element => {
         const box = bounds(element, ctx);
         return box.x <= x2 && box.x + box.w >= x1 && box.y <= y2 && box.y + box.h >= y1;
@@ -963,7 +1067,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    const hit = hitTest(p, this.doc.elements, this.zoom, this.canvas.getContext('2d'));
+    const hit = hitTest(p, this._selectableElements(), this.zoom, this.canvas.getContext('2d'));
     if (this.tool.kind === 'pointer' || (!isDrawingTool(this.tool) && hit)) {
       if (this.tool.kind !== 'pointer') this._setTool('pointer');
       if (!hit) {
@@ -1165,7 +1269,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     const selected = this._selected();
     if (selected && !isPath(selected) && !isBlob(selected)) {
-      const hit = hitTest(this._pointerPosition(event), this.doc.elements, this.zoom, this.canvas.getContext('2d'));
+      const hit = hitTest(this._pointerPosition(event), this._selectableElements(), this.zoom, this.canvas.getContext('2d'));
       if (hit?.id === selected.id) {
         const text = this.element.querySelector('#sdm-map-edit-text');
         text?.focus();
@@ -1227,7 +1331,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (isField) return;
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
       event.preventDefault();
-      this._setSelection(this.doc.elements.map(element => element.id));
+      this._setSelection(this._selectableElements().map(element => element.id));
       return;
     }
     if (event.altKey && !event.ctrlKey && !event.metaKey && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
@@ -1311,8 +1415,9 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   _setSelection(ids) {
+    const allowed = new Set(this._selectableElements().map(element => element.id));
     this._finishInspectorEdit();
-    this.selectedIds = new Set(ids);
+    this.selectedIds = new Set(ids.filter(id => allowed.has(id)));
     if (this.selectedIds.size !== 1 || this._selected()?.type !== 'path') this.editBezier = false;
     this._syncInspector();
     this._updateBezierButton();
@@ -1320,6 +1425,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   _toggleSelection(id) {
+    if (!this._selectableElements().some(element => element.id === id)) return;
     this._finishInspectorEdit();
     if (this.selectedIds.has(id)) this.selectedIds.delete(id);
     else this.selectedIds.add(id);
@@ -1352,6 +1458,22 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const field = id => this.element.querySelector(`#${id}`);
     const editing = field('sdm-map-editing-type');
     const apply = field('sdm-map-apply-edits');
+    const layerSelect = field('sdm-map-edit-layer');
+    if (layerSelect) {
+      layerSelect.replaceChildren();
+      const mixed = document.createElement('option');
+      mixed.value = '';
+      mixed.textContent = game.i18n.localize('SDM.MapEditor.MixedLayers');
+      layerSelect.append(mixed);
+      for (const layer of this.doc.layers) {
+        const option = document.createElement('option');
+        option.value = layer.id;
+        option.textContent = layer.name;
+        layerSelect.append(option);
+      }
+      const layerIds = new Set(elements.map(item => item.layerId));
+      layerSelect.value = layerIds.size === 1 ? [...layerIds][0] : '';
+    }
 
     if (elements.length > 1) {
       for (const id of [
@@ -1573,6 +1695,133 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     ui.notifications.info(
       game.i18n.format('SDM.MapEditor.SizeChanged', { width: width.toLocaleString(), height: height.toLocaleString() })
     );
+  }
+
+  /* -------------------------------------------- */
+  /*  Layers                                      */
+  /* -------------------------------------------- */
+
+  _commitLayerChange(fn, dirty = false) {
+    const before = snapshot(this.doc);
+    fn();
+    this._commitBefore(before);
+    if (dirty) this._markDirtyImage();
+    this._syncInspector();
+    this._render();
+    this._scheduleSave();
+  }
+
+  _setActiveLayer(layerId) {
+    if (!this.doc.layers.some(layer => layer.id === layerId)) return;
+    this.doc.activeLayerId = layerId;
+    this._scheduleSave();
+    this._syncLayerList();
+    this._syncInspector();
+    this._render();
+  }
+
+  _toggleLayerVisible(layer) {
+    this._commitLayerChange(() => {
+      layer.visible = !layer.visible;
+      if (!layer.visible) {
+        this._clearSelectedLayer(layer.id);
+        if (this.doc.activeLayerId === layer.id) {
+          const next = this._nextUsableLayer();
+          if (next) this.doc.activeLayerId = next.id;
+        }
+      }
+    }, true);
+  }
+
+  _toggleLayerLock(layer) {
+    this._commitLayerChange(() => {
+      layer.locked = !layer.locked;
+      if (layer.locked) {
+        this._clearSelectedLayer(layer.id);
+        if (this.doc.activeLayerId === layer.id) {
+          const next = this._nextUsableLayer();
+          if (next) this.doc.activeLayerId = next.id;
+        }
+      }
+    });
+  }
+
+  async _addLayer() {
+    const defaultName = game.i18n.format('SDM.MapEditor.LayerName', { number: this.doc.layers.length + 1 });
+    const name = await foundry.applications.api.DialogV2.prompt({
+      window: { title: game.i18n.localize('SDM.MapEditor.AddLayer'), icon: 'fa-solid fa-layer-group' },
+      content: `
+        <div class="form-group">
+          <label>${game.i18n.localize('SDM.MapEditor.Field.LayerName')}</label>
+          <div class="form-fields"><input name="name" type="text" value="${foundry.utils.escapeHTML(defaultName)}"></div>
+        </div>`,
+      ok: {
+        label: game.i18n.localize('SDM.MapEditor.AddLayer'),
+        icon: 'fa-solid fa-plus',
+        callback: (event, button) => button.form.elements.name.value.trim()
+      },
+      rejectClose: false
+    });
+    if (!name) return;
+    const layer = {
+      id: newId(),
+      name: name.slice(0, 80) || defaultName,
+      visible: true,
+      locked: false
+    };
+    this._commitLayerChange(() => {
+      this.doc.layers.push(layer);
+      this.doc.activeLayerId = layer.id;
+    });
+  }
+
+  async _renameLayer(layerId) {
+    const layer = this.doc.layers.find(item => item.id === layerId);
+    if (!layer) return;
+    const name = await foundry.applications.api.DialogV2.prompt({
+      window: { title: game.i18n.localize('SDM.MapEditor.RenameLayer'), icon: 'fa-solid fa-pen' },
+      content: `
+        <div class="form-group">
+          <label>${game.i18n.localize('SDM.MapEditor.Field.LayerName')}</label>
+          <div class="form-fields"><input name="name" type="text" value="${foundry.utils.escapeHTML(layer.name)}"></div>
+        </div>`,
+      ok: {
+        label: game.i18n.localize('SDM.MapEditor.RenameLayer'),
+        icon: 'fa-solid fa-check',
+        callback: (event, button) => button.form.elements.name.value.trim()
+      },
+      rejectClose: false
+    });
+    if (!name) return;
+    this._commitLayerChange(() => {
+      layer.name = name.slice(0, 80) || layer.name;
+    });
+  }
+
+  async _deleteLayer(layerId) {
+    if (this.doc.layers.length <= 1) {
+      ui.notifications.warn(game.i18n.localize('SDM.MapEditor.LayerLast'));
+      return;
+    }
+    const layer = this.doc.layers.find(item => item.id === layerId);
+    if (!layer) return;
+    const fallback = this.doc.layers.find(item => item.id !== layer.id);
+    const confirmed = await foundry.applications.api.DialogV2.confirm({
+      window: { title: game.i18n.localize('SDM.MapEditor.DeleteLayerTitle'), icon: 'fa-solid fa-trash' },
+      content: `<p>${game.i18n.format('SDM.MapEditor.DeleteLayerConfirm', { name: foundry.utils.escapeHTML(fallback.name) })}</p>`,
+      yes: { label: game.i18n.localize('SDM.MapEditor.DeleteLayer'), icon: 'fa-solid fa-trash' },
+      no: { label: game.i18n.localize('SDM.MapEditor.Cancel') },
+      rejectClose: false
+    });
+    if (!confirmed) return;
+    this._commitLayerChange(() => {
+      this._clearSelectedLayer(layer.id);
+      for (const element of this.doc.elements) {
+        if (element.layerId === layer.id) element.layerId = fallback.id;
+      }
+      this.doc.layers = this.doc.layers.filter(item => item.id !== layer.id);
+      if (this.doc.activeLayerId === layer.id) this.doc.activeLayerId = fallback.id;
+    }, true);
   }
 
   /* -------------------------------------------- */
@@ -1828,6 +2077,34 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       if (!row) return;
       if (event.shiftKey) this._toggleSelection(row.dataset.objectId);
       else this._setSelection([row.dataset.objectId]);
+    });
+
+    on(field('sdm-map-layer-add'), 'click', () => this._addLayer());
+    on(this.element.querySelector('#sdm-map-layer-list'), 'click', event => {
+      const button = event.target.closest('[data-action]');
+      const row = event.target.closest('[data-layer-id]');
+      if (!button || !row) return;
+      const layer = this.doc.layers.find(item => item.id === row.dataset.layerId);
+      if (!layer) return;
+      if (button.dataset.action === 'select') this._setActiveLayer(layer.id);
+      else if (button.dataset.action === 'visible') this._toggleLayerVisible(layer);
+      else if (button.dataset.action === 'lock') this._toggleLayerLock(layer);
+      else if (button.dataset.action === 'delete') this._deleteLayer(layer.id);
+    });
+    on(this.element.querySelector('#sdm-map-layer-list'), 'dblclick', event => {
+      const name = event.target.closest('[data-action="select"]');
+      const row = name?.closest('[data-layer-id]');
+      if (row) this._renameLayer(row.dataset.layerId);
+    });
+    on(field('sdm-map-edit-layer'), 'change', event => {
+      const layerId = event.target.value;
+      if (!layerId) return;
+      const elements = this._selectedElements();
+      if (!elements.length) return;
+      this._commitAction(() => {
+        for (const element of elements) element.layerId = layerId;
+      });
+      this._setSelection([...this.selectedIds]);
     });
 
     on(field('sdm-map-undo'), 'click', () => this._undo());
