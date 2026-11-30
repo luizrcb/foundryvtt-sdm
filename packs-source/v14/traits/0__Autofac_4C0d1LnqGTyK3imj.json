@@ -3,7 +3,7 @@
   "name": "0. Autofac",
   "type": "trait",
   "_id": "4C0d1LnqGTyK3imj",
-  "img": "icons/creatures/magical/construct-stone-earth-gray.webp",
+  "img": "icons/commodities/tech/robotics-frame-steel-blue.webp",
   "system": {
     "readied": false,
     "status": "",
@@ -77,7 +77,7 @@
     {
       "name": "Boxy",
       "origin": null,
-      "img": "icons/creatures/magical/construct-stone-earth-gray.webp",
+      "img": "icons/commodities/tech/robotics-frame-steel-blue.webp",
       "_id": "NEKCjIKrVu8NT0sM",
       "type": "base",
       "system": {

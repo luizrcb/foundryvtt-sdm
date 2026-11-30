@@ -3,7 +3,7 @@
   "name": "0. Marmotfolk",
   "type": "trait",
   "_id": "GLnNHf6BqMbvErl8",
-  "img": "icons/svg/regen.svg",
+  "img": "icons/creatures/mammals/rodent-rat-green.webp",
   "system": {
     "readied": false,
     "status": "",
@@ -71,7 +71,7 @@
     {
       "name": "Heavy bones",
       "origin": null,
-      "img": "icons/svg/regen.svg",
+      "img": "icons/creatures/mammals/rodent-rat-green.webp",
       "_id": "hIpZCZwhdCcA64kc",
       "type": "base",
       "system": {

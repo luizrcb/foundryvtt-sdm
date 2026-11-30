@@ -3,7 +3,7 @@
   "name": "0. Radiation Ghost",
   "type": "trait",
   "_id": "X1P5gzU0IWSFOX0y",
-  "img": "icons/svg/biohazard.svg",
+  "img": "icons/creatures/magical/spirit-undead-ghost-blue.webp",
   "system": {
     "readied": false,
     "status": "",
@@ -77,7 +77,7 @@
     {
       "name": "Weightless",
       "origin": null,
-      "img": "icons/svg/biohazard.svg",
+      "img": "icons/creatures/magical/spirit-undead-ghost-blue.webp",
       "_id": "n5CEk0BfaHFpAOlZ",
       "type": "base",
       "system": {

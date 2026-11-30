@@ -3,7 +3,7 @@
   "name": "0. Ultra",
   "type": "trait",
   "_id": "2AyCXzmL3MHK615a",
-  "img": "icons/svg/aura.svg",
+  "img": "icons/creatures/magical/spirit-mischief-fire-blue.webp",
   "system": {
     "readied": false,
     "status": "",
@@ -72,7 +72,7 @@
     {
       "name": "Weightless",
       "origin": null,
-      "img": "icons/svg/aura.svg",
+      "img": "icons/creatures/magical/spirit-mischief-fire-blue.webp",
       "_id": "fzIOaYnm6K9fsuTh",
       "type": "base",
       "system": {

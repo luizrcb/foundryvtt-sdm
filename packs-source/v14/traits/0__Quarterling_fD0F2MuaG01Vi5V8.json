@@ -3,7 +3,7 @@
   "name": "0. Quarterling",
   "type": "trait",
   "_id": "fD0F2MuaG01Vi5V8",
-  "img": "icons/svg/mystery-man.svg",
+  "img": "icons/creatures/mammals/humanoid-fox-cat-archer.webp",
   "system": {
     "readied": false,
     "status": "",
@@ -71,7 +71,7 @@
     {
       "name": "Little",
       "origin": null,
-      "img": "icons/svg/mystery-man.svg",
+      "img": "icons/creatures/mammals/humanoid-fox-cat-archer.webp",
       "_id": "KTSykQR3V6QaEH2b",
       "type": "base",
       "system": {

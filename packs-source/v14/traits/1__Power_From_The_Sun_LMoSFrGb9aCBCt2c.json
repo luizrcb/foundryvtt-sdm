@@ -3,7 +3,7 @@
   "name": "1. Power From The Sun",
   "type": "trait",
   "_id": "LMoSFrGb9aCBCt2c",
-  "img": "icons/svg/regen.svg",
+  "img": "icons/magic/air/weather-sunlight-sky.webp",
   "system": {
     "readied": false,
     "status": "",

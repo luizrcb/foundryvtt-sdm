@@ -3,7 +3,7 @@
   "name": "2. Beastie",
   "type": "trait",
   "_id": "EuZWtt2VnjbOpc4A",
-  "img": "icons/svg/shield.svg",
+  "img": "icons/magic/defensive/armor-stone-skin.webp",
   "system": {
     "readied": false,
     "status": "",
@@ -66,7 +66,7 @@
     {
       "name": "Beastie",
       "origin": null,
-      "img": "icons/svg/shield.svg",
+      "img": "icons/magic/defensive/armor-stone-skin.webp",
       "_id": "7wK7CrVGMLn9aj1B",
       "type": "base",
       "system": {

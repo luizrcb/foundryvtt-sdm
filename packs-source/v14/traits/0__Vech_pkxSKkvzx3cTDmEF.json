@@ -3,7 +3,7 @@
   "name": "0. Vech",
   "type": "trait",
   "_id": "pkxSKkvzx3cTDmEF",
-  "img": "icons/creatures/magical/construct-stone-earth-gray.webp",
+  "img": "icons/creatures/magical/construct-iron-stomping-yellow.webp",
   "system": {
     "readied": false,
     "status": "",
@@ -77,7 +77,7 @@
     {
       "name": "Island back",
       "origin": null,
-      "img": "icons/creatures/magical/construct-stone-earth-gray.webp",
+      "img": "icons/creatures/magical/construct-iron-stomping-yellow.webp",
       "_id": "NwulGLBl8IU1NVQm",
       "type": "base",
       "system": {

@@ -3,7 +3,7 @@
   "name": "0. Synthetic",
   "type": "trait",
   "_id": "u7nmCEumgeC11JGW",
-  "img": "icons/creatures/magical/construct-stone-earth-gray.webp",
+  "img": "icons/creatures/magical/construct-golem-robot-blue.webp",
   "system": {
     "readied": false,
     "status": "",
@@ -74,7 +74,7 @@
     {
       "name": "Synthetic",
       "origin": null,
-      "img": "icons/creatures/magical/construct-stone-earth-gray.webp",
+      "img": "icons/creatures/magical/construct-golem-robot-blue.webp",
       "_id": "0Exdq4DIlDgTfbX7",
       "type": "base",
       "system": {

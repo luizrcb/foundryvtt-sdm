@@ -3,7 +3,7 @@
   "name": "0. Cat Lord",
   "type": "trait",
   "_id": "gXjcBuuRT93L4bCZ",
-  "img": "icons/svg/eye.svg",
+  "img": "icons/creatures/mammals/humanoid-cat-skulking-teal.webp",
   "system": {
     "readied": false,
     "status": "",
@@ -72,7 +72,7 @@
     {
       "name": "Cat",
       "origin": null,
-      "img": "icons/svg/eye.svg",
+      "img": "icons/creatures/mammals/humanoid-cat-skulking-teal.webp",
       "_id": "ib6csvrJvbTLjRjc",
       "type": "base",
       "system": {

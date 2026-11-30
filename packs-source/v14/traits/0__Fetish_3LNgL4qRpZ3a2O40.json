@@ -3,7 +3,7 @@
   "name": "0. Fetish",
   "type": "trait",
   "_id": "3LNgL4qRpZ3a2O40",
-  "img": "icons/svg/bones.svg",
+  "img": "icons/magic/control/voodoo-doll-pain-damage-tan.webp",
   "system": {
     "readied": false,
     "status": "",
@@ -78,7 +78,7 @@
     {
       "name": "Wicker and bone",
       "origin": null,
-      "img": "icons/svg/bones.svg",
+      "img": "icons/magic/control/voodoo-doll-pain-damage-tan.webp",
       "_id": "LHvTwFmU5KSvSxmd",
       "type": "base",
       "system": {

@@ -3,7 +3,7 @@
   "name": "4. Narcotic Bite",
   "type": "trait",
   "_id": "eLWMRyee8MbVO8FG",
-  "img": "icons/svg/poison.svg",
+  "img": "icons/creatures/abilities/fang-tooth-venomous.webp",
   "system": {
     "readied": false,
     "status": "",
