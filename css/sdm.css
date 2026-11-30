@@ -8767,7 +8767,7 @@ a.sdm-proto-link.warn {
   height: 40px;
   border-radius: 12px;
   background: var(--sdm-map-accent);
-  color: #fff;
+  color: var(--sdm-map-accent-ink, #fff);
   box-shadow: 0 6px 18px color-mix(in srgb, var(--sdm-map-accent) 35%, transparent);
 }
 
@@ -8926,11 +8926,17 @@ a.sdm-proto-link.warn {
 .sdm-map-btn.primary {
   background: var(--sdm-map-accent);
   border-color: var(--sdm-map-accent);
-  color: #fff;
+  color: var(--sdm-map-accent-ink, #fff);
+}
+
+.sdm-map-btn.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--sdm-map-accent) 82%, #000);
+  border-color: var(--sdm-map-accent);
+  color: var(--sdm-map-accent-ink, #fff);
 }
 
 .sdm-map-btn.danger {
-  color: #a23e62;
+  color: var(--sdm-map-danger, #a23e62);
 }
 
 .sdm-map-btn.tiny {
@@ -9024,7 +9030,7 @@ a.sdm-proto-link.warn {
 .sdm-map-theme-row .sdm-map-theme.active {
   background: var(--sdm-map-accent);
   border-color: var(--sdm-map-accent);
-  color: #fff;
+  color: var(--sdm-map-accent-ink, #fff);
 }
 
 .sdm-map-inspector {

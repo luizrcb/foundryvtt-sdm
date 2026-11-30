@@ -4126,6 +4126,8 @@
   "SDM.MapEditor.TitleScene": "Map editor — {scene}",
   "SDM.MapEditor.GMOnly": "Only the Referee can use the map editor.",
   "SDM.MapEditor.NoScene": "Open a scene to edit its map.",
+  "SDM.MapEditor.NoLevel": "The scene has no level to edit.",
+  "SDM.MapEditor.TitleSceneLevel": "Map editor — {scene} · {level}",
   "SDM.MapEditor.Open": "Edit map",
   "SDM.MapEditor.Editing": "Editing",
   "SDM.MapEditor.Deselect": "Deselect",
@@ -4136,6 +4138,10 @@
   "SDM.MapEditor.Apply": "Apply",
   "SDM.MapEditor.Duplicate": "Duplicate",
   "SDM.MapEditor.Delete": "Delete",
+  "SDM.MapEditor.Clear": "Clear map",
+  "SDM.MapEditor.ClearTitle": "Clear the map",
+  "SDM.MapEditor.ClearConfirm": "Remove every element from this level's map? Undo restores them.",
+  "SDM.MapEditor.Cleared": "Map cleared.",
   "SDM.MapEditor.Undo": "Undo",
   "SDM.MapEditor.Redo": "Redo",
   "SDM.MapEditor.SaveData": "Save map",
@@ -4241,5 +4247,5 @@
   "SDM.MapEditor.BakeResize": "Resize the scene to the map size (background)",
   "SDM.MapEditor.BakeGrid": "Use the map's grid size (background)",
   "SDM.MapEditor.BakeHint": "The image is baked at the map's pixel size. Re-baking writes a new version.",
-  "SDM.MapEditor.BakeResizeHint": "Resizing may move tokens, tiles and drawings."
+  "SDM.MapEditor.BakeResizeHint": "Resizing may move tokens, tiles and drawings on every level."
 }

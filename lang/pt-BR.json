@@ -4126,6 +4126,8 @@
   "SDM.MapEditor.TitleScene": "Editor de mapa — {scene}",
   "SDM.MapEditor.GMOnly": "Só o Mediador pode usar o editor de mapa.",
   "SDM.MapEditor.NoScene": "Abra uma cena para editar o mapa.",
+  "SDM.MapEditor.NoLevel": "A cena não tem nível para editar.",
+  "SDM.MapEditor.TitleSceneLevel": "Editor de mapa — {scene} · {level}",
   "SDM.MapEditor.Open": "Editar mapa",
   "SDM.MapEditor.Editing": "Editando",
   "SDM.MapEditor.Deselect": "Desmarcar",
@@ -4136,6 +4138,10 @@
   "SDM.MapEditor.Apply": "Aplicar",
   "SDM.MapEditor.Duplicate": "Duplicar",
   "SDM.MapEditor.Delete": "Apagar",
+  "SDM.MapEditor.Clear": "Limpar mapa",
+  "SDM.MapEditor.ClearTitle": "Limpar o mapa",
+  "SDM.MapEditor.ClearConfirm": "Remover todos os elementos do mapa deste nível? Desfazer restaura.",
+  "SDM.MapEditor.Cleared": "Mapa limpo.",
   "SDM.MapEditor.Undo": "Desfazer",
   "SDM.MapEditor.Redo": "Refazer",
   "SDM.MapEditor.SaveData": "Salvar mapa",
@@ -4241,5 +4247,5 @@
   "SDM.MapEditor.BakeResize": "Redimensionar a cena para o tamanho do mapa (fundo)",
   "SDM.MapEditor.BakeGrid": "Usar o tamanho do grid do mapa (fundo)",
   "SDM.MapEditor.BakeHint": "A imagem é gerada no tamanho real do mapa. Gerar de novo cria uma versão nova.",
-  "SDM.MapEditor.BakeResizeHint": "Redimensionar pode mover tokens, tiles e desenhos."
+  "SDM.MapEditor.BakeResizeHint": "Redimensionar pode mover tokens, tiles e desenhos em todos os níveis."
 }

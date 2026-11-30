@@ -84,7 +84,7 @@
     height: 40px;
     border-radius: 12px;
     background: var(--sdm-map-accent);
-    color: #fff;
+    color: var(--sdm-map-accent-ink, #fff);
     box-shadow: 0 6px 18px color-mix(in srgb, var(--sdm-map-accent) 35%, transparent);
   }
 
@@ -243,11 +243,17 @@
   &.primary {
     background: var(--sdm-map-accent);
     border-color: var(--sdm-map-accent);
-    color: #fff;
+    color: var(--sdm-map-accent-ink, #fff);
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--sdm-map-accent) 82%, #000);
+      border-color: var(--sdm-map-accent);
+      color: var(--sdm-map-accent-ink, #fff);
+    }
   }
 
   &.danger {
-    color: #a23e62;
+    color: var(--sdm-map-danger, #a23e62);
   }
 
   &.tiny {
@@ -339,7 +345,7 @@
     &.active {
       background: var(--sdm-map-accent);
       border-color: var(--sdm-map-accent);
-      color: #fff;
+      color: var(--sdm-map-accent-ink, #fff);
     }
   }
 }

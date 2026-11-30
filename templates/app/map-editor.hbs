@@ -4,7 +4,7 @@
       <div class="sdm-map-brand-mark"><i class="fa-solid fa-pen-ruler"></i></div>
       <div>
         <h1>{{localize 'SDM.MapEditor.Title'}}</h1>
-        <p>{{sceneName}}</p>
+        <p>{{sceneName}}{{#if levelName}} · {{levelName}}{{/if}}</p>
       </div>
     </div>
 
@@ -198,6 +198,7 @@
           <button type="button" class="sdm-map-btn" id="sdm-map-redo">{{localize 'SDM.MapEditor.Redo'}}</button>
           <button type="button" class="sdm-map-btn" id="sdm-map-duplicate">{{localize 'SDM.MapEditor.Duplicate'}}</button>
           <button type="button" class="sdm-map-btn danger" id="sdm-map-delete">{{localize 'SDM.MapEditor.Delete'}}</button>
+          <button type="button" class="sdm-map-btn danger" id="sdm-map-clear">{{localize 'SDM.MapEditor.Clear'}}</button>
           <button type="button" class="sdm-map-btn primary" id="sdm-map-save">{{localize 'SDM.MapEditor.SaveData'}}</button>
         </div>
       </section>

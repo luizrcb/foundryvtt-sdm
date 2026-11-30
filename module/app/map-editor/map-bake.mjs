@@ -109,6 +109,7 @@ export async function applyBakeTarget(doc, scene, result, options = {}) {
       const [tile] = await scene.createEmbeddedDocuments('Tile', [
         {
           name: doc.title,
+          levels: options.levelId ? [options.levelId] : [],
           texture: { src: result.path, anchorX: 0.5, anchorY: 0.5 },
           x: Math.round(scene.width / 2),
           y: Math.round(scene.height / 2),

@@ -3,7 +3,7 @@
  *
  * The map is a canvas painted by map-render.mjs (the same painter used by the bake); the SVG
  * overlay only carries the editing handles. The editable document lives in
- * flags.sdm.mapEditor on the Scene.
+ * flags.sdm.mapEditor on the Level being edited, so scene levels have distinct maps.
  */
 
 import {
@@ -68,6 +68,11 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   constructor(options = {}) {
     super(options);
     this.scene = options.scene ?? canvas?.scene ?? null;
+    this.level =
+      options.level ??
+      (canvas?.scene?.id === this.scene?.id ? canvas.level : null) ??
+      this.scene?.initialLevel ??
+      null;
     this.doc = null;
     this.tool = toolFor(DEFAULT_TOOL);
     this.selectedId = null;
@@ -92,8 +97,18 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   _initializeApplicationOptions(options) {
     const initialized = super._initializeApplicationOptions(options);
     const scene = options.scene ?? canvas?.scene ?? null;
-    initialized.window.title = game.i18n.format('SDM.MapEditor.TitleScene', {
-      scene: scene?.name ?? ''
+    const level =
+      options.level ??
+      (canvas?.scene?.id === scene?.id ? canvas.level : null) ??
+      scene?.initialLevel ??
+      null;
+    const titleKey =
+      (scene?.levels?.size ?? 0) > 1 && level?.name
+        ? 'SDM.MapEditor.TitleSceneLevel'
+        : 'SDM.MapEditor.TitleScene';
+    initialized.window.title = game.i18n.format(titleKey, {
+      scene: scene?.name ?? '',
+      level: level?.name ?? ''
     });
     return initialized;
   }
@@ -101,6 +116,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   _prepareContext() {
     return {
       sceneName: this.scene?.name ?? '',
+      levelName: this.level?.name ?? '',
       tools: TOOLS,
       themes: THEME_OPTIONS
     };
@@ -116,6 +132,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       ui.notifications.warn(game.i18n.localize('SDM.MapEditor.NoScene'));
       return this.close();
     }
+    if (!this.level) {
+      ui.notifications.warn(game.i18n.localize('SDM.MapEditor.NoLevel'));
+      return this.close();
+    }
 
     this.root = this.element.querySelector('.sdm-map-editor');
     this.canvas = this.element.querySelector('#sdm-map-canvas');
@@ -125,9 +145,23 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!this.root || !this.canvas || !this.overlay || !this.paper || !this.viewport) return;
 
     if (!this.doc) {
-      const raw = this.scene.getFlag('sdm', 'mapEditor');
+      const levelRaw = this.level.getFlag('sdm', 'mapEditor');
+      let raw = levelRaw;
+      let migrated = false;
+      const sceneRaw = this.scene.getFlag('sdm', 'mapEditor');
+      // Older maps lived on the Scene. Move the one map to the initial level the first time it
+      // is opened; other levels start with their own blank map.
+      if (!raw && sceneRaw && (!this.scene.initialLevel || this.scene.initialLevel.id === this.level.id)) {
+        raw = sceneRaw;
+        migrated = true;
+      }
       this.doc = normalizeMap(raw, this.scene);
-      if (!raw) {
+      if (this.doc.bake.target?.type === 'background') this.doc.bake.target.levelId = this.level.id;
+      if (migrated) {
+        this._saveNow().then(saved => {
+          if (saved) this.scene.unsetFlag('sdm', 'mapEditor').catch(() => {});
+        });
+      } else if (!levelRaw || typeof levelRaw !== 'object') {
         // Persist the id and defaults immediately so a bake path has a stable namespace.
         this._saveNow();
       }
@@ -166,12 +200,15 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   async _saveNow() {
-    if (!this.doc || !this.scene || !game.user.isGM) return;
+    if (!this.doc || !this.scene || !this.level || !game.user.isGM) return false;
+    if (this.scene.levels && !this.scene.levels.has(this.level.id)) return false;
     try {
-      await this.scene.setFlag('sdm', 'mapEditor', this.doc);
+      await this.level.setFlag('sdm', 'mapEditor', this.doc);
+      return true;
     } catch (error) {
-      console.error('SDM | Map editor: could not save the scene flag', error);
+      console.error('SDM | Map editor: could not save the level map', error);
       ui.notifications.error(game.i18n.localize('SDM.MapEditor.SaveFailed'));
+      return false;
     }
   }
 
@@ -283,6 +320,37 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     });
     this._syncInspector();
     this._updateBezierButton();
+  }
+
+  async _clearMap() {
+    const confirmed = await foundry.applications.api.DialogV2.confirm({
+      window: {
+        title: game.i18n.localize('SDM.MapEditor.ClearTitle'),
+        icon: 'fa-solid fa-trash'
+      },
+      content: `<p>${game.i18n.localize('SDM.MapEditor.ClearConfirm')}</p>`,
+      yes: {
+        label: game.i18n.localize('SDM.MapEditor.Clear'),
+        icon: 'fa-solid fa-trash'
+      },
+      no: { label: game.i18n.localize('SDM.MapEditor.Cancel') },
+      rejectClose: false
+    });
+    if (!confirmed) return;
+    this._finishInspectorEdit();
+    const before = snapshot(this.doc);
+    this.doc.elements = [];
+    this.selectedId = null;
+    this.editBezier = false;
+    this.drawSession = null;
+    this.manipulation = null;
+    this._commitBefore(before);
+    this._markDirtyImage();
+    this._syncInspector();
+    this._updateBezierButton();
+    this._render();
+    this._scheduleSave();
+    ui.notifications.info(game.i18n.localize('SDM.MapEditor.Cleared'));
   }
 
   /* -------------------------------------------- */
@@ -1160,11 +1228,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         target: options.target,
         resizeScene: options.resizeScene,
         useGrid: options.useGrid,
-        levelId:
-          this.doc.bake?.target?.levelId ??
-          (canvas?.scene?.id === this.scene.id ? canvas.level?.id : null) ??
-          this.scene.initialLevel?.id ??
-          null,
+        levelId: this.level?.id ?? this.scene.initialLevel?.id ?? null,
         tileId: this.doc.bake?.target?.tileId ?? null
       });
       this.doc.bake = {
@@ -1236,6 +1300,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     on(field('sdm-map-redo'), 'click', () => this._redo());
     on(field('sdm-map-duplicate'), 'click', () => this._duplicateSelected());
     on(field('sdm-map-delete'), 'click', () => this._removeSelected());
+    on(field('sdm-map-clear'), 'click', () => this._clearMap());
     on(field('sdm-map-save'), 'click', () => this._onSave());
     on(field('sdm-map-update-image'), 'click', () => this._updateImage());
     on(field('sdm-map-bake'), 'click', () => this._openBakeDialog());
