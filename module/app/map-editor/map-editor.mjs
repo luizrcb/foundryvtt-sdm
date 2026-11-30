@@ -1079,7 +1079,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const target = this.doc.bake?.target?.type ?? 'background';
     const content = `
       <div class="form-group">
-        <label>${l('BakeTarget')}</label>
+        <label>${l('BakeUseAs')}</label>
         <div class="form-fields">
           <select name="target">
             <option value="background" ${target === 'background' ? 'selected' : ''}>${l('BakeTarget.background')}</option>
