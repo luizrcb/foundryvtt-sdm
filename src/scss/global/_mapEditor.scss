@@ -484,6 +484,10 @@
   background: var(--sdm-map-paper);
   touch-action: none;
   cursor: crosshair;
+
+  &.sdm-map-panning {
+    cursor: grabbing;
+  }
 }
 
 .sdm-map-overlay {

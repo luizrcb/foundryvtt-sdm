@@ -84,7 +84,6 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     this.manipulation = null;
     this.pan = null;
     this.hoverPoint = null;
-    this.spaceHeld = false;
     this.inspectorBefore = null;
     this.saveTimer = null;
     this.abortController = null;
@@ -715,17 +714,18 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   /* -------------------------------------------- */
 
   _onPointerDown(event) {
-    if (event.button !== 0 && event.button !== 1) return;
+    if (![0, 1, 2].includes(event.button)) return;
     this.canvas.focus({ preventScroll: true });
     const p = this._pointerPosition(event);
 
-    if (event.button === 1 || this.spaceHeld) {
+    if (event.button === 1 || event.button === 2) {
       this.pan = {
         screenX: event.clientX,
         screenY: event.clientY,
         left: this.viewport.scrollLeft,
         top: this.viewport.scrollTop
       };
+      this.canvas.classList.add('sdm-map-panning');
       this.canvas.setPointerCapture(event.pointerId);
       event.preventDefault();
       return;
@@ -800,6 +800,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   _onPointerUp() {
     if (this.pan) {
       this.pan = null;
+      this.canvas.classList.remove('sdm-map-panning');
       return;
     }
     if (this.manipulation) {
@@ -883,11 +884,16 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       if (!isField) this._duplicateSelected();
       return;
     }
-    if (event.code === 'Space' && !isField) {
-      this.spaceHeld = true;
-      event.preventDefault();
-    }
     if (isField) return;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+      const step = event.shiftKey ? 160 : 48;
+      if (event.key === 'ArrowUp') this.viewport.scrollTop -= step;
+      if (event.key === 'ArrowDown') this.viewport.scrollTop += step;
+      if (event.key === 'ArrowLeft') this.viewport.scrollLeft -= step;
+      if (event.key === 'ArrowRight') this.viewport.scrollLeft += step;
+      event.preventDefault();
+      return;
+    }
     if (event.key === 'Enter' && this.drawSession) {
       this._endDrawing();
       event.preventDefault();
@@ -1413,9 +1419,6 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     on(this.canvas, 'contextmenu', event => event.preventDefault());
     on(this.canvas, 'wheel', event => this._onWheel(event), { passive: false });
     on(window, 'keydown', event => this._onKeyDown(event), { capture: true });
-    on(window, 'keyup', event => {
-      if (event.code === 'Space') this.spaceHeld = false;
-    });
 
     on(this.element.querySelector('#sdm-map-tool-grid'), 'click', event => {
       const button = event.target.closest('[data-tool]');

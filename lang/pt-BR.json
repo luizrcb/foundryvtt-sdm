@@ -4169,7 +4169,7 @@
   "SDM.MapEditor.ZoomOutTitle": "Diminuir zoom (roda do mouse ou −)",
   "SDM.MapEditor.ZoomInTitle": "Aumentar zoom (roda do mouse ou +)",
   "SDM.MapEditor.FitTitle": "Ajustar à janela (0)",
-  "SDM.MapEditor.Hint": "Clique num item para editar · Arraste para mover · Roda ou +/−: zoom · 0: ajustar · Espaço: pan · Ctrl+Z: desfazer",
+  "SDM.MapEditor.Hint": "Clique para editar · Roda ou +/−: zoom · Botão direito ou setas: pan · 0: ajustar · Ctrl+Z: desfazer",
   "SDM.MapEditor.NoSelection": "Nada selecionado",
   "SDM.MapEditor.Elements": "elementos",
   "SDM.MapEditor.PathCompleted": "Caminho concluído.",

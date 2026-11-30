@@ -4169,7 +4169,7 @@
   "SDM.MapEditor.ZoomOutTitle": "Zoom out (mouse wheel or −)",
   "SDM.MapEditor.ZoomInTitle": "Zoom in (mouse wheel or +)",
   "SDM.MapEditor.FitTitle": "Fit to window (0)",
-  "SDM.MapEditor.Hint": "Click an item to edit · Drag to move · Wheel or +/−: zoom · 0: fit · Space: pan · Ctrl+Z: undo",
+  "SDM.MapEditor.Hint": "Click to edit · Wheel or +/−: zoom · Right-drag or arrows: pan · 0: fit · Ctrl+Z: undo",
   "SDM.MapEditor.NoSelection": "No selection",
   "SDM.MapEditor.Elements": "elements",
   "SDM.MapEditor.PathCompleted": "Path completed.",

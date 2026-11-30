@@ -9166,6 +9166,10 @@ a.sdm-proto-link.warn {
   cursor: crosshair;
 }
 
+.sdm-map-paper canvas.sdm-map-panning {
+  cursor: grabbing;
+}
+
 .sdm-map-overlay {
   position: absolute;
   inset: 0;
