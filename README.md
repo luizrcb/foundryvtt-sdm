@@ -142,6 +142,8 @@ The WTF system provides companion add-on modules to integrate with the following
 - Water styles (lake, sea, marsh, pool) use theme-specific colours; pools have no shore by default.
 - Water colour variants: natural, dark wine, radioactive, lava, frozen and oil/petrol. Rivers and streams use the same variants.
 - Islands are drawn inside a lake and become true holes, with their own editable anchors, shore outline and removal controls.
+- Share maps as editable JSON, excluding baked images and version history. Import replaces the current level map after confirmation.
+- Built-in demo map from **Share → Load demo map**, showing contours, routes, a lake island, rivers, a delta, a compass and every water colour.
 - Freehand or click-to-place paths, Bézier anchor editing, simplification and variable-width rivers.
 - Multi-select with Shift-click or marquee, group move/delete/duplicate/rotation, grid and anchor snapping, and Alt+arrow nudging.
 - Named layers with visibility and lock, an object list, and z-order controls.

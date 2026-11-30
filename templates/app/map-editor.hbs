@@ -294,6 +294,21 @@
           <button type="button" class="sdm-map-btn primary" id="sdm-map-save">{{localize 'SDM.MapEditor.SaveData'}}</button>
         </div>
       </section>
+
+      <section class="sdm-map-section">
+        <h2>{{localize 'SDM.MapEditor.Share'}}</h2>
+        <div class="sdm-map-panel">
+          <p class="sdm-map-note">{{localize 'SDM.MapEditor.ShareHint'}}</p>
+          <div class="sdm-map-action-row">
+            <button type="button" class="sdm-map-btn" id="sdm-map-export-json">{{localize 'SDM.MapEditor.ExportJSON'}}</button>
+            <button type="button" class="sdm-map-btn" id="sdm-map-import-json">{{localize 'SDM.MapEditor.ImportJSON'}}</button>
+          </div>
+          <div class="sdm-map-action-row">
+            <button type="button" class="sdm-map-btn" id="sdm-map-load-demo">{{localize 'SDM.MapEditor.Demo.Load'}}</button>
+          </div>
+          <input type="file" id="sdm-map-import-file" accept="application/json,.json" hidden>
+        </div>
+      </section>
     </div>
   </aside>
 

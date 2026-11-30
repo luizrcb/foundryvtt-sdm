@@ -51,6 +51,7 @@ import { TOOLS, DEFAULT_TOOL, isDrawingTool, toolFor } from './map-tools.mjs';
 import { renderMap, createBakeCanvas } from './map-render.mjs';
 import { renderOverlay } from './map-overlay.mjs';
 import { bakeMap, applyBakeTarget, mapDirectory } from './map-bake.mjs';
+import { createDemoMap } from './map-demo.mjs';
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -301,6 +302,137 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       this.saveTimer = null;
       this._saveNow();
     }, 800);
+  }
+
+  _exportMapJson() {
+    const map = JSON.parse(snapshot(this.doc));
+    const payload = {
+      format: 'sdm-map',
+      formatVersion: 1,
+      exportedAt: new Date().toISOString(),
+      system: game.system.id,
+      systemVersion: game.system.version,
+      meta: {
+        scene: this.scene?.name ?? '',
+        level: this.level?.name ?? ''
+      },
+      map
+    };
+    const slug =
+      String(this.doc.title || 'map')
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 60) || 'map';
+    foundry.utils.saveDataToFile(
+      JSON.stringify(payload, null, 2),
+      'application/json',
+      `${slug}.sdm-map.json`
+    );
+    ui.notifications.info(game.i18n.localize('SDM.MapEditor.ExportDone'));
+  }
+
+  async _importMapJson(event) {
+    const input = event.target;
+    const file = input?.files?.[0] ?? null;
+    if (input) input.value = '';
+    if (!file) return;
+    if (file.size > 16 * 1024 * 1024) {
+      ui.notifications.warn(game.i18n.localize('SDM.MapEditor.ImportTooLarge'));
+      return;
+    }
+    let payload = null;
+    try {
+      payload = JSON.parse(await file.text());
+    } catch (error) {
+      console.error('SDM | Map editor: could not parse the imported map', error);
+      ui.notifications.error(game.i18n.localize('SDM.MapEditor.ImportInvalid'));
+      return;
+    }
+    const raw = payload?.map ?? payload?.doc ?? payload;
+    if (
+      !raw ||
+      typeof raw !== 'object' ||
+      Array.isArray(raw) ||
+      !Array.isArray(raw.layers) ||
+      !Array.isArray(raw.elements)
+    ) {
+      ui.notifications.error(game.i18n.localize('SDM.MapEditor.ImportInvalid'));
+      return;
+    }
+    if (raw.elements.length > 5000) {
+      ui.notifications.warn(game.i18n.localize('SDM.MapEditor.ImportTooMany'));
+      return;
+    }
+    const next = normalizeMap(
+      { ...raw, id: newId(), bake: undefined, versionStates: {} },
+      this.scene
+    );
+    return this._replaceDocument(
+      next,
+      'SDM.MapEditor.ImportConfirmTitle',
+      'SDM.MapEditor.ImportConfirm',
+      'SDM.MapEditor.ImportDone'
+    );
+  }
+
+  async _loadDemoMap() {
+    const next = createDemoMap(this.scene);
+    return this._replaceDocument(
+      next,
+      'SDM.MapEditor.Demo.Load',
+      'SDM.MapEditor.Demo.Confirm',
+      'SDM.MapEditor.Demo.Loaded'
+    );
+  }
+
+  async _replaceDocument(next, titleKey, confirmKey, doneKey) {
+    if (!next) return;
+    const confirmed = await foundry.applications.api.DialogV2.confirm({
+      window: {
+        title: game.i18n.localize(titleKey),
+        icon: 'fa-solid fa-file-import'
+      },
+      content: `<p>${game.i18n.format(confirmKey, {
+        title: foundry.utils.escapeHTML(next.title),
+        count: next.elements.length
+      })}</p>`,
+      yes: {
+        label: game.i18n.localize('SDM.MapEditor.ImportReplace'),
+        icon: 'fa-solid fa-file-import'
+      },
+      no: { label: game.i18n.localize('SDM.MapEditor.Cancel') },
+      rejectClose: false
+    });
+    if (!confirmed) return;
+    this._finishInspectorEdit();
+    const before = snapshot(this.doc);
+    this.doc = next;
+    this.selectedIds.clear();
+    this.editBezier = false;
+    this.activeHoleId = null;
+    this.islandTargetId = null;
+    this.blobResize = null;
+    this.drawSession = null;
+    this.manipulation = null;
+    this.marquee = null;
+    this.inspectorBefore = null;
+    this.objectListSignature = '';
+    this.layerListSignature = '';
+    this._commitBefore(before);
+    this._markDirtyImage();
+    this.tool = toolFor(DEFAULT_TOOL);
+    this._updateToolUi();
+    this._syncFromDoc();
+    this._syncLayerList();
+    this._syncObjectList();
+    this._syncInspector();
+    this._updateBezierButton();
+    this._render();
+    this._fitWidth();
+    await this._saveNow();
+    ui.notifications.info(game.i18n.localize(doneKey));
   }
 
   _markDirtyImage() {
@@ -2805,6 +2937,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     on(field('sdm-map-delete'), 'click', () => this._removeSelected());
     on(field('sdm-map-clear'), 'click', () => this._clearMap());
     on(field('sdm-map-save'), 'click', () => this._onSave());
+    on(field('sdm-map-export-json'), 'click', () => this._exportMapJson());
+    on(field('sdm-map-import-json'), 'click', () => field('sdm-map-import-file')?.click());
+    on(field('sdm-map-import-file'), 'change', event => this._importMapJson(event));
+    on(field('sdm-map-load-demo'), 'click', () => this._loadDemoMap());
     on(field('sdm-map-update-image'), 'click', () => this._updateImage());
     on(field('sdm-map-bake'), 'click', () => this._openBakeDialog());
     on(field('sdm-map-save-version'), 'click', () => this._saveVersion());
