@@ -4239,5 +4239,10 @@
   "SDM.PhotosensitiveWarning": "Photosensitivity Mode is on, but WTF's effects still flash here.",
   "SDM.PhotosensitiveAnimations": "Animations: set Effect intensity to Reduced or Off (Client Settings).",
   "SDM.PhotosensitiveFilters": "Token filters: the Referee can turn off Condition filters.",
-  "SDM.PhotosensitiveFlashes": "FXMaster flashes: the Referee can turn off Moments (FXMaster looks)."
+  "SDM.PhotosensitiveFlashes": "FXMaster flashes: the Referee can turn off Moments (FXMaster looks).",
+  "SDM.ClearRegionsTitle": "Clear regions",
+  "SDM.ClearRegionsConfirm": "Delete {count} regions on {where}, with their behaviors? Aura regions stay.",
+  "SDM.ClearRegionsDone": "Deleted {count} regions on {where}.",
+  "SDM.ClearRegionsNone": "No regions to delete on this scene and level.",
+  "SDM.ClearRegionsNoScene": "View a scene first."
 }

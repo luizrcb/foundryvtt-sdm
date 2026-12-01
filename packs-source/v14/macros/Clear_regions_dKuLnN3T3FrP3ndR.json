@@ -1,0 +1,27 @@
+{
+  "name": "Clear regions",
+  "type": "script",
+  "author": "ubbQuuuaFUXKToRg",
+  "img": "icons/svg/cancel.svg",
+  "scope": "global",
+  "command": "await sdm.api.gm.clearRegions();",
+  "folder": null,
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.371",
+    "systemId": "sdm",
+    "systemVersion": "1.11.0",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "ownership": {
+    "default": 0
+  },
+  "_id": "dKuLnN3T3FrP3ndR",
+  "sort": 900000,
+  "_key": "!macros!dKuLnN3T3FrP3ndR"
+}

@@ -1,5 +1,6 @@
 import { characterGeneratorDialog } from './gm/characterGenerator.mjs';
 import { openBurdenGeneratorDialog } from './gm/burdenGenerator.mjs'
+import { clearRegions } from './gm/clearRegions.mjs';
 import { escalatorDie } from './gm/escalatorDie.mjs';
 import { giveCash } from './gm/giveCash.mjs';
 import { giveExperience } from './gm/giveExperience.mjs';
@@ -12,6 +13,7 @@ import { generateRandomBackground } from './player/generateRandomBackground.mjs'
 
 const gm = {
   characterGeneratorDialog,
+  clearRegions,
   escalatorDie,
   giveCash,
   giveExperience,

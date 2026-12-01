@@ -4239,5 +4239,10 @@
   "SDM.PhotosensitiveWarning": "O Modo de Fotossensibilidade está ligado, mas os efeitos do WTF ainda piscam aqui.",
   "SDM.PhotosensitiveAnimations": "Animações: ponha a Intensidade dos efeitos em Reduzida ou Desligada (Configurações do Usuário).",
   "SDM.PhotosensitiveFilters": "Filtros nos tokens: o Mediador pode desligar os Filtros de condição.",
-  "SDM.PhotosensitiveFlashes": "Lampejos do FXMaster: o Mediador pode desligar os Momentos (Visuais do FXMaster)."
+  "SDM.PhotosensitiveFlashes": "Lampejos do FXMaster: o Mediador pode desligar os Momentos (Visuais do FXMaster).",
+  "SDM.ClearRegionsTitle": "Limpar regiões",
+  "SDM.ClearRegionsConfirm": "Apagar {count} regiões em {where}, com seus comportamentos? As regiões de auras ficam.",
+  "SDM.ClearRegionsDone": "{count} regiões apagadas em {where}.",
+  "SDM.ClearRegionsNone": "Nenhuma região para apagar nesta cena e nível.",
+  "SDM.ClearRegionsNoScene": "Veja uma cena primeiro."
 }
