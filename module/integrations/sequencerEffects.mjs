@@ -1,6 +1,7 @@
 import { isAura, isAuraCopy, auraDistance } from '../helpers/auras.mjs';
 import { declaredDamageType } from '../helpers/damage.mjs';
 import {
+  damageSounds,
   effectAsset,
   guessVisualTheme,
   MOMENT_ASSETS,
@@ -564,13 +565,15 @@ function onDamage({
   const theme =
     sourceTheme ||
     guessVisualTheme(source ?? '', '', [], { hint: sourceDamageType, fallback: 'physical' });
-  // An item's own Sound wins; healing with no source keeps the generic heal
+  // An item's own Sound wins, then its own theme's; else the damage type's own hit (types that share
+  // a theme sound apart), then the theme's. Healing with no source keeps the generic heal
   const known = !!(source || sourceTheme || sourceSound);
+  const typed = !healing && !sourceTheme ? damageSounds(sourceDamageType) : [];
   const sound =
-    sourceSound || (healing && !known ? MOMENT_SOUNDS.heal : themeSounds(theme).impact);
+    sourceSound || typed[0] || (healing && !known ? MOMENT_SOUNDS.heal : themeSounds(theme).impact);
   const soundFallbacks = healing
     ? ['psfx.casting.generic.001', 'psfx.casting.on-token.001']
-    : ['psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1'];
+    : [...typed.slice(1), themeSounds(theme).impact, 'psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1'];
   // Reduced: no damage flashes (the aura rings go too), but the sound still plays
   if (intensity() !== 'full') {
     playSound(sound, { token, fallbacks: soundFallbacks });

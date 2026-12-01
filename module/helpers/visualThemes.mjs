@@ -223,6 +223,28 @@ export const THEME_SOUNDS = {
   nature: { cast: 'psfx.casting.earth.001', impact: 'psfx.impacts.slashing.v1' }
 };
 
+/**
+ * Each damage type's hit (PSFX), first choice first: so types that share a theme (acid, poison and
+ * radiant; psychic and sonic; necrotic and stuckforce) or have none (the physical ones) still sound
+ * apart. Fire, cold, electric, necrotic and psychic keep their theme's impact.
+ */
+export const DAMAGE_SOUNDS = {
+  blunt: ['psfx.impacts.bludgeoning.v1'],
+  slashing: ['psfx.impacts.slashing.v1'],
+  piercing: ['psfx.weapon-attacks.spear.v1'],
+  acid: ['psfx.cantrips.acid-splash.v1.05ft'],
+  poison: ['psfx.cantrips.poison-spray.v1'],
+  // A beam (lasers, radiation, light), else a burst of light on the target
+  radiant: ['psfx.ranged-magic.generic.beam.001', 'psfx.cantrips.sacred-flame.v1.001.target'],
+  sonic: ['psfx.cantrips.thunderclap.v1'],
+  stuckforce: ['psfx.cantrips.eldritch-blast.v1']
+};
+
+/** A damage type's hit sounds, best first ([] for a type without its own: its theme's then). */
+export function damageSounds(type) {
+  return DAMAGE_SOUNDS[`${type ?? ''}`.trim()] ?? [];
+}
+
 /** Weapon sounds by what the weapon is; melee swings and ranged shots. */
 export const WEAPON_SOUNDS = {
   melee: {
