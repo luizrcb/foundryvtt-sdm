@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { parseImport } from '../../module/importer/index.mjs';
-import { toFormula } from '../../module/importer/tokens.mjs';
+import { parseCost, parseSize, toFormula } from '../../module/importer/tokens.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixture = name => readFileSync(join(here, 'fixtures', `${name}.txt`), 'utf8');
@@ -23,6 +23,15 @@ check('dice: explode and multiply', () => {
   assert.equal(toFormula('1d6 x4'), '1d6*4');
   assert.equal(toFormula('2d4*+1'), '2d4x+1');
   assert.equal(toFormula('1d20+1d6+12'), '1d20+1d6+12');
+});
+
+check('No decimals: broken numbers round up', () => {
+  assert.equal(parseCost('€19.95').value, 20);
+  assert.equal(parseCost('€3.5k').value, 3500);
+  assert.deepEqual(parseSize('0.5 st'), { value: 1, unit: 'stones' });
+  const [oil] = parseImport('Lamp Oil\nBurns long. 0.5 st, €19.95', 'gear', { multiple: false });
+  assert.equal(oil.data.system.cost, 20);
+  assert.deepEqual(oil.data.system.size, { value: 1, unit: 'stones' });
 });
 
 check('OGA weapons (flowing copy)', () => {

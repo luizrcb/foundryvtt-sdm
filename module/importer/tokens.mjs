@@ -38,7 +38,7 @@ export function parseCost(text = '') {
   const per = (euro[3] ?? '').toLowerCase();
   const frequency = per.startsWith('w') ? 'week' : per === 'day' ? 'day' : '';
   const note = per && !frequency ? per : '';
-  return { value: Math.round(value), frequency, note };
+  return { value: whole(value), frequency, note };
 }
 
 /** A string that is only a price (a table's cost cell). */
@@ -46,11 +46,14 @@ export const COST_CELL_RE = /^(?:\(?€\s?[\d.,]+k?(?:\s*\/\s*\w+)?\)?|—|-|[\d
 
 const SIZE_UNITS = { sk: 'sacks', sack: 'sacks', sacks: 'sacks', st: 'stones', stone: 'stones', stones: 'stones', sp: 'soaps', soap: 'soaps', soaps: 'soaps' };
 
+/** The system has no decimals: a broken number rounds up ("€19.95" → 20, "0.5 st" → 1). */
+export const whole = value => (Number.isFinite(Number(value)) ? Math.ceil(Number(value)) : value);
+
 /** Size: "1 st", "5 sp", "0.5 st", "2 sacks", "Stone", "5 soaps". */
 export function parseSize(text = '') {
   const s = String(text).trim();
   let m = s.match(/(?:^|[\s,(])(\d+(?:\.\d+)?)\s*(sk|st|sp|sacks?|stones?|soaps?)\b\.?/iu);
-  if (m) return { value: Number(m[1]), unit: SIZE_UNITS[m[2].toLowerCase()] };
+  if (m) return { value: whole(m[1]), unit: SIZE_UNITS[m[2].toLowerCase()] };
   m = s.match(/^(sack|stone|soap)$/iu);
   if (m) return { value: 1, unit: SIZE_UNITS[m[1].toLowerCase()] };
   return null;
