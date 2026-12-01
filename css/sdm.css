@@ -2572,8 +2572,11 @@ input[type=radio]::after {
 
 .sdm-triggers .sdm-trigger-actions label {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .sdm-triggers .sdm-trigger-actions input.sdm-trigger-table {

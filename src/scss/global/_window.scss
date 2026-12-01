@@ -2564,10 +2564,15 @@ input[type='radio']::after {
       gap: 6px;
     }
 
+    // An action with many controls (a condition: mode, targets, duration, save…) wraps inside the
+    // sheet's width instead of running past its edge on a narrow sheet
     label {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 4px;
+      min-width: 0;
+      max-width: 100%;
     }
 
     input.sdm-trigger-table {
