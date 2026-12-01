@@ -182,6 +182,35 @@ export const DEFAULT_CONTAINER_ICON = 'icons/svg/chest.svg';
 export const DEFAULT_MOUNT_ICON = 'systems/sdm/assets/icons/defaults/mount.svg';
 export const DEFAULT_VEHICLE_ICON = 'systems/sdm/assets/icons/defaults/vehicle.svg';
 
+// The image each kind of item gets when it is created (or its type changes) with none: its subtype's
+// own default (a weapon is a sword, not a bag). Plain gear (no subtype) keeps DEFAULT_GEAR_ICON.
+export const GEAR_TYPE_ICONS = {
+  affliction: DEFAULT_AFFLICTION_ICON,
+  armor: DEFAULT_ARMOR_ICON,
+  augment: DEFAULT_AUGMENT_ICON,
+  container: DEFAULT_CONTAINER_ICON,
+  corruption: DEFAULT_CORRUPTION_ICON,
+  pet: DEFAULT_PET_ICON,
+  power: DEFAULT_POWER_ICON,
+  power_album: DEFAULT_POWER_ALBUM_ICON,
+  ward: DEFAULT_WARD_ICON,
+  weapon: DEFAULT_WEAPON_ICON
+};
+
+export const TRAIT_TYPE_ICONS = {
+  affliction: DEFAULT_AFFLICTION_ICON,
+  augment: DEFAULT_AUGMENT_ICON,
+  corruption: DEFAULT_CORRUPTION_ICON,
+  pet: DEFAULT_PET_ICON,
+  power: DEFAULT_POWER_ICON,
+  skill: DEFAULT_SKILL_ICON
+};
+
+export const BURDEN_TYPE_ICONS = {
+  affliction: DEFAULT_AFFLICTION_ICON,
+  power: DEFAULT_POWER_ICON
+};
+
 // The defaults before 1.11 (caravan, power, skill, ward, mount, vehicle): still recognized as "the
 // default", so an item that kept one gets its type's new default when its type changes
 export const LEGACY_DEFAULT_ICONS = {

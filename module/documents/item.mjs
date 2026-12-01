@@ -12,15 +12,19 @@ import {
 import { createChatMessage } from '../helpers/chatUtils.mjs';
 import {
   ActorType,
+  BURDEN_TYPE_ICONS,
+  DEFAULT_AFFLICTION_ICON,
   DEFAULT_BURDEN_ICON,
   DEFAULT_GEAR_ICON,
   DEFAULT_MOUNT_ICON,
   DEFAULT_TRAIT_ICON,
   DEFAULT_VEHICLE_ICON,
+  GEAR_TYPE_ICONS,
   GearType,
   ItemStatusType,
   ItemType,
   SizeUnit,
+  TRAIT_TYPE_ICONS,
   TraitType
 } from '../helpers/constants.mjs';
 import { $fmt, $l10n, capitalizeFirstLetter, safeEvaluate, formatNumber } from '../helpers/globalUtils.mjs';
@@ -57,14 +61,19 @@ function vesselChargesPatch(features, chargesMax) {
 
 export class SdmItem extends Item {
   static getDefaultArtwork(itemData) {
+    // The item's kind, then its subtype (a weapon is a sword, an armor a shield, a skill…)
     let icon = DEFAULT_GEAR_ICON;
 
+    if (itemData.type === ItemType.GEAR) {
+      icon = GEAR_TYPE_ICONS[itemData.system?.type] ?? DEFAULT_GEAR_ICON;
+    }
+
     if (itemData.type === ItemType.TRAIT) {
-      icon = DEFAULT_TRAIT_ICON;
+      icon = TRAIT_TYPE_ICONS[itemData.system?.type] ?? DEFAULT_TRAIT_ICON;
     }
 
     if (itemData.type === ItemType.BURDEN) {
-      icon = DEFAULT_BURDEN_ICON;
+      icon = BURDEN_TYPE_ICONS[itemData.system?.type] ?? DEFAULT_BURDEN_ICON;
     }
 
     if (itemData.type === ItemType.MOUNT) {

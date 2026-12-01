@@ -34,16 +34,18 @@ import { SDM } from './helpers/config.mjs';
 import {
   ActorType,
   BURDEN_ICONS,
-  DEFAULT_AFFLICTION_ICON,
-  DEFAULT_AUGMENT_ICON,
+  BURDEN_TYPE_ICONS,
   DEFAULT_BURDEN_ICON,
-  DEFAULT_CONTAINER_ICON,
-  DEFAULT_PET_ICON,
+  DEFAULT_CASH_ICON,
+  DEFAULT_GEAR_ICON,
+  DEFAULT_TRAIT_ICON,
+  GEAR_ICONS,
+  GEAR_TYPE_ICONS,
   GearType,
   ItemType,
   SizeUnit,
   TRAIT_ICONS,
-  TraitType
+  TRAIT_TYPE_ICONS
 } from './helpers/constants.mjs';
 import {
   getRowRolls,
@@ -126,19 +128,6 @@ import { registerNoosphereTokenClasses } from './documents/token.mjs';
 import { noosphereApi, noosphereLevelOf, setupNoosphere, switchPlaneView } from './helpers/noosphere.mjs';
 
 import CompendiumBrowser from './app/compendium-browser.mjs';
-import {
-  DEFAULT_ARMOR_ICON,
-  DEFAULT_CASH_ICON,
-  DEFAULT_CORRUPTION_ICON,
-  DEFAULT_GEAR_ICON,
-  DEFAULT_POWER_ALBUM_ICON,
-  DEFAULT_POWER_ICON,
-  DEFAULT_SKILL_ICON,
-  DEFAULT_TRAIT_ICON,
-  DEFAULT_WARD_ICON,
-  DEFAULT_WEAPON_ICON,
-  GEAR_ICONS
-} from './helpers/constants.mjs';
 import { $fmt, $l10n } from './helpers/globalUtils.mjs';
 import { addBonusPenalty, markRangePenalty } from './app/bonus-penalty.mjs';
 
@@ -605,41 +594,7 @@ Hooks.on('updateItem', async (item, changes) => {
     item.type === ItemType.GEAR &&
     (GEAR_ICONS.includes(item.img) || item.img === defaultCurrencyImage)
   ) {
-    switch (item.system.type) {
-      case GearType.AFFLICTION:
-        updateData['img'] = DEFAULT_AFFLICTION_ICON;
-        break;
-      case GearType.AUGMENT:
-        updateData['img'] = DEFAULT_AUGMENT_ICON;
-        break;
-      case GearType.ARMOR:
-        updateData['img'] = DEFAULT_ARMOR_ICON;
-        break;
-      case GearType.CORRUPTION:
-        updateData['img'] = DEFAULT_CORRUPTION_ICON;
-        break;
-      case GearType.PET:
-        updateData['img'] = DEFAULT_PET_ICON;
-        break;
-      case GearType.POWER:
-        updateData['img'] = DEFAULT_POWER_ICON;
-        break;
-      case GearType.POWER_ALBUM:
-        updateData['img'] = DEFAULT_POWER_ALBUM_ICON;
-        break;
-      case GearType.WARD:
-        updateData['img'] = DEFAULT_WARD_ICON;
-        break;
-      case GearType.WEAPON:
-        updateData['img'] = DEFAULT_WEAPON_ICON;
-        break;
-      case GearType.CONTAINER:
-        updateData['img'] = DEFAULT_CONTAINER_ICON;
-        break;
-      default:
-        updateData['img'] = DEFAULT_GEAR_ICON;
-        break;
-    }
+    updateData['img'] = GEAR_TYPE_ICONS[item.system.type] ?? DEFAULT_GEAR_ICON;
 
     if (item.system.size.unit === SizeUnit.CASH) {
       updateData['img'] = defaultCurrencyImage;
@@ -650,43 +605,11 @@ Hooks.on('updateItem', async (item, changes) => {
   }
 
   if (item.type === ItemType.TRAIT && TRAIT_ICONS.includes(item.img)) {
-    switch (item.system.type) {
-      case TraitType.AFFLICTION:
-        updateData['img'] = DEFAULT_AFFLICTION_ICON;
-        break;
-      case TraitType.AUGMENT:
-        updateData['img'] = DEFAULT_AUGMENT_ICON;
-        break;
-      case TraitType.CORRUPTION:
-        updateData['img'] = DEFAULT_CORRUPTION_ICON;
-        break;
-      case TraitType.POWER:
-        updateData['img'] = DEFAULT_POWER_ICON;
-        break;
-      case TraitType.PET:
-        updateData['img'] = DEFAULT_PET_ICON;
-        break;
-      case TraitType.SKILL:
-        updateData['img'] = DEFAULT_SKILL_ICON;
-        break;
-      default:
-        updateData['img'] = DEFAULT_TRAIT_ICON;
-        break;
-    }
+    updateData['img'] = TRAIT_TYPE_ICONS[item.system.type] ?? DEFAULT_TRAIT_ICON;
   }
 
   if (item.type === ItemType.BURDEN && BURDEN_ICONS.includes(item.img)) {
-    switch (item.system.type) {
-      case TraitType.AFFLICTION:
-        updateData['img'] = DEFAULT_AFFLICTION_ICON;
-        break;
-      case TraitType.POWER:
-        updateData['img'] = DEFAULT_POWER_ICON;
-        break;
-      default:
-        updateData['img'] = DEFAULT_BURDEN_ICON;
-        break;
-    }
+    updateData['img'] = BURDEN_TYPE_ICONS[item.system.type] ?? DEFAULT_BURDEN_ICON;
   }
 
   if (Object.keys(updateData).length) await item.update(updateData);
