@@ -521,20 +521,28 @@ export class FxMasterConfig extends foundry.applications.api.ApplicationV2 {
         selectHTML(`looks.${theme}`, looks, config.looks[theme] ?? '') + selectHTML(`flashes.${theme}`, flashes, config.flashes[theme] ?? '')
       )
     ).join('');
+    // Each section folds on its title
+    const section = (title, body) =>
+      `<details class="sdm-fx-section" open><summary>${$l10n(title)}</summary>${body}</details>`;
     const div = document.createElement('div');
     div.className = 'scrollable';
     div.innerHTML =
       (fxActive() ? '' : `<p class="notification warning">${$l10n('SDM.FXNeedFxMaster')}</p>`) +
-      `<fieldset><legend>${$l10n('SDM.FXLooks')}</legend><p class="hint">${$l10n('SDM.FXLooksHint')}</p>` +
-      PLACES.map(place => group($l10n(`SDM.FXPlace${cap(place)}`), selectHTML(place, modes, config[place]))).join('') +
-      group($l10n('SDM.FXPlaceNoosphere'), selectHTML('noosphere', looks, validLook(config.noosphere))) +
-      group($l10n('SDM.FXIntensity'), selectHTML('intensity', intensities, config.intensity)) +
-      `</fieldset><fieldset><legend>${$l10n('SDM.FXMoments')}</legend><p class="hint">${$l10n('SDM.FXMomentsHint')}</p>` +
-      MOMENTS.map(key => group($l10n(`SDM.FXMoment${cap(key)}`), checkbox(`moments.${key}`, config.moments[key]))).join('') +
-      `</fieldset><fieldset><legend>${$l10n('SDM.FXThemes')}</legend><p class="hint">${$l10n('SDM.FXThemesHint')}</p>${themeRows}</fieldset>` +
-      `<fieldset><legend>${$l10n('SDM.FXWeatherTitle')}</legend>` +
-      group($l10n('SDM.FXWeatherPicker'), checkbox('weather', config.weather), $l10n('SDM.FXWeatherPickerHint')) +
-      `</fieldset><footer class="form-footer"><button type="submit"><i class="fa-solid fa-floppy-disk" inert></i> ${$l10n('SDM.FXSave')}</button></footer>`;
+      section(
+        'SDM.FXLooks',
+        `<p class="hint">${$l10n('SDM.FXLooksHint')}</p>` +
+          PLACES.map(place => group($l10n(`SDM.FXPlace${cap(place)}`), selectHTML(place, modes, config[place]))).join('') +
+          group($l10n('SDM.FXPlaceNoosphere'), selectHTML('noosphere', looks, validLook(config.noosphere))) +
+          group($l10n('SDM.FXIntensity'), selectHTML('intensity', intensities, config.intensity))
+      ) +
+      section(
+        'SDM.FXMoments',
+        `<p class="hint">${$l10n('SDM.FXMomentsHint')}</p>` +
+          MOMENTS.map(key => group($l10n(`SDM.FXMoment${cap(key)}`), checkbox(`moments.${key}`, config.moments[key]))).join('')
+      ) +
+      section('SDM.FXThemes', `<p class="hint">${$l10n('SDM.FXThemesHint')}</p>${themeRows}`) +
+      section('SDM.FXWeatherTitle', group($l10n('SDM.FXWeatherPicker'), checkbox('weather', config.weather), $l10n('SDM.FXWeatherPickerHint'))) +
+      `<footer class="form-footer"><button type="submit"><i class="fa-solid fa-floppy-disk" inert></i> ${$l10n('SDM.FXSave')}</button></footer>`;
     return div;
   }
 
