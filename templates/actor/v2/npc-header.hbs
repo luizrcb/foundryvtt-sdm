@@ -12,6 +12,10 @@
         <label class="v2-label" for="v2-name-{{actor.id}}">{{localize 'SDM.FieldName'}}{{#if (isDefeated @root.statuses)}} <span class="v2-dead-badge">{{localize 'SDM.DefeatOutcome2to6'}}</span>{{/if}} {{> ($$ "actor/proto-link")}}</label>
         <input id="v2-name-{{actor.id}}" class="v2-title" name="name" type="text" value="{{actor.name}}"
           placeholder="{{localize 'SDM.FieldName'}}" />
+        {{! What it is, under the name: a small + to add one (the NPC sheet has no edit mode) }}
+        <div class="v2-name-tags" data-tooltip="{{localize 'SDM.Tag.Label'}}">
+          {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=@root.editable}}
+        </div>
         {{> ($$ "actor/counter-chips")}}
       </div>
       <div class="v2-chips">
@@ -30,11 +34,12 @@
       </div>
     </div>
 
-    {{! What it is: the whole width of the sheet, so the chips fill one line before wrapping }}
+    {{!-- The tags' own row (now under the name)
     <div class="v2-tags">
       <span class="v2-label">{{localize 'SDM.Tag.Label'}}</span>
       {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=@root.editable}}
     </div>
+    --}}
 
     {{! Combat stats }}
     <div class="v2-npc-stats">

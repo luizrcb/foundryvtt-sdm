@@ -5392,6 +5392,33 @@ a.sdm-proto-link.warn {
   color: var(--v2-muted);
 }
 
+.application.sheet.sdm.sheet-v2 .v2-name .v2-name-tags {
+  min-height: 22px;
+  padding-top: 2px;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-name .v2-name-tags input[type=text].sdm-tag-input {
+  width: 26px;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px dashed var(--v2-line);
+  border-radius: 10px;
+  font-size: 12px;
+  text-align: center;
+  opacity: 0.7;
+  transition: width 0.15s;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-name .v2-name-tags input[type=text].sdm-tag-input:hover {
+  opacity: 1;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-name .v2-name-tags input[type=text].sdm-tag-input:focus {
+  width: 120px;
+  text-align: left;
+  opacity: 1;
+}
+
 .application.sheet.sdm.sheet-v2 .v2-chips {
   display: flex;
   gap: 8px;

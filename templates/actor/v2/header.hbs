@@ -15,9 +15,15 @@
         </label>
         <input id="v2-name-{{actor.id}}" class="v2-title" name="name" type="text" value="{{actor.name}}" placeholder="{{localize 'SDM.FieldName'}}"
           {{#unless isEditMode}}disabled{{/unless}} />
+        {{!-- Trying the tags in the species' place (the species field kept here for now)
         <input class="v2-species" name="system.species" type="text" value="{{system.species}}"
           placeholder="{{localize 'SDM.FieldSpecies'}}" data-tooltip="{{localize 'SDM.FieldSpecies'}}"
           {{#unless isEditMode}}disabled{{/unless}} />
+        --}}
+        {{! What it is, under the name: a small + to add one in edit mode }}
+        <div class="v2-name-tags" data-tooltip="{{localize 'SDM.Tag.Label'}}">
+          {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=(and @root.editable isEditMode)}}
+        </div>
         {{> ($$ "actor/counter-chips")}}
       </div>
       <div class="v2-chips">
@@ -38,14 +44,14 @@
       </div>
     </div>
 
-    {{! What it is: the whole width of the sheet, so the chips fill one line before wrapping }}
-    {{! With no tags the row still shows in edit mode: `or` returns the empty array, and Handlebars reads it as false }}
+    {{!-- The tags' own row (now under the name)
     {{#if (or sdmTags.length isEditMode)}}
     <div class="v2-tags">
       <span class="v2-label">{{localize 'SDM.Tag.Label'}}</span>
       {{> ($$ "parts/tag-chips") tags=sdmTags path="system.tags" edit=(and @root.editable isEditMode)}}
     </div>
     {{/if}}
+    --}}
 
     {{! Vitals }}
     <div class="v2-vitals">
