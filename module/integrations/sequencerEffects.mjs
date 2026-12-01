@@ -119,7 +119,7 @@ function playSound(
   }
 }
 
-function themeOfItem(item, kind = '', hint = '') {
+export function themeOfItem(item, kind = '', hint = '') {
   if (!item) return 'physical';
   const chosen = `${item.system?.visualTheme ?? ''}`.trim();
   if (chosen) return chosen;
@@ -335,7 +335,7 @@ function effectItem(effect) {
   return uuid ? fromUuidSync(uuid) : null;
 }
 
-function auraTheme(effect) {
+export function auraTheme(effect) {
   return guessVisualTheme(effect?.name ?? '', effect?.description ?? '', [], {
     // An aura that comes from a typed item looks like it (a fire power's aura burns)
     hint: declaredDamageType(effectItem(effect)),

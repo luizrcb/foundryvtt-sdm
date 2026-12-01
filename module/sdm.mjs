@@ -80,6 +80,7 @@ import { setupPetDropSocket } from './items/petItem.mjs';
 import { setupPetLinks } from './items/petLinks.mjs';
 import { setupItemPiles } from './integrations/itemPiles.mjs';
 import { registerVisualSettings, setupVisualEffects } from './integrations/visualEffects.mjs';
+import { registerFxMasterSettings, setupFxMaster } from './integrations/fxmaster.mjs';
 import { setupLifeHooks } from './integrations/systemHooks.mjs';
 import { setupNpcVariability } from './helpers/npcVariability.mjs';
 import { configureConditions, localizeConditions, setupConditions } from './helpers/conditions.mjs';
@@ -898,6 +899,7 @@ Hooks.once('init', function () {
 
   registerSystemSettings();
   registerVisualSettings();
+  registerFxMasterSettings();
   registerSDMGMSettingMenus();
   registerGroupCheckSettings();
 
@@ -923,6 +925,7 @@ Hooks.once('init', function () {
   setupConditions();
   setupLifeHooks();
   setupVisualEffects();
+  Hooks.once('ready', setupFxMaster);
   setupZones();
   setupMeasure();
   setupAuras();
