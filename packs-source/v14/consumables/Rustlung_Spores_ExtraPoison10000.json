@@ -8,7 +8,7 @@
     "readied": false,
     "cost": 90,
     "cost_frequency": "",
-    "description": "<p>A puff of orange spores from a cracked pod. Place the small cloud: everyone inside saves (Endurance) or is nauseated for an hour.</p>",
+    "description": "<p>A puff of orange spores from a cracked pod. Place the small cloud: everyone inside takes 1d4 poison and saves (Endurance) or is nauseated for an hour.</p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -90,7 +90,9 @@
         "status_save_difficulty": "",
         "status_duration": "1",
         "status_duration_units": "hours"
-      }
+      },
+      "harm": "1d4",
+      "harm_type": "poison"
     },
     "area": {
       "value": "small",

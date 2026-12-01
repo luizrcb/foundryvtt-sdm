@@ -8,7 +8,7 @@
     "readied": false,
     "cost": 0,
     "cost_frequency": "",
-    "description": "<p>The blood tastes of iron and the skin flakes like old paint. Weapons find the seams.</p>",
+    "description": "<p>The blood tastes of iron and the skin flakes like old paint. Weapons find the seams: 1 less armor.</p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -91,7 +91,7 @@
       "system": {
         "changes": [
           {
-            "key": "system.defense_bonus",
+            "key": "system.armor_bonus",
             "value": "-1",
             "type": "add",
             "priority": null,
