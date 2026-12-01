@@ -4244,5 +4244,7 @@
   "SDM.ClearRegionsConfirm": "Delete {count} regions on {where}, with their behaviors? Aura regions stay.",
   "SDM.ClearRegionsDone": "Deleted {count} regions on {where}.",
   "SDM.ClearRegionsNone": "No regions to delete on this scene and level.",
-  "SDM.ClearRegionsNoScene": "View a scene first."
+  "SDM.ClearRegionsNoScene": "View a scene first.",
+  "SDM.OracleRollFailed": "The oracle's dice could not be rolled.",
+  "SDM.OracleNoResult": "The oracle has no answer for that result."
 }

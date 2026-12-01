@@ -583,7 +583,7 @@ async function rollOracle({ oracleType, modifier, rollMode, question }, oracle_c
     await roll.evaluate();
   } catch (error) {
     console.error('Oracle roll error:', error);
-    ui.notifications.error('Failed to roll oracle dice');
+    ui.notifications.error($l10n('SDM.OracleRollFailed'));
     return;
   }
 
@@ -599,7 +599,7 @@ async function rollOracle({ oracleType, modifier, rollMode, question }, oracle_c
 
   if (!outcomeEntry) {
     console.error('No outcome found for result:', clampedResult, 'in table:', config.table);
-    ui.notifications.error('Could not find oracle result');
+    ui.notifications.error($l10n('SDM.OracleNoResult'));
     return;
   }
 

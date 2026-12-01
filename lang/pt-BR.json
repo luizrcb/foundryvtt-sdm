@@ -4244,5 +4244,7 @@
   "SDM.ClearRegionsConfirm": "Apagar {count} regiões em {where}, com seus comportamentos? As regiões de auras ficam.",
   "SDM.ClearRegionsDone": "{count} regiões apagadas em {where}.",
   "SDM.ClearRegionsNone": "Nenhuma região para apagar nesta cena e nível.",
-  "SDM.ClearRegionsNoScene": "Veja uma cena primeiro."
+  "SDM.ClearRegionsNoScene": "Veja uma cena primeiro.",
+  "SDM.OracleRollFailed": "Não foi possível rolar os dados do oráculo.",
+  "SDM.OracleNoResult": "O oráculo não tem resposta para esse resultado."
 }
