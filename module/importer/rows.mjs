@@ -12,7 +12,7 @@ import { flow, looksLikeLayout } from './normalize.mjs';
 const INDEX_ONLY = /^(\d{1,3})[.)]?$/;
 const INDEX_LEAD = /^(\d{1,3})[.)]?\s+(?=["'(\p{Lu}])/u;
 const HINT_RE = /→\s*(Weapons|Armor|Armors|Rides|Consumables|Equipment|Wards|Traits|Corruption)\b/i;
-const TRAILING_COST = /\s+(\(?€\s?[\d.,]+k?(?:\s*\/\s*\w+)?\)?|[\d.,]+\s*(?:₧|albs)\s*\(€[\d.,]+k?\)|NA\s*\(€[\d.,]+k?\))\s*$/u;
+const TRAILING_COST = /\s+(\(?€\s?[\d.,]+k?(?:\s*\/\s*\w+)?\)?|[\d.,]+\s*(?:₧|albs)\s*\(€(?:[\d.,]+k?|NA)\)|NA\s*\(€[\d.,]+k?\))\s*$/u;
 
 /** The table kind a "→ Weapons: VLG p68" pointer gives (weapon, armor, ride, consumable…). */
 export function tableHint(text) {
@@ -26,7 +26,16 @@ export function tableHint(text) {
 export function splitGluedName(line) {
   const words = line.trim().split(/\s+/);
   let run = 0;
-  while (run < words.length && /^[\p{Lu}\d"'(.]/u.test(words[run])) run++;
+  const capital = w => /^[\p{Lu}\d"'(.]/u.test(w);
+  // a name runs over capital words and the small words between them ("Cloak of Scales")
+  while (run < words.length) {
+    if (capital(words[run])) { run++; continue; }
+    if (run && /^(?:of|the|and|de|du|la|le|a|an|in|on)$/i.test(words[run]) && capital(words[run + 1] ?? '')) { run++; continue; }
+    break;
+  }
+  // a capital word ending a sentence ("Spider Collar Decapitated? This…") starts the description
+  const end = words.slice(0, run).findIndex((w, i) => i > 0 && /[.?!]$/.test(w));
+  if (end > 0) return { name: words.slice(0, end).join(' '), rest: words.slice(end).join(' ') };
   if (run >= 2 && run < words.length) return { name: words.slice(0, run - 1).join(' '), rest: words.slice(run - 1).join(' ') };
   return null;
 }

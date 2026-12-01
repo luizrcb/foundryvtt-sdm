@@ -42,7 +42,7 @@ export function parseCost(text = '') {
 }
 
 /** A string that is only a price (a table's cost cell). */
-export const COST_CELL_RE = /^(?:\(?€\s?[\d.,]+k?(?:\s*\/\s*\w+)?\)?|—|-|[\d.,]+\s*(?:₧|albs)(?:\s*\(€[\d.,]+k?\))?|NA\s*\(€[\d.,]+k?\))$/iu;
+export const COST_CELL_RE = /^(?:\(?€\s?[\d.,]+k?(?:\s*\/\s*\w+)?\)?|—|-|[\d.,]+\s*(?:₧|albs)(?:\s*\(€(?:[\d.,]+k?|NA)\))?|NA\s*\(€[\d.,]+k?\))$/iu;
 
 const SIZE_UNITS = { sk: 'sacks', sack: 'sacks', sacks: 'sacks', st: 'stones', stone: 'stones', stones: 'stones', sp: 'soaps', soap: 'soaps', soaps: 'soaps' };
 
@@ -141,7 +141,7 @@ export function guessDamageType(text = '') {
   if (/\b(?:psychic|mental|mind|holy|psionic|thought damage)\b/.test(s)) return 'psychic';
   if (/\b(?:fire|flame|heat|burn(?:ing)?|incendiar|plasma)\b/.test(s)) return 'fire';
   if (/\b(?:sonic|sound|thunder|loud)\b/.test(s)) return 'sonic';
-  if (/\b(?:electric|lightning|shock)\b/.test(s)) return 'electric';
+  if (/\b(?:electric(?:al|ity)?|lightning|shock)\b/.test(s)) return 'electric';
   if (/\b(?:acid|caustic|corrod)/.test(s)) return 'acid';
   if (/\b(?:cold|frost|ice|freez)/.test(s)) return 'cold';
   if (/\b(?:poison|toxin|venom)/.test(s)) return 'poison';
