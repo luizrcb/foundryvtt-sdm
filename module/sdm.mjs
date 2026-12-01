@@ -928,6 +928,10 @@ Hooks.once('init', function () {
   Hooks.once('ready', setupFxMaster);
   setupZones();
   setupMeasure();
+  // Core keeps the old tokens in the user's targets until the redrawn canvas is ready, while the token
+  // layer already animates target arrows: on a redraw with targets (a scene or level switch, entering
+  // the Noösphere) the arrows of destroyed tokens throw. The ids were saved and are restored after.
+  Hooks.on('canvasTearDown', () => game.user?.targets?.clear());
   setupAuras();
   setupTurnHeal();
   setupEffectDice();
