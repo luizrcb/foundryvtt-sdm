@@ -1314,8 +1314,12 @@ export function areaPowerButton({ actor, item, kind, total, overcharged = false 
 }
 
 /** "Sacrificed" / "No sacrifice" for a tie (area card, splash): the Referee's call. */
-export function tieButtons({ kind, tokenUuid = '', actorUuid, name, amount = 0, reason = '' }) {
-  const data = `data-kind="${esc(kind)}" data-token-uuid="${esc(tokenUuid)}" data-actor-uuid="${esc(actorUuid)}" data-name="${esc(name)}" data-amount="${Number(amount) || 0}" data-reason="${esc(reason)}"`;
+export function tieButtons({ kind, tokenUuid = '', actorUuid, name, amount = 0, reason = '', damage = null }) {
+  // A splash's damage kind (its weapon's type, what it ignores, the roll's minimum): resisted when taken
+  const kindData = damage?.type
+    ? ` data-damage-type="${esc(damage.type)}" data-ignores="${esc(damage.ignores ?? '')}" data-min="${Number(damage.minimum) || 0}"`
+    : '';
+  const data = `data-kind="${esc(kind)}" data-token-uuid="${esc(tokenUuid)}" data-actor-uuid="${esc(actorUuid)}" data-name="${esc(name)}" data-amount="${Number(amount) || 0}" data-reason="${esc(reason)}"${kindData}`;
   return (
     `<div class="sdm-card-tag warn sdm-tie-row" data-actor-uuid="${esc(actorUuid)}"><i class="fa-solid fa-scale-balanced"></i> ${esc($fmt('SDM.AreaTie', { name }))}` +
     // Side by side under the text, as on the save card
@@ -1363,7 +1367,12 @@ async function onTieSacrifice(message, button) {
   if (kind === 'splash' && yes) {
     const actor = fromUuidSync(actorUuid);
     const { changeLifeOf } = await import('../app/use-item.mjs');
-    if (actor) await changeLifeOf(actor, Number(button.dataset.amount) || 0, { reason: button.dataset.reason });
+    const amount = Number(button.dataset.amount) || 0;
+    const type = button.dataset.damageType ?? '';
+    // The weapon's type, as the splash's other hits took it
+    const dealt = type ? resolveDamage(actor, { total: amount, type, ignores: button.dataset.ignores ?? '', minimum: Number(button.dataset.min) || 0 }).amount : amount;
+    const source = { name: button.dataset.reason ?? '', ...(type ? { damageType: type } : {}) };
+    if (actor) await changeLifeOf(actor, dealt, { reason: button.dataset.reason, source });
   }
   await message.update({ content: div.innerHTML, 'flags.sdm': flags });
   if (sacrificedPowerUse) {

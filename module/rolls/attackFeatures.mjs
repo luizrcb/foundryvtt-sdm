@@ -293,7 +293,9 @@ export function bindAttackFeatures(html) {
       .join(', ');
     const flavor = game.i18n.format('SDM.AttackFeature.SplashFlavor', { item, target: targetActor.name, total: attackTotal, names: lines || '—' });
     const speaker = ChatMessage.getSpeaker({ actor: attacker ?? undefined });
-    const tieRows = roll ? ties.map(r => tieButtons({ kind: 'splash', actorUuid: r.token.actor.uuid, name: r.token.name, amount, reason: item?.name ?? '' })).join('') : '';
+    // The weapon's damage type (if it has one): each one's resistance applies to its splash
+    const kind = weapon ? { ...damageKindOfItem(weapon), minimum: roll ? minimumOf(roll) : 0 } : {};
+    const tieRows = roll ? ties.map(r => tieButtons({ kind: 'splash', actorUuid: r.token.actor.uuid, name: r.token.name, amount, reason: item?.name ?? '', damage: kind })).join('') : '';
     const halfNote = roll && splash.damage === 'half' ? `<p>${esc(game.i18n.format('SDM.AttackFeature.SplashHalf', { amount }))}</p>` : '';
     let message = null;
     if (roll) {
@@ -305,8 +307,6 @@ export function bindAttackFeatures(html) {
       // The damage lands once the dice have finished rolling
       await game.dice3d?.waitFor3DAnimationByMessageID?.(message.id);
     } else await ChatMessage.create({ speaker, content: `<p>${esc(flavor)}</p>` });
-    // The weapon's damage type (if it has one): each one's resistance applies to its splash
-    const kind = weapon ? { ...damageKindOfItem(weapon), minimum: roll ? minimumOf(roll) : 0 } : {};
     const resistedNames = [];
     for (const r of hits) {
       const dealt = resolveDamage(r.token.actor, { total: amount, ...kind });
