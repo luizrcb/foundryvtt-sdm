@@ -115,6 +115,17 @@ check('A row copied mid-table keeps its stats, price and type word', () => {
   assert.equal(ward.data.system.ward.type, 'bulky');
 });
 
+check('Resistances from the description', () => {
+  const armor = parseImport(fixture('oga-armor'), 'armor');
+  assert.deepEqual([...byName(armor, 'Cloak of Scales').system.resistances.half].sort(), ['fire', 'radiant']);
+  const [helm] = parseImport('Lead Helm\nImmunity to radiation and poison. 2 st, €80', 'armor', { multiple: false });
+  assert.deepEqual([...helm.data.system.resistances.immune].sort(), ['poison', 'radiant']);
+  const [plate] = parseImport('Test Plate\nMinimum damage from blunt. 3 st, €90', 'armor', { multiple: false });
+  assert.deepEqual(plate.data.system.resistances.minimum, ['blunt']);
+  const [vest] = parseImport('Test Vest\nDouble damage from slashing. 1 st, €10', 'armor', { multiple: false });
+  assert.deepEqual(vest.data.system.resistances.double, ['slashing']);
+});
+
 check('OGA rides', () => {
   const r = parseImport(fixture('oga-rides'), 'vehicle');
   const felucca = byName(r, 'Pea Felucca');

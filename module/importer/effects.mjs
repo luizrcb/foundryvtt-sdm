@@ -4,7 +4,7 @@
  * target"), durations ("for 1d6 rounds") and save difficulties ("(hard save)"). Grammar only: no
  * item names. Pure (no Foundry globals).
  */
-import { ABILITY_KEYS, toFormula } from './tokens.mjs';
+import { ABILITY_KEYS, guessDamageType, toFormula } from './tokens.mjs';
 
 const ABILITY = '(strength|endurance|agility|charisma|aura|thought|str|end|agi|cha|aur|tho)';
 const NUMBER_WORDS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
@@ -152,4 +152,39 @@ export function durationFromText(text = '') {
   if (/^\d*d\d+$/i.test(value)) value = toFormula(value);
   else value = /several/i.test(value) ? 3 : num(value);
   return { value, units: `${m[2].toLowerCase()}s` };
+}
+
+// "take half damage from coherent light (lasers) and fire attacks", "immune to radiation and poison"
+const RESISTANCE_PHRASES = [
+  ['half', /\bhalf\s+damage\s+from\s+([^.;]+)/i],
+  ['minimum', /\bminimum\s+damage\s+from\s+([^.;]+)/i],
+  ['double', /\bdouble\s+damage\s+from\s+([^.;]+)/i],
+  ['immune', /\b(?:immune|immunity)\s+(?:to|from)\s+([^.;]+)/i]
+];
+
+/** The damage types (or groups) a phrase lists: "coherent light (lasers) and fire attacks" → radiant, fire. */
+function damageTypesIn(list = '') {
+  const types = [];
+  for (const part of String(list).split(/,|\band\b|&|\+/i)) {
+    const chunk = part.trim();
+    if (!chunk) continue;
+    const group = chunk.match(/\b(physical|energy)\b/i)?.[1]?.toLowerCase();
+    const type = group ?? guessDamageType(chunk);
+    if (type && !types.includes(type)) types.push(type);
+  }
+  return types;
+}
+
+/** What an item resists, by phrase → { half: ['fire', 'radiant'], immune: ['poison'] } (the system's field). */
+export function resistancesFromText(text = '') {
+  const s = String(text);
+  const out = {};
+  for (const [mode, re] of RESISTANCE_PHRASES) {
+    for (const m of s.matchAll(new RegExp(re.source, 'gi'))) {
+      const types = damageTypesIn(m[1]);
+      if (!types.length) continue;
+      out[mode] = [...new Set([...(out[mode] ?? []), ...types])];
+    }
+  }
+  return out;
 }

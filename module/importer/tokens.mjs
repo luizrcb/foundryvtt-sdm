@@ -144,6 +144,9 @@ export function guessDamageType(text = '') {
   if (/\b(?:cold|frost|ice|freez)/.test(s)) return 'cold';
   if (/\b(?:poison|toxin|venom)/.test(s)) return 'poison';
   if (/\b(?:forcefield|force field|stuckforce|force)\b/.test(s)) return 'stuckforce';
+  if (/\b(?:blunt|crushing|bludgeoning)\b/.test(s)) return 'blunt';
+  if (/\b(?:slashing|cutting)\b/.test(s)) return 'slashing';
+  if (/\b(?:piercing|puncture)\b/.test(s)) return 'piercing';
   return '';
 }
 

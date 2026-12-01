@@ -8,7 +8,7 @@ import {
   parseCost, parseFeatures, parseRange, parseSize, parseSpeed, toFormula
 } from './tokens.mjs';
 import { escapeHtml, flow } from './normalize.mjs';
-import { changesFromText, durationFromText, effectData, statusFromText } from './effects.mjs';
+import { changesFromText, durationFromText, effectData, resistancesFromText, statusFromText } from './effects.mjs';
 import { boostFromText, triggersFromText } from './triggers.mjs';
 import { splitGluedName, splitRows } from './rows.mjs';
 
@@ -337,6 +337,10 @@ export function buildGear(row, type) {
       data.effects = [effectData(cleanName(name), changes, { transfer: type !== 'consumable', duration: numericDuration(duration) })];
     }
   }
+
+  // What it resists ("take half damage from coherent light (lasers) and fire attacks")
+  const resistances = resistancesFromText(text);
+  if (Object.keys(resistances).length) system.resistances = { ...(system.resistances ?? {}), ...resistances };
 
   if (isRide) {
     if (system.level === undefined) warnings.push('noLevel');
