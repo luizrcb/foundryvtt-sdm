@@ -112,7 +112,8 @@ export function addApplyToPlainRolls(message, html) {
   )
     return;
   if (!(message.isAuthor || game.user.isGM)) return;
-  if (html.querySelector('.sdm-card, .sdm-apply-damage')) return;
+  // The system's cards decide their own buttons; an oracle's answer isn't damage
+  if (html.querySelector('.sdm-card, .sdm-apply-damage, .oracle-result')) return;
   const total = Math.round(Number(message.rolls[0]?.total) || 0);
   const buttons = applyDamageHtml(total).replace(
     'class="sdm-apply-damage"',

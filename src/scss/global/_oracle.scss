@@ -59,24 +59,3 @@
   }
 }
 
-// The apply buttons a roll gets (−N, ½, ×2, heal) on the oracle's dark card: its own light text and
-// violet, the same in the light and the dark interface (outside the layer, so the theme's button
-// colors don't win)
-.oracle-result .sdm-apply-damage button {
-  --button-text-color: #e0e0ff;
-  --button-background-color: rgba(124, 45, 162, 0.35);
-  --button-border-color: #7c2da2;
-  --button-hover-text-color: #ffffff;
-  --button-hover-background-color: #7c2da2;
-  --button-hover-border-color: #e0aaff;
-  color: #e0e0ff;
-  background: rgba(124, 45, 162, 0.35);
-  border: 1px solid #7c2da2;
-
-  &:hover,
-  &:focus-visible {
-    color: #ffffff;
-    background: #7c2da2;
-    border-color: #e0aaff;
-  }
-}
