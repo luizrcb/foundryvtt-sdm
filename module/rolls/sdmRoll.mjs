@@ -406,7 +406,7 @@ export default class SDMRoll {
       );
     }
     // Not applied automatically: a button per token hit (a power's: damage or heal)
-    if (!autoApply && shares.length) tags.push(areaApplyButtonsHtml(shares, { heal: !isDamage, total: this.roll.total, source: this.from ?? '' }));
+    if (!autoApply && shares.length) tags.push(areaApplyButtonsHtml(shares, { heal: !isDamage, total: this.roll.total, source: this.#sourceName }));
     // The area was placed before the roll (an item with an area): the card shows each one inside
     let areaPlacedBlock = null;
     if (this.areaPlaced && (isAttack || isPower || isPowerAlbum || isDamage)) {
@@ -480,7 +480,7 @@ export default class SDMRoll {
     // Damage: apply it to the selected tokens (also in the card's right-click menu)
     // (not on an area's card: it has a button per token, and Apply to all)
     const areaButtons = shares.length || (areaPlacedBlock && !isAttack);
-    if (!areaButtons && (isDamage || ((isPower || isPowerAlbum) && this.roll.dice.length))) actions += applyDamageHtml(this.roll.total, this.from ?? '', effectSource, damageKind);
+    if (!areaButtons && (isDamage || ((isPower || isPowerAlbum) && this.roll.dice.length))) actions += applyDamageHtml(this.roll.total, this.#sourceName, effectSource, damageKind);
 
     // What kind of damage it is: its type (a card without one says nothing, as before)
     const damageTypeKey = damageKind.type ? CONFIG.SDM.damageTypes?.[damageKind.type] : '';
@@ -523,7 +523,7 @@ export default class SDMRoll {
     if (this.from)
       flags.sdm = {
         ...(flags.sdm ?? {}),
-        source: this.from,
+        source: this.#sourceName,
         ...(effectSource ? { sourceTheme: effectSource.theme, sourceSound: effectSource.sound } : {})
       };
 
@@ -567,9 +567,9 @@ export default class SDMRoll {
     if ((autoShares.length || firedTriggers.length) && rollMessage?.id) await game.dice3d?.waitFor3DAnimationByMessageID?.(rollMessage.id);
     for (const share of autoShares)
       await changeLifeOf(share.target, share.amount, {
-        reason: this.from ?? '',
+        reason: this.#sourceName,
         // The item's look and damage (an NPC's own damage has no item: its name and type)
-        source: effectSource || (damageKind.type ? { name: this.from ?? '', damageType: damageKind.type } : '')
+        source: effectSource || (damageKind.type ? { name: this.#sourceName, damageType: damageKind.type } : '')
       });
     // An area resolved by a save: everyone inside saves
     if (areaPlacedBlock?.card.save && rollMessage) await requestAreaSaves(rollMessage);
@@ -798,6 +798,13 @@ export default class SDMRoll {
   #attackKind() {
     if (!this.attack || this.attack === 'attack') return '';
     return $l10n(`SDM.Attack${capitalizeFirstLetter(this.attack)}`).toLowerCase();
+  }
+
+  /** What the roll came from, for the damage it deals: its name without the card title's cost ("Pyreball (cost: 3)"). */
+  get #sourceName() {
+    const from = `${this.from ?? ''}`;
+    const cost = from.match(/\s*\(([^()]*):\s*(\d+)\)\s*$/);
+    return (cost ? from.slice(0, cost.index) : from).trim();
   }
 
   /**
