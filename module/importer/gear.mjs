@@ -4,8 +4,8 @@
  * Age and the path item tables put at the end of a description ("Long, 1d10, re 10, 2 st.").
  */
 import {
-  COST_CELL_RE, DICE_RE, SIZE_CELL_RE, findFormula, guessDamageType, guessWeaponPhysical, parseCost,
-  parseFeatures, parseRange, parseSize, parseSpeed, toFormula
+  ABILITY_KEYS, COST_CELL_RE, DICE_RE, SIZE_CELL_RE, findFormula, guessDamageType, guessWeaponPhysical,
+  parseCost, parseFeatures, parseRange, parseSize, parseSpeed, toFormula
 } from './tokens.mjs';
 import { escapeHtml, flow } from './normalize.mjs';
 import { changesFromText, durationFromText, effectData, statusFromText } from './effects.mjs';
@@ -13,14 +13,19 @@ import { boostFromText, triggersFromText } from './triggers.mjs';
 import { splitGluedName, splitRows } from './rows.mjs';
 
 const RANGE_WORD = /^(?:close|short|medium|med|long|near|far|distant|v\.?\s*short)$/i;
-const DICE_TOKEN = /^(\d*d\d+\*?(?:\s*[+-]\s*\d+)?(?:\s*\/\s*\d*d\d+\*?)?)(?:\s+(?:dmg|damage))?(?:\s+([a-z]+))?$/i;
+// Ability names, longest first so "aura" is not read as "aur" ("1d6 + str", "2d4 + strength")
+const ABILITY_WORDS = Object.keys(ABILITY_KEYS).sort((a, b) => b.length - a.length).join('|');
+const DICE_TOKEN = new RegExp(
+  `^(\\d*d\\d+\\*?(?:\\s*[+-]\\s*\\d+)?(?:\\s*\\/\\s*\\d*d\\d+\\*?)?)(?:\\s*\\+\\s*(${ABILITY_WORDS}))?(?:\\s+(?:dmg|damage))?(?:\\s+([a-z]+))?$`,
+  'i'
+);
 
 /** Classify one stat token. */
 function statToken(raw) {
   const t = raw.trim().replace(/\.$/, '');
   let m;
   if (RANGE_WORD.test(t)) return { kind: 'range', value: parseRange(t) };
-  if ((m = t.match(DICE_TOKEN))) return { kind: 'dice', value: m[1], type: m[2] ?? '' };
+  if ((m = t.match(DICE_TOKEN))) return { kind: 'dice', value: m[1], ability: ABILITY_KEYS[m[2]?.toLowerCase()] ?? '', type: m[3] ?? '' };
   if ((m = t.match(/^(?:re|reload)\s+(\d+)$/i))) return { kind: 're', value: Number(m[1]) };
   if ((m = t.match(/^(?:armor|arm)\s*\+(\d+)$/i))) return { kind: 'armor', value: Number(m[1]) };
   if ((m = t.match(/^(?:ward|wrd)\s*\+(\d+)$/i))) return { kind: 'ward', value: Number(m[1]) };
@@ -91,7 +96,12 @@ function readCells(cells, type) {
   while (rest.length > 1) {
     const cell = rest.at(-1);
     if (SIZE_CELL_RE.test(cell)) { tail.unshift({ kind: 'size', value: parseSize(cell) }); rest.pop(); continue; }
-    if (DICE_TOKEN.test(cell) || /^\d*d\d+.*(?:\/|or|x)\s*\d*d?\d+/.test(cell)) { tail.unshift({ kind: 'dice', value: cell }); rest.pop(); continue; }
+    if (DICE_TOKEN.test(cell) || /^\d*d\d+.*(?:\/|or|x)\s*\d*d?\d+/.test(cell)) {
+      const dice = statToken(cell);
+      tail.unshift(dice.kind === 'dice' ? dice : { kind: 'dice', value: cell });
+      rest.pop();
+      continue;
+    }
     if (/^\+\d+$/.test(cell)) { tail.unshift({ kind: type === 'ward' ? 'ward' : 'armor', value: Number(cell.slice(1)) }); rest.pop(); continue; }
     // features / stats column: a comma list, or one known feature word
     // name, description, then a features / stats column
@@ -132,6 +142,26 @@ function applyCost(system, costText, warnings) {
 }
 
 /**
+ * The ability a weapon's damage adds, when the text says so ("1d6 + str", "damage + str",
+ * "adds strength to damage", "damage includes tho"). Blank otherwise: the book's damage is the
+ * whole formula, so the item's field stays empty and its damage roll adds no ability bonus.
+ */
+export function damageAbilityFromText(text = '') {
+  const s = String(text);
+  const patterns = [
+    new RegExp(`\\d*d\\d+\\s*\\+\\s*(?:the\\s+)?(${ABILITY_WORDS})\\b`, 'i'),
+    new RegExp(`\\b(?:damage|dmg)\\b[^.;]{0,24}?(?:\\+|\\b(?:includes?|adds?|plus|uses?)\\b)[^.;]{0,24}?\\b(${ABILITY_WORDS})\\b`, 'i'),
+    new RegExp(`\\b(?:adds?|includes?|plus|uses?)\\s+(?:the\\s+)?(${ABILITY_WORDS})\\b[^.;]{0,12}?\\b(?:to|in)\\s+(?:the\\s+)?(?:damage|dmg)\\b`, 'i'),
+    new RegExp(`\\b(${ABILITY_WORDS})\\b[^.;]{0,10}?\\bto\\s+(?:the\\s+)?(?:damage|dmg)\\b`, 'i')
+  ];
+  for (const pattern of patterns) {
+    const m = s.match(pattern);
+    if (m) return ABILITY_KEYS[m[1].toLowerCase()];
+  }
+  return '';
+}
+
+/**
  * Turn a row (name, description, cost, stat tokens) into Item data for the chosen type:
  * weapon | armor | ward | gear | consumable | vehicle | mount.
  */
@@ -164,10 +194,11 @@ export function buildGear(row, type) {
   const words = [];
   const abilityStats = [];
   let dice = null;
+  let diceAbility = '';
   for (const token of stats) {
     switch (token.kind) {
       case 'range': system.weapon ??= {}; system.weapon.range = token.value; break;
-      case 'dice': dice = token; break;
+      case 'dice': dice = token; diceAbility = token.ability || diceAbility; break;
       case 're': system.replenish = { value: token.value }; system.features.push('replenish'); break;
       case 'armor': system.armor = { ...(system.armor ?? {}), value: token.value }; break;
       case 'ward': system.ward = { ...(system.ward ?? {}), value: token.value }; break;
@@ -214,9 +245,10 @@ export function buildGear(row, type) {
     }
   }
   if (system.weapon || system.type === 'weapon') {
-    const f = system.features;
-    system.default_ability = parsed.values.ability
-      ?? (f.includes('fantascience') ? 'cha' : f.includes('oldtech') ? 'tho' : system.weapon?.range && system.weapon.range !== 'close' ? 'agi' : 'str');
+    // Its damage adds no ability modifier unless the text says so ("1d6 + str", "adds str to damage"):
+    // the field makes the damage roll add that bonus, so it stays empty like the system's own weapons
+    const ability = diceAbility || damageAbilityFromText(text);
+    if (ability) system.default_ability = ability;
     if (system.weapon && !system.weapon.range) system.weapon.range = 'close';
   }
 

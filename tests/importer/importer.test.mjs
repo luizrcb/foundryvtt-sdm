@@ -69,7 +69,8 @@ check('Vastlands melee (layout copy)', () => {
   assert.equal(spear.system.weapon.damage.base, '1d6');
   assert.equal(spear.system.weapon.damage.versatile, '1d8');
   assert.ok(spear.system.features.includes('throwing'));
-  assert.equal(byName(r, 'Burdenbeast Whip').system.default_ability, 'str');
+  // the "str or agi" column is the attack ability, not a damage bonus: the field stays empty
+  assert.equal(byName(r, 'Burdenbeast Whip').system.default_ability, undefined);
   assert.equal(byName(r, 'Wrench Hammer').system.weapon.damage.type, 'blunt');
 });
 
@@ -78,7 +79,7 @@ check('Vastlands Long Ago weapons (wrapped cells)', () => {
   assert.deepEqual(r.map(x => x.data.name), ['Access Flenser', 'Agon Whip', 'Arzax Lance', 'Black City Blade']);
   const flenser = byName(r, 'Access Flenser');
   assert.ok(['attune', 'oldtech', 'subdual', 'replenish'].every(f => flenser.system.features.includes(f)));
-  assert.equal(flenser.system.default_ability, 'tho');
+  assert.equal(flenser.system.default_ability, undefined);
   assert.equal(byName(r, 'Arzax Lance').system.weapon.damage.base, '1d12x');
   assert.equal(byName(r, 'Black City Blade').system.weapon.damage.ignores, 'resistances');
 });
@@ -151,6 +152,16 @@ check('Weapon triggers and boosts', () => {
   assert.equal(flenser.system.triggers[0].condition, 'max');
   const oga = parseImport(fixture('oga-weapons'), 'weapon');
   assert.deepEqual(byName(oga, 'B.I.L.I. Truncheon').system.boost, { enabled: true, resource: 'life', cost: '1', extra: '1d6' });
+});
+
+check('Ability modifier only when the damage adds it', () => {
+  const [plain] = parseImport('Plain Club\nA club. 1d6, 1 st, €2', 'weapon', { multiple: false });
+  assert.equal(plain.data.system.default_ability, undefined);
+  const [maul] = parseImport('Piezo Maul\nHums when swung. 1d6 + str, 2 st, €50', 'weapon', { multiple: false });
+  assert.equal(maul.data.system.weapon.damage.base, '1d6');
+  assert.equal(maul.data.system.default_ability, 'str');
+  const [sad] = parseImport('Sad Blade\nA blade that adds tho to damage. 1d8, 1 st, €9', 'weapon', { multiple: false });
+  assert.equal(sad.data.system.default_ability, 'tho');
 });
 
 check('Consumable uses', () => {
