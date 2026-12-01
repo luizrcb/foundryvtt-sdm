@@ -782,7 +782,9 @@ export async function useItem(item) {
   // of its own, even with nothing to restore, no effects copied and no Use actions
   const area = areaTargets ? itemArea(item) : null;
   const areaDoesSomething = !!area?.linger && (lingerEffects(item).length > 0 || !!area.round);
-  if (!restores.length && !effects.length && !hasUseActions(use.actions) && !(areaSave && lingerEffects(item).length) && !areaDoesSomething && table?.documentName !== 'RollTable') {
+  // A trait's Use that only costs something (1 life to reshape bone) is a Use: the card says what it does
+  const paidOnly = costParts(item, { formulas: true }).length > 0;
+  if (!restores.length && !effects.length && !hasUseActions(use.actions) && !(areaSave && lingerEffects(item).length) && !areaDoesSomething && !paidOnly && table?.documentName !== 'RollTable') {
     ui.notifications.warn($fmt('SDM.Use.Nothing', { item: item.name }));
     return;
   }
