@@ -29,7 +29,7 @@
       "cultist",
       "human"
     ],
-    "damage_type": "blunt"
+    "damage_type": "fire"
   },
   "prototypeToken": {
     "name": "Ash Cultist",

@@ -61,7 +61,7 @@
         "base": "1d10",
         "versatile": "1d4",
         "bonus": "",
-        "type": "necrotic"
+        "type": "slashing"
       },
       "range": "close",
       "versatile": false

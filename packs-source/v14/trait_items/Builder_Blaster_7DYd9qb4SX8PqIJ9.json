@@ -73,7 +73,7 @@
         "base": "3d8",
         "versatile": "1d4",
         "bonus": "",
-        "type": "piercing"
+        "type": "radiant"
       },
       "range": "long",
       "versatile": false

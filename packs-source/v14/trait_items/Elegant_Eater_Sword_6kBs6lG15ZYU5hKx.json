@@ -73,7 +73,7 @@
         "base": "1d8",
         "versatile": "1d4",
         "bonus": "",
-        "type": "slashing"
+        "type": "radiant"
       },
       "range": "close",
       "versatile": false

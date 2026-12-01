@@ -62,7 +62,7 @@
         "base": "1d4",
         "versatile": "1d6",
         "bonus": "",
-        "type": "blunt"
+        "type": "piercing"
       },
       "range": "close",
       "versatile": true
