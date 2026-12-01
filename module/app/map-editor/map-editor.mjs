@@ -367,8 +367,14 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       ui.notifications.warn(game.i18n.localize('SDM.MapEditor.ImportTooMany'));
       return;
     }
+    // Ultraviolet Atlas has one closed shape, its terrain pool: always import it as our terrain pool.
+    const elements = Array.isArray(raw.layers)
+      ? raw.elements
+      : raw.elements.map(element =>
+          element?.type === 'blob' ? { ...element, variant: 'pool', color: 'natural', shoreWidth: 0 } : element
+        );
     const next = normalizeMap(
-      { ...raw, id: newId(), bake: undefined, versionStates: {} },
+      { ...raw, elements, id: newId(), bake: undefined, versionStates: {} },
       this.scene
     );
     return this._replaceDocument(
