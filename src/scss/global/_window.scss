@@ -3555,9 +3555,9 @@ a.sdm-proto-link {
     flex-direction: column;
     gap: 0.125rem;
 
-    // The buttons' text color, in either interface theme
+    // The theme's text color (light or dark interface)
     > span {
-      color: var(--button-text-color, inherit);
+      color: var(--color-text-primary);
       font-size: var(--font-size-12, 0.75rem);
       font-weight: bold;
     }
