@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { parseImport } from '../../module/importer/index.mjs';
 import { parseCost, parseSize, toFormula } from '../../module/importer/tokens.mjs';
+import { damageVsFromText } from '../../module/importer/gear.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixture = name => readFileSync(join(here, 'fixtures', `${name}.txt`), 'utf8');
@@ -302,6 +303,18 @@ check('OGA weapons (one row per line, several tables, local prices)', () => {
   assert.deepEqual([whip.condition, whip.value, whip.status], ['naturalAtLeast', '16', 'stun']);
   const spice = byName(r, 'Spicegun').system.triggers[0];
   assert.deepEqual([spice.condition, spice.status, spice.status_save, spice.status_duration_units], ['success', 'confused', true, 'rounds']);
+});
+
+check('Extra damage tags are singular', () => {
+  const r = parseImport(fixture('oga-weapons-inline'), 'weapon');
+  const vs = name => byName(r, name).system.damage_vs;
+  assert.deepEqual([...vs("Fairy's Death").tags], ['fairy', 'cat']);
+  assert.deepEqual([...vs('Rustvolver').tags], ['metal']);
+  assert.deepEqual([...vs('Groom Breaker').tags], ['ape']);
+  assert.equal(vs('Citizen Knife'), undefined);
+  const more = damageVsFromText('triple damage against wolves, elves, glass golems and the undead');
+  assert.deepEqual(more, { tags: ['wolf', 'elf', 'glass-golem', 'undead'], multiplier: 3 });
+  assert.deepEqual(damageVsFromText('double damage to octopus and mice').tags, ['octopus', 'mouse']);
 });
 
 check('Creature shorthand', () => {
