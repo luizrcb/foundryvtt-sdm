@@ -3530,6 +3530,16 @@ a.sdm-proto-link.warn {
   min-width: 0;
 }
 
+.sdm-wtf-tab .sdm-wtf-weather {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.sdm-wtf-tab .sdm-wtf-weather > span {
+  font-size: var(--font-size-12, 0.75rem);
+}
+
 .sdm-fxmaster-config .window-content {
   display: flex;
   flex-direction: column;

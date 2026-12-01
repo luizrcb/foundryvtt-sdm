@@ -3548,6 +3548,17 @@ a.sdm-proto-link {
       min-width: 0;
     }
   }
+
+  // The weather picker: its label above the dropdown
+  .sdm-wtf-weather {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+
+    > span {
+      font-size: var(--font-size-12, 0.75rem);
+    }
+  }
 }
 
 // The FXMaster looks menu: the sections scroll, Save stays below them

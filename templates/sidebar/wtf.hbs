@@ -12,9 +12,9 @@
   </div>
   {{/if}}
   {{#if weather}}
-  <label class="sdm-wtf-row" data-tooltip="SDM.FXWeatherPickerHint">
-    <i class="fa-solid fa-cloud-sun-rain" inert></i>
-    <select name="sdmWeather" aria-label="{{localize 'SDM.FXWeather'}}">{{selectOptions weather.choices selected=weather.current}}</select>
+  <label class="sdm-wtf-weather" data-tooltip="SDM.FXWeatherPickerHint">
+    <span><i class="fa-solid fa-cloud-sun-rain" inert></i> {{localize "SDM.FXWeather"}}</span>
+    <select name="sdmWeather">{{selectOptions weather.choices selected=weather.current}}</select>
   </label>
   {{/if}}
 </section>
