@@ -26,7 +26,8 @@
     "capacity": 1,
     "createdFromTable": "post-mortal",
     "tags": [
-      "undead"
+      "undead",
+      "post-mortal"
     ],
     "damage_type": "blunt"
   },

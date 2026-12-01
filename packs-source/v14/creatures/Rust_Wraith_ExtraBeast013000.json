@@ -27,7 +27,8 @@
     "createdFromTable": "generic-synthesized-creature",
     "tags": [
       "undead",
-      "wraith"
+      "wraith",
+      "spirit"
     ],
     "damage_type": "necrotic"
   },
