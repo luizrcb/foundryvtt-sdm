@@ -4235,5 +4235,9 @@
   "SDM.FX.Weather.thunderstorm": "Tempestade",
   "SDM.FX.Weather.tornado": "Tornado",
   "SDM.FX.Weather.veilfall": "Queda do véu",
-  "SDM.FX.Weather.windy": "Ventania"
+  "SDM.FX.Weather.windy": "Ventania",
+  "SDM.PhotosensitiveWarning": "O Modo de Fotossensibilidade está ligado, mas os efeitos do WTF ainda piscam aqui.",
+  "SDM.PhotosensitiveAnimations": "Animações: ponha a Intensidade dos efeitos em Reduzida ou Desligada (Configurações do Usuário).",
+  "SDM.PhotosensitiveFilters": "Filtros nos tokens: o Mediador pode desligar os Filtros de condição.",
+  "SDM.PhotosensitiveFlashes": "Lampejos do FXMaster: o Mediador pode desligar os Momentos (Visuais do FXMaster)."
 }

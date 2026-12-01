@@ -4235,5 +4235,9 @@
   "SDM.FX.Weather.thunderstorm": "Thunderstorm",
   "SDM.FX.Weather.tornado": "Tornado",
   "SDM.FX.Weather.veilfall": "Veilfall",
-  "SDM.FX.Weather.windy": "Windy"
+  "SDM.FX.Weather.windy": "Windy",
+  "SDM.PhotosensitiveWarning": "Photosensitivity Mode is on, but WTF's effects still flash here.",
+  "SDM.PhotosensitiveAnimations": "Animations: set Effect intensity to Reduced or Off (Client Settings).",
+  "SDM.PhotosensitiveFilters": "Token filters: the Referee can turn off Condition filters.",
+  "SDM.PhotosensitiveFlashes": "FXMaster flashes: the Referee can turn off Moments (FXMaster looks)."
 }

@@ -238,7 +238,36 @@ export function setupVisualEffects() {
       const { setupTokenMagic } = await import('./tokenMagic.mjs');
       setupTokenMagic();
     }
+    warnPhotosensitive();
   });
+  // Turned on later in the session
+  Hooks.on('clientSettingChanged', (key, value) => {
+    if (key === 'core.photosensitiveMode' && value) warnPhotosensitive();
+  });
+}
+
+/**
+ * Photosensitivity Mode (core, this client) is on while the system's effects still flash here: say
+ * which ones and where to turn them down. Core's mode doesn't reach the system's or FXMaster's effects.
+ */
+export async function warnPhotosensitive() {
+  let on = false;
+  try {
+    on = !!game.settings.get('core', 'photosensitiveMode');
+  } catch {
+    on = false;
+  }
+  if (!on) return;
+  const parts = [];
+  // Full intensity: damage flashes and aura rings (reduced and off leave them out)
+  if (visualsOn() && effectIntensity() === 'full') parts.push($l10n('SDM.PhotosensitiveAnimations'));
+  if (game.modules.get('tokenmagic')?.active && game.settings.get('sdm', 'enableConditionFilters')) {
+    parts.push($l10n('SDM.PhotosensitiveFilters'));
+  }
+  const { fxActive, fxConfig } = await import('./fxmaster.mjs');
+  if (fxActive() && Object.values(fxConfig().moments).some(Boolean)) parts.push($l10n('SDM.PhotosensitiveFlashes'));
+  if (!parts.length) return;
+  ui.notifications.warn(`${$l10n('SDM.PhotosensitiveWarning')} ${parts.join(' ')}`, { permanent: true });
 }
 
 /** A one-glance report of what the visual layer has (modules, settings, imported entries). */
