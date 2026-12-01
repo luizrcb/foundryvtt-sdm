@@ -277,6 +277,9 @@ export async function syncPlaneEffects(actor) {
   const inPlane = inNoosphere(actor);
   for (const effect of actor.allApplicableEffects?.() ?? []) {
     if (!effect.system?.noosphereOnly) continue;
+    // Gear that is not readied keeps its effects off (readying it switches them on, then this follows)
+    const parent = effect.parent;
+    if (parent?.documentName === 'Item' && parent.type === 'gear' && !parent.system?.readied) continue;
     const disabled = !inPlane;
     if (!!effect.disabled !== disabled) await effect.update({ disabled });
   }
@@ -645,6 +648,12 @@ export function setupNoosphere() {
   });
   Hooks.on('createItem', item => {
     if (!item.actor || !item.effects?.some?.(effect => effect.system?.noosphereOnly)) return;
+    syncPlaneEffects(item.actor).catch(logPlaneError);
+  });
+  // Readied: its "only in the Noösphere" effects follow the plane (off outside it)
+  Hooks.on('updateItem', (item, changes) => {
+    if (!foundry.utils.hasProperty(changes, 'system.readied') || !item.actor) return;
+    if (!item.effects?.some?.(effect => effect.system?.noosphereOnly)) return;
     syncPlaneEffects(item.actor).catch(logPlaneError);
   });
   Hooks.on('updateActor', (actor, changes) => {
