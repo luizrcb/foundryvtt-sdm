@@ -317,6 +317,26 @@ check('Extra damage tags are singular', () => {
   assert.deepEqual(damageVsFromText('double damage to octopus and mice').tags, ['octopus', 'mouse']);
 });
 
+check('OGA armor (one row per line, golems, abbreviations, resistances)', () => {
+  const r = parseImport(fixture('oga-armor-inline'), 'armor', { multiple: true });
+  assert.equal(r.length, 36);
+  const sys = name => byName(r, name).system;
+  const eff = name => (byName(r, name).effects?.[0]?.system.changes ?? []).map(c => `${c.key}=${c.value}`);
+  assert.ok(byName(r, 'Cloak of Scales'));
+  assert.ok(byName(r, 'Spider Collar'));
+  assert.deepEqual([sys('Phylake Feathers').armor.value, sys('Phylake Feathers').ward.value], [2, 4]);
+  assert.deepEqual([sys('Manambulator').armor.value, sys('Manambulator').armor.type, sys('Manambulator').size.value], [4, 'golem', 7]);
+  assert.equal(sys('Peacemaker Archaic Armor').armor.type, 'golem');
+  assert.equal(sys('Peacemaker Archaic Armor').armor.cumbersome, true);
+  assert.equal(sys('Woody Me™').armor.type, 'golem');
+  assert.deepEqual(eff('Woody Me™'), ['system.abilities.str.bonus=2']);
+  assert.deepEqual(eff('Corpocrat Uniform'), ['system.abilities.cha.bonus=2']);
+  assert.deepEqual(eff('Soft Body'), ['system.abilities.cha.bonus=1', 'system.life.bonus=2']);
+  assert.equal(sys('Cad Robes').pocket.value, 4);
+  assert.deepEqual([...sys('Vulcanized Suit').resistances.immune], ['electric']);
+  assert.deepEqual([...sys("Steppe 'breaker").resistances.half], ['energy']);
+});
+
 check('Creature shorthand', () => {
   const r = parseImport('violet detectives (L2, educated, physick) with fine white cats (L3, aristocratic, vicious)', 'npcShorthand');
   assert.deepEqual(r.map(x => x.data.name), ['Violet detectives', 'Fine white cats']);

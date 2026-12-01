@@ -38,8 +38,8 @@ function statToken(raw) {
     if (type) return { kind: 'damageType', value: type };
   }
   if ((m = t.match(/^(?:re|reload)\s+(\d+)$/i))) return { kind: 're', value: Number(m[1]) };
-  if ((m = t.match(/^(?:armor|arm)\s*\+(\d+)$/i))) return { kind: 'armor', value: Number(m[1]) };
-  if ((m = t.match(/^(?:ward|wrd)\s*\+(\d+)$/i))) return { kind: 'ward', value: Number(m[1]) };
+  if ((m = t.match(/^(?:armou?r|arm|ar)\s*\+(\d+)$/i))) return { kind: 'armor', value: Number(m[1]) };
+  if ((m = t.match(/^(?:ward|wrd|wd)\s*\+(\d+)$/i))) return { kind: 'ward', value: Number(m[1]) };
   if (SIZE_CELL_RE.test(t)) return { kind: 'size', value: parseSize(t) };
   if ((m = t.match(/^L(\d+)$/))) return { kind: 'level', value: Number(m[1]) };
   if ((m = t.match(/^(?:carry|cap|capacity)\s*(\d+)$/i))) return { kind: 'capacity', value: Number(m[1]) };
@@ -47,6 +47,12 @@ function statToken(raw) {
   if ((m = t.match(/^(str|end|agi|cha|aur|tho)\s*([+-]\d+)$/i))) return { kind: 'ability', value: m[0] };
   // "+3 strength" (the books put the number first, the ability word after it)
   if ((m = t.match(new RegExp(`^([+-]\\d+)\\s+(${ABILITY_WORDS})$`, 'i')))) return { kind: 'ability', value: m[0] };
+  // "strength +2" (the word, then the number)
+  if ((m = t.match(new RegExp(`^(${ABILITY_WORDS})\\s*([+-]\\d+)$`, 'i')))) return { kind: 'ability', value: m[0] };
+  // "Life +2", "+2 life": more life for the bearer
+  if ((m = t.match(/^life\s*\+(\d+)$|^\+(\d+)\s+life$/i))) return { kind: 'life', value: Number(m[1] ?? m[2]) };
+  // "Golem 10 life", "12 life": the armor's own life (a golem armor, VLG p77)
+  if ((m = t.match(/^(golem\s+)?(\d+)\s+life$/i))) return { kind: 'lifePool', value: Number(m[2]), golem: !!m[1], raw: t };
   return { kind: 'word', value: t };
 }
 const STRONG = new Set(['range', 'dice', 're', 'armor', 'ward', 'size', 'level', 'capacity']);
@@ -58,8 +64,14 @@ const STRONG = new Set(['range', 'dice', 're', 'armor', 'ward', 'size', 'level',
 export function takeStatTail(text = '') {
   // a price at the end ("2,995 albs", "(€159.95)") is neither description nor a stat
   const s = String(text)
-    .replace(/\s+(?:\(?€\s?[\d.,]+k?\)?|[\d.,]+\s*(?:₧|albs)(?:\s*\(€[\d.,]+k?\))?|NA\s*\(€[\d.,]+k?\))$/u, '')
+    .replace(/\s+(?:\(?€\s?[\d.,]+k?\)?|[\d.,]+\s*(?:₧|albs)(?:\s*\(€(?:[\d.,]+k?|NA)\))?|NA\s*\(€[\d.,]+k?\))$/u, '')
     .trim();
+  // a book reference after the stats ("7 st. (→ VLG p77)") stays with the description
+  const ref = s.match(/\s*(\((?:→|->|see)\s*[^)]*\))$/u);
+  if (ref) {
+    const out = takeStatTail(s.slice(0, ref.index));
+    return { description: `${out.description} ${ref[1]}`.trim(), stats: out.stats };
+  }
   // the last sentence (a "." followed by a space and a capital, or the start)
   const cut = [...s.matchAll(/\.\s+(?=["'(\p{Lu}\d])/gu)].map(m => m.index + 1);
   const start = cut.length ? cut.at(-1) : 0;
@@ -69,6 +81,8 @@ export function takeStatTail(text = '') {
   let first = kinds.findIndex(k => STRONG.has(k.kind));
   if (first < 0) return { description: s, stats: [] };
   // known feature words right before the stats belong to them ("reach, cavalry, 1d12*, 1 st.")
+  // other stats right before ("+2 strength, Armor +7", "Life +2, charisma +1, 2 st.")
+  while (first > 0 && kinds[first - 1].kind !== 'word') first--;
   while (first > 0 && kinds[first - 1].kind === 'word') {
     const value = kinds[first - 1].value;
     // "Stuns on natural 13. reach": the sentence stays, the feature word after it goes to the stats
@@ -85,8 +99,21 @@ export function takeStatTail(text = '') {
   // a stat tail ends with a stat, or is made of stats from its first token ("L1, carry 2, light")
   if (kinds.at(-1).kind === 'word' && first !== 0) return { description: s, stats: [] };
   const kept = tokens.slice(0, first).join(', ').replace(/\.$/, '');
-  const description = `${s.slice(0, start).trim()}${kept ? ` ${kept}.` : ''}`.trim();
-  return { description, stats: kinds.slice(first) };
+  let before = s.slice(0, start).trim();
+  let stats = kinds.slice(first);
+  // a sentence of stats only right before ("12 life, +2 strength. Armor +7, heavy…") is part of the tail
+  if (!kept && before) {
+    const body = before.replace(/\.$/, '');
+    const prevCut = [...body.matchAll(/[.!?]\s+(?=["'(\p{Lu}\d+-])/gu)].map(m => m.index + 1);
+    const prevStart = prevCut.length ? prevCut.at(-1) : 0;
+    const prevKinds = body.slice(prevStart).trim().split(/\s*,\s*/).map(statToken);
+    if (prevStart > 0 && prevKinds.every(k => k.kind !== 'word')) {
+      before = body.slice(0, prevStart).trim();
+      stats = [...prevKinds, ...stats];
+    }
+  }
+  const description = `${before}${kept ? ` ${kept}.` : ''}`.trim();
+  return { description, stats };
 }
 
 /** Classify the cells of a layout row (right to left: cost, size, numbers, features, name, text). */
@@ -150,6 +177,8 @@ function baseGear(name, systemType) {
 function applyCost(system, costText, warnings) {
   if (!costText || /^[—-]$/.test(costText.trim())) return;
   const cost = parseCost(costText);
+  // "225₧ (€NA)": a local price with no euro one
+  if (!cost && /₧|albs/.test(costText)) warnings.push('localCurrency', 'noCost');
   if (!cost) return;
   system.cost = cost.value;
   if (cost.frequency) system.cost_frequency = cost.frequency;
@@ -293,6 +322,8 @@ export function buildGear(row, type) {
 
   const words = [];
   const abilityStats = [];
+  let lifeBonus = 0;
+  const lifePools = [];
   let dice = null;
   let diceAbility = '';
   let saidDamageType = '';
@@ -310,13 +341,23 @@ export function buildGear(row, type) {
       case 'speed': if (token.value !== null) system.speed = token.value; break;
       case 'supply': system.supply = token.value === '-' || token.value === '—' ? '' : token.value; break;
       case 'ability': abilityStats.push(token.value); break;
+      case 'life': lifeBonus += token.value; break;
+      case 'lifePool': lifePools.push(token); break;
       default: words.push(token.value);
     }
   }
 
   // feature words (and values some carry)
-  const saidType = (TYPE_WORDS[type] ?? []).find(t => words.some(w => w.trim().toLowerCase() === t)) ?? '';
+  let saidType = (TYPE_WORDS[type] ?? []).find(t => words.some(w => w.trim().toLowerCase() === t)) ?? '';
   if (saidType) words.splice(words.findIndex(w => w.trim().toLowerCase() === saidType), 1);
+  // An armor's own life ("Golem 10 life", or "12 life" on golem armor): a golem armor, the life stays in its text
+  if (type === 'armor' && (lifePools.some(p => p.golem || /\bgolem\b/i.test(text)) || /\bgolem armou?r\b/i.test(text))) saidType = 'golem';
+  // "cumbersome" armor: the armor's own flag, not the bulky feature
+  let cumbersome = false;
+  if (type === 'armor') {
+    const i = words.findIndex(w => w.trim().toLowerCase() === 'cumbersome');
+    if (i >= 0) { words.splice(i, 1); cumbersome = true; }
+  }
   const parsed = parseFeatures(words.join(', '));
   for (const f of parsed.features) if (!system.features.includes(f)) system.features.push(f);
   if (parsed.values.replenish && !system.replenish) { system.replenish = { value: parsed.values.replenish }; }
@@ -327,7 +368,13 @@ export function buildGear(row, type) {
     else { system.charges = { value: parsed.values.charges, max: parsed.values.charges }; system.features.push('charges'); }
   }
   if (parsed.values.area) system.area = { value: parsed.values.area };
-  const extra = [...parsed.unknown];
+  const extra = [...lifePools.map(p => p.raw), ...parsed.unknown];
+  // "Hidden inventory (+4 sp)", "pockets (+2 sp)": room for small items
+  const pocket = text.match(/\b(?:inventory|pockets?|storage)\s*\(\+(\d+)\s*(?:sp|soaps?)\)/i);
+  if (pocket && !system.pocket) {
+    system.pocket = { value: Number(pocket[1]) };
+    if (!system.features.includes('pocket')) system.features.push('pocket');
+  }
 
   // A weapon whose damage the row prints inside a sentence ("explodes dealing 2d4* damage")
   if (!dice && (type === 'weapon' || system.type === 'weapon')) {
@@ -399,6 +446,7 @@ export function buildGear(row, type) {
       const armorType = saidType || armorTypeFromSize(system.size);
       if (armorType) system.armor.type = armorType;
       if (system.ward?.value && !system.features.includes('ward')) system.features.push('ward');
+      if (cumbersome) system.armor.cumbersome = true;
     }
   }
   if (type === 'ward') {
@@ -433,6 +481,7 @@ export function buildGear(row, type) {
   // bearer while readied (a consumable's go on its targets when used)
   if (!isRide) {
     const { changes } = changesFromText([abilityStats.join(', '), consumableEffectText(type, text)].filter(Boolean).join('. '));
+    if (lifeBonus && !changes.some(c => c.key === 'system.life.bonus')) changes.push({ key: 'system.life.bonus', type: 'add', value: lifeBonus, phase: 'initial' });
     if (changes.length) {
       const duration = type === 'consumable' ? durationFromText(text) : null;
       data.effects = [effectData(cleanName(name), changes, { transfer: type !== 'consumable', duration: numericDuration(duration) })];

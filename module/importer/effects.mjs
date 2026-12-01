@@ -159,7 +159,11 @@ const RESISTANCE_PHRASES = [
   ['half', /\bhalf\s+damage\s+from\s+([^.;]+)/i],
   ['minimum', /\bminimum\s+damage\s+from\s+([^.;]+)/i],
   ['double', /\bdouble\s+damage\s+from\s+([^.;]+)/i],
-  ['immune', /\b(?:immune|immunity)\s+(?:to|from)\s+([^.;]+)/i]
+  ['immune', /\b(?:immune|immunity)\s+(?:to|from)\s+([^.;]+)/i],
+  // "grants electrical immunity", "fire immune"
+  ['immune', /\b((?:[a-z]+\s+){1,2})(?:immunity|immune)\b/i],
+  // "Resist energy attacks!", "resists fire": half damage
+  ['half', /\bresists?\s+([^.;!]+)/i]
 ];
 
 /** The damage types (or groups) a phrase lists: "coherent light (lasers) and fire attacks" → radiant, fire. */
