@@ -387,6 +387,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         const multiplier = Number(vs?.multiplier) || 1;
         if (multiplier <= 1) continue;
         if (source.type === ItemType.GEAR && !source.system.readied) continue;
+        // A weapon's own multiplier only for its own damage (a readied pick doesn't change a gun's)
+        if (source.type === ItemType.GEAR && source.system.type === 'weapon' && source.id !== item?.id) continue;
         const status = (vs.statuses ?? []).find(id => targetActor.statuses?.has(id));
         const tag = [...(vs.tags ?? [])].find(slug => targetTags.has(slug));
         if (!status && !tag) continue;
