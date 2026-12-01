@@ -2,7 +2,7 @@ import { ItemType } from '../helpers/constants.mjs';
 import { areaBlock, areaDamageReduction, areaState, itemArea, lingerEffects, placeArea, requestAreaSaves } from '../helpers/areas.mjs';
 import { createChatMessage } from '../helpers/chatUtils.mjs';
 import { cardHeader, cardWrap } from '../rolls/ui/cardParts.mjs';
-import { damageTypeLabel, resolveDamage } from '../helpers/damage.mjs';
+import { damageTypeLabel, minimumOf, resolveDamage } from '../helpers/damage.mjs';
 import { resolveFormula, showSideDice } from '../helpers/formulas.mjs';
 import { lastChargeUpdate } from '../helpers/itemUtils.mjs';
 import { canRefillUses, getUsesCounter, spendUsesUpdate, usesLeft } from '../helpers/itemUses.mjs';
@@ -689,9 +689,11 @@ export async function useItem(item) {
   }
   const restores = [];
   let rollHtml = '';
+  let lastRoll = null;
   const rollFormula = async formula => {
     // Formulas can read counters and other values (@item.counters.doses.value)
     const roll = await new Roll(resolveFormula(formula, { item, actor }), actor.getRollData()).evaluate();
+    lastRoll = roll;
     await showSideDice(roll);
     rollHtml += await roll.render();
     return Math.max(Number(roll.total) || 0, 0);
@@ -719,7 +721,9 @@ export async function useItem(item) {
     restores.push({
       kind: 'harm',
       amount: await rollFormula(use.harm),
-      type: `${use.harm_type ?? ''}`.trim()
+      type: `${use.harm_type ?? ''}`.trim(),
+      // For a resistance that keeps it to the roll's minimum
+      minimum: minimumOf(lastRoll)
     });
   }
   // Cures always happen too
@@ -837,11 +841,11 @@ export async function useItem(item) {
       ? restores.filter(r => r.kind !== 'harm')
       : restores.map(r => {
           if (r.kind !== 'harm') return r;
-          const amount = areaTargets ? Math.max(r.amount - areaDamageReduction(target), 0) : r.amount;
-          // Its resistance to the Harm's type (none: the whole amount), then Bystander's level
-          if (!r.type) return areaTargets ? { ...r, amount } : r;
-          const resisted = resolveDamage(target, { total: amount, type: r.type });
-          return { ...r, amount: resisted.amount, mode: resisted.mode };
+          // Its resistance to the Harm's type (none: the whole amount), then Bystander's level, as
+          // an area's damage does
+          const resisted = r.type ? resolveDamage(target, { total: r.amount, type: r.type, minimum: r.minimum ?? 0 }) : { amount: r.amount, mode: '' };
+          const amount = areaTargets ? Math.max(resisted.amount - areaDamageReduction(target), 0) : resisted.amount;
+          return { ...r, amount, mode: resisted.mode };
         });
     // The recharged / oiled item went above, to its own bearer
     const perTarget = own.filter(r => r.kind !== 'replenish' && r.kind !== 'onItem');
