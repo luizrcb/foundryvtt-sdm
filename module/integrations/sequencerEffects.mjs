@@ -10,6 +10,7 @@ import {
   THEME_ASSETS,
   weaponKind,
   WEAPON_ASSETS,
+  weaponEnergy,
   weaponSound
 } from '../helpers/visualThemes.mjs';
 import {
@@ -796,9 +797,10 @@ function onAttackSound({ item, power = '', token, message, attack = '' } = {}) {
   if (generic) {
     const type = `${attack || 'melee'}`.toLowerCase();
     const ranged = type !== 'melee';
+    // Oldtech is Long Ago machinery and fantascience its stranger cousin: energy, never gunfire
     const shot =
       type === 'oldtech'
-        ? 'gun'
+        ? 'oldtech'
         : type === 'fantascience' || type === 'magitech'
           ? 'laser'
           : 'arrow';
@@ -809,7 +811,14 @@ function onAttackSound({ item, power = '', token, message, attack = '' } = {}) {
     return playSound(themeSounds(themeOfItem(item, power ? 'power' : '')).cast, { token });
   }
   const kindOfWeapon = weaponKind(item.name, [...(item.system?.features ?? [])]);
-  const ranged = rangedWeapon(item);
+  // A gun or a bow shoots even at close range
+  const ranged = rangedWeapon(item) || ['gun', 'laser', 'arrow'].includes(kindOfWeapon);
+  // An energy weapon (typed radiant, electric, psychic…) or oldtech machinery hums, it doesn't bang
+  const energy = weaponEnergy(item);
+  if (energy) {
+    playSound(weaponSound(ranged ? (energy === 'tech' ? 'oldtech' : 'laser') : 'energy', ranged), { token });
+    return;
+  }
   playSound(weaponSound(kindOfWeapon, ranged), { token });
 }
 

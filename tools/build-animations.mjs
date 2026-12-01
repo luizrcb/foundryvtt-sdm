@@ -18,9 +18,12 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
+  damageTheme,
   guessVisualTheme,
   themeAssets,
   WEAPON_ASSETS,
+  weaponDamageType,
+  weaponEnergy,
   weaponKind
 } from '../module/helpers/visualThemes.mjs';
 
@@ -41,7 +44,7 @@ const GENERIC_NPC = [
   ['Generic Melee Attack', 'melee', 'jb2a.unarmed_strike.physical.01.blue'],
   ['Generic Ranged Attack', 'range', 'jb2a.ranged.01.projectile.01.dark_orange.30ft'],
   ['Generic Fantascience Attack', 'range', 'jb2a.energy_beam.normal.blue.01.30ft'],
-  ['Generic Oldtech Attack', 'range', 'jb2a.bullet.01.orange.30ft'],
+  ['Generic Oldtech Attack', 'range', WEAPON_ASSETS.ranged.oldtech],
   ['Generic Magitech Attack', 'range', 'jb2a.lasershot.green.30ft']
 ];
 const PACK_FILES = {
@@ -145,7 +148,9 @@ function animationFor(item) {
     item.system?.description ?? '',
     [...(item.system?.categories ?? [])],
     {
-      fallback: isPower(item) ? 'psychic' : 'physical'
+      fallback: isPower(item) ? 'psychic' : 'physical',
+      // Its damage type decides when it has a look of its own (a gun typed radiant is a laser)
+      hint: weaponDamageType(item)
     }
   );
   const assets = themeAssets(theme);
@@ -171,9 +176,15 @@ function animationFor(item) {
       }
       return { menu: 'range', path: 'jb2a.lasershot.green.30ft', playOn: 'target', shape };
     }
-    if (!range || range === 'close') {
+    const energy = weaponEnergy(item);
+    const typed = damageTheme(weaponDamageType(item));
+    // A gun, a blaster or a bow shoots even at close range: it never swings
+    const shooter = ['gun', 'laser', 'arrow'].includes(kind);
+    if ((!range || range === 'close') && !shooter) {
       if (has(item, 'throwing') && kind !== 'unarmed')
         return { menu: 'range', path: WEAPON_ASSETS.ranged.thrown, playOn: 'target', shape };
+      // An energy blade or a shock mace: a burst of energy, not a steel swing
+      if (energy === 'energy') return { menu: 'melee', path: WEAPON_ASSETS.melee.energy, playOn: 'target', shape };
       return {
         menu: 'melee',
         path: WEAPON_ASSETS.melee[kind] ?? WEAPON_ASSETS.melee.slash,
@@ -183,14 +194,10 @@ function animationFor(item) {
     }
     if (has(item, 'throwing'))
       return { menu: 'range', path: WEAPON_ASSETS.ranged.thrown, playOn: 'target', shape };
-    if (has(item, 'oldtech') || has(item, 'fantascience')) {
-      return {
-        menu: 'range',
-        path: kind === 'laser' ? WEAPON_ASSETS.ranged.laser : WEAPON_ASSETS.ranged.gun,
-        playOn: 'target',
-        shape
-      };
-    }
+    // Typed (a radiant gun, a flamethrower, a mind ray): its damage's projectile; oldtech or
+    // fantascience without a look of its own: a bolt of light, never a bullet
+    if (typed) return { menu: 'range', path: themeAssets(typed).projectile, playOn: 'target', shape };
+    if (energy === 'tech') return { menu: 'range', path: WEAPON_ASSETS.ranged.oldtech, playOn: 'target', shape };
     return {
       menu: 'range',
       path: WEAPON_ASSETS.ranged[kind] ?? WEAPON_ASSETS.ranged.generic,

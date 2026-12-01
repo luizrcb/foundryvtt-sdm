@@ -75,7 +75,8 @@ export const THEME_ASSETS = {
   radiant: {
     loop: 'jb2a.twinkling_stars.points08.orange',
     burst: 'jb2a.sacred_flame.target.yellow',
-    projectile: 'jb2a.guiding_bolt.01.blueyellow.30ft',
+    // Radiant is light, lasers and radiation: a laser shot, not a holy bolt
+    projectile: 'jb2a.lasershot.green.30ft',
     impact: 'jb2a.impact.006.yellow',
     cast: 'jb2a.cast_generic.01.yellow.0',
     tint: '#ffe08a'
@@ -153,10 +154,14 @@ export const WEAPON_ASSETS = {
     unarmed: 'jb2a.unarmed_strike.physical.01.blue',
     claw: 'jb2a.melee_generic.creature_attack.claw.001.red.0',
     fist: 'jb2a.melee_generic.creature_attack.fist.001.red.0',
-    slash: 'jb2a.melee_generic.slash.01.orange.0'
+    slash: 'jb2a.melee_generic.slash.01.orange.0',
+    // An energy blade, a beam-lance, a shock mace
+    energy: 'jb2a.energy_attack.01.blue.0'
   },
   ranged: {
     gun: 'jb2a.bullet.01.orange.30ft',
+    // Oldtech and fantascience: Long Ago machinery that looks almost magical — a bolt of light, never a bullet
+    oldtech: 'jb2a.guiding_bolt.01.blueyellow.30ft',
     arrow: 'jb2a.arrow.physical.white.01.30ft',
     laser: 'jb2a.lasershot.green.30ft',
     bomb: 'jb2a.throwable.throw.bomb.01.black.30ft',
@@ -232,12 +237,15 @@ export const WEAPON_SOUNDS = {
     unarmed: 'psfx.weapon-swooshes.light.v1.group01',
     claw: 'psfx.weapon-swooshes.light.v1.group01',
     fist: 'psfx.weapon-swooshes.light.v1.group01',
-    slash: 'psfx.weapon-swooshes.light.v1.group01'
+    slash: 'psfx.weapon-swooshes.light.v1.group01',
+    energy: 'psfx.impacts.magicaleffects.lightning'
   },
   ranged: {
     gun: 'psfx.ranged-weapons.guns.single-fire.revolver',
     arrow: 'psfx.ranged-weapons.longbow.v1.30ft',
-    laser: 'psfx.ranged-weapons.guns.single-fire.revolver',
+    // Energy shots hum and crackle; only powder guns go bang
+    laser: 'psfx.casting.sound.001',
+    oldtech: 'psfx.casting.sound.001',
     bomb: 'psfx.weapon-swooshes.heavy.v1.group01',
     flask: 'psfx.weapon-swooshes.light.v1.group01',
     thrown: 'psfx.weapon-swooshes.light.v1.group01',
@@ -381,7 +389,8 @@ const THEME_WORDS = [
       'vampire',
       'morte',
       'morto',
-      'morta',
+      // A whole word: a prefix would catch "Mortar"
+      'morta\\b',
       'cadaver',
       'osso',
       'ossos',
@@ -696,6 +705,26 @@ export function damageTheme(type) {
   return DAMAGE_THEMES[`${type ?? ''}`.trim()] ?? '';
 }
 
+/** Themes whose weapons fire or swing energy (a beam, a field), not a projectile or an edge. */
+const ENERGY_THEMES = ['radiant', 'electric', 'psychic', 'necrotic', 'void'];
+
+/**
+ * How a weapon's attack looks and sounds when it is not a plain blade, bow or powder gun: 'energy' (its
+ * damage type has a look of its own), 'tech' (oldtech or fantascience machinery), or ''.
+ */
+export function weaponEnergy(item) {
+  const theme = damageTheme(itemDamageType(item));
+  if (ENERGY_THEMES.includes(theme)) return 'energy';
+  const features = item?.system?.features;
+  const has = feature => (features?.has ? features.has(feature) : [...(features ?? [])].includes(feature));
+  return has('oldtech') || has('fantascience') ? 'tech' : '';
+}
+
+/** A weapon's damage type (its weapon's, else its power's). */
+export function weaponDamageType(item) {
+  return itemDamageType(item);
+}
+
 /**
  * Guess a theme from an item's name, description and categories. `hint` is the damage type the item
  * declares (a gun typed radiant, a mace typed electric): it decides when it has a look of its own.
@@ -749,6 +778,8 @@ export function weaponKind(name = '', features = []) {
     return 'arrow';
   if (
     has('laser') ||
+    has('wandgun') ||
+    has('wandpistol') ||
     has('beam') ||
     has('ray') ||
     has('blaster') ||
