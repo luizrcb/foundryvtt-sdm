@@ -9,7 +9,7 @@ import { buildChanges, getLightPreset, lightConfig } from './lights.mjs';
 import { bandForMeters, metersForWorldUnits, metersPerUnit, sceneUnitsForMeters, sceneZoneLimits, worldUnit, worldUnitsForMeters, ZONE_BANDS } from './zones.mjs';
 import { deleteEffects } from './deleteEffects.mjs';
 import { hidesFoeDefense } from './attackVisibility.mjs';
-import { damageKindOfItem, damageTypeChoices, damageTypeLabel, declaredDamageType, minimumOf, resolveDamage } from './damage.mjs';
+import { damageKindOfItem, damageTypeChoices, damageTypeLabel, minimumOf, resolveDamage } from './damage.mjs';
 import { itemEffectSource } from './visualThemes.mjs';
 import { hasAnyTag } from './tags.mjs';
 import { announce } from '../integrations/systemHooks.mjs';
@@ -1817,14 +1817,16 @@ function areaHazard(area, item, kind, sourceToken, actor) {
   const E = CONST.REGION_EVENTS;
   const save = area.save;
   const exact = /^\d+$/.test(`${save?.difficulty ?? ''}`);
+  // What it hurts with each round is what it rolled: the power's type for a power's (or album's) area,
+  // else the weapon's, and what that goes through
+  const damage = damageKindOfItem(item, { power: kind === 'power' || kind === 'album' });
   return {
     type: HAZARD_TYPE,
     name: item.name,
     system: {
       events: [E.TOKEN_ROUND_START, ...(round.enter ? [E.TOKEN_ENTER] : [])],
       damage: round.damage === 'item' ? itemDamageFormula(item, kind) : round.damage === 'formula' ? round.formula : '',
-      // The item's damage type: what the area hurts with each round is what it rolled
-      damageType: declaredDamageType(item),
+      damageType: damage.type,
       condition: round.condition,
       conditionRounds: round.conditionRounds,
       save: !!save,
@@ -1841,6 +1843,7 @@ function areaHazard(area, item, kind, sourceToken, actor) {
           actor: actor?.uuid ?? '',
           item: item.uuid,
           disposition: sourceToken?.disposition ?? null,
+          ...(damage.ignores ? { ignores: damage.ignores } : {}),
           ...(exact ? { difficulty: save.difficulty } : {})
         }
       }
@@ -1919,6 +1922,8 @@ export async function hazardEvent(behavior, token, eventName = '') {
       const resisted = resolveDamage(token.actor, {
         total: Number(roll.total) || 0,
         type: damageType,
+        // An item's area that goes through resistances (or immunities) still does
+        ignores: `${flag.ignores ?? ''}`,
         minimum: minimumOf(roll),
         hazard: true
       });
@@ -1996,7 +2001,9 @@ async function applyHazard(hit, result, previous) {
   const diff = now.amount - before.amount;
   // What hurt it (its item, or the hazard's own name and damage type): the impact's look and sound
   const item = hit.item ? fromUuidSync(hit.item) : null;
-  const source = item ? itemEffectSource(item) : { name: hit.name, damageType: hit.damageType ?? '' };
+  const source = item
+    ? { ...itemEffectSource(item), ...(hit.damageType ? { damageType: hit.damageType } : {}) }
+    : { name: hit.name, damageType: hit.damageType ?? '' };
   if (diff) await changeLifeOf(actor, Math.abs(diff), { heal: diff < 0, reason: hit.name, source });
   // The hazard fell on the token (a hero-dice result correcting it only applies the difference)
   if (previous === undefined && result !== 'equal') {
