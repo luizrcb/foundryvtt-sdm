@@ -1,6 +1,6 @@
 {
   "name": "Access Noötree",
-  "img": "icons/svg/fire.svg",
+  "img": "icons/magic/nature/tree-spirit-blue.webp",
   "type": "gear",
   "system": {
     "description": "<p><em>Localized Spirit Surf<br /></em><br />You unplug from your body and send your spirit-mind (<em>ka-ba</em>) into the synthetic dreamspace of a local server tree. You can access the tree’s short-term memories, divine announcements, algorithmically generated human-interest novelties, and locally hosted offshoot dream realities.</p>",
@@ -93,7 +93,7 @@
     {
       "name": "Noösphere access",
       "origin": "Compendium.sdm.powers.Item.nwZH4E5a6yWDNMaE",
-      "img": "icons/svg/fire.svg",
+      "img": "icons/magic/nature/tree-spirit-blue.webp",
       "_id": "NoosAccessNoTree",
       "type": "base",
       "system": {
