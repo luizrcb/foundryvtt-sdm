@@ -806,13 +806,13 @@ function effectModulesHTML() {
       m =>
         `<tr class="sdm-fx-module ${m.status}">` +
         `<td><a href="${m.url}" target="_blank" rel="noopener">${esc(m.name)}</a></td>` +
-        `<td><i class="${MODULE_STATUS_ICONS[m.status]}" inert></i> ${$l10n(`SDM.FX.Status.${m.status}`)}</td>` +
-        `<td class="notes">${$l10n(`SDM.FX.Module.${m.purpose}`)}</td></tr>`
+        `<td><i class="${MODULE_STATUS_ICONS[m.status]}" inert></i> ${$l10n(`SDM.FXStatus${m.status.charAt(0).toUpperCase()}${m.status.slice(1)}`)}</td>` +
+        `<td class="notes">${$l10n(`SDM.FXModule${m.purpose.charAt(0).toUpperCase()}${m.purpose.slice(1)}`)}</td></tr>`
     )
     .join('');
   return (
-    `<fieldset class="sdm-fx-modules"><legend>${$l10n('SDM.FX.Modules')}</legend>` +
-    `<p class="hint">${$l10n('SDM.FX.ModulesHint')}</p><table><tbody>${rows}</tbody></table></fieldset>`
+    `<fieldset class="sdm-fx-modules"><legend>${$l10n('SDM.FXModules')}</legend>` +
+    `<p class="hint">${$l10n('SDM.FXModulesHint')}</p><table><tbody>${rows}</tbody></table></fieldset>`
   );
 }
 

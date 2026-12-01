@@ -146,8 +146,8 @@ export function fxConfig() {
 
 const isActiveGM = () => game.user.isGM && game.users.activeGM?.isSelf;
 const fxApi = () => game.modules.get(MODULE)?.api ?? null;
-const lookLabel = look => $l10n(`SDM.FX.Look.${look}`);
-const flashLabel = flash => $l10n(`SDM.FX.Flash.${flash}`);
+const lookLabel = look => $l10n(`SDM.FXLook${cap(look)}`);
+const flashLabel = flash => $l10n(`SDM.FXFlash${cap(flash)}`);
 const validLook = look => (look && FX_LOOKS[look] ? look : '');
 const validFlash = flash => (flash && FX_FLASHES[flash] ? flash : '');
 const cap = text => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
@@ -330,12 +330,12 @@ function onRenderBehaviorConfig(app, element) {
   const anchor = root.querySelector('[name="system.damageType"]')?.closest('.form-group');
   if (!anchor) return;
   const current = `${behavior.getFlag('sdm', LOOK_FLAG) ?? ''}`;
-  const choices = sortedChoices({ '': $l10n('SDM.FX.LookAuto'), none: $l10n('SDM.FX.LookNone') }, Object.keys(FX_LOOKS), lookLabel);
+  const choices = sortedChoices({ '': $l10n('SDM.FXLookAuto'), none: $l10n('SDM.FXLookNone') }, Object.keys(FX_LOOKS), lookLabel);
   const group = document.createElement('div');
   group.className = 'form-group';
   group.innerHTML =
-    `<label>${$l10n('SDM.FX.Look')}</label><div class="form-fields">${selectHTML(`flags.sdm.${LOOK_FLAG}`, choices, current)}</div>` +
-    `<p class="hint">${$l10n('SDM.FX.LookHint')}</p>`;
+    `<label>${$l10n('SDM.FXLook')}</label><div class="form-fields">${selectHTML(`flags.sdm.${LOOK_FLAG}`, choices, current)}</div>` +
+    `<p class="hint">${$l10n('SDM.FXLookHint')}</p>`;
   anchor.after(group);
 }
 
@@ -443,8 +443,8 @@ export function weatherPickerOn() {
 /** FXMaster's weather presets, by name (ours where we have one). */
 export function weatherChoices() {
   const names = fxApi()?.presets?.listValid?.() ?? [];
-  return sortedChoices({ '': $l10n('SDM.FX.WeatherClear') }, names, name => {
-    const key = `SDM.FX.Weather.${name}`;
+  return sortedChoices({ '': $l10n('SDM.FXWeatherClear') }, names, name => {
+    const key = `SDM.FXWeather${cap(name)}`;
     return game.i18n.has(key) ? $l10n(key) : cap(name);
   });
 }
@@ -486,7 +486,7 @@ export class FxMasterConfig extends foundry.applications.api.ApplicationV2 {
     id: 'sdm-fxmaster-config',
     tag: 'form',
     classes: ['sdm-fxmaster-config', 'standard-form'],
-    window: { title: 'SDM.FX.ConfigTitle', icon: 'fa-solid fa-cloud-sun-rain', resizable: true },
+    window: { title: 'SDM.FXConfigTitle', icon: 'fa-solid fa-cloud-sun-rain', resizable: true },
     position: { width: 540, height: 680 },
     form: { handler: FxMasterConfig.#onSubmit, closeOnSubmit: true }
   };
@@ -510,11 +510,11 @@ export class FxMasterConfig extends foundry.applications.api.ApplicationV2 {
       (hint ? `<p class="hint">${hint}</p>` : '') +
       '</div>';
     const checkbox = (name, checked) => `<input type="checkbox" name="${name}"${checked ? ' checked' : ''}>`;
-    const modes = Object.fromEntries(MODES.map(mode => [mode, $l10n(`SDM.FX.Mode.${mode}`)]));
-    const none = { '': $l10n('SDM.FX.LookNone') };
+    const modes = Object.fromEntries(MODES.map(mode => [mode, $l10n(`SDM.FXMode${cap(mode)}`)]));
+    const none = { '': $l10n('SDM.FXLookNone') };
     const looks = sortedChoices(none, Object.keys(FX_LOOKS), lookLabel);
     const flashes = sortedChoices(none, Object.keys(FX_FLASHES), flashLabel);
-    const intensities = Object.fromEntries(Object.keys(INTENSITY).map(key => [key, $l10n(`SDM.FX.Intensity${cap(key)}`)]));
+    const intensities = Object.fromEntries(Object.keys(INTENSITY).map(key => [key, $l10n(`SDM.FXIntensity${cap(key)}`)]));
     const themeRows = VISUAL_THEMES.map(theme =>
       group(
         $l10n(`SDM.VisualTheme${cap(theme)}`),
@@ -524,17 +524,17 @@ export class FxMasterConfig extends foundry.applications.api.ApplicationV2 {
     const div = document.createElement('div');
     div.className = 'scrollable';
     div.innerHTML =
-      (fxActive() ? '' : `<p class="notification warning">${$l10n('SDM.FX.NeedFxMaster')}</p>`) +
-      `<fieldset><legend>${$l10n('SDM.FX.Looks')}</legend><p class="hint">${$l10n('SDM.FX.LooksHint')}</p>` +
-      PLACES.map(place => group($l10n(`SDM.FX.Place.${place}`), selectHTML(place, modes, config[place]))).join('') +
-      group($l10n('SDM.FX.Place.noosphere'), selectHTML('noosphere', looks, validLook(config.noosphere))) +
-      group($l10n('SDM.FX.Intensity'), selectHTML('intensity', intensities, config.intensity)) +
-      `</fieldset><fieldset><legend>${$l10n('SDM.FX.Moments')}</legend><p class="hint">${$l10n('SDM.FX.MomentsHint')}</p>` +
-      MOMENTS.map(key => group($l10n(`SDM.FX.Moment.${key}`), checkbox(`moments.${key}`, config.moments[key]))).join('') +
-      `</fieldset><fieldset><legend>${$l10n('SDM.FX.Themes')}</legend><p class="hint">${$l10n('SDM.FX.ThemesHint')}</p>${themeRows}</fieldset>` +
-      `<fieldset><legend>${$l10n('SDM.FX.WeatherTitle')}</legend>` +
-      group($l10n('SDM.FX.WeatherPicker'), checkbox('weather', config.weather), $l10n('SDM.FX.WeatherPickerHint')) +
-      `</fieldset><footer class="form-footer"><button type="submit"><i class="fa-solid fa-floppy-disk" inert></i> ${$l10n('SDM.FX.Save')}</button></footer>`;
+      (fxActive() ? '' : `<p class="notification warning">${$l10n('SDM.FXNeedFxMaster')}</p>`) +
+      `<fieldset><legend>${$l10n('SDM.FXLooks')}</legend><p class="hint">${$l10n('SDM.FXLooksHint')}</p>` +
+      PLACES.map(place => group($l10n(`SDM.FXPlace${cap(place)}`), selectHTML(place, modes, config[place]))).join('') +
+      group($l10n('SDM.FXPlace.noosphere'), selectHTML('noosphere', looks, validLook(config.noosphere))) +
+      group($l10n('SDM.FXIntensity'), selectHTML('intensity', intensities, config.intensity)) +
+      `</fieldset><fieldset><legend>${$l10n('SDM.FXMoments')}</legend><p class="hint">${$l10n('SDM.FXMomentsHint')}</p>` +
+      MOMENTS.map(key => group($l10n(`SDM.FXMoment${cap(key)}`), checkbox(`moments.${key}`, config.moments[key]))).join('') +
+      `</fieldset><fieldset><legend>${$l10n('SDM.FXThemes')}</legend><p class="hint">${$l10n('SDM.FXThemesHint')}</p>${themeRows}</fieldset>` +
+      `<fieldset><legend>${$l10n('SDM.FXWeatherTitle')}</legend>` +
+      group($l10n('SDM.FXWeatherPicker'), checkbox('weather', config.weather), $l10n('SDM.FXWeatherPickerHint')) +
+      `</fieldset><footer class="form-footer"><button type="submit"><i class="fa-solid fa-floppy-disk" inert></i> ${$l10n('SDM.FXSave')}</button></footer>`;
     return div;
   }
 
@@ -563,9 +563,9 @@ export function registerFxMasterSettings() {
     onChange: () => syncAll()
   });
   game.settings.registerMenu('sdm', 'fxmasterLooks', {
-    name: 'SDM.FX.ConfigTitle',
-    hint: 'SDM.FX.ConfigHint',
-    label: 'SDM.FX.ConfigLabel',
+    name: 'SDM.FXConfigTitle',
+    hint: 'SDM.FXConfigHint',
+    label: 'SDM.FXConfigLabel',
     icon: 'fa-solid fa-cloud-sun-rain',
     type: FxMasterConfig,
     restricted: true
