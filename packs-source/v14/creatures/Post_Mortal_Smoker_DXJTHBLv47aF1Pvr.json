@@ -259,7 +259,17 @@
           "range": "close",
           "versatile": false
         },
-        "triggers": [],
+        "triggers": [
+          {
+            "roll": "damage",
+            "condition": "totalAtLeast",
+            "text": "Sets the target alight (burning, save)",
+            "value": "1",
+            "status": "burning",
+            "status_mode": "apply",
+            "status_save": true
+          }
+        ],
         "resistances": {
           "double": [
             "fire"

@@ -155,6 +155,16 @@
         "immunities": [
           "fear",
           "poison"
+        ],
+        "triggers": [
+          {
+            "roll": "kill",
+            "condition": "always",
+            "text": "Drinks: heals 1d6",
+            "life_mode": "heal",
+            "life_amount": "1d6",
+            "life_target": "self"
+          }
         ]
       },
       "effects": []

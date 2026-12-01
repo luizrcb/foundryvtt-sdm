@@ -62,6 +62,17 @@
       "poison",
       "sleep",
       "damage"
+    ],
+    "triggers": [
+      {
+        "roll": "attack",
+        "condition": "success",
+        "text": "The bite puts it to sleep (save)",
+        "from": "unarmed",
+        "status": "sleep",
+        "status_mode": "apply",
+        "status_save": true
+      }
     ]
   },
   "effects": [],
