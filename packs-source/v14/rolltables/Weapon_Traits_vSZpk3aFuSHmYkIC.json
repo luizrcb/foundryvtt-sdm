@@ -178,7 +178,7 @@
       "_key": "!tables.results!vSZpk3aFuSHmYkIC.85NjEwniz0tGBuIh"
     }
   ],
-  "formula": "1d6",
+  "formula": "1d6+1",
   "img": "icons/svg/d20-grey.svg",
   "replacement": true,
   "displayRoll": true,
