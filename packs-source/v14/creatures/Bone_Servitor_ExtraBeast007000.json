@@ -28,7 +28,9 @@
     "tags": [
       "construct",
       "machine",
-      "servitor"
+      "servitor",
+      "undead",
+      "skeleton"
     ],
     "damage_type": "blunt"
   },
