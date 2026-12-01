@@ -68,7 +68,11 @@
         "poison"
       ],
       "hazards": true
-    }
+    },
+    "immunities": [
+      "poison",
+      "nauseated"
+    ]
   },
   "effects": [],
   "sort": 0,
