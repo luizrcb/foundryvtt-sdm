@@ -6,7 +6,7 @@
   "img": "icons/magic/nature/plant-poison-spit-green.webp",
   "system": {
     "readied": false,
-    "cost": 150,
+    "cost": 300,
     "cost_frequency": "",
     "description": "<p>A green creeping sap that gets into the blood and stays. Target a creature: it saves (Endurance, hard) or is poisoned until cured.</p>",
     "quantity": 1,

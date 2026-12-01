@@ -6,7 +6,7 @@
   "img": "icons/environment/settlement/tent.webp",
   "system": {
     "readied": false,
-    "cost": 150,
+    "cost": 80,
     "cost_frequency": "",
     "description": "<p>A tent with a floor and a stove hole. Keeps the rain out and the night at arm’s length.</p>",
     "quantity": 1,

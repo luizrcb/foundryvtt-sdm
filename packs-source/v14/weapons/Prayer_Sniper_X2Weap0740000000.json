@@ -60,7 +60,7 @@
     },
     "weapon": {
       "damage": {
-        "base": "1d10",
+        "base": "2d6",
         "versatile": "1d4",
         "bonus": "",
         "type": "piercing"

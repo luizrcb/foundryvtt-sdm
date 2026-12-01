@@ -8,7 +8,7 @@
     "readied": false,
     "status": "",
     "resources": "",
-    "cost": 40,
+    "cost": 10,
     "cost_frequency": "",
     "description": "<p>A cat-shaped companion with a bad attitude and a good nose.</p><p>@UUID[Compendium.sdm.creatures.Actor.X2PetAct06700000]{Sump Cat}</p>",
     "quantity": 1,

@@ -8,7 +8,7 @@
     "readied": false,
     "status": "",
     "resources": "",
-    "cost": 60,
+    "cost": 10,
     "cost_frequency": "",
     "description": "<p>A pet that fits in a pocket and eats what you spill.</p><p>@UUID[Compendium.sdm.creatures.Actor.X2PetAct06800000]{Bottle Ooze}</p>",
     "quantity": 1,

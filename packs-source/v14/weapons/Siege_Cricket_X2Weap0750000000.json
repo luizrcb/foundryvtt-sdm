@@ -6,7 +6,7 @@
   "img": "icons/weapons/artillery/catapult-simple.webp",
   "system": {
     "readied": false,
-    "cost": 1800,
+    "cost": 1200,
     "cost_frequency": "",
     "description": "<p>A vehicle-mounted spring engine that throws a fist of scrap. It is called a cricket because of the sound it makes before it stops.</p>",
     "quantity": 1,

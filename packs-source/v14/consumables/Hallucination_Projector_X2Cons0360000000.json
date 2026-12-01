@@ -6,7 +6,7 @@
   "img": "icons/magic/light/beams-rays-orange-purple-large.webp",
   "system": {
     "readied": false,
-    "cost": 600,
+    "cost": 200,
     "cost_frequency": "",
     "description": "<p>A hand projector loaded with someone else’s bad afternoon. Place the small cloud: everyone inside saves (Aura) or is confused for a round.</p>",
     "quantity": 1,
