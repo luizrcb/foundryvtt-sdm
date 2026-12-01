@@ -527,7 +527,7 @@ export class FxMasterConfig extends foundry.applications.api.ApplicationV2 {
       (fxActive() ? '' : `<p class="notification warning">${$l10n('SDM.FXNeedFxMaster')}</p>`) +
       `<fieldset><legend>${$l10n('SDM.FXLooks')}</legend><p class="hint">${$l10n('SDM.FXLooksHint')}</p>` +
       PLACES.map(place => group($l10n(`SDM.FXPlace${cap(place)}`), selectHTML(place, modes, config[place]))).join('') +
-      group($l10n('SDM.FXPlace.noosphere'), selectHTML('noosphere', looks, validLook(config.noosphere))) +
+      group($l10n('SDM.FXPlaceNoosphere'), selectHTML('noosphere', looks, validLook(config.noosphere))) +
       group($l10n('SDM.FXIntensity'), selectHTML('intensity', intensities, config.intensity)) +
       `</fieldset><fieldset><legend>${$l10n('SDM.FXMoments')}</legend><p class="hint">${$l10n('SDM.FXMomentsHint')}</p>` +
       MOMENTS.map(key => group($l10n(`SDM.FXMoment${cap(key)}`), checkbox(`moments.${key}`, config.moments[key]))).join('') +
