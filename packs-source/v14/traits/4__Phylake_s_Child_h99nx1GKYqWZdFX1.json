@@ -63,6 +63,9 @@
       "daemon",
       "communication",
       "religion"
+    ],
+    "tags": [
+      "phylake"
     ]
   },
   "effects": [],
