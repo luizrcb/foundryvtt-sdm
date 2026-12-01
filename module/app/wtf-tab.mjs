@@ -3,6 +3,7 @@ import { $l10n } from '../helpers/globalUtils.mjs';
 import { canDrawAreas, drawArea } from '../helpers/areas.mjs';
 import { newDay, newSession, newWeek } from '../helpers/onceAbilities.mjs';
 import { GroupCheckDialog } from './group-check/index.mjs';
+import ContentImporter from './content-importer.mjs';
 import { currentWeather, setWeather, weatherChoices, weatherPickerOn } from '../integrations/fxmaster.mjs';
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -21,6 +22,7 @@ export default class WtfTab extends HandlebarsApplicationMixin(AbstractSidebarTa
       cash: () => game.sdm.api.gm.giveCash(),
       experience: () => game.sdm.api.gm.giveExperience(),
       groupCheck: () => (GroupCheckDialog._instance ?? new GroupCheckDialog()).render(true),
+      importContent: () => ContentImporter.open(),
       drawArea: () => drawArea(),
       diceOracles: () => game.sdm.api.player.diceOracles()
     }

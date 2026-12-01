@@ -1,0 +1,53 @@
+<div class="sdm-importer-body flexcol">
+  <div class="sdm-importer-options flexrow">
+    <div class="form-group">
+      <label for="sdm-importer-type">{{localize "SDM.ImporterType"}}</label>
+      <select id="sdm-importer-type" name="type">{{selectOptions types selected=state.type}}</select>
+    </div>
+    <div class="form-group sdm-importer-amount">
+      <label><input type="radio" name="multiple" value="false" {{checked (eq state.multiple false)}}> {{localize "SDM.ImporterSingle"}}</label>
+      <label><input type="radio" name="multiple" value="true" {{checked state.multiple}}> {{localize "SDM.ImporterMultiple"}}</label>
+    </div>
+  </div>
+
+  <label class="sdm-importer-label" for="sdm-importer-text">{{localize "SDM.ImporterText"}}</label>
+  <textarea id="sdm-importer-text" name="text" spellcheck="false">{{state.text}}</textarea>
+
+  <div class="sdm-importer-actions flexrow">
+    <button type="button" data-action="read"><i class="fa-solid fa-magnifying-glass" inert></i> {{localize "SDM.ImporterRead"}}</button>
+  </div>
+
+  {{#if hasResults}}
+  <div class="sdm-importer-head flexrow">
+    <button type="button" class="sdm-importer-all" data-action="selectAll" data-tooltip="SDM.ImporterSelectAll" aria-label="{{localize 'SDM.ImporterSelectAll'}}"><i class="fa-solid fa-check-double" inert></i></button>
+    <span>{{localize "SDM.ImporterPreview"}}</span>
+  </div>
+  <ol class="sdm-importer-results plain">
+    {{#each results}}
+    <li class="sdm-importer-result flexrow" data-result="{{index}}">
+      <input type="checkbox" data-field="selected" {{checked selected}} aria-label="{{name}}">
+      <i class="{{icon}}" inert></i>
+      <div class="sdm-importer-main flexcol">
+        <div class="flexrow">
+          <input type="text" data-field="name" value="{{name}}" aria-label="{{localize 'Name'}}">
+          {{#if gearType}}
+          <select data-field="gearType" aria-label="{{localize 'SDM.ImporterType'}}">{{selectOptions ../gearTypes selected=gearType}}</select>
+          {{/if}}
+        </div>
+        <span class="sdm-importer-summary">{{summary}}</span>
+      </div>
+      {{#if warnings}}<i class="fa-solid fa-triangle-exclamation sdm-importer-warning" data-tooltip="{{warnings}}" data-tooltip-direction="LEFT" inert></i>{{/if}}
+    </li>
+    {{/each}}
+  </ol>
+  {{/if}}
+
+  <footer class="sdm-importer-footer flexrow">
+    <div class="form-group">
+      <label for="sdm-importer-folder">{{localize "SDM.ImporterFolder"}}</label>
+      <input id="sdm-importer-folder" type="text" name="folder" value="{{state.folder}}" list="sdm-importer-folders">
+      <datalist id="sdm-importer-folders">{{#each folders}}<option value="{{this}}"></option>{{/each}}</datalist>
+    </div>
+    <button type="button" data-action="create" {{disabled (eq selectedCount 0)}}><i class="fa-solid fa-file-import" inert></i> <span>{{localize "SDM.ImporterCreateCount" count=selectedCount}}</span></button>
+  </footer>
+</div>

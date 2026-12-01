@@ -4431,6 +4431,95 @@ a.sdm-proto-link.warn {
     word-break: break-word;
   }
 }
+@layer importer {
+  .sdm-importer .window-content {
+    padding: 0.5rem;
+  }
+  .sdm-importer .sdm-importer-body {
+    gap: 0.5rem;
+    height: 100%;
+  }
+  .sdm-importer .sdm-importer-options {
+    gap: 1rem;
+    flex: 0 0 auto;
+    align-items: center;
+  }
+  .sdm-importer .sdm-importer-options .form-group {
+    flex: 0 0 auto;
+    gap: 0.5rem;
+  }
+  .sdm-importer .sdm-importer-amount label {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .sdm-importer .sdm-importer-label {
+    flex: 0 0 auto;
+    font-weight: bold;
+  }
+  .sdm-importer textarea[name=text] {
+    flex: 1 1 12rem;
+    min-height: 8rem;
+    font-family: var(--font-mono, monospace);
+    font-size: var(--font-size-12, 12px);
+    white-space: pre;
+    resize: vertical;
+  }
+  .sdm-importer .sdm-importer-actions,
+  .sdm-importer .sdm-importer-head,
+  .sdm-importer .sdm-importer-footer {
+    flex: 0 0 auto;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .sdm-importer .sdm-importer-head {
+    font-weight: bold;
+  }
+  .sdm-importer .sdm-importer-head .sdm-importer-all {
+    flex: 0 0 2rem;
+  }
+  .sdm-importer .sdm-importer-results {
+    flex: 1 1 14rem;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+  }
+  .sdm-importer .sdm-importer-result {
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid var(--color-border-light-2, rgba(0, 0, 0, 0.15));
+  }
+  .sdm-importer .sdm-importer-result > input[type=checkbox],
+  .sdm-importer .sdm-importer-result > i {
+    flex: 0 0 auto;
+  }
+  .sdm-importer .sdm-importer-result .sdm-importer-main {
+    flex: 1 1 auto;
+    gap: 0.15rem;
+  }
+  .sdm-importer .sdm-importer-result .sdm-importer-main .flexrow {
+    gap: 0.5rem;
+  }
+  .sdm-importer .sdm-importer-result .sdm-importer-main select {
+    flex: 0 0 9rem;
+  }
+  .sdm-importer .sdm-importer-result .sdm-importer-summary {
+    font-size: var(--font-size-12, 12px);
+    opacity: 0.8;
+  }
+  .sdm-importer .sdm-importer-result .sdm-importer-warning {
+    color: var(--color-level-warning, #ee9b3a);
+    cursor: help;
+  }
+  .sdm-importer .sdm-importer-footer .form-group {
+    flex: 1 1 auto;
+    gap: 0.5rem;
+  }
+  .sdm-importer .sdm-importer-footer button {
+    flex: 0 0 auto;
+  }
+}
 @layer dice-oracles {
   .oracle-result {
     border: 1px solid #7c2da2;
