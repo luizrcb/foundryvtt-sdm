@@ -3537,7 +3537,9 @@ a.sdm-proto-link.warn {
 }
 
 .sdm-wtf-tab .sdm-wtf-weather > span {
+  color: var(--button-text-color, inherit);
   font-size: var(--font-size-12, 0.75rem);
+  font-weight: bold;
 }
 
 .sdm-fxmaster-config .window-content {
