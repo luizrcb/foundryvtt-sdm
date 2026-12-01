@@ -154,7 +154,12 @@
         "immunities": [
           "fear",
           "poison"
-        ]
+        ],
+        "resistances": {
+          "immune": [
+            "poison"
+          ]
+        }
       },
       "effects": []
     },

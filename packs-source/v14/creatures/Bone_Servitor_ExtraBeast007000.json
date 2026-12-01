@@ -155,7 +155,12 @@
           "fear",
           "poison",
           "nauseated"
-        ]
+        ],
+        "resistances": {
+          "immune": [
+            "poison"
+          ]
+        }
       },
       "effects": []
     },

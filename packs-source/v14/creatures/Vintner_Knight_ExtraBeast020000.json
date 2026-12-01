@@ -189,7 +189,12 @@
           "poison",
           "nauseated",
           "sleep"
-        ]
+        ],
+        "resistances": {
+          "immune": [
+            "poison"
+          ]
+        }
       },
       "effects": []
     }

@@ -245,7 +245,12 @@
           "resistance",
           "poison",
           "corruption"
-        ]
+        ],
+        "resistances": {
+          "immune": [
+            "poison"
+          ]
+        }
       },
       "effects": []
     },

@@ -40,7 +40,12 @@
       "undead",
       "skeleton",
       "corrupted"
-    ]
+    ],
+    "resistances": {
+      "immune": [
+        "poison"
+      ]
+    }
   },
   "effects": []
 }
