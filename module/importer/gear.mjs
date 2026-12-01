@@ -161,6 +161,24 @@ export function damageAbilityFromText(text = '') {
   return '';
 }
 
+/** Its armor type by its size, as the books sort them: soaps small, 0–1 stones light, 2 medium, 3+ heavy. */
+function armorTypeFromSize(size) {
+  if (!size) return '';
+  if (size.unit === 'soaps') return 'small';
+  if (size.unit !== 'stones') return '';
+  const value = Number(size.value) || 0;
+  return value <= 1 ? 'light' : value === 2 ? 'medium' : 'heavy';
+}
+
+/** A ward's type by its size: soaps trinket, 1 stone wearable, 2 stones portable, 3+ bulky. */
+function wardTypeFromSize(size) {
+  if (!size) return '';
+  if (size.unit === 'soaps') return 'trinket';
+  if (size.unit !== 'stones') return '';
+  const value = Number(size.value) || 0;
+  return value <= 1 ? 'wearable' : value === 2 ? 'portable' : 'bulky';
+}
+
 /**
  * Turn a row (name, description, cost, stat tokens) into Item data for the chosen type:
  * weapon | armor | ward | gear | consumable | vehicle | mount.
@@ -252,12 +270,31 @@ export function buildGear(row, type) {
     if (system.weapon && !system.weapon.range) system.weapon.range = 'close';
   }
 
-  // Armor with only a ward bonus (and the other way round)
-  if (type === 'armor' && !system.armor?.value && system.ward?.value) warnings.push('noArmorValue');
-  if (type === 'ward' && !system.ward?.value && system.armor?.value) { system.ward = { value: system.armor.value, armor: 0 }; delete system.armor; }
-  if (type === 'ward' && system.ward && system.armor?.value) { system.ward.armor = system.armor.value; delete system.armor; }
-  if ((type === 'armor' || type === 'ward') && system.ward?.value && system.armor?.value && type === 'armor') {
-    if (!system.features.includes('ward')) system.features.push('ward');
+  // Armors and wards: at least 1 (a row whose bonus the table does not print still protects), the
+  // type from its size as the books sort them, and an armor row with a ward bonus serves as a ward
+  if (type === 'armor') {
+    const printedArmor = Number(system.armor?.value) || 0;
+    if (!printedArmor && system.ward?.value) {
+      // A ward printed in the armor table (an amulet, a mask) with no armor of its own: a ward item
+      system.type = 'ward';
+      delete system.armor;
+      system.ward = { ...system.ward, value: Math.max(1, Number(system.ward.value) || 0) };
+      const wardType = wardTypeFromSize(system.size);
+      if (wardType) system.ward.type = wardType;
+    } else {
+      system.armor = { ...(system.armor ?? {}), value: Math.max(1, printedArmor) };
+      const armorType = armorTypeFromSize(system.size);
+      if (armorType) system.armor.type = armorType;
+      if (system.ward?.value && !system.features.includes('ward')) system.features.push('ward');
+    }
+  }
+  if (type === 'ward') {
+    // A ward's armor bonus, printed in the same +N cell (or as "armor +1")
+    if (!system.ward?.value && system.armor?.value) { system.ward = { value: system.armor.value, armor: 0 }; delete system.armor; }
+    else if (system.ward && system.armor?.value) { system.ward.armor = system.armor.value; delete system.armor; }
+    system.ward = { ...(system.ward ?? {}), value: Math.max(1, Number(system.ward?.value) || 0) };
+    const wardType = wardTypeFromSize(system.size);
+    if (wardType) system.ward.type = wardType;
   }
 
   // Weapons: roll triggers from the description ("Stuns on natural 13", "Max dmg: …")

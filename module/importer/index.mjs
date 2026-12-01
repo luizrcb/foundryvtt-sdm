@@ -62,7 +62,12 @@ export function parseImport(text, type, { multiple = true } = {}) {
     default:
       results = [];
   }
-  return results.map(r => ({ ...r, type }));
+  return results.map(r => {
+    // The preview's kind is what will actually be created: an armor row that the book prints as only
+    // a ward becomes a ward item
+    const gearType = r.documentName === 'Item' ? r.data?.system?.type : '';
+    return { ...r, type: GEAR_TYPES.includes(gearType) ? gearType : type };
+  });
 }
 
 /** The content type a "→ Weapons: VLG p68" pointer in the text suggests (blank: none). */

@@ -48,6 +48,31 @@ check('OGA armor and wards', () => {
   assert.equal(shield.system.ward.value, 1);
 });
 
+check('Armor and ward: at least 1, the type by size, a ward-only armor row', () => {
+  const r = parseImport(fixture('oga-armor'), 'armor');
+  assert.equal(byName(r, 'Crocodile Shoes').system.armor.value, 1);
+  assert.equal(byName(r, 'Blue Leather Armor').system.armor.type, 'light');
+  const shield = r.find(x => x.data.name === 'Kawada Shield');
+  assert.equal(shield.data.system.armor.type, 'small');
+  assert.ok(shield.data.system.features.includes('ward'));
+  // no armor value and a ward bonus: a ward item, not an armor
+  const godflake = r.find(x => x.data.name === 'Godflake Reliquary');
+  assert.equal(godflake.data.system.type, 'ward');
+  assert.equal(godflake.data.system.ward.value, 2);
+  assert.equal(godflake.data.system.ward.type, 'trinket');
+  assert.equal(godflake.type, 'ward');
+  // medium and heavy by size, and ward types
+  const [plate] = parseImport('Test Plate\nArmor +6, 3 st, €100', 'armor', { multiple: false });
+  assert.equal(plate.data.system.armor.type, 'heavy');
+  const [mail] = parseImport('Test Mail\nArmor +4, 2 st, €60', 'armor', { multiple: false });
+  assert.equal(mail.data.system.armor.type, 'medium');
+  const [mirror] = parseImport('Mirror Ward\nWard +3, 2 st, €30', 'ward', { multiple: false });
+  assert.equal(mirror.data.system.ward.type, 'portable');
+  const [odd] = parseImport('Odd Ward\nA ward with no bonus printed. 1 st, €5', 'ward', { multiple: false });
+  assert.equal(odd.data.system.ward.value, 1);
+  assert.equal(odd.data.system.ward.type, 'wearable');
+});
+
 check('OGA rides', () => {
   const r = parseImport(fixture('oga-rides'), 'vehicle');
   const felucca = byName(r, 'Pea Felucca');
