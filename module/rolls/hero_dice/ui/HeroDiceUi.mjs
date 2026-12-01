@@ -241,13 +241,19 @@ export class HeroDiceUI {
     const sourceDiv = source?.content?.includes('sdm-apply-damage') ? document.createElement('div') : null;
     let damageTag = '';
     const damageFixes = [];
+    let fixSource = '';
     if (sourceDiv) {
       sourceDiv.innerHTML = source.content;
       // What that roll was (optional): the buttons, and the corrections below, keep its type and the
       // roll's minimum (hero dice change a die, not how many there are)
       const sourceKind = damageKindOfMessage(source);
       const sourceMin = Number(sourceDiv.querySelector('.sdm-auto-damage')?.dataset.min) || minimumOf(heroResultRoll);
-      actions += applyDamageHtml(total, '', null, { ...sourceKind, minimum: sourceMin });
+      // …and what it came from (its name, look and sound), for the card and the impact
+      const applied = sourceDiv.querySelector('[data-action="sdmApplyDamage"]')?.dataset ?? {};
+      const fromName = applied.source ?? '';
+      const fromLook = { theme: applied.sourceTheme ?? '', sound: applied.sourceSound ?? '' };
+      fixSource = { name: fromName, ...fromLook, damageType: sourceKind.type };
+      actions += applyDamageHtml(total, fromName, fromLook, { ...sourceKind, minimum: sourceMin });
       // Every target the damage was applied to (one, or each one an area hit), unless undone
       const undone = source.getFlag('sdm', 'damageUndoneTargets') ?? [];
       for (const auto of sourceDiv.querySelectorAll('.sdm-auto-damage')) {
@@ -297,7 +303,8 @@ export class HeroDiceUI {
     });
     if (areaHero) setTargets(areaHero.hits);
 
-    for (const fix of damageFixes) await changeLifeOf(fix.target, fix.amount, { heal: fix.heal, reason: fix.heal ? 'DamageFixed' : '' });
+    for (const fix of damageFixes)
+      await changeLifeOf(fix.target, fix.amount, { heal: fix.heal, reason: fix.heal ? 'DamageFixed' : '', ...(fix.heal ? {} : { source: fixSource }) });
     if (recheck.fired.length) await runTriggerActions(recheck.fired, { actor: recheck.actor });
 
     if (flags && flags?.sdm?.save) {
