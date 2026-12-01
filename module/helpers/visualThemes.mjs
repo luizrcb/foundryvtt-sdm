@@ -267,9 +267,9 @@ export const WEAPON_SOUNDS = {
     gun: 'psfx.ranged-weapons.guns.single-fire.revolver',
     arrow: 'psfx.ranged-weapons.longbow.v1.30ft',
     // Energy shots hum and crackle; only powder guns go bang. Fantascience (lasers) hums; oldtech,
-    // Long Ago machinery, fires strands of energy
+    // Long Ago machinery, crackles
     laser: 'psfx.casting.sound.001',
-    oldtech: 'psfx.ranged-magic.generic.energy-strands.001.30ft',
+    oldtech: 'psfx.cantrips.shocking-grasp.v1',
     bomb: 'psfx.weapon-swooshes.heavy.v1.group01',
     flask: 'psfx.weapon-swooshes.light.v1.group01',
     thrown: 'psfx.weapon-swooshes.light.v1.group01',
