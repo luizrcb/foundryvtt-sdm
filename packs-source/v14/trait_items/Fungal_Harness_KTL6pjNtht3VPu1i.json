@@ -77,7 +77,12 @@
     "categories": [
       "bluelander",
       "resistance"
-    ]
+    ],
+    "resistances": {
+      "half": [
+        "fire"
+      ]
+    }
   },
   "effects": [],
   "sort": 0,
