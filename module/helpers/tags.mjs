@@ -85,6 +85,17 @@ export async function setTag(doc, path, tag, remove = false) {
   const tags = new Set(foundry.utils.getProperty(doc, path) ?? []);
   if (remove) tags.delete(tag);
   else tags.add(tag);
+  // Inside a list (a trigger's, an album power's): the whole list is saved, since an update that
+  // names one index replaces the list with that one entry
+  const inList = path.match(/^(system\.(?:triggers|powers))\.(\d+)\.(\w+)$/);
+  if (inList) {
+    const [, listPath, index, key] = inList;
+    const list = foundry.utils.deepClone(foundry.utils.getProperty(doc._source, listPath) ?? []);
+    if (!list[Number(index)]) return;
+    list[Number(index)][key] = [...tags];
+    await doc.update({ [listPath]: list });
+    return;
+  }
   await doc.update({ [path]: [...tags] });
 }
 
