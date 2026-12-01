@@ -73,6 +73,15 @@ check('Armor and ward: at least 1, the type by size, a ward-only armor row', () 
   assert.equal(odd.data.system.ward.type, 'wearable');
 });
 
+check('Feature words the books print (ward, weapon, limited land)', () => {
+  const [shield] = parseImport('Storm Shield\nA shield. Armor +2, ward, 1 st, €40', 'armor', { multiple: false });
+  assert.deepEqual(shield.data.system.features, ['ward']);
+  const [targe] = parseImport('Hard Targe\nArmor +3, weapon, 1 st, €90', 'armor', { multiple: false });
+  assert.deepEqual(targe.data.system.features, ['weapon']);
+  const [lantern] = parseImport('Jade Lantern\nWard +2, limited land, 1 sp, €20', 'ward', { multiple: false });
+  assert.deepEqual(lantern.data.system.features, ['limited_land']);
+});
+
 check('OGA rides', () => {
   const r = parseImport(fixture('oga-rides'), 'vehicle');
   const felucca = byName(r, 'Pea Felucca');

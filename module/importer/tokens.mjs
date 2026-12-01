@@ -82,7 +82,7 @@ const FEATURE_ALIASES = {
   versatile: 'versatile', vital: 'vital',
   bulky: 'bulky', cumbersome: 'bulky', large: 'large', bulletproof: 'bulletproof', burn: 'burn', living: 'living',
   lucent: 'lucent', mirror: 'mirror', powered: 'powered', sunder: 'sunder', interfacing: 'interfacing',
-  spiked: 'spiked', stylish: 'stylish',
+  spiked: 'spiked', stylish: 'stylish', armor: 'armor', ward: 'ward', weapon: 'weapon',
   antimagic: 'antimagic', auto: 'auto', booster: 'booster', cramping: 'cramping', deathlike: 'deathlike',
   emplaced: 'emplaced', heretical: 'heretical', jade: 'jade', 'spell eater': 'spell_eater', scary: 'scary',
   stealthy: 'stealthy', undreaming: 'undreaming', vessel: 'vessel', watchful: 'watchful',
@@ -91,11 +91,12 @@ const FEATURE_ALIASES = {
   glowing: 'glowing', glow: 'glowing', hot: 'hot', 'semi-sentient': 'semi_sentient', 'semi sentient': 'semi_sentient',
   resistant: 'resistant', restricted: 'restricted', rare: 'restricted', 'very rare': 'restricted', illegal: 'restricted',
   throwing: 'throwing', thrown: 'throwing', implant: 'implant', loud: 'loud', 'very loud': 'loud', pocket: 'pocket',
-  silent: 'silent', vorpal: 'vorpal',
+  silent: 'silent', vorpal: 'vorpal', 'limited land': 'limited_land', shapebound: 'shapebound',
   // rides
   'all terrain': 'all_terrain', 'all-terrain': 'all_terrain', cart: 'cart', coalem: 'coalem', combat: 'combat',
   sled: 'sled', flying: 'flying', fuel: 'fuel', golem: 'golem', grazer: 'grazer', grazing: 'grazer',
-  sentient: 'sentient', solar: 'solar', undead: 'undead', underwater: 'underwater', void: 'void', water: 'water'
+  sentient: 'sentient', solar: 'solar', undead: 'undead', underwater: 'underwater', void: 'void', water: 'water',
+  atom: 'atom', dark: 'dark', pneumavore: 'pneumavore'
 };
 
 /** Feature words in a comma list (or a stats tail) → feature keys, plus values some carry. */
