@@ -3,6 +3,7 @@ import { $l10n } from '../helpers/globalUtils.mjs';
 import { canDrawAreas, drawArea } from '../helpers/areas.mjs';
 import { newDay, newSession, newWeek } from '../helpers/onceAbilities.mjs';
 import { GroupCheckDialog } from './group-check/index.mjs';
+import { currentWeather, setWeather, weatherChoices, weatherPickerOn } from '../integrations/fxmaster.mjs';
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { AbstractSidebarTab, Sidebar } = foundry.applications.sidebar;
@@ -47,7 +48,16 @@ export default class WtfTab extends HandlebarsApplicationMixin(AbstractSidebarTa
     context.isGM = game.user.isGM;
     context.counters = featureEnabled('counters');
     context.canDrawAreas = canDrawAreas();
+    // FXMaster's weather for the viewed scene (no Calendaria keeping it)
+    context.weather = weatherPickerOn() && canvas?.scene ? { choices: weatherChoices(), current: currentWeather() } : null;
     return context;
+  }
+
+  _onRender(context, options) {
+    super._onRender?.(context, options);
+    this.element.querySelector('select[name="sdmWeather"]')?.addEventListener('change', event => {
+      setWeather(event.currentTarget.value).catch(error => console.warn('SDM | Weather change failed', error));
+    });
   }
 
   /** Add the tab to the sidebar, before Settings (call on init). */

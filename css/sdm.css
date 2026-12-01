@@ -3516,11 +3516,17 @@ a.sdm-proto-link.warn {
 .sdm-wtf-tab .sdm-wtf-row {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.25rem;
 }
 
 .sdm-wtf-tab .sdm-wtf-row > button {
   flex: 1 1 6em;
+  min-width: 0;
+}
+
+.sdm-wtf-tab .sdm-wtf-row > select {
+  flex: 1 1 auto;
   min-width: 0;
 }
 
