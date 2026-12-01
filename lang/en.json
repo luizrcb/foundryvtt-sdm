@@ -4193,6 +4193,8 @@
   "SDM.MapEditor.Demo.LowFord": "Low Ford",
   "SDM.MapEditor.Demo.DryBasin": "Dry Basin",
   "SDM.MapEditor.Demo.Mire": "The Mire",
+  "SDM.MapEditor.Demo.OneDay": "1 day",
+  "SDM.MapEditor.Demo.TwoDays": "2 days",
   "SDM.MapEditor.Demo.Haze": "Haze clears",
   "SDM.MapEditor.Demo.LegendWeeks": "◆ = weeks between stops",
   "SDM.MapEditor.Demo.LegendHaze": "clock = purple haze clears",

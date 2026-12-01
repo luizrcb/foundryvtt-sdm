@@ -255,6 +255,12 @@ export function createDemoMap(scene = null) {
   addRoute([[440, 860], [350, 1050], [290, 1240], [240, 1380]], moss.id, null);
   addRoute([[830, 390], [900, 220], [960, 80]], cinder.id, null);
 
+  // Side trips leave the main route on the pale route tool; the handwritten note gives the travel time.
+  addPath('route2', 2.5, [[220, 980], [270, 1005], [310, 1025], [350, 1050]], routes.id);
+  addPath('route2', 2.5, [[1000, 1210], [940, 1235], [880, 1258], [825, 1275]], routes.id);
+  addSymbol('siteLabel', 330, 1018, { text: name('OneDay'), scale: 0.55, rotation: 18 });
+  addSymbol('siteLabel', 895, 1245, { text: name('TwoDays'), scale: 0.55, rotation: 14 });
+
   const weeks = [
     [650, 600, '2'],
     [930, 760, '2'],
@@ -285,9 +291,9 @@ export function createDemoMap(scene = null) {
   addSymbol('region', 240, 650, { text: name('LongLoop'), scale: 0.7, rotation: -12 });
   addSymbol('region', 980, 1600, { text: name('HollowReach'), scale: 0.7, rotation: 10 });
   addSymbol('site', 1000, 1210, { shape: 'triangle' });
-  addSymbol('site', 310, 1080, { shape: 'square' });
+  addSymbol('site', 220, 980, { shape: 'square' });
   addSymbol('siteLabel', 1000, 1258, { text: name('DryBasin'), scale: 0.9 });
-  addSymbol('siteLabel', 310, 1128, { text: name('Mire'), scale: 0.9 });
+  addSymbol('siteLabel', 220, 1028, { text: name('Mire'), scale: 0.9 });
   addSymbol('label', 260, 2240, { text: name('LegendWeeks'), scale: 0.65 });
   addSymbol('label', 260, 2300, { text: name('LegendHaze'), scale: 0.6 });
   addSymbol('region', 960, 720, { text: name('Secret'), scale: 0.6 }, gm.id);

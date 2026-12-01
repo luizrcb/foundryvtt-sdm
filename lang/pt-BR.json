@@ -4193,6 +4193,8 @@
   "SDM.MapEditor.Demo.LowFord": "Vau Baixo",
   "SDM.MapEditor.Demo.DryBasin": "Bacia Seca",
   "SDM.MapEditor.Demo.Mire": "O Lodo",
+  "SDM.MapEditor.Demo.OneDay": "1 dia",
+  "SDM.MapEditor.Demo.TwoDays": "2 dias",
   "SDM.MapEditor.Demo.Haze": "A névoa se dissipa",
   "SDM.MapEditor.Demo.LegendWeeks": "◆ = semanas entre paradas",
   "SDM.MapEditor.Demo.LegendHaze": "relógio = a névoa púrpura se dissipa",

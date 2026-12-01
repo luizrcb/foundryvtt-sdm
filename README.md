@@ -145,7 +145,7 @@ The WTF system provides companion add-on modules to integrate with the following
 - Water colour variants: natural, dark wine, radioactive, lava, frozen and oil/petrol. Rivers and streams use the same variants.
 - Islands are drawn inside a lake and become true holes, with their own editable anchors, shore outline and removal controls.
 - Share maps as editable JSON, excluding baked images and version history. Import replaces the current level map after confirmation.
-- Built-in **Demo Map**: a tall westward road with numbered stops, week diamonds between them, a haze-clock column on the right, a sea, river, lake with island, mire, dry basin, mountains and original place names. It uses Terrain, Water, Routes, Labels and a hidden GM Notes layer.
+- Built-in **Demo Map**: a tall regional map with a forked river, pale uplands and contours, four settlements, dotted routes, week diamonds, a haze-clock column, and two adventure sites reached by pale side trails with 1- and 2-day notes. It uses Terrain, Water, Routes, Labels and a hidden GM Notes layer.
 - **Resize scene** in the Image panel matches the scene to the map dimensions; the bake dialog warns about stretched backgrounds and defaults to resizing when proportions differ.
 - Freehand or click-to-place paths, Bézier anchor editing, simplification and variable-width rivers.
 - Multi-select with Shift-click or marquee, group move/delete/duplicate/rotation, grid and anchor snapping, and Alt+arrow nudging.
