@@ -3,7 +3,7 @@
   "name": "Rust Blood",
   "type": "gear",
   "_id": "X2Gear0150000000",
-  "img": "icons/svg/blood.svg",
+  "img": "icons/skills/wounds/blood-cells-vessel-red-orange.webp",
   "system": {
     "readied": false,
     "cost": 0,
@@ -85,7 +85,7 @@
     {
       "name": "Rust Blood",
       "origin": null,
-      "img": "icons/svg/blood.svg",
+      "img": "icons/skills/wounds/blood-cells-vessel-red-orange.webp",
       "_id": "X2Eff01500000000",
       "type": "base",
       "system": {

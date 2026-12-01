@@ -3,7 +3,7 @@
   "name": "Noosphere Terminal",
   "type": "gear",
   "_id": "X2Gear0310000000",
-  "img": "icons/tools/scribal/pen-steel-grey-brown.webp",
+  "img": "icons/commodities/tech/console-steel.webp",
   "system": {
     "readied": false,
     "cost": 900,

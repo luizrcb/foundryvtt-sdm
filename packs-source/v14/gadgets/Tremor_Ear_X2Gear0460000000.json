@@ -3,7 +3,7 @@
   "name": "Tremor Ear",
   "type": "gear",
   "_id": "X2Gear0460000000",
-  "img": "icons/creatures/abilities/paw-glowing-yellow.webp",
+  "img": "icons/tools/instruments/horn-white-gray.webp",
   "system": {
     "readied": false,
     "cost": 200,
@@ -85,7 +85,7 @@
     {
       "name": "Tremor Ear",
       "origin": null,
-      "img": "icons/creatures/abilities/paw-glowing-yellow.webp",
+      "img": "icons/tools/instruments/horn-white-gray.webp",
       "_id": "X2Eff02400000000",
       "type": "base",
       "system": {

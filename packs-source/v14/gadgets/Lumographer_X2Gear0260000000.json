@@ -3,7 +3,7 @@
   "name": "Lumographer",
   "type": "gear",
   "_id": "X2Gear0260000000",
-  "img": "icons/tools/scribal/pen-steel-grey-brown.webp",
+  "img": "icons/commodities/tech/electronics-sensor-eye.webp",
   "system": {
     "readied": false,
     "cost": 150,

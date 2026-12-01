@@ -3,7 +3,7 @@
   "name": "Singing Glass Bowl",
   "type": "gear",
   "_id": "X2Gear0570000000",
-  "img": "icons/containers/kitchenware/vase-clay-painted-brown-white.webp",
+  "img": "icons/tools/laboratory/bowl-liquid-gold.webp",
   "system": {
     "readied": false,
     "cost": 300,

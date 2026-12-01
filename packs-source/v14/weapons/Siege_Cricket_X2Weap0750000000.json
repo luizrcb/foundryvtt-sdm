@@ -3,7 +3,7 @@
   "name": "Siege Cricket",
   "type": "gear",
   "_id": "X2Weap0750000000",
-  "img": "icons/weapons/artillery/cannon-simple.webp",
+  "img": "icons/weapons/artillery/catapult-simple.webp",
   "system": {
     "readied": false,
     "cost": 1800,

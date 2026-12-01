@@ -3,7 +3,7 @@
   "name": "Horn of the Patient Herd",
   "type": "gear",
   "_id": "z3Qx8T2It83bGL8h",
-  "img": "icons/creatures/birds/corvid-call-sound-glowing.webp",
+  "img": "icons/tools/instruments/horn-flared-wood.webp",
   "system": {
     "readied": false,
     "cost": 300,

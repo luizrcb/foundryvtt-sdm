@@ -3,7 +3,7 @@
   "name": "Field Kitchen",
   "type": "gear",
   "_id": "X2Gear0610000000",
-  "img": "icons/containers/kitchenware/jug-wrapped-red.webp",
+  "img": "icons/tools/cooking/pot-camping-iron-black.webp",
   "system": {
     "readied": false,
     "cost": 100,

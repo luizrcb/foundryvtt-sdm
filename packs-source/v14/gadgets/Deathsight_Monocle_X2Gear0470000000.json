@@ -3,7 +3,7 @@
   "name": "Deathsight Monocle",
   "type": "gear",
   "_id": "X2Gear0470000000",
-  "img": "icons/svg/eye.svg",
+  "img": "icons/tools/scribal/lens-grey-red.webp",
   "system": {
     "readied": false,
     "cost": 300,
@@ -86,7 +86,7 @@
     {
       "name": "Deathsight Monocle",
       "origin": null,
-      "img": "icons/svg/eye.svg",
+      "img": "icons/tools/scribal/lens-grey-red.webp",
       "_id": "X2Eff02500000000",
       "type": "base",
       "system": {

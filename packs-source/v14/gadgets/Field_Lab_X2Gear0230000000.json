@@ -3,7 +3,7 @@
   "name": "Field Lab",
   "type": "gear",
   "_id": "X2Gear0230000000",
-  "img": "icons/tools/laboratory/bowl-liquid-black.webp",
+  "img": "icons/tools/laboratory/alembic-glass-ball-blue.webp",
   "system": {
     "readied": false,
     "cost": 350,

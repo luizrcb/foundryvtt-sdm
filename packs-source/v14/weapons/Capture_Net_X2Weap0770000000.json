@@ -3,7 +3,7 @@
   "name": "Capture Net",
   "type": "gear",
   "_id": "X2Weap0770000000",
-  "img": "icons/tools/fishing/hook-multi-steel-brown.webp",
+  "img": "icons/tools/fishing/net-simple-tan.webp",
   "system": {
     "readied": false,
     "status": "",

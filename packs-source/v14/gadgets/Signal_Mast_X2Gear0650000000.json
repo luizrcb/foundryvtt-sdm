@@ -3,7 +3,7 @@
   "name": "Signal Mast",
   "type": "gear",
   "_id": "X2Gear0650000000",
-  "img": "icons/tools/instruments/horn-red-brown.webp",
+  "img": "icons/sundries/flags/banner-flag-white.webp",
   "system": {
     "readied": false,
     "cost": 250,

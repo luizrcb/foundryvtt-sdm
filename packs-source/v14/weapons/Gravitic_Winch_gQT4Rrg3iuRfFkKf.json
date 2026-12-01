@@ -3,7 +3,7 @@
   "name": "Gravitic Winch",
   "type": "gear",
   "_id": "gQT4Rrg3iuRfFkKf",
-  "img": "icons/commodities/tech/coil-steel-grey.webp",
+  "img": "icons/commodities/tech/claw-mechanical.webp",
   "system": {
     "readied": false,
     "cost": 320,

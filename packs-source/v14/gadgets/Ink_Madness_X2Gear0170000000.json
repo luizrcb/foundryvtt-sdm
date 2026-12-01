@@ -3,7 +3,7 @@
   "name": "Ink Madness",
   "type": "gear",
   "_id": "X2Gear0170000000",
-  "img": "icons/svg/terror.svg",
+  "img": "icons/tools/scribal/ink-quill-pink.webp",
   "system": {
     "readied": false,
     "cost": 0,
@@ -86,7 +86,7 @@
     {
       "name": "Ink Madness",
       "origin": null,
-      "img": "icons/svg/terror.svg",
+      "img": "icons/tools/scribal/ink-quill-pink.webp",
       "_id": "X2Eff01700000000",
       "type": "base",
       "system": {

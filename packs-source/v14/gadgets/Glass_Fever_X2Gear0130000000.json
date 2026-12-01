@@ -3,7 +3,7 @@
   "name": "Glass Fever",
   "type": "gear",
   "_id": "X2Gear0130000000",
-  "img": "icons/svg/frozen.svg",
+  "img": "icons/skills/wounds/blood-cells-vessel-blue.webp",
   "system": {
     "readied": false,
     "cost": 0,
@@ -85,7 +85,7 @@
     {
       "name": "Glass Fever",
       "origin": null,
-      "img": "icons/svg/frozen.svg",
+      "img": "icons/skills/wounds/blood-cells-vessel-blue.webp",
       "_id": "X2Eff01300000000",
       "type": "base",
       "system": {

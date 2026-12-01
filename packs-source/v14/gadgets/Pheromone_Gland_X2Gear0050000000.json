@@ -3,7 +3,7 @@
   "name": "Pheromone Gland",
   "type": "gear",
   "_id": "X2Gear0050000000",
-  "img": "icons/creatures/abilities/paw-glowing-yellow.webp",
+  "img": "icons/commodities/biological/organ-bladder-red.webp",
   "system": {
     "readied": false,
     "cost": 250,
@@ -88,7 +88,7 @@
     {
       "name": "Pheromone Gland",
       "origin": null,
-      "img": "icons/creatures/abilities/paw-glowing-yellow.webp",
+      "img": "icons/commodities/biological/organ-bladder-red.webp",
       "_id": "X2Eff00500000000",
       "type": "base",
       "system": {

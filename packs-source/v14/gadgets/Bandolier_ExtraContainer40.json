@@ -3,7 +3,7 @@
   "name": "Bandolier",
   "type": "gear",
   "_id": "ExtraContainer40",
-  "img": "icons/containers/bags/pouch-leather-silver-grey.webp",
+  "img": "icons/containers/ammunition/bullets-belt.webp",
   "system": {
     "readied": false,
     "cost": 15,

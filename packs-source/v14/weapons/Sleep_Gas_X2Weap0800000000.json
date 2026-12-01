@@ -3,7 +3,7 @@
   "name": "Sleep Gas",
   "type": "gear",
   "_id": "X2Weap0800000000",
-  "img": "icons/weapons/thrown/bomb-gas-grey-purple.webp",
+  "img": "icons/commodities/tech/smoke-bomb-purple.webp",
   "system": {
     "readied": false,
     "status": "",

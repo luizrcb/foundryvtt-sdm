@@ -3,7 +3,7 @@
   "name": "Cinder Brand",
   "type": "gear",
   "_id": "J1pNBDFEPSUlNbqg",
-  "img": "icons/weapons/axes/axe-battle-heavy-jagged.webp",
+  "img": "icons/sundries/lights/torch-brown-lit.webp",
   "system": {
     "readied": false,
     "cost": 350,

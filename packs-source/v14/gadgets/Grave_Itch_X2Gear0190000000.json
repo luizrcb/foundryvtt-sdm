@@ -3,7 +3,7 @@
   "name": "Grave Itch",
   "type": "gear",
   "_id": "X2Gear0190000000",
-  "img": "icons/svg/poison.svg",
+  "img": "icons/skills/wounds/injury-stapled-flesh-tan.webp",
   "system": {
     "readied": false,
     "cost": 0,
@@ -86,7 +86,7 @@
     {
       "name": "Grave Itch",
       "origin": null,
-      "img": "icons/svg/poison.svg",
+      "img": "icons/skills/wounds/injury-stapled-flesh-tan.webp",
       "_id": "X2Eff01900000000",
       "type": "base",
       "system": {

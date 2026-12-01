@@ -3,7 +3,7 @@
   "name": "Tagging Darts",
   "type": "gear",
   "_id": "X2Gear0300000000",
-  "img": "icons/tools/fasteners/pin-spiked.webp",
+  "img": "icons/weapons/thrown/dart-feathered.webp",
   "system": {
     "readied": false,
     "cost": 10,

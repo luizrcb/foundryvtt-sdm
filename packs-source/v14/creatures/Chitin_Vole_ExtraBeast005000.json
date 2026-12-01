@@ -1,7 +1,7 @@
 {
   "name": "Chitin Vole",
   "type": "npc",
-  "img": "icons/creatures/invertebrates/beetle-grub-larvae-gray.webp",
+  "img": "icons/creatures/reptiles/turtle-shell-glowing-green.webp",
   "system": {
     "biography": "<p>A vole the size of a dog, in a shell of grown chitin. It burrows through ruins and eats the insulation.</p>",
     "notes": "",
@@ -38,7 +38,7 @@
     "width": 1,
     "height": 1,
     "texture": {
-      "src": "icons/creatures/invertebrates/beetle-grub-larvae-gray.webp",
+      "src": "icons/creatures/reptiles/turtle-shell-glowing-green.webp",
       "anchorX": 0.5,
       "anchorY": 0.5,
       "fit": "contain",

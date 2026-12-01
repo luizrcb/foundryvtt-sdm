@@ -3,7 +3,7 @@
   "name": "Specimen Jar",
   "type": "gear",
   "_id": "X2Gear0200000000",
-  "img": "icons/containers/kitchenware/jug-clay-brown.webp",
+  "img": "icons/tools/laboratory/canister-glass-eyes-steel-green.webp",
   "system": {
     "readied": false,
     "cost": 20,

@@ -3,7 +3,7 @@
   "name": "Specimen Cage",
   "type": "gear",
   "_id": "X2Gear0290000000",
-  "img": "icons/containers/boxes/crate-reinforced-green.webp",
+  "img": "icons/environment/traps/cage-steel.webp",
   "system": {
     "readied": false,
     "cost": 60,

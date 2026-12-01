@@ -3,7 +3,7 @@
   "name": "Toolbench",
   "type": "gear",
   "_id": "X2Gear0640000000",
-  "img": "icons/tools/hand/hammer-backing-steel.webp",
+  "img": "icons/containers/chest/chest-tech-silver.webp",
   "system": {
     "readied": false,
     "cost": 200,

@@ -3,7 +3,7 @@
   "name": "Ward-Salt Paste",
   "type": "gear",
   "_id": "scLelQdVJoKerzsd",
-  "img": "icons/consumables/potions/bottle-bulb-corked-purple.webp",
+  "img": "icons/tools/cooking/mortar-stone-yellow.webp",
   "system": {
     "readied": false,
     "cost": 60,
@@ -92,7 +92,7 @@
     {
       "name": "Ward-Salt",
       "origin": null,
-      "img": "icons/consumables/potions/bottle-bulb-corked-purple.webp",
+      "img": "icons/tools/cooking/mortar-stone-yellow.webp",
       "disabled": false,
       "_id": "SslBo43qgguc6STN",
       "type": "base",

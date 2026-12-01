@@ -3,7 +3,7 @@
   "name": "Brass Bell",
   "type": "gear",
   "_id": "ExtraSummon20000",
-  "img": "icons/commodities/treasure/figurine-idol.webp",
+  "img": "icons/tools/instruments/bell-brass.webp",
   "system": {
     "readied": false,
     "cost": 400,

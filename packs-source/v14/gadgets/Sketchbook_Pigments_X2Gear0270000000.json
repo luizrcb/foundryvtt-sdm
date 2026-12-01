@@ -3,7 +3,7 @@
   "name": "Sketchbook & Pigments",
   "type": "gear",
   "_id": "X2Gear0270000000",
-  "img": "icons/tools/scribal/pen-steel-grey-brown.webp",
+  "img": "icons/tools/hand/brush-paint-brown-tan.webp",
   "system": {
     "readied": false,
     "cost": 15,

@@ -1,7 +1,7 @@
 {
   "name": "Phylake Warden",
   "type": "npc",
-  "img": "icons/creatures/magical/humanoid-horned-rider.webp",
+  "img": "icons/magic/holy/angel-wings-gray.webp",
   "system": {
     "biography": "<p>The one who signs the tolls and the deaths. Has never personally lifted a gate.</p>",
     "notes": "",
@@ -39,7 +39,7 @@
     "width": 1,
     "height": 1,
     "texture": {
-      "src": "icons/creatures/magical/humanoid-horned-rider.webp",
+      "src": "icons/magic/holy/angel-wings-gray.webp",
       "anchorX": 0.5,
       "anchorY": 0.5,
       "fit": "contain",

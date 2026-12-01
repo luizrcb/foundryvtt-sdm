@@ -1,7 +1,7 @@
 {
   "name": "Pig Bat",
   "type": "npc",
-  "img": "icons/creatures/unholy/demon-hairy-winged-pink.webp",
+  "img": "icons/creatures/mammals/bat-giant-tattered-purple.webp",
   "system": {
     "biography": "<p>A fat, flying hog with a bat's wings and a merchant's appetite. It roosts in the eaves of dead arcologies.</p>",
     "notes": "",
@@ -38,7 +38,7 @@
     "width": 1,
     "height": 1,
     "texture": {
-      "src": "icons/creatures/unholy/demon-hairy-winged-pink.webp",
+      "src": "icons/creatures/mammals/bat-giant-tattered-purple.webp",
       "anchorX": 0.5,
       "anchorY": 0.5,
       "fit": "contain",

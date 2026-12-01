@@ -3,7 +3,7 @@
   "name": "Hollow Lungs",
   "type": "gear",
   "_id": "X2Gear0160000000",
-  "img": "icons/svg/biohazard.svg",
+  "img": "icons/skills/wounds/injury-pain-body-orange.webp",
   "system": {
     "readied": false,
     "cost": 0,
@@ -85,7 +85,7 @@
     {
       "name": "Hollow Lungs",
       "origin": null,
-      "img": "icons/svg/biohazard.svg",
+      "img": "icons/skills/wounds/injury-pain-body-orange.webp",
       "_id": "X2Eff01600000000",
       "type": "base",
       "system": {

@@ -1,7 +1,7 @@
 {
   "name": "Brass Cherub",
   "type": "npc",
-  "img": "icons/creatures/magical/fae-fairy-winged-glowing-green.webp",
+  "img": "icons/magic/holy/angel-winged-humanoid-blue.webp",
   "system": {
     "biography": "<p>A small winged judge of the old heavens, still issuing verdicts. Its mercy is a very quick death.</p>",
     "notes": "",
@@ -39,7 +39,7 @@
     "width": 1,
     "height": 1,
     "texture": {
-      "src": "icons/creatures/magical/fae-fairy-winged-glowing-green.webp",
+      "src": "icons/magic/holy/angel-winged-humanoid-blue.webp",
       "anchorX": 0.5,
       "anchorY": 0.5,
       "fit": "contain",

@@ -1,7 +1,7 @@
 {
   "name": "Junk Baron",
   "type": "npc",
-  "img": "icons/creatures/mammals/humanoid-fox-cat-archer.webp",
+  "img": "icons/commodities/treasure/crown-gold-satin-gems-red.webp",
   "system": {
     "biography": "<p>A merchant prince of the salvage yards, guarded by what he sells. Smiles like an invoice.</p>",
     "notes": "",
@@ -39,7 +39,7 @@
     "width": 1,
     "height": 1,
     "texture": {
-      "src": "icons/creatures/mammals/humanoid-fox-cat-archer.webp",
+      "src": "icons/commodities/treasure/crown-gold-satin-gems-red.webp",
       "anchorX": 0.5,
       "anchorY": 0.5,
       "fit": "contain",

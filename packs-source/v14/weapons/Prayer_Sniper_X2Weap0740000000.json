@@ -3,7 +3,7 @@
   "name": "Prayer Sniper",
   "type": "gear",
   "_id": "X2Weap0740000000",
-  "img": "icons/weapons/guns/rifle-brown.webp",
+  "img": "icons/weapons/guns/rifle-bolt-action.webp",
   "system": {
     "readied": false,
     "cost": 1400,

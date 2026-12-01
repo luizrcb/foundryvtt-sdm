@@ -1,7 +1,7 @@
 {
   "name": "Ash Cultist",
   "type": "npc",
-  "img": "icons/creatures/magical/humanoid-silhouette-green.webp",
+  "img": "icons/creatures/magical/spirit-fire-orange.webp",
   "system": {
     "biography": "<p>A pilgrim of the burned gardens, certain the world ends politely. Carries a brand and a list of names.</p>",
     "notes": "",
@@ -38,7 +38,7 @@
     "width": 1,
     "height": 1,
     "texture": {
-      "src": "icons/creatures/magical/humanoid-silhouette-green.webp",
+      "src": "icons/creatures/magical/spirit-fire-orange.webp",
       "anchorX": 0.5,
       "anchorY": 0.5,
       "fit": "contain",

@@ -3,7 +3,7 @@
   "name": "Truth Lens",
   "type": "gear",
   "_id": "X2Gear0480000000",
-  "img": "icons/equipment/head/goggles-leather-grey.webp",
+  "img": "icons/tools/scribal/lens-blue.webp",
   "system": {
     "readied": false,
     "cost": 350,

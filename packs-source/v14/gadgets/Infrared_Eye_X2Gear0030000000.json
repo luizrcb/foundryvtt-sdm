@@ -3,7 +3,7 @@
   "name": "Infrared Eye",
   "type": "gear",
   "_id": "X2Gear0030000000",
-  "img": "icons/creatures/eyes/slime-single-red.webp",
+  "img": "icons/commodities/tech/electronics-tech-sensor-red.webp",
   "system": {
     "readied": false,
     "cost": 350,

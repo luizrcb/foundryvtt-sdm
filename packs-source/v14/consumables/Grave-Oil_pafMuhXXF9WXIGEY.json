@@ -3,7 +3,7 @@
   "name": "Grave-Oil",
   "type": "gear",
   "_id": "pafMuhXXF9WXIGEY",
-  "img": "icons/consumables/potions/vial-cork-red.webp",
+  "img": "icons/skills/toxins/poison-bottle-open-fire-purple.webp",
   "system": {
     "readied": false,
     "cost": 40,
@@ -92,7 +92,7 @@
     {
       "name": "Grave-Oil",
       "origin": null,
-      "img": "icons/consumables/potions/vial-cork-red.webp",
+      "img": "icons/skills/toxins/poison-bottle-open-fire-purple.webp",
       "disabled": false,
       "_id": "eb3Q1MSc0sorvCNq",
       "type": "base",

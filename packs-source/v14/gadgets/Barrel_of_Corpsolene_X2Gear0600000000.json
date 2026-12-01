@@ -3,7 +3,7 @@
   "name": "Barrel of Corpsolene",
   "type": "gear",
   "_id": "X2Gear0600000000",
-  "img": "icons/containers/kitchenware/jug-bottle-clay-brown-gold-blue.webp",
+  "img": "icons/commodities/tech/metal-barrel.webp",
   "system": {
     "readied": false,
     "cost": 150,

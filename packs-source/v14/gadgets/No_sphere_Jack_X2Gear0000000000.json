@@ -3,7 +3,7 @@
   "name": "Noösphere Jack",
   "type": "gear",
   "_id": "X2Gear0000000000",
-  "img": "icons/equipment/head/helm-barbute-engraved-steel.webp",
+  "img": "icons/commodities/tech/cable-end.webp",
   "system": {
     "readied": false,
     "cost": 600,

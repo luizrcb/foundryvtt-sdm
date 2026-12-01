@@ -3,7 +3,7 @@
   "name": "Empathy Link",
   "type": "gear",
   "_id": "X2Gear0350000000",
-  "img": "icons/magic/control/silhouette-hold-beam-blue.webp",
+  "img": "icons/commodities/tech/wire-spliced.webp",
   "system": {
     "readied": false,
     "cost": 1200,
@@ -86,7 +86,7 @@
     {
       "name": "Empathy Link",
       "origin": null,
-      "img": "icons/magic/control/silhouette-hold-beam-blue.webp",
+      "img": "icons/commodities/tech/wire-spliced.webp",
       "_id": "X2Eff02200000000",
       "type": "base",
       "system": {

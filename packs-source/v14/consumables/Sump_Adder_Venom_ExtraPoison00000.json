@@ -3,7 +3,7 @@
   "name": "Sump Adder Venom",
   "type": "gear",
   "_id": "ExtraPoison00000",
-  "img": "icons/consumables/potions/vial-cork-red.webp",
+  "img": "icons/creatures/abilities/fang-tooth-poison-green.webp",
   "system": {
     "readied": false,
     "cost": 120,

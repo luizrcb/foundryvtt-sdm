@@ -3,7 +3,7 @@
   "name": "Grave Dust",
   "type": "gear",
   "_id": "ExtraPoison50000",
-  "img": "icons/svg/poison.svg",
+  "img": "icons/tools/laboratory/bowl-powder-purple.webp",
   "system": {
     "readied": false,
     "cost": 40,

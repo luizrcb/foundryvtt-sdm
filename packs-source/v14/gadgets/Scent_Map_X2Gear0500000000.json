@@ -3,7 +3,7 @@
   "name": "Scent Map",
   "type": "gear",
   "_id": "X2Gear0500000000",
-  "img": "icons/tools/scribal/pen-steel-grey-brown.webp",
+  "img": "icons/tools/navigation/map-marked-green.webp",
   "system": {
     "readied": false,
     "cost": 60,

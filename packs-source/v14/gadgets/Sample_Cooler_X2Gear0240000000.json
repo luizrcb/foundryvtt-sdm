@@ -3,7 +3,7 @@
   "name": "Sample Cooler",
   "type": "gear",
   "_id": "X2Gear0240000000",
-  "img": "icons/containers/misc/coffin-wood-brown.webp",
+  "img": "icons/commodities/tech/canister-steel.webp",
   "system": {
     "readied": false,
     "cost": 90,

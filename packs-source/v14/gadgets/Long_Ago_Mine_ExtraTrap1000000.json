@@ -3,7 +3,7 @@
   "name": "Long Ago Mine",
   "type": "gear",
   "_id": "ExtraTrap1000000",
-  "img": "icons/weapons/thrown/bomb-gas-grey-purple.webp",
+  "img": "icons/weapons/ammunition/explosive-mine.webp",
   "system": {
     "readied": false,
     "cost": 150,

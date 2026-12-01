@@ -3,7 +3,7 @@
   "name": "Sump Cat",
   "type": "gear",
   "_id": "X2PetItem0700000",
-  "img": "icons/creatures/mammals/humanoid-fox-cat-archer.webp",
+  "img": "icons/creatures/mammals/cat-hunched-glowing-red.webp",
   "system": {
     "readied": false,
     "status": "",

@@ -3,7 +3,7 @@
   "name": "Ego Fluke",
   "type": "gear",
   "_id": "X2Gear0140000000",
-  "img": "icons/creatures/invertebrates/beetle-grub-larvae-gray.webp",
+  "img": "icons/commodities/biological/organ-brain-pink-purple.webp",
   "system": {
     "readied": false,
     "cost": 0,
@@ -86,7 +86,7 @@
     {
       "name": "Ego Fluke",
       "origin": null,
-      "img": "icons/creatures/invertebrates/beetle-grub-larvae-gray.webp",
+      "img": "icons/commodities/biological/organ-brain-pink-purple.webp",
       "_id": "X2Eff01400000000",
       "type": "base",
       "system": {

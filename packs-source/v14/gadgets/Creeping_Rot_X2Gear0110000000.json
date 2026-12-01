@@ -3,7 +3,7 @@
   "name": "Creeping Rot",
   "type": "gear",
   "_id": "X2Gear0110000000",
-  "img": "icons/svg/biohazard.svg",
+  "img": "icons/skills/wounds/illness-disease-glowing-green.webp",
   "system": {
     "readied": false,
     "cost": 0,
@@ -85,7 +85,7 @@
     {
       "name": "Creeping Rot",
       "origin": null,
-      "img": "icons/svg/biohazard.svg",
+      "img": "icons/skills/wounds/illness-disease-glowing-green.webp",
       "_id": "X2Eff01100000000",
       "type": "base",
       "system": {

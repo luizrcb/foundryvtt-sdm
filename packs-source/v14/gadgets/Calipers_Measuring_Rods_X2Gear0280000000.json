@@ -3,7 +3,7 @@
   "name": "Calipers & Measuring Rods",
   "type": "gear",
   "_id": "X2Gear0280000000",
-  "img": "icons/tools/scribal/pen-steel-grey-brown.webp",
+  "img": "icons/tools/navigation/sextant-brass-brown.webp",
   "system": {
     "readied": false,
     "cost": 40,

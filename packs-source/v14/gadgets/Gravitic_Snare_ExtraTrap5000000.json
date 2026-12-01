@@ -3,7 +3,7 @@
   "name": "Gravitic Snare",
   "type": "gear",
   "_id": "ExtraTrap5000000",
-  "img": "icons/magic/control/silhouette-hold-beam-blue.webp",
+  "img": "icons/commodities/tech/platform-spring.webp",
   "system": {
     "readied": false,
     "cost": 120,

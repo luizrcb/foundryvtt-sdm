@@ -3,7 +3,7 @@
   "name": "Spore Vent",
   "type": "gear",
   "_id": "ExtraTrap4000000",
-  "img": "icons/creatures/magical/spirit-poison-smoke-green.webp",
+  "img": "icons/commodities/tech/smoke-bomb-red-yellow.webp",
   "system": {
     "readied": false,
     "cost": 90,

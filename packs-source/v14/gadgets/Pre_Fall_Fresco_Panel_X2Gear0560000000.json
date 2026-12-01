@@ -3,7 +3,7 @@
   "name": "Pre-Fall Fresco Panel",
   "type": "gear",
   "_id": "X2Gear0560000000",
-  "img": "icons/commodities/stone/boulder-grey.webp",
+  "img": "icons/tools/hand/paint-palette.webp",
   "system": {
     "readied": false,
     "cost": 900,

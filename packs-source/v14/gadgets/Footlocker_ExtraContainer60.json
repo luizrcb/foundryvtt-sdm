@@ -3,7 +3,7 @@
   "name": "Footlocker",
   "type": "gear",
   "_id": "ExtraContainer60",
-  "img": "icons/containers/boxes/crate-wooden-brown.webp",
+  "img": "icons/containers/chest/chest-reinforced-steel-oak-tan.webp",
   "system": {
     "readied": false,
     "cost": 120,

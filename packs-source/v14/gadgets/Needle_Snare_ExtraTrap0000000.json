@@ -3,7 +3,7 @@
   "name": "Needle Snare",
   "type": "gear",
   "_id": "ExtraTrap0000000",
-  "img": "icons/svg/poison.svg",
+  "img": "icons/tools/hand/needle-grey.webp",
   "system": {
     "readied": false,
     "cost": 80,

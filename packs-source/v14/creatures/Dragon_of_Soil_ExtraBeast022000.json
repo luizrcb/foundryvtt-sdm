@@ -1,7 +1,7 @@
 {
   "name": "Dragon of Soil",
   "type": "npc",
-  "img": "icons/creatures/reptiles/serpent-horned-green.webp",
+  "img": "icons/creatures/reptiles/dragon-horned-blue.webp",
   "system": {
     "biography": "<p>The dragon the Garden was built on, or the other way around. It sleeps under a field; the field is doing well.</p>",
     "notes": "",
@@ -39,7 +39,7 @@
     "width": 1,
     "height": 1,
     "texture": {
-      "src": "icons/creatures/reptiles/serpent-horned-green.webp",
+      "src": "icons/creatures/reptiles/dragon-horned-blue.webp",
       "anchorX": 0.5,
       "anchorY": 0.5,
       "fit": "contain",

@@ -3,7 +3,7 @@
   "name": "Latrine Kit",
   "type": "gear",
   "_id": "X2Gear0660000000",
-  "img": "icons/tools/hand/pickaxe-worn-steel-grey.webp",
+  "img": "icons/tools/hand/shovel-trench.webp",
   "system": {
     "readied": false,
     "cost": 25,

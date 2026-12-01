@@ -3,7 +3,7 @@
   "name": "Acid Bulb",
   "type": "gear",
   "_id": "ExtraTrap2000000",
-  "img": "icons/svg/acid.svg",
+  "img": "icons/commodities/tech/bulb-dome-glass.webp",
   "system": {
     "readied": false,
     "cost": 100,

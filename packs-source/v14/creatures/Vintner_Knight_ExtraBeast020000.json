@@ -1,7 +1,7 @@
 {
   "name": "Vintner Knight",
   "type": "npc",
-  "img": "icons/magic/death/skull-humanoid-crown-white-blue.webp",
+  "img": "icons/magic/death/mouth-bite-fangs-vampire.webp",
   "system": {
     "biography": "<p>A knight of the red cellars, undead and impeccable. Takes blood as a tithe and compliments as payment.</p>",
     "notes": "",
@@ -40,7 +40,7 @@
     "width": 1,
     "height": 1,
     "texture": {
-      "src": "icons/magic/death/skull-humanoid-crown-white-blue.webp",
+      "src": "icons/magic/death/mouth-bite-fangs-vampire.webp",
       "anchorX": 0.5,
       "anchorY": 0.5,
       "fit": "contain",

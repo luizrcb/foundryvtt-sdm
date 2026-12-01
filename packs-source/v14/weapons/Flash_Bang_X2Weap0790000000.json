@@ -3,7 +3,7 @@
   "name": "Flash Bang",
   "type": "gear",
   "_id": "X2Weap0790000000",
-  "img": "icons/weapons/thrown/bomb-gas-grey-purple.webp",
+  "img": "icons/commodities/tech/smoke-bomb-yellow.webp",
   "system": {
     "readied": false,
     "status": "",

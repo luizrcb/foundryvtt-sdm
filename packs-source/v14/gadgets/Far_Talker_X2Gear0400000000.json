@@ -3,7 +3,7 @@
   "name": "Far-Talker",
   "type": "gear",
   "_id": "X2Gear0400000000",
-  "img": "icons/tools/scribal/pen-steel-grey-brown.webp",
+  "img": "icons/commodities/tech/antenna-powered-purple.webp",
   "system": {
     "readied": false,
     "cost": 250,

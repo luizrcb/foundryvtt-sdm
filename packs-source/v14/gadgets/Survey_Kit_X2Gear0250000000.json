@@ -3,7 +3,7 @@
   "name": "Survey Kit",
   "type": "gear",
   "_id": "X2Gear0250000000",
-  "img": "icons/tools/scribal/pen-steel-grey-brown.webp",
+  "img": "icons/tools/navigation/compass-worn-copper.webp",
   "system": {
     "readied": false,
     "cost": 80,

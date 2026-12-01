@@ -3,7 +3,7 @@
   "name": "Barbed Pit",
   "type": "gear",
   "_id": "ExtraTrap3000000",
-  "img": "icons/svg/bones.svg",
+  "img": "icons/magic/nature/trap-spikes-thorns-green.webp",
   "system": {
     "readied": false,
     "cost": 60,

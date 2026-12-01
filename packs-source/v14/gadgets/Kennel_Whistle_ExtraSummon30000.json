@@ -3,7 +3,7 @@
   "name": "Kennel Whistle",
   "type": "gear",
   "_id": "ExtraSummon30000",
-  "img": "icons/creatures/abilities/wolf-howl-moon-white.webp",
+  "img": "icons/tools/instruments/whistle-copper.webp",
   "system": {
     "readied": false,
     "cost": 120,

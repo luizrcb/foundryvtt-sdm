@@ -3,7 +3,7 @@
   "name": "Watch Post",
   "type": "gear",
   "_id": "X2Gear0620000000",
-  "img": "icons/environment/settlement/tent.webp",
+  "img": "icons/sundries/lights/lamp-street-post.webp",
   "system": {
     "readied": false,
     "cost": 70,

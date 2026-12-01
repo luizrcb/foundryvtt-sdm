@@ -3,7 +3,7 @@
   "name": "Viridian Creep",
   "type": "gear",
   "_id": "ExtraPoison40000",
-  "img": "icons/creatures/magical/spirit-poison-smoke-green.webp",
+  "img": "icons/magic/nature/plant-poison-spit-green.webp",
   "system": {
     "readied": false,
     "cost": 150,

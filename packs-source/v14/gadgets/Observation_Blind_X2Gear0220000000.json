@@ -3,7 +3,7 @@
   "name": "Observation Blind",
   "type": "gear",
   "_id": "X2Gear0220000000",
-  "img": "icons/environment/settlement/tent.webp",
+  "img": "icons/tools/navigation/spyglass-telescope-brass.webp",
   "system": {
     "readied": false,
     "cost": 120,

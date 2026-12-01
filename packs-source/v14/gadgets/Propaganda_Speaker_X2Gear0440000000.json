@@ -3,7 +3,7 @@
   "name": "Propaganda Speaker",
   "type": "gear",
   "_id": "X2Gear0440000000",
-  "img": "icons/tools/instruments/horn-red-brown.webp",
+  "img": "icons/tools/instruments/horn-megaphone-loudspeaker.webp",
   "system": {
     "readied": false,
     "cost": 180,

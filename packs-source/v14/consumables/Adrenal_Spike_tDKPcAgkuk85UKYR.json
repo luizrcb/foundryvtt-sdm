@@ -3,7 +3,7 @@
   "name": "Adrenal Spike",
   "type": "gear",
   "_id": "tDKPcAgkuk85UKYR",
-  "img": "icons/consumables/potions/vial-cork-red.webp",
+  "img": "icons/tools/laboratory/injector-needle-syringe-plunger.webp",
   "system": {
     "readied": false,
     "cost": 120,

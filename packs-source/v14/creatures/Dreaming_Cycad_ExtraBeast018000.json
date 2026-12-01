@@ -1,7 +1,7 @@
 {
   "name": "Dreaming Cycad",
   "type": "npc",
-  "img": "icons/creatures/magical/spirit-poison-smoke-green.webp",
+  "img": "icons/magic/nature/tree-spirit-green.webp",
   "system": {
     "biography": "<p>A cycad grown around a dead noosphere node. It dreams in slow electrical weather, and those who sleep near it dream with it.</p>",
     "notes": "",
@@ -39,7 +39,7 @@
     "width": 1,
     "height": 1,
     "texture": {
-      "src": "icons/creatures/magical/spirit-poison-smoke-green.webp",
+      "src": "icons/magic/nature/tree-spirit-green.webp",
       "anchorX": 0.5,
       "anchorY": 0.5,
       "fit": "contain",

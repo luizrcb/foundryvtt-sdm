@@ -3,7 +3,7 @@
   "name": "Adrenal Node",
   "type": "gear",
   "_id": "X2Gear0070000000",
-  "img": "icons/magic/control/buff-flight-wings-runes-purple-orange.webp",
+  "img": "icons/tools/laboratory/injector-needle-steel-green.webp",
   "system": {
     "readied": false,
     "cost": 500,
@@ -87,7 +87,7 @@
     {
       "name": "Adrenal Node",
       "origin": null,
-      "img": "icons/magic/control/buff-flight-wings-runes-purple-orange.webp",
+      "img": "icons/tools/laboratory/injector-needle-steel-green.webp",
       "_id": "X2Eff00700000000",
       "type": "base",
       "system": {

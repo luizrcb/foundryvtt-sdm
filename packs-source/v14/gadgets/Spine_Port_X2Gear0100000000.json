@@ -3,7 +3,7 @@
   "name": "Spine Port",
   "type": "gear",
   "_id": "X2Gear0100000000",
-  "img": "icons/equipment/back/cloak-layered-tattered-purple.webp",
+  "img": "icons/commodities/tech/cable-armored-reticulated.webp",
   "system": {
     "readied": false,
     "cost": 650,

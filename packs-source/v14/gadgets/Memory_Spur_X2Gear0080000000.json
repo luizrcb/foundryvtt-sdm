@@ -3,7 +3,7 @@
   "name": "Memory Spur",
   "type": "gear",
   "_id": "X2Gear0080000000",
-  "img": "icons/magic/control/silhouette-hold-beam-blue.webp",
+  "img": "icons/commodities/tech/electronics-chip-data.webp",
   "system": {
     "readied": false,
     "cost": 450,
@@ -87,7 +87,7 @@
     {
       "name": "Memory Spur",
       "origin": null,
-      "img": "icons/magic/control/silhouette-hold-beam-blue.webp",
+      "img": "icons/commodities/tech/electronics-chip-data.webp",
       "_id": "X2Eff00800000000",
       "type": "base",
       "system": {

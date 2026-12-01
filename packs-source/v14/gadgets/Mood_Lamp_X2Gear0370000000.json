@@ -3,7 +3,7 @@
   "name": "Mood Lamp",
   "type": "gear",
   "_id": "X2Gear0370000000",
-  "img": "icons/magic/light/explosion-star-glow-yellow.webp",
+  "img": "icons/commodities/tech/bulb-plasma.webp",
   "system": {
     "readied": false,
     "cost": 90,

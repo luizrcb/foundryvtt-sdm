@@ -3,7 +3,7 @@
   "name": "Wiretap Kit",
   "type": "gear",
   "_id": "X2Gear0410000000",
-  "img": "icons/tools/hand/lockpicks-steel-grey.webp",
+  "img": "icons/commodities/tech/wire-spool-thin.webp",
   "system": {
     "readied": false,
     "cost": 120,

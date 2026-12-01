@@ -1,6 +1,6 @@
 {
   "name": "Sump Cat",
-  "img": "icons/creatures/mammals/humanoid-fox-cat-archer.webp",
+  "img": "icons/creatures/mammals/cat-hunched-glowing-red.webp",
   "type": "npc",
   "system": {
     "initiative": "",
@@ -38,7 +38,7 @@
     "width": 1,
     "height": 1,
     "texture": {
-      "src": "icons/creatures/mammals/humanoid-fox-cat-archer.webp",
+      "src": "icons/creatures/mammals/cat-hunched-glowing-red.webp",
       "anchorX": 0.5,
       "anchorY": 0.5,
       "fit": "contain",
