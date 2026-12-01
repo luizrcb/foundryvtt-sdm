@@ -8,7 +8,7 @@
     "readied": false,
     "cost": 40,
     "cost_frequency": "",
-    "description": "<p>A black oil that remembers the dead. Coat a weapon: for an hour it deals +2 damage.</p>",
+    "description": "<p>A black oil that remembers the dead. Coat a weapon: for an hour it deals double damage to the undead.</p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -99,9 +99,16 @@
       "system": {
         "changes": [
           {
-            "key": "system.weapon.damage.bonus",
-            "value": "2",
+            "key": "system.damage_vs.tags",
+            "value": "[\"undead\"]",
             "type": "add",
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.damage_vs.multiplier",
+            "value": "2",
+            "type": "override",
             "priority": null,
             "phase": "initial"
           }
@@ -113,7 +120,7 @@
         "expiry": null,
         "expired": false
       },
-      "description": "The weapon deals +2 damage for an hour.",
+      "description": "For an hour the weapon deals double damage to the undead.",
       "tint": "#ffffff",
       "transfer": false,
       "statuses": [],
