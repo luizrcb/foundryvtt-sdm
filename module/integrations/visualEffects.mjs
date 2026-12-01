@@ -745,6 +745,48 @@ export async function testVisualAnimation() {
  * The Referee's button (Settings → Add WTF animations): the same merge, with what it will do and,
  * after it, how to change any animation in AA's own menus.
  */
+/** The optional modules the system's animations, sounds and looks come from (shown to the Referee). */
+const EFFECT_MODULES = [
+  { name: 'Sequencer', ids: ['sequencer'], purpose: 'sequencer' },
+  { name: 'JB2A', ids: ['JB2A_DnD5e', 'jb2a_patreon'], purpose: 'jb2a' },
+  { name: 'Automated Animations', ids: ['autoanimations'], purpose: 'autoanimations' },
+  { name: "Peri's Sound Effects (PSFX)", ids: ['psfx'], purpose: 'psfx' },
+  { name: 'Token Magic FX', ids: ['tokenmagic'], purpose: 'tokenmagic' },
+  { name: "Gambit's FXMaster", ids: ['fxmaster'], purpose: 'fxmaster' }
+];
+
+const MODULE_STATUS_ICONS = {
+  active: 'fa-solid fa-circle-check',
+  installed: 'fa-solid fa-circle-pause',
+  missing: 'fa-regular fa-circle'
+};
+
+/** Each effects module and whether it is active, installed but off, or missing. */
+export function effectModules() {
+  return EFFECT_MODULES.map(entry => {
+    const modules = entry.ids.map(id => game.modules.get(id)).filter(Boolean);
+    const status = modules.some(m => m.active) ? 'active' : modules.length ? 'installed' : 'missing';
+    return { ...entry, status, url: `https://foundryvtt.com/packages/${entry.ids[0]}` };
+  });
+}
+
+function effectModulesHTML() {
+  const esc = foundry.utils.escapeHTML;
+  const rows = effectModules()
+    .map(
+      m =>
+        `<tr class="sdm-fx-module ${m.status}">` +
+        `<td><a href="${m.url}" target="_blank" rel="noopener">${esc(m.name)}</a></td>` +
+        `<td><i class="${MODULE_STATUS_ICONS[m.status]}" inert></i> ${$l10n(`SDM.FX.Status.${m.status}`)}</td>` +
+        `<td class="notes">${$l10n(`SDM.FX.Module.${m.purpose}`)}</td></tr>`
+    )
+    .join('');
+  return (
+    `<fieldset class="sdm-fx-modules"><legend>${$l10n('SDM.FX.Modules')}</legend>` +
+    `<p class="hint">${$l10n('SDM.FX.ModulesHint')}</p><table><tbody>${rows}</tbody></table></fieldset>`
+  );
+}
+
 export class WtfAnimationsMenu extends foundry.applications.api.ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: 'sdm-wtf-animations',
@@ -765,6 +807,7 @@ export class WtfAnimationsMenu extends foundry.applications.api.ApplicationV2 {
     const version = pack?.version ?? '—';
     const preview = await previewPresets();
     div.innerHTML =
+      effectModulesHTML() +
       `<p>${$l10n('SDM.VisualImportBody')}</p>` +
       `<p class="notes">${$fmt('SDM.VisualImportPack', { count, version })}</p>` +
       (preview ? `<p class="notes">${$fmt('SDM.VisualImportPreview', preview)}</p>` : '') +

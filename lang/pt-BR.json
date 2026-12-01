@@ -4140,5 +4140,16 @@
   "SDM.SettingsAmbientAreaSounds": "Som ambiente de áreas",
   "SDM.SettingsAmbientAreaSoundsHint": "Um som suave repetido enquanto uma área persistente dura, neste cliente (precisa do PSFX).",
   "SDM.VisualSound": "Som",
-  "SDM.VisualSoundHint": "Um caminho de som do PSFX (vazio: o som do tema ou da arma)."
+  "SDM.VisualSoundHint": "Um caminho de som do PSFX (vazio: o som do tema ou da arma).",
+  "SDM.FX.Modules": "Módulos",
+  "SDM.FX.ModulesHint": "Todos opcionais: cada um soma sua parte quando ativo.",
+  "SDM.FX.Status.active": "Ativo",
+  "SDM.FX.Status.installed": "Instalado, desativado",
+  "SDM.FX.Status.missing": "Não instalado",
+  "SDM.FX.Module.sequencer": "Toca todas as animações e sons do WTF.",
+  "SDM.FX.Module.jb2a": "A arte das animações (gratuita ou Patreon).",
+  "SDM.FX.Module.autoanimations": "Animações de ataques e poderes do pacote de predefinições do WTF.",
+  "SDM.FX.Module.psfx": "Os sons.",
+  "SDM.FX.Module.tokenmagic": "Brilhos e filtros nos tokens (sangrando, erguido…).",
+  "SDM.FX.Module.fxmaster": "Visuais para perigos, áreas que persistem, auras e a Noösfera; clima."
 }

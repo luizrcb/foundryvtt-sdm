@@ -4140,5 +4140,16 @@
   "SDM.SettingsAmbientAreaSounds": "Ambient area sounds",
   "SDM.SettingsAmbientAreaSoundsHint": "A soft repeating sound while a lingering area lasts, on this client (needs PSFX).",
   "SDM.VisualSound": "Sound",
-  "SDM.VisualSoundHint": "A PSFX sound path (empty: its theme or weapon sound)."
+  "SDM.VisualSoundHint": "A PSFX sound path (empty: its theme or weapon sound).",
+  "SDM.FX.Modules": "Modules",
+  "SDM.FX.ModulesHint": "All optional: each adds its part when active.",
+  "SDM.FX.Status.active": "Active",
+  "SDM.FX.Status.installed": "Installed, off",
+  "SDM.FX.Status.missing": "Not installed",
+  "SDM.FX.Module.sequencer": "Plays every WTF animation and sound.",
+  "SDM.FX.Module.jb2a": "The animation art (free or Patreon).",
+  "SDM.FX.Module.autoanimations": "Attack and power animations from the WTF preset pack.",
+  "SDM.FX.Module.psfx": "The sounds.",
+  "SDM.FX.Module.tokenmagic": "Glows and filters on tokens (bleeding, raised…).",
+  "SDM.FX.Module.fxmaster": "Looks for hazards, lingering areas, auras and the Noösphere; weather."
 }
