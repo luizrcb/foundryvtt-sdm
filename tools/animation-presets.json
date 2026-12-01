@@ -7,7 +7,7 @@
     },
     "Akaula's Sacrificial Hero": {
       "menu": "ontoken",
-      "path": "jb2a.fireball.explosion.orange",
+      "path": "jb2a.toll_the_dead.green.skull_smoke",
       "playOn": "target"
     },
     "Alter Self": {
@@ -392,7 +392,7 @@
     },
     "Brass Bell": {
       "menu": "ontoken",
-      "path": "jb2a.toll_the_dead.green.complete",
+      "path": "jb2a.cast_generic.01.yellow.0",
       "playOn": "target"
     },
     "Candle of the Quiet Hour": {
