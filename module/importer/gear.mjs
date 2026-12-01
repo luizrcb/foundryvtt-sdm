@@ -210,13 +210,32 @@ function damageTypeSaidIn(text = '') {
   return '';
 }
 
-/** "fairies" → fairy, "cats" → cat (a creature tag). */
-function singular(word = '') {
-  const w = String(word);
-  if (/ies$/i.test(w)) return w.replace(/ies$/i, 'y');
-  if (/(?:ches|shes|sses|xes)$/i.test(w)) return w.replace(/es$/i, '');
-  if (/[^s]s$/i.test(w)) return w.slice(0, -1);
+const IRREGULAR = {
+  wolves: 'wolf', elves: 'elf', dwarves: 'dwarf', thieves: 'thief', knives: 'knife', lives: 'life',
+  halves: 'half', leaves: 'leaf', calves: 'calf', men: 'man', women: 'woman', mice: 'mouse',
+  lice: 'louse', children: 'child', geese: 'goose', feet: 'foot', teeth: 'tooth', oxen: 'ox',
+  people: 'person', fungi: 'fungus', cacti: 'cactus', larvae: 'larva', octopi: 'octopus',
+  undead: 'undead', species: 'species', sheep: 'sheep', deer: 'deer', fish: 'fish', bison: 'bison'
+};
+
+/** One word to its singular: "fairies" → fairy, "wolves" → wolf, "glass" and "octopus" stay. */
+function singularWord(word = '') {
+  const w = String(word).toLowerCase();
+  if (IRREGULAR[w]) return IRREGULAR[w];
+  if (/(?:men|women)$/.test(w) && w.length > 4) return w.replace(/men$/, 'man');
+  if (/(?:ss|us|is|ous)$/.test(w) || w.length <= 3) return w;
+  if (/[^aeiou]ies$/.test(w)) return w.replace(/ies$/, 'y');
+  if (/(?:ches|shes|sses|xes|zes)$/.test(w)) return w.replace(/es$/, '');
+  if (/s$/.test(w)) return w.slice(0, -1);
   return w;
+}
+
+/** A tag, always singular and slugged: "Fairies" → fairy, "metal golems" → metal-golem. */
+export function singular(text = '') {
+  const words = String(text).toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, ' ').trim().split(/[\s-]+/u).filter(Boolean);
+  if (!words.length) return '';
+  words.push(singularWord(words.pop()));
+  return words.join('-');
 }
 
 /** What a weapon does extra damage to: "deals double damage to fairies and cats" → 2×, fairy and cat tags. */
