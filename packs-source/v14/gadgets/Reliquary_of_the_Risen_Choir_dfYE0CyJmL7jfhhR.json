@@ -8,7 +8,7 @@
     "readied": false,
     "cost": 900,
     "cost_frequency": "",
-    "description": "<p>A reliquary that tolls once when opened. Roll 1d6; then a post-mortal of level 2 rises from the table, bound to you. It can raise a fallen body instead.</p>",
+    "description": "<p>A reliquary that tolls once when opened. A post-mortal of level 2 rises from the table, bound to you. It can raise a fallen body instead.</p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -83,14 +83,6 @@
     ],
     "use": {
       "actions": {
-        "roll_formula": "1d6"
-      }
-    },
-    "triggers": [
-      {
-        "roll": "use",
-        "condition": "always",
-        "text": "A post-mortal of level 2 rises, bound to you",
         "summon": "Compendium.sdm.rolltables.RollTable.KpPoTP0sbV0tmbbp",
         "summon_count": "1",
         "summon_level": "2",
@@ -101,7 +93,8 @@
         "summon_raise": true,
         "summon_raise_as": true
       }
-    ]
+    },
+    "triggers": []
   },
   "effects": [],
   "sort": 0,
