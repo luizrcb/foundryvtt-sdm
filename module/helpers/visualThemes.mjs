@@ -362,13 +362,20 @@ export function itemEffectSource(item) {
   const damageType = itemDamageType(item);
   return {
     name: `${item.name ?? ''}`.trim(),
-    // Its own theme; else, with no damage type to go by, the one its name, text and categories say
-    // (an older copy of a fire power with no type still burns)
-    theme: `${item.system?.visualTheme ?? ''}`.trim() || (damageType ? '' : itemTextTheme(item)),
+    // Its own theme; else, for a power with no damage type to go by, the one its name, text and
+    // categories say (an older copy of a fire power still burns). Not a weapon's: its text can name
+    // every kind of attack (Unarmed Damage), and its sound comes from its type or name
+    theme: `${item.system?.visualTheme ?? ''}`.trim() || (damageType || !isPowerItem(item) ? '' : itemTextTheme(item)),
     sound: `${item.getFlag?.('sdm', 'visualSound') ?? ''}`.trim(),
     // What its damage is: the look of the impact it causes
     damageType
   };
+}
+
+/** A power, or an album of them (what a power's damage roll comes from). */
+function isPowerItem(item) {
+  const powers = item?.system?.powers;
+  return item?.system?.type === 'power' || (Array.isArray(powers) && powers.length > 0);
 }
 
 /** The theme an item's name, description (its power's) and categories point to, or ''. */
