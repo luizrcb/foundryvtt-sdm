@@ -84,7 +84,8 @@
         "status_mode": "apply",
         "status_save": true,
         "status_save_ability": "aur",
-        "text": ""
+        "text": "",
+        "status_save_difficulty": "hard"
       }
     }
   },
