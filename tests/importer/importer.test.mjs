@@ -106,7 +106,16 @@ check('Codex powers', () => {
 check('Traits', () => {
   const r = parseImport(fixture('traits'), 'trait');
   assert.deepEqual(r.map(x => x.data.name), ['Escapist', 'Friends', 'Pleasant', 'Swift', 'Blessed State', 'Feline Telepathy', 'Expert System', 'Baronial']);
-  assert.equal(byName(r, 'Escapist').system.skill.rank, 1);
+  // as the trait packs keep them: a bonus becomes an effect; an expert ladder makes a skill
+  const escapist = r.find(x => x.data.name === 'Escapist').data;
+  assert.equal(escapist.effects[0].system.changes[0].key, 'system.all_save_bonus');
+  assert.equal(escapist.effects[0].system.changes[0].value, 3);
+  const pleasant = r.find(x => x.data.name === 'Pleasant').data;
+  assert.equal(pleasant.system.skill.rank, 1);
+  assert.equal(pleasant.effects[0].system.changes[0].value, '2*@item.skill.rank');
+  const swift = r.find(x => x.data.name === 'Swift');
+  assert.equal(swift.data.system.counters.used.reset_each, 'turn');
+  assert.ok(swift.warnings.includes('hasUse'));
 });
 
 check('Creature blocks', () => {
@@ -122,6 +131,34 @@ check('Creature blocks', () => {
   assert.equal(pan[0].data.name, 'Liches');
   assert.equal(pan[0].data.system.defense, 20);
   assert.equal(pan[0].data.system.life.max, 12);
+});
+
+check('Creature special abilities become traits', () => {
+  const r = parseImport(fixture('catlord'), 'npc');
+  const cat = byName(r, 'Cat Lord of the Violet City (Cat)');
+  assert.deepEqual(cat.items.map(i => i.name), ['Feline Telepathy', 'Ventriloquism', 'Narcotic Bite']);
+  assert.equal(cat.system.defense, 19);
+  assert.equal(cat.system.speed, 1);
+});
+
+check('Weapon triggers and boosts', () => {
+  const r = parseImport(fixture('vlg-longago'), 'weapon');
+  const lance = byName(r, 'Arzax Lance');
+  assert.equal(lance.system.triggers[0].condition, 'natural');
+  assert.equal(lance.system.triggers[0].value, '13');
+  assert.equal(lance.system.triggers[0].status, 'stun');
+  const flenser = byName(r, 'Access Flenser');
+  assert.equal(flenser.system.triggers[0].condition, 'max');
+  const oga = parseImport(fixture('oga-weapons'), 'weapon');
+  assert.deepEqual(byName(oga, 'B.I.L.I. Truncheon').system.boost, { enabled: true, resource: 'life', cost: '1', extra: '1d6' });
+});
+
+check('Consumable uses', () => {
+  const [you] = parseImport('You Go\nFizzy drink that lets you ignore a burden for a day. Excessive consumption may cause petrification (easy save after 2nd can, medium after 3rd, etc.)!\n€3', 'consumable', { multiple: false });
+  assert.deepEqual(you.data.system.use.overdose, { status: 'petrified', after: 1, difficulty: 'easy', escalate: true });
+  assert.equal(you.data.effects[0].system.changes[0].key, 'system.burden_penalty_bonus');
+  const [oil] = parseImport('Curative Snake Oil\nGeneric venom, toxin, bug, parasite, disease, rash and blister remedy.\n€10', 'consumable', { multiple: false });
+  assert.deepEqual(oil.data.system.use.cures, ['poison']);
 });
 
 check('Creature shorthand', () => {

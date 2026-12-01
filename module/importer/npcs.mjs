@@ -8,6 +8,7 @@
  */
 import { escapeHtml, flow } from './normalize.mjs';
 import { findFormula, guessDamageType, isNameLike, parseSpeed, statsForLevel, toFormula } from './tokens.mjs';
+import { triggersFromText } from './triggers.mjs';
 
 const BLOCK_KEYS = ['Number', 'Level', 'Life', 'Appearance', 'Voice', 'Wants', 'Ethics', 'Intelligence', 'Defense', 'Move', 'Morale', 'Attack', 'Special', 'Treasure'];
 const PAN_KEYS = ['Level', 'Life', 'Morale', 'Defense', 'Bonus', 'Damage', 'Special', 'Number', 'Aspect', 'Call', 'Desire', 'Ethic', 'Mind', 'Spoils'];
@@ -90,17 +91,50 @@ function buildNpc(name, fields, { lore = '', shorthand = null } = {}) {
   const speed = speedFromMove(fields.Move);
   if (speed !== null) system.speed = speed;
 
+  // Special abilities → trait items (as the creature packs keep them); roll tables stay in the biography
+  const items = [];
+  const traitFrom = (traitName, text) => {
+    const description = flow(text);
+    if (!description) return;
+    const system = { description: `<p>${escapeHtml(description)}</p>` };
+    const triggers = triggersFromText(description);
+    if (triggers.length) system.triggers = triggers;
+    items.push({ name: traitName, type: 'trait', system });
+  };
+  const special = flow(fields.Special ?? '');
+  if (special) {
+    // "The Cat Lords have a few nigh-magical powers. - Feline Telepathy: … - Ventriloquism: …"
+    const parts = special.split(/(?:^|\s)-\s+(?=[\p{Lu}][^:.]{1,40}:\s)/u);
+    const [intro, ...named] = parts;
+    if (named.length) {
+      for (const part of named) {
+        const m = part.match(/^([^:]{1,40}):\s*(.*)$/s);
+        if (m) traitFrom(m[1].trim(), m[2]);
+      }
+      if (intro.trim()) fields.SpecialIntro = intro;
+    } else traitFrom('Special', special);
+  }
+  const extra = {};
+  for (const [key, value] of Object.entries(fields.extra ?? {})) {
+    if (/\(roll d\d+\)|^This\b|\bas PCs?\b|\bas heroes\b/i.test(`${key} ${value}`) || /^(?:Products|Garbage|Names|Ranks)$/i.test(key)) extra[key] = value;
+    else traitFrom(key, value);
+  }
+
   const bio = [];
   if (lore) bio.push(`<p>${escapeHtml(flow(lore))}</p>`);
   if (shorthand) bio.push(`<p>${escapeHtml(shorthand)}</p>`);
-  for (const key of BIO_KEYS) if (fields[key]) bio.push(`<p><strong>${key}:</strong> ${escapeHtml(flow(fields[key]))}</p>`);
-  if (fields.Attack) bio.unshift(`<p><strong>Attack:</strong> ${escapeHtml(flow(fields.Attack))}</p>`);
-  for (const [key, value] of Object.entries(fields.extra ?? {})) bio.push(`<p><strong>${escapeHtml(key)}:</strong> ${escapeHtml(flow(value))}</p>`);
+  if (fields.Attack) bio.push(`<p><strong>Attack:</strong> ${escapeHtml(flow(fields.Attack))}</p>`);
+  for (const key of BIO_KEYS) {
+    if (key === 'Special') { if (fields.SpecialIntro) bio.push(`<p><strong>Special:</strong> ${escapeHtml(flow(fields.SpecialIntro))}</p>`); continue; }
+    if (fields[key]) bio.push(`<p><strong>${key}:</strong> ${escapeHtml(flow(fields[key]))}</p>`);
+  }
+  for (const [key, value] of Object.entries(extra)) bio.push(`<p><strong>${escapeHtml(key)}:</strong> ${escapeHtml(flow(value))}</p>`);
   system.biography = bio.join('');
 
   const data = { name: name || 'Creature', type: 'npc', system };
+  if (items.length) data.items = items;
   if (shorthand !== null) system.createdFromTable = 'generic-synthesized-creature';
-  const summary = `L${level} · life ${system.life.max} · def ${system.defense} · +${system.bonus} · ${system.damage}${system.damage_type ? ` ${system.damage_type}` : ''} · mor ${system.morale}`;
+  const summary = `L${level} · life ${system.life.max} · def ${system.defense} · +${system.bonus} · ${system.damage}${system.damage_type ? ` ${system.damage_type}` : ''} · mor ${system.morale}${items.length ? ` · ${items.map(i => i.name).join(', ')}` : ''}`;
   return { documentName: 'Actor', data, warnings, summary };
 }
 
@@ -216,7 +250,7 @@ export function parseNpcs(text, { multiple = true } = {}) {
     // name: the closest name-like line above, past the lore paragraph
     let nameIdx = -1;
     for (let i = a - 1; i > prev; i--) {
-      if (isNameLike(trimmed[i]) && !LABEL.test(trimmed[i])) { nameIdx = i; break; }
+      if (creatureNameLike(trimmed[i]) && !LABEL.test(trimmed[i])) { nameIdx = i; break; }
     }
     return { a, nameIdx };
   });
@@ -234,6 +268,12 @@ export function parseNpcs(text, { multiple = true } = {}) {
     return buildNpc(titleCaseName(name), fields, { lore });
   });
   return multiple ? results : results.slice(0, 1);
+}
+
+/** A creature's name line: short, capitalized, no sentence end ("Cat Lord of the Violet City (Cat)"). */
+function creatureNameLike(line = '') {
+  const t = String(line).trim();
+  return !!t && t.length <= 60 && t.split(/\s+/).length <= 9 && /^[\p{Lu}"'(]/u.test(t) && !/[.:;!?,]$/.test(t);
 }
 
 function titleCaseName(name) {

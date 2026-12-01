@@ -1,0 +1,14 @@
+Cat Lord of the Violet City (Cat)
+The Purple God(dess), divinity of magic, has a fondness for cats.
+Number: 1 or clowder of 1d6+1
+Level: 1 / Life: 9 (+2 per level)
+Appearance: Perfectly ordinary cats with prehensile front paws and snakes for tails.
+Defense: 19 (as plate) due to natural agility.
+Move: Fast running, jumping, and climbing. Not much stamina.
+Morale: 5
+Attack: Savage pounce. +6 bonus, 1d3 damage.
+Special: The Cat Lords have a few nigh-magical powers.
+»   Feline Telepathy: For communicating with their pets.
+»   Ventriloquism: Can only speak through their human pets.
+»   Narcotic Bite: Their snake-headed tail delivers a sleeping poison. They do not gain a bonus to this attack.
+Treasure: Dead rodents, dead birds, dead snakes, dead lizards.
