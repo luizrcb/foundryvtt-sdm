@@ -807,7 +807,8 @@ function onAttackSound({ item, power = '', token, message, attack = '' } = {}) {
         : type === 'fantascience' || type === 'magitech'
           ? 'laser'
           : 'arrow';
-    playSound(weaponSound(ranged ? shot : 'slash', ranged), { token });
+    // An older PSFX without the oldtech shot: the energy hum
+    playSound(weaponSound(ranged ? shot : 'slash', ranged), { token, fallbacks: ['psfx.casting.sound.001'] });
     return;
   }
   if (power || item.system?.type === 'power') {
@@ -819,7 +820,7 @@ function onAttackSound({ item, power = '', token, message, attack = '' } = {}) {
   // An energy weapon (typed radiant, electric, psychic…) or oldtech machinery hums, it doesn't bang
   const energy = weaponEnergy(item);
   if (energy) {
-    playSound(weaponSound(ranged ? (energy === 'tech' ? 'oldtech' : 'laser') : 'energy', ranged), { token });
+    playSound(weaponSound(ranged ? (energy === 'tech' ? 'oldtech' : 'laser') : 'energy', ranged), { token, fallbacks: ['psfx.casting.sound.001'] });
     return;
   }
   playSound(weaponSound(kindOfWeapon, ranged), { token });
