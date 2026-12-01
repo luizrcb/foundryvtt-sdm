@@ -1,0 +1,82 @@
+{
+  "folder": "1lo9RxB3OC6mtiDk",
+  "name": "2. Field of Decency",
+  "type": "trait",
+  "_id": "DMJATFtIzE5mF6G9",
+  "img": "icons/magic/holy/barrier-shield-winged-blue.webp",
+  "system": {
+    "readied": false,
+    "status": "",
+    "resources": "",
+    "cost": 0,
+    "cost_frequency": "",
+    "description": "<p>You imprint fairness onto the source code of reality. Around you, people treat each other properly, and anyone who mistreats you feels awful about it.</p><p><span style=\"text-decoration:underline\">A creature that knowingly tries to cheat or manipulate you does it at a disadvantage (the Referee decides).</span></p><p>You can’t cheat or manipulate anyone either — negotiations and profits included.</p>",
+    "quantity": 1,
+    "size": {
+      "value": 1,
+      "unit": "stones"
+    },
+    "features": [],
+    "attributes": {
+      "initiative": "",
+      "level": 0,
+      "life": {
+        "value": 1,
+        "max": 1
+      },
+      "morale": 2,
+      "defense": 7,
+      "bonus": 1,
+      "damage": "1d4"
+    },
+    "is_hallmark": false,
+    "hallmark": {
+      "level": 0,
+      "experience": "0"
+    },
+    "type": "",
+    "learning": {
+      "sources": 0,
+      "required_successes": 0
+    },
+    "skill": {
+      "rank": 0,
+      "modifier_step": 3,
+      "modifier_bonus": 0,
+      "modifier_final": 0,
+      "custom_modifiers": false
+    },
+    "power": {
+      "img": "icons/svg/book.svg",
+      "name": "",
+      "description": "",
+      "level": 1,
+      "range": "",
+      "target": "",
+      "duration": "",
+      "overcharge": "",
+      "roll_formula": "",
+      "overcharge_roll_formula": ""
+    },
+    "categories": [
+      "social",
+      "mental"
+    ]
+  },
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!DMJATFtIzE5mF6G9"
+}

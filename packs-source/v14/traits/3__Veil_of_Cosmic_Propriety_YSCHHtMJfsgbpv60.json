@@ -1,0 +1,82 @@
+{
+  "folder": "1lo9RxB3OC6mtiDk",
+  "name": "3. Veil of Cosmic Propriety",
+  "type": "trait",
+  "_id": "YSCHHtMJfsgbpv60",
+  "img": "icons/magic/defensive/shield-barrier-glowing-blue.webp",
+  "system": {
+    "readied": false,
+    "status": "",
+    "resources": "",
+    "cost": 0,
+    "cost_frequency": "",
+    "description": "<p>Near you, everything is suitable for younger audiences. Nobody close to you can be violently killed or grievously wounded, nothing gory happens, and torture is off the table — for your own actions too.</p><p>A fight near you leaves only a symbol-shaped scratch or an extra drop of nervous sweat. A creature brought to 0 life is knocked out instead, a blow to the head only stuns, and broken bones come back in oversized cartoon casts. No one dies near you — though someone who should have might retire to something safer, like making wine.</p><p><span style=\"text-decoration:underline\">Near you, 0 life is unconscious, not dying or dead (the Referee applies it).</span></p>",
+    "quantity": 1,
+    "size": {
+      "value": 1,
+      "unit": "stones"
+    },
+    "features": [],
+    "attributes": {
+      "initiative": "",
+      "level": 0,
+      "life": {
+        "value": 1,
+        "max": 1
+      },
+      "morale": 2,
+      "defense": 7,
+      "bonus": 1,
+      "damage": "1d4"
+    },
+    "is_hallmark": false,
+    "hallmark": {
+      "level": 0,
+      "experience": "0"
+    },
+    "type": "",
+    "learning": {
+      "sources": 0,
+      "required_successes": 0
+    },
+    "skill": {
+      "rank": 0,
+      "modifier_step": 3,
+      "modifier_bonus": 0,
+      "modifier_final": 0,
+      "custom_modifiers": false
+    },
+    "power": {
+      "img": "icons/svg/book.svg",
+      "name": "",
+      "description": "",
+      "level": 1,
+      "range": "",
+      "target": "",
+      "duration": "",
+      "overcharge": "",
+      "roll_formula": "",
+      "overcharge_roll_formula": ""
+    },
+    "categories": [
+      "social",
+      "protection"
+    ]
+  },
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!YSCHHtMJfsgbpv60"
+}

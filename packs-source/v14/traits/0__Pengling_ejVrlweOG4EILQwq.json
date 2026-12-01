@@ -1,0 +1,125 @@
+{
+  "folder": "1lo9RxB3OC6mtiDk",
+  "name": "0. Pengling",
+  "type": "trait",
+  "_id": "ejVrlweOG4EILQwq",
+  "img": "icons/creatures/birds/duck-green.webp",
+  "system": {
+    "readied": false,
+    "status": "",
+    "resources": "",
+    "cost": 0,
+    "cost_frequency": "",
+    "description": "<p>Bird-folk of the ice cities that sail the All-Sea: none of you taller than four feet, and every one of you twice as loud and four times as curious as anyone expects. You swim well and hold your breath for an hour, underwater or in the void. A puffy, fleshy skirt keeps the cold out and makes your legs look shorter than they are: you run badly and walk forever. You eat only meat, and you never quite take no for an answer.</p><p><span style=\"text-decoration:underline\">Half a human's weight (5 stones).</span></p><p>Your gifts keep the world kind around you: you are unbearably cute, you carry a field of decency, and a veil of cosmic propriety.</p>",
+    "quantity": 1,
+    "size": {
+      "value": 1,
+      "unit": "stones"
+    },
+    "features": [],
+    "attributes": {
+      "initiative": "",
+      "level": 0,
+      "life": {
+        "value": 1,
+        "max": 1
+      },
+      "morale": 2,
+      "defense": 7,
+      "bonus": 1,
+      "damage": "1d4"
+    },
+    "is_hallmark": false,
+    "hallmark": {
+      "level": 0,
+      "experience": "0"
+    },
+    "type": "",
+    "learning": {
+      "sources": 0,
+      "required_successes": 0
+    },
+    "skill": {
+      "rank": 0,
+      "modifier_step": 3,
+      "modifier_bonus": 0,
+      "modifier_final": 0,
+      "custom_modifiers": false
+    },
+    "power": {
+      "img": "icons/svg/book.svg",
+      "name": "",
+      "description": "",
+      "level": 1,
+      "range": "",
+      "target": "",
+      "duration": "",
+      "overcharge": "",
+      "roll_formula": "",
+      "overcharge_roll_formula": ""
+    },
+    "categories": [
+      "social",
+      "survival",
+      "animal"
+    ],
+    "tags": [
+      "bird"
+    ]
+  },
+  "effects": [
+    {
+      "name": "Pengling",
+      "origin": "Compendium.sdm.traits.Item.ejVrlweOG4EILQwq",
+      "img": "icons/creatures/birds/duck-green.webp",
+      "_id": "AOUDYc6f3OVJBLHZ",
+      "type": "base",
+      "system": {
+        "changes": [
+          {
+            "key": "system.size.value",
+            "type": "override",
+            "value": 5,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.size.unit",
+            "type": "override",
+            "value": "stones",
+            "priority": null,
+            "phase": "initial"
+          }
+        ]
+      },
+      "disabled": false,
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {}
+    }
+  ],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!ejVrlweOG4EILQwq"
+}
