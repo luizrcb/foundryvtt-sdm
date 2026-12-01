@@ -3530,6 +3530,22 @@ a.sdm-proto-link.warn {
   min-width: 0;
 }
 
+.sdm-fxmaster-config .window-content {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sdm-fxmaster-config .window-content > .scrollable {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.sdm-fxmaster-config .window-content > .form-footer {
+  flex: 0 0 auto;
+}
+
 .sdm-fxmaster-config .sdm-fx-section {
   border: 1px solid var(--color-border, #7a7971);
   border-radius: 4px;

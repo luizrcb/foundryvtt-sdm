@@ -3550,7 +3550,24 @@ a.sdm-proto-link {
   }
 }
 
-// The FXMaster looks menu: sections that fold on their title
+// The FXMaster looks menu: the sections scroll, Save stays below them
+.sdm-fxmaster-config .window-content {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  > .scrollable {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  > .form-footer {
+    flex: 0 0 auto;
+  }
+}
+
+// …and fold on their title
 .sdm-fxmaster-config .sdm-fx-section {
   border: 1px solid var(--color-border, #7a7971);
   border-radius: 4px;

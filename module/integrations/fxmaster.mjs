@@ -541,13 +541,16 @@ export class FxMasterConfig extends foundry.applications.api.ApplicationV2 {
           MOMENTS.map(key => group($l10n(`SDM.FXMoment${cap(key)}`), checkbox(`moments.${key}`, config.moments[key]))).join('')
       ) +
       section('SDM.FXThemes', `<p class="hint">${$l10n('SDM.FXThemesHint')}</p>${themeRows}`) +
-      section('SDM.FXWeatherTitle', group($l10n('SDM.FXWeatherPicker'), checkbox('weather', config.weather), $l10n('SDM.FXWeatherPickerHint'))) +
-      `<footer class="form-footer"><button type="submit"><i class="fa-solid fa-floppy-disk" inert></i> ${$l10n('SDM.FXSave')}</button></footer>`;
-    return div;
+      section('SDM.FXWeatherTitle', group($l10n('SDM.FXWeatherPicker'), checkbox('weather', config.weather), $l10n('SDM.FXWeatherPickerHint')));
+    // Save stays in view below the sections, which scroll
+    const footer = document.createElement('footer');
+    footer.className = 'form-footer';
+    footer.innerHTML = `<button type="submit"><i class="fa-solid fa-floppy-disk" inert></i> ${$l10n('SDM.FXSave')}</button>`;
+    return [div, footer];
   }
 
   _replaceHTML(result, content) {
-    content.replaceChildren(result);
+    content.replaceChildren(...result);
   }
 }
 
