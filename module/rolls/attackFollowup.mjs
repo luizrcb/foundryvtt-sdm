@@ -3,7 +3,7 @@
  * roll that item's damage (or the power) next. The attack's card carries the item in its flags
  * (`flags.sdm.attackItem`), so a hero dice result for that attack gets the same button.
  */
-import { damageTypeLabel, declaredDamageType } from '../helpers/damage.mjs';
+import { damageKindOfItem, damageTypeLabel } from '../helpers/damage.mjs';
 
 /** Which roll the button makes: a weapon's damage, a power, an album's power, an NPC's own damage. */
 const ROLL_KIND = { weapon: 'damage', power: 'power', album: 'power_album', npc: 'rollNPCDamage' };
@@ -80,7 +80,9 @@ export function attackFollowupHtml(flag) {
   // critical (consecutive natural 20s) the multiplier the dialog starts with
   const multiplier = flag.multiplier ? flag.multiplier.replace('*', '×') : '';
   const type =
-    flag.kind === 'npc' ? `${actor.system?.damage_type ?? ''}` : declaredDamageType(actor.items?.get(flag.id));
+    flag.kind === 'npc'
+      ? `${actor.system?.damage_type ?? ''}`
+      : damageKindOfItem(actor.items?.get(flag.id), { power: !isDamage }).type;
   const formula = [followupFormula(flag, actor), type ? damageTypeLabel(type) : '', multiplier]
     .filter(Boolean)
     .join(' · ');
