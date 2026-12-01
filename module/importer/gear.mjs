@@ -195,6 +195,12 @@ function wardTypeFromSize(size) {
   return value <= 1 ? 'wearable' : value === 2 ? 'portable' : 'bulky';
 }
 
+/** A blade named in the row's first sentence ("This illegal glass blade…"): slashing. */
+function physicalTypeInText(text = '') {
+  const first = String(text).match(/^[^.!?]*/)?.[0] ?? '';
+  return guessWeaponPhysical(first) === 'slashing' ? 'slashing' : '';
+}
+
 /** The damage type a description names as such ("deals non-lethal psychic damage", "heat damage"). */
 function damageTypeSaidIn(text = '') {
   for (const m of String(text).matchAll(/\b((?:[a-z-]+\s+){0,3})damage\b/gi)) {
@@ -202,6 +208,38 @@ function damageTypeSaidIn(text = '') {
     if (type) return type;
   }
   return '';
+}
+
+/** "fairies" → fairy, "cats" → cat (a creature tag). */
+function singular(word = '') {
+  const w = String(word);
+  if (/ies$/i.test(w)) return w.replace(/ies$/i, 'y');
+  if (/(?:ches|shes|sses|xes)$/i.test(w)) return w.replace(/es$/i, '');
+  if (/[^s]s$/i.test(w)) return w.slice(0, -1);
+  return w;
+}
+
+/** What a weapon does extra damage to: "deals double damage to fairies and cats" → 2×, fairy and cat tags. */
+export function damageVsFromText(text = '') {
+  const m = String(text).match(
+    /\b(?:deals?\s+)?(double|triple|quadruple|x\s*2|×\s*2|x\s*3|×\s*3|x\s*4|×\s*4)\s+(?:damage\s+|dmg\s+)?(?:to|vs\.?|against)\s+([^.;]+)/i
+  );
+  if (!m) return null;
+  const word = m[1].toLowerCase();
+  const multiplier = /quad|4/.test(word) ? 4 : /trip|3/.test(word) ? 3 : 2;
+  const tags = [];
+  for (const part of m[2].split(/,|\band\b|&/i)) {
+    const word = part
+      .trim()
+      .toLowerCase()
+      .replace(/^(?:all|any|a|an|the)\s+/, '')
+      .replace(/\s+(?:targets?|creatures?|foes?|enemies|beings|monsters)$/, '')
+      .trim();
+    if (!word) continue;
+    const tag = singular(word);
+    if (tag && !tags.includes(tag)) tags.push(tag);
+  }
+  return tags.length ? { tags, multiplier } : null;
 }
 
 /**
@@ -290,6 +328,7 @@ export function buildGear(row, type) {
       const damageType = typed
         || guessDamageType([...system.features, ...words, name].join(' '))
         || guessWeaponPhysical(name)
+        || physicalTypeInText(text)
         || damageTypeSaidIn(text);
       if (damageType) system.weapon.damage.type = damageType;
       if (parsed.values.ignores) system.weapon.damage.ignores = parsed.values.ignores;
@@ -306,6 +345,18 @@ export function buildGear(row, type) {
     const ability = diceAbility || damageAbilityFromText(text);
     if (ability) system.default_ability = ability;
     if (system.weapon && !system.weapon.range) system.weapon.range = 'close';
+    // "deals double damage to fairies and cats", "double dmg vs. metal targets": x2 against those tags
+    const damageVs = damageVsFromText(text);
+    if (damageVs) system.damage_vs = damageVs;
+    // "explodes dealing 2d4* damage to all nearby": an area attack (small)
+    if (!system.area && /\b(?:all|everyone|every creature|all targets|all foes)\s+(?:nearby|around|in the area|within the area)\b/i.test(text)) {
+      system.area = { value: 'small' };
+      if (!system.features.includes('area')) system.features.push('area');
+    }
+    // "can be concealed in a body", "easy to hide"
+    if (!system.features.includes('concealed') && /\bconceal(?:ed|able|s)?\b|\beasy to hide\b/i.test(text)) {
+      system.features.push('concealed');
+    }
   }
 
   // Armors and wards: at least 1 (a row whose bonus the table does not print still protects), the

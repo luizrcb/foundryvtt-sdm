@@ -139,8 +139,17 @@ check('OGA stat words: ranges, areas, in-sentence damage, damage type, trigger r
   assert.ok(sack.data.system.features.includes('consumable'));
   const [grenade] = parseImport('Force Grenade\nIt explodes dealing 2d4* damage to all nearby. €60', 'weapon', { multiple: false });
   assert.equal(grenade.data.system.weapon.damage.base, '2d4x');
+  assert.deepEqual(grenade.data.system.area, { value: 'small' });
   // no size printed: 1 stone
   assert.deepEqual(grenade.data.system.size, { value: 1, unit: 'stones' });
+  // a blade named in the sentence is slashing; "double damage to" a creature tag
+  const [fairy] = parseImport("Fairy's Death\nThis illegal glass blade deals double damage to fairies and cats. Close, 1d6, concealed, 5 sp, €350", 'weapon', { multiple: false });
+  assert.equal(fairy.data.system.weapon.damage.type, 'slashing');
+  assert.deepEqual([...fairy.data.system.damage_vs.tags], ['fairy', 'cat']);
+  assert.equal(fairy.data.system.damage_vs.multiplier, 2);
+  // "can be concealed"
+  const [knife] = parseImport('Chitin Knife\nCan be concealed in a body. Close, 1d4+1, 5 sp, €20', 'weapon', { multiple: false });
+  assert.ok(knife.data.system.features.includes('concealed'));
   const [circlet] = parseImport('Groom Breaker\nDeals non-lethal psychic damage to mammals. Short, 1d8, 2 sp, €250', 'weapon', { multiple: false });
   assert.equal(circlet.data.system.weapon.damage.type, 'psychic');
   const [whip] = parseImport('Cad Whip\nStuns for 1 round on 16–20. Reach, 1d6, 5 sp, €500', 'weapon', { multiple: false });
