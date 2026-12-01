@@ -3,10 +3,29 @@
 // Node 22+ (ESM). Ajuste paths of import se seu repo tiver outra raiz.
 
 // =================== 1) SHIM mínimo do Foundry ===================
-globalThis.foundry = {
+// Anything of Foundry's the imported modules touch when they load (a dialog class, a debounce):
+// a stand-in that can be read, called, constructed and extended. The tests' own shims win.
+const stub = () =>
+  new Proxy(function () {}, {
+    get: (target, key) => {
+      if (typeof key === 'symbol' || key in target) return target[key];
+      return (target[key] = stub());
+    },
+    apply: () => stub(),
+    construct: () => stub()
+  });
+const withStubs = object =>
+  new Proxy(object, {
+    get: (target, key) => (typeof key === 'symbol' || key in target ? target[key] : (target[key] = stub()))
+  });
+globalThis.foundry = withStubs({
   dice: { terms: {} },
-  applications: { handlebars: { renderTemplate: async () => '' } }
-};
+  applications: withStubs({ handlebars: { renderTemplate: async () => '' } }),
+  utils: withStubs({ debounce: fn => fn })
+});
+for (const name of ['Hooks', 'ui', 'canvas', 'ChatMessage', 'Actor', 'Item', 'Dialog', 'TextEditor', 'fromUuidSync', 'fromUuid']) {
+  globalThis[name] ??= stub();
+}
 
 class NumericTerm {
   constructor({ number }) {
@@ -106,10 +125,11 @@ globalThis.game = {
 globalThis.CONFIG = { SDM: { getDamageMultiplier: () => ({ '*2': '×2' }) } };
 
 // =============== 3) Imports do seu código (ajuste caminhos) ===============
-import { HeroDiceEngine } from '../module/rolls/hero_dice/core/HeroDiceEngine.mjs';
-import { HeroDiceAllocator } from '../module/rolls/hero_dice/core/HeroDiceAllocator.mjs';
-import { RollAnalyzer } from '../module/rolls/hero_dice/core/RollAnalyzer.mjs';
-import { ExplosiveDie } from '../module/rolls/hero_dice/models/ExplosiveDie.mjs';
+// Dynamic: static imports run before the shims above, and some modules read `foundry` when loaded
+const { HeroDiceEngine } = await import('../module/rolls/hero_dice/core/HeroDiceEngine.mjs');
+const { HeroDiceAllocator } = await import('../module/rolls/hero_dice/core/HeroDiceAllocator.mjs');
+const { RollAnalyzer } = await import('../module/rolls/hero_dice/core/RollAnalyzer.mjs');
+const { ExplosiveDie } = await import('../module/rolls/hero_dice/models/ExplosiveDie.mjs');
 // KeepRule/HeroDie são importados internamente pelos seus módulos conforme necessário
 
 // =============== 4) Helpers of diagnóstico e explosões ===============
