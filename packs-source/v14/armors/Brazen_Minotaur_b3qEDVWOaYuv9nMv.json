@@ -93,7 +93,7 @@
   "effects": [
     {
       "name": "Burn (+6 str)",
-      "origin": "Compendium.sdm.equipment.Item.b3qEDVWOaYuv9nMv",
+      "origin": "Compendium.sdm.armors.Item.b3qEDVWOaYuv9nMv",
       "img": "icons/magic/fire/flame-burning-fist-strike.webp",
       "disabled": true,
       "_id": "T0JHZSj7tULoMDCp",
@@ -139,7 +139,7 @@
     },
     {
       "name": "Burn (+30 life)",
-      "origin": "Compendium.sdm.equipment.Item.b3qEDVWOaYuv9nMv",
+      "origin": "Compendium.sdm.armors.Item.b3qEDVWOaYuv9nMv",
       "img": "icons/magic/life/heart-cross-purple-orange.webp",
       "disabled": true,
       "_id": "fRc2R2F3dutiQbfH",

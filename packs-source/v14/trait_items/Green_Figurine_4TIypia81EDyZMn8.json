@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "+2 Aura",
-      "origin": "Compendium.sdm.equipment.Item.4TIypia81EDyZMn8",
+      "origin": "Compendium.sdm.trait_items.Item.4TIypia81EDyZMn8",
       "img": "icons/commodities/treasure/statuette-gargoyle-green-gold.webp",
       "_id": "kdOn1dgwBJ1AN3q7",
       "type": "base",

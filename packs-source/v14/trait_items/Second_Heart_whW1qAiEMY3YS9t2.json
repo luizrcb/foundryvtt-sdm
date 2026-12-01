@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "Temporary Life",
-      "origin": "Compendium.sdm.equipment.Item.whW1qAiEMY3YS9t2",
+      "origin": "Compendium.sdm.trait_items.Item.whW1qAiEMY3YS9t2",
       "img": "icons/commodities/biological/organ-heart-red.webp",
       "_id": "eVY8aTgJiAE4LxRg",
       "type": "base",

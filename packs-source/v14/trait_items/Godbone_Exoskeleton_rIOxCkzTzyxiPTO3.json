@@ -89,7 +89,7 @@
   "effects": [
     {
       "name": "Burn Mode",
-      "origin": "Compendium.sdm.equipment.Item.rIOxCkzTzyxiPTO3",
+      "origin": "Compendium.sdm.trait_items.Item.rIOxCkzTzyxiPTO3",
       "img": "icons/commodities/bones/bones-broken-rib-tan.webp",
       "_id": "0Y6GHUR47CBc5bYJ",
       "type": "base",

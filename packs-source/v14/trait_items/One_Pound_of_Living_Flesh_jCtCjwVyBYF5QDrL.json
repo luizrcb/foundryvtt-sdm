@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "+4 Life",
-      "origin": "Compendium.sdm.equipment.Item.jCtCjwVyBYF5QDrL",
+      "origin": "Compendium.sdm.trait_items.Item.jCtCjwVyBYF5QDrL",
       "img": "icons/consumables/meat/ribs-bone-raw-red.webp",
       "_id": "21hYzTrLpMkg8mLh",
       "type": "base",

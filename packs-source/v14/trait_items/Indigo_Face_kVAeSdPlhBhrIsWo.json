@@ -83,7 +83,7 @@
   "effects": [
     {
       "name": "+1 Aura",
-      "origin": "Compendium.sdm.equipment.Item.kVAeSdPlhBhrIsWo",
+      "origin": "Compendium.sdm.trait_items.Item.kVAeSdPlhBhrIsWo",
       "img": "icons/magic/water/orb-ice-opaque.webp",
       "_id": "m60OFVY38wPXvEvv",
       "type": "base",

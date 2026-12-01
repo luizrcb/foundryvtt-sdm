@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "+1 Charisma",
-      "origin": "Compendium.sdm.equipment.Item.3A1R3NRpLBaXY3Hg",
+      "origin": "Compendium.sdm.trait_items.Item.3A1R3NRpLBaXY3Hg",
       "img": "icons/commodities/biological/eye-red-pink.webp",
       "_id": "QTqCaGGD4NUmerfu",
       "type": "base",

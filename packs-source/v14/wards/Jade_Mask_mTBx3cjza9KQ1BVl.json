@@ -84,7 +84,7 @@
   "effects": [
     {
       "name": "Jade (+1 cha)",
-      "origin": "Compendium.sdm.equipment.Item.mTBx3cjza9KQ1BVl",
+      "origin": "Compendium.sdm.wards.Item.mTBx3cjza9KQ1BVl",
       "img": "icons/magic/symbols/clover-luck-white-green.webp",
       "_id": "rvOxI33FIZjibvkP",
       "type": "base",

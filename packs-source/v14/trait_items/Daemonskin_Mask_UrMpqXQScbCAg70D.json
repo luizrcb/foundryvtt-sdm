@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "+1 Armor",
-      "origin": "Compendium.sdm.equipment.Item.UrMpqXQScbCAg70D",
+      "origin": "Compendium.sdm.trait_items.Item.UrMpqXQScbCAg70D",
       "img": "icons/equipment/head/mask-horned-brown.webp",
       "_id": "SaGNUcp1K72jGFox",
       "type": "base",

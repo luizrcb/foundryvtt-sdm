@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "+2 Ward",
-      "origin": "Compendium.sdm.equipment.Item.aVg2M64PKi3jzYoD",
+      "origin": "Compendium.sdm.trait_items.Item.aVg2M64PKi3jzYoD",
       "img": "icons/equipment/back/cape-layered-orange.webp",
       "_id": "bGUr6mAY2a6V4XJP",
       "type": "base",

@@ -83,7 +83,7 @@
   "effects": [
     {
       "name": "+1 Ward",
-      "origin": "Compendium.sdm.equipment.Item.J2rXdWQ85z7yYVOW",
+      "origin": "Compendium.sdm.trait_items.Item.J2rXdWQ85z7yYVOW",
       "img": "icons/equipment/head/helm-barbute-rounded-steel.webp",
       "_id": "ngOfp5aqsH0NEsba",
       "type": "base",

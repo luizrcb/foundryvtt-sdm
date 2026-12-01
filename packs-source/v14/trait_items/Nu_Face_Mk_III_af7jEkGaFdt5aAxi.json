@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "+1 Cha",
-      "origin": "Compendium.sdm.equipment.Item.af7jEkGaFdt5aAxi",
+      "origin": "Compendium.sdm.trait_items.Item.af7jEkGaFdt5aAxi",
       "img": "icons/magic/death/skull-humanoid-white-blue.webp",
       "_id": "1BcabPhtIrBzltBg",
       "type": "base",

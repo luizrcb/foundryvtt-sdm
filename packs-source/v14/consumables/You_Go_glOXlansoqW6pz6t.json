@@ -102,7 +102,7 @@
   "effects": [
     {
       "name": "-1 burden",
-      "origin": "Compendium.sdm.equipment.Item.glOXlansoqW6pz6t",
+      "origin": "Compendium.sdm.consumables.Item.glOXlansoqW6pz6t",
       "img": "icons/magic/control/silhouette-grow-shrink-tan.webp",
       "_id": "3qbNR6rhhbYznyt8",
       "type": "base",

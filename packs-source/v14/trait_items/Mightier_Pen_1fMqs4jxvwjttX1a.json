@@ -83,7 +83,7 @@
   "effects": [
     {
       "name": "+1 Aura",
-      "origin": "Compendium.sdm.equipment.Item.1fMqs4jxvwjttX1a",
+      "origin": "Compendium.sdm.trait_items.Item.1fMqs4jxvwjttX1a",
       "img": "icons/tools/scribal/pen-steel-grey-brown.webp",
       "_id": "ZiuFjr9HDsY9V8I8",
       "type": "base",

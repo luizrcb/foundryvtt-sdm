@@ -81,7 +81,7 @@
   "effects": [
     {
       "name": "+5 Life",
-      "origin": "Compendium.sdm.equipment.Item.eEZ5g7pfjjRgoSXi",
+      "origin": "Compendium.sdm.trait_items.Item.eEZ5g7pfjjRgoSXi",
       "img": "icons/magic/nature/root-vine-fire-entangled-hand.webp",
       "_id": "uvaU4AuJ5ceLSKMV",
       "type": "base",

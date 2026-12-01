@@ -88,7 +88,7 @@
   "effects": [
     {
       "name": "str 6",
-      "origin": "Compendium.sdm.equipment.Item.SdLD04WviKRZnm1p",
+      "origin": "Compendium.sdm.gadgets.Item.SdLD04WviKRZnm1p",
       "img": "icons/magic/earth/strike-fist-stone-light.webp",
       "_id": "XCv8Xj4RNHL6EOpb",
       "type": "base",

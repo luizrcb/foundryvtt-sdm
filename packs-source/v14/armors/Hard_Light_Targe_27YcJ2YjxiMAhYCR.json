@@ -97,7 +97,7 @@
   "effects": [
     {
       "name": "armor +3",
-      "origin": "Compendium.sdm.equipment.Item.27YcJ2YjxiMAhYCR",
+      "origin": "Compendium.sdm.armors.Item.27YcJ2YjxiMAhYCR",
       "img": "icons/equipment/shield/shield-round-boss-wood-brown.webp",
       "_id": "pD1CwyKQz9f0358t",
       "type": "base",

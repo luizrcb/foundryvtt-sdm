@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "+1 Charisma",
-      "origin": "Compendium.sdm.equipment.Item.6Dfqi0cHTaXFAPwB",
+      "origin": "Compendium.sdm.trait_items.Item.6Dfqi0cHTaXFAPwB",
       "img": "icons/equipment/feet/boots-leather-green.webp",
       "_id": "7YI34LZoQ5bqxzCQ",
       "type": "base",

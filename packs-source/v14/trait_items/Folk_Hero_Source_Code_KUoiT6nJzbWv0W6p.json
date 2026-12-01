@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "+1 Thought",
-      "origin": "Compendium.sdm.equipment.Item.KUoiT6nJzbWv0W6p",
+      "origin": "Compendium.sdm.trait_items.Item.KUoiT6nJzbWv0W6p",
       "img": "icons/sundries/gaming/playing-cards-brown.webp",
       "_id": "mQq7KNrcPXvdtKxF",
       "type": "base",

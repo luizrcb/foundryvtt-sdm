@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "+1 Charisma",
-      "origin": "Compendium.sdm.equipment.Item.pC4QWyd915DkUyxs",
+      "origin": "Compendium.sdm.trait_items.Item.pC4QWyd915DkUyxs",
       "img": "icons/commodities/tech/watch.webp",
       "_id": "1PSABUqE5w5lFgmU",
       "type": "base",

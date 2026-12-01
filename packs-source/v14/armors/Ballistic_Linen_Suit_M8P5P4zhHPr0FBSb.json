@@ -84,7 +84,7 @@
   "effects": [
     {
       "name": "pocket 3",
-      "origin": "Compendium.sdm.equipment.Item.M8P5P4zhHPr0FBSb",
+      "origin": "Compendium.sdm.armors.Item.M8P5P4zhHPr0FBSb",
       "img": "icons/containers/bags/satchel-leather-grey.webp",
       "_id": "NJWRzK84V0gvIj8T",
       "type": "base",

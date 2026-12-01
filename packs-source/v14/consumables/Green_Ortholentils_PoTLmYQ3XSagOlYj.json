@@ -88,7 +88,7 @@
   "effects": [
     {
       "name": "-1 burden",
-      "origin": "Compendium.sdm.equipment.Item.PoTLmYQ3XSagOlYj",
+      "origin": "Compendium.sdm.consumables.Item.PoTLmYQ3XSagOlYj",
       "img": "icons/commodities/biological/organ-brain-pink.webp",
       "_id": "vYJh8jjqQsjFQCc4",
       "type": "base",

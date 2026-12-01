@@ -87,7 +87,7 @@
   "effects": [
     {
       "name": "-1 cha and -1 agi",
-      "origin": "Compendium.sdm.equipment.Item.8FqIxHyxqWN1TRyr",
+      "origin": "Compendium.sdm.trait_items.Item.8FqIxHyxqWN1TRyr",
       "img": "icons/magic/control/buff-flight-wings-runes-purple-orange.webp",
       "_id": "KL4RRKB1RX8gtlPz",
       "type": "base",

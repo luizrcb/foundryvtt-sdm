@@ -81,7 +81,7 @@
   "effects": [
     {
       "name": "+2 weapon slots",
-      "origin": "Compendium.sdm.equipment.Item.7ftFidx7bnKhYCq4",
+      "origin": "Compendium.sdm.trait_items.Item.7ftFidx7bnKhYCq4",
       "img": "icons/equipment/chest/vest-leather-pink.webp",
       "_id": "DFMqIVSt7TdToI3d",
       "type": "base",

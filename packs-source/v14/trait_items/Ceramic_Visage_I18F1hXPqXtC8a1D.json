@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "+2 Charisma",
-      "origin": "Compendium.sdm.equipment.Item.I18F1hXPqXtC8a1D",
+      "origin": "Compendium.sdm.trait_items.Item.I18F1hXPqXtC8a1D",
       "img": "icons/equipment/head/mask-carved-wood-white.webp",
       "_id": "mXoF7xWwA4dGZkBP",
       "type": "base",

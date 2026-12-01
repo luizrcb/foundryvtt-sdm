@@ -88,7 +88,7 @@
   "effects": [
     {
       "name": "Burn (+3 aur)",
-      "origin": "Compendium.sdm.equipment.Item.iGyUS3p7dQPAAzlk",
+      "origin": "Compendium.sdm.armors.Item.iGyUS3p7dQPAAzlk",
       "img": "icons/magic/defensive/illusion-evasion-echo-purple.webp",
       "disabled": true,
       "_id": "dCgB5561sCX6Lfxa",
@@ -134,7 +134,7 @@
     },
     {
       "name": "Burn (+50 life)",
-      "origin": "Compendium.sdm.equipment.Item.iGyUS3p7dQPAAzlk",
+      "origin": "Compendium.sdm.armors.Item.iGyUS3p7dQPAAzlk",
       "img": "icons/magic/life/heart-cross-purple-orange.webp",
       "disabled": true,
       "_id": "jcyGCJBqBkuBOTQd",

@@ -81,7 +81,7 @@
   "effects": [
     {
       "name": "+1 Charisma",
-      "origin": "Compendium.sdm.equipment.Item.RHSzH8h079PYoaCu",
+      "origin": "Compendium.sdm.trait_items.Item.RHSzH8h079PYoaCu",
       "img": "icons/equipment/feet/boots-layered-blue.webp",
       "_id": "HUyitT7oUo1vQZsk",
       "type": "base",

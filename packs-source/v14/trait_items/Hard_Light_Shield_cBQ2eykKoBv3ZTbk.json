@@ -85,7 +85,7 @@
   "effects": [
     {
       "name": "+3 Armor",
-      "origin": "Compendium.sdm.equipment.Item.cBQ2eykKoBv3ZTbk",
+      "origin": "Compendium.sdm.trait_items.Item.cBQ2eykKoBv3ZTbk",
       "img": "icons/equipment/wrist/bracer-armored-steel-blue.webp",
       "_id": "DFdnq6gIw4fiPLfl",
       "type": "base",

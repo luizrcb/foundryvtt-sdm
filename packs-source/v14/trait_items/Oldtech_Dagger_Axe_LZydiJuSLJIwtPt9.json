@@ -95,7 +95,7 @@
   "effects": [
     {
       "name": "+2 Charisma",
-      "origin": "Compendium.sdm.equipment.Item.LZydiJuSLJIwtPt9",
+      "origin": "Compendium.sdm.trait_items.Item.LZydiJuSLJIwtPt9",
       "img": "icons/weapons/axes/axe-battle-simple.webp",
       "_id": "FFUHgEIQGsuOpo9k",
       "type": "base",

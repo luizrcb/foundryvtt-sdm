@@ -84,7 +84,7 @@
   "effects": [
     {
       "name": "+3 trait slots",
-      "origin": "Compendium.sdm.equipment.Item.ggLmgMzVejK5DvOg",
+      "origin": "Compendium.sdm.trait_items.Item.ggLmgMzVejK5DvOg",
       "img": "icons/tools/fasteners/bolts-roundhead.webp",
       "_id": "9JQAp4Ti33VXk5CV",
       "type": "base",

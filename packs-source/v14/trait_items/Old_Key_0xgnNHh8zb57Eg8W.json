@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "+1 Aura",
-      "origin": "Compendium.sdm.equipment.Item.0xgnNHh8zb57Eg8W",
+      "origin": "Compendium.sdm.trait_items.Item.0xgnNHh8zb57Eg8W",
       "img": "icons/sundries/misc/key-ornate-iron-black.webp",
       "_id": "WM64QzQxrre95OZx",
       "type": "base",

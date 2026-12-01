@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "carry +1 sack",
-      "origin": "Compendium.sdm.equipment.Item.bsuYRl8nErObUQQ7",
+      "origin": "Compendium.sdm.gadgets.Item.bsuYRl8nErObUQQ7",
       "img": "icons/magic/control/silhouette-hold-beam-blue.webp",
       "_id": "ymdUiKXm8zIiwrj5",
       "type": "base",

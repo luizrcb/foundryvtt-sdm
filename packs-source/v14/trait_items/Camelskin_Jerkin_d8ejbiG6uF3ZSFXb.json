@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "Conceal 1 st",
-      "origin": "Compendium.sdm.equipment.Item.d8ejbiG6uF3ZSFXb",
+      "origin": "Compendium.sdm.trait_items.Item.d8ejbiG6uF3ZSFXb",
       "img": "icons/equipment/chest/vest-leather-brown.webp",
       "_id": "7uekI4F1cHZduLOQ",
       "type": "base",

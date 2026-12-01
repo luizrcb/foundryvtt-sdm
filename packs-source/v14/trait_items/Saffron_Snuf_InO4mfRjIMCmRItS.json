@@ -87,7 +87,7 @@
   "effects": [
     {
       "name": "Bonus Aura",
-      "origin": "Compendium.sdm.equipment.Item.InO4mfRjIMCmRItS",
+      "origin": "Compendium.sdm.trait_items.Item.InO4mfRjIMCmRItS",
       "img": "icons/commodities/materials/bowl-powder-gold.webp",
       "_id": "bpAaSI76clg3MZ4l",
       "type": "base",

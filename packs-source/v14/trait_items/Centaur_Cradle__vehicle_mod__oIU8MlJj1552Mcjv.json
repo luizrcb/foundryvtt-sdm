@@ -83,7 +83,7 @@
   "effects": [
     {
       "name": "+2 Capacity",
-      "origin": "Compendium.sdm.equipment.Item.oIU8MlJj1552Mcjv",
+      "origin": "Compendium.sdm.trait_items.Item.oIU8MlJj1552Mcjv",
       "img": "icons/commodities/tech/transmission.webp",
       "_id": "1qQsvc5zXAxkrKtj",
       "type": "base",

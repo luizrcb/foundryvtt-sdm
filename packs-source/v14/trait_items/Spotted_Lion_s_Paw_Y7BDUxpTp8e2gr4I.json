@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "+1 Strength",
-      "origin": "Compendium.sdm.equipment.Item.Y7BDUxpTp8e2gr4I",
+      "origin": "Compendium.sdm.trait_items.Item.Y7BDUxpTp8e2gr4I",
       "img": "icons/magic/nature/wolf-paw-glow-large-orange.webp",
       "_id": "HIcKXgfqr4RRS3Fl",
       "type": "base",

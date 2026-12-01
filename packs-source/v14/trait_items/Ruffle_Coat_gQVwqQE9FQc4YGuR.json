@@ -87,7 +87,7 @@
   "effects": [
     {
       "name": "+7 small item slots",
-      "origin": "Compendium.sdm.equipment.Item.gQVwqQE9FQc4YGuR",
+      "origin": "Compendium.sdm.trait_items.Item.gQVwqQE9FQc4YGuR",
       "img": "icons/equipment/chest/robe-layered-red.webp",
       "_id": "MHVy1oXDJziICQak",
       "type": "base",

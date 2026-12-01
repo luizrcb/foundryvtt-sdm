@@ -87,7 +87,7 @@
   "effects": [
     {
       "name": "+2 Charisma",
-      "origin": "Compendium.sdm.equipment.Item.ZTb13BW9GEjH2Uz6",
+      "origin": "Compendium.sdm.trait_items.Item.ZTb13BW9GEjH2Uz6",
       "img": "icons/magic/nature/leaf-glow-triple-teal.webp",
       "_id": "TMT695pTBg0XGvpl",
       "type": "base",

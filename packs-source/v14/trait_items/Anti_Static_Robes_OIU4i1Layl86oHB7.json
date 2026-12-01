@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "Save Bonus",
-      "origin": "Compendium.sdm.equipment.Item.OIU4i1Layl86oHB7",
+      "origin": "Compendium.sdm.trait_items.Item.OIU4i1Layl86oHB7",
       "img": "icons/equipment/back/cloakcollared-red-gold.webp",
       "_id": "Ivx6lXuV4HirvMVn",
       "type": "base",

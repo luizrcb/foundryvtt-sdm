@@ -81,7 +81,7 @@
   "effects": [
     {
       "name": "Empire Armor bonus",
-      "origin": "Compendium.sdm.equipment.Item.xbw4cHySeVARg6jQ",
+      "origin": "Compendium.sdm.trait_items.Item.xbw4cHySeVARg6jQ",
       "img": "icons/equipment/shoulder/pauldron-segmented-red-white.webp",
       "_id": "2Amt8K6CbHlE2dPk",
       "type": "base",

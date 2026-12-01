@@ -87,7 +87,7 @@
   "effects": [
     {
       "name": "-1 burden",
-      "origin": "Compendium.sdm.equipment.Item.xZk6BELSTkHUB9o4",
+      "origin": "Compendium.sdm.trait_items.Item.xZk6BELSTkHUB9o4",
       "img": "icons/consumables/food/candy-pattie-pink-white.webp",
       "_id": "iWUpVtcxwPGoeyug",
       "type": "base",

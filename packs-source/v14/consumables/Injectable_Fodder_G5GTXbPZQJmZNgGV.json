@@ -100,7 +100,7 @@
   "effects": [
     {
       "name": "Carnivorous zombie",
-      "origin": "Compendium.sdm.equipment.Item.G5GTXbPZQJmZNgGV",
+      "origin": "Compendium.sdm.consumables.Item.G5GTXbPZQJmZNgGV",
       "img": "icons/commodities/materials/liquid-green.webp",
       "_id": "OkXSR71LbMQ8hRGm",
       "type": "base",

@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "+2 Charisma",
-      "origin": "Compendium.sdm.equipment.Item.VxF5P5FYekNTWfxd",
+      "origin": "Compendium.sdm.trait_items.Item.VxF5P5FYekNTWfxd",
       "img": "icons/commodities/gems/gem-faceted-radiant-red.webp",
       "_id": "etb7Smkiz19ht5zx",
       "type": "base",

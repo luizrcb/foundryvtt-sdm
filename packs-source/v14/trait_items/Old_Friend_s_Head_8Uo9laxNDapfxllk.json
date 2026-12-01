@@ -92,7 +92,7 @@
   "effects": [
     {
       "name": "+1 Ward",
-      "origin": "Compendium.sdm.equipment.Item.8Uo9laxNDapfxllk",
+      "origin": "Compendium.sdm.trait_items.Item.8Uo9laxNDapfxllk",
       "img": "icons/commodities/bones/skull-hollow-beige.webp",
       "_id": "lMpZ1t0A44T36HNq",
       "type": "base",

@@ -84,7 +84,7 @@
   "effects": [
     {
       "name": "Critical Damage Bonus",
-      "origin": "Compendium.sdm.equipment.Item.cBcIwLD4Ureh52on",
+      "origin": "Compendium.sdm.trait_items.Item.cBcIwLD4Ureh52on",
       "img": "icons/weapons/axes/axe-battle-heavy-jagged.webp",
       "_id": "cLw2jgHQwVxQKSGb",
       "type": "base",

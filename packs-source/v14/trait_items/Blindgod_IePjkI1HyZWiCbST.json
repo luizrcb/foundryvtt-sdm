@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "+1 Endurance",
-      "origin": "Compendium.sdm.equipment.Item.IePjkI1HyZWiCbST",
+      "origin": "Compendium.sdm.trait_items.Item.IePjkI1HyZWiCbST",
       "img": "icons/commodities/treasure/bust-pharaoh-gold-blue.webp",
       "_id": "sYE9wVJHXRPTJ1w4",
       "type": "base",

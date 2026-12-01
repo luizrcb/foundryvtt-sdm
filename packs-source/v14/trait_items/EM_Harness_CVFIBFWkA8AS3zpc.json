@@ -88,7 +88,7 @@
   "effects": [
     {
       "name": "+3 Ward",
-      "origin": "Compendium.sdm.equipment.Item.CVFIBFWkA8AS3zpc",
+      "origin": "Compendium.sdm.trait_items.Item.CVFIBFWkA8AS3zpc",
       "img": "icons/commodities/tech/cable-end.webp",
       "_id": "FXlinV0KbNgculnQ",
       "type": "base",

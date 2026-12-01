@@ -86,7 +86,7 @@
   "effects": [
     {
       "name": "+2 Cha",
-      "origin": "Compendium.sdm.equipment.Item.w23Osn1airJyRm15",
+      "origin": "Compendium.sdm.trait_items.Item.w23Osn1airJyRm15",
       "img": "icons/weapons/axes/axe-tomahawk-engraved.webp",
       "_id": "6A8BWI1x3qfU5H1n",
       "type": "base",

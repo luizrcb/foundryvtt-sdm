@@ -111,7 +111,7 @@
   "effects": [
     {
       "name": "Attack Bonus",
-      "origin": "Compendium.sdm.equipment.Item.0jY9JnzOpHLrn4Rk",
+      "origin": "Compendium.sdm.trait_items.Item.0jY9JnzOpHLrn4Rk",
       "img": "icons/weapons/polearms/spear-hooked-double-engraved.webp",
       "_id": "nK1SGmuBz4zuri2q",
       "type": "base",

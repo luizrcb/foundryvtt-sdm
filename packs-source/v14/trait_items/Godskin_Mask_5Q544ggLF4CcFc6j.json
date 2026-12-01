@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "+1 Armor",
-      "origin": "Compendium.sdm.equipment.Item.5Q544ggLF4CcFc6j",
+      "origin": "Compendium.sdm.trait_items.Item.5Q544ggLF4CcFc6j",
       "img": "icons/equipment/head/mask-carved-scream-tan.webp",
       "_id": "UlAI2Po5uJt2XPjn",
       "type": "base",

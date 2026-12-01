@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "+1 Aura",
-      "origin": "Compendium.sdm.equipment.Item.JZvL4usnqg2fGQOL",
+      "origin": "Compendium.sdm.trait_items.Item.JZvL4usnqg2fGQOL",
       "img": "icons/commodities/bones/skull-feline-beige.webp",
       "_id": "Vo1nRyJOZpuFmsth",
       "type": "base",

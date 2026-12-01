@@ -91,7 +91,7 @@
   "effects": [
     {
       "name": "Burn (+2 str)",
-      "origin": "Compendium.sdm.equipment.Item.TVuqKPuLoYdYte7O",
+      "origin": "Compendium.sdm.armors.Item.TVuqKPuLoYdYte7O",
       "img": "icons/magic/fire/flame-burning-fist-strike.webp",
       "_id": "ebjaHbPtzrm7FMNx",
       "type": "base",

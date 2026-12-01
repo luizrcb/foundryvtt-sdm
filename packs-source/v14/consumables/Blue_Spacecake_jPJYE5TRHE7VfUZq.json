@@ -89,7 +89,7 @@
   "effects": [
     {
       "name": "+1 aur",
-      "origin": "Compendium.sdm.equipment.Item.jPJYE5TRHE7VfUZq",
+      "origin": "Compendium.sdm.consumables.Item.jPJYE5TRHE7VfUZq",
       "img": "icons/magic/perception/orb-crystal-ball-scrying-blue.webp",
       "_id": "NUkGu8K5keQFmmg8",
       "type": "base",

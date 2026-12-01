@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "+1 Thought",
-      "origin": "Compendium.sdm.equipment.Item.TvikNzn0fAs0iIfr",
+      "origin": "Compendium.sdm.trait_items.Item.TvikNzn0fAs0iIfr",
       "img": "icons/commodities/bones/skull-deformed-white.webp",
       "_id": "glNjBI5BczNkZB8N",
       "type": "base",

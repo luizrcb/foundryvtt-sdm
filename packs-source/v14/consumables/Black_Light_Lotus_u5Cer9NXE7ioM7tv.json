@@ -100,7 +100,7 @@
   "effects": [
     {
       "name": "+1 cha",
-      "origin": "Compendium.sdm.equipment.Item.u5Cer9NXE7ioM7tv",
+      "origin": "Compendium.sdm.consumables.Item.u5Cer9NXE7ioM7tv",
       "img": "icons/magic/symbols/clover-luck-white-green.webp",
       "_id": "mJEklsUJ6BbwRqAn",
       "type": "base",

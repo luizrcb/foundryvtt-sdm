@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "Conceal 1st",
-      "origin": "Compendium.sdm.equipment.Item.Z2iZYs342Xd72dpe",
+      "origin": "Compendium.sdm.trait_items.Item.Z2iZYs342Xd72dpe",
       "img": "icons/equipment/leg/pants-orange-red-fabric-pants.webp",
       "_id": "RuxQakFl3Fr0X7Hr",
       "type": "base",

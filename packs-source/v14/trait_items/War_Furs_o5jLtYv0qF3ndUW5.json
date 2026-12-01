@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "+1 Strength",
-      "origin": "Compendium.sdm.equipment.Item.o5jLtYv0qF3ndUW5",
+      "origin": "Compendium.sdm.trait_items.Item.o5jLtYv0qF3ndUW5",
       "img": "icons/commodities/leather/fur-white.webp",
       "_id": "9M22KEVmOMEtOWkQ",
       "type": "base",

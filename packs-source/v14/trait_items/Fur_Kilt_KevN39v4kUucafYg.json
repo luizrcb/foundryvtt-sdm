@@ -83,7 +83,7 @@
   "effects": [
     {
       "name": "+1 Charisma",
-      "origin": "Compendium.sdm.equipment.Item.KevN39v4kUucafYg",
+      "origin": "Compendium.sdm.trait_items.Item.KevN39v4kUucafYg",
       "img": "icons/equipment/leg/tasset-fur-studded-leather.webp",
       "_id": "4ZQOHhtHQSR43zoz",
       "type": "base",

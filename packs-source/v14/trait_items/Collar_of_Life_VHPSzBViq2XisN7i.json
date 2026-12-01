@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "Active Effect",
-      "origin": "Compendium.sdm.equipment.Item.VHPSzBViq2XisN7i",
+      "origin": "Compendium.sdm.trait_items.Item.VHPSzBViq2XisN7i",
       "img": "icons/equipment/neck/amulet-heart.webp",
       "_id": "LLt1NeiqWvOmC4rR",
       "type": "base",

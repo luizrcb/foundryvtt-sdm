@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "Red Juice Temporary Life, +2 Str",
-      "origin": "Compendium.sdm.equipment.Item.x7XMRmT2RpHSdwqQ",
+      "origin": "Compendium.sdm.trait_items.Item.x7XMRmT2RpHSdwqQ",
       "img": "icons/consumables/potions/potion-flask-stopped-red.webp",
       "_id": "HDZj2VshiegqlFT0",
       "type": "base",
@@ -140,7 +140,7 @@
     },
     {
       "name": "Red Juice Withdrawal",
-      "origin": "Compendium.sdm.equipment.Item.x7XMRmT2RpHSdwqQ",
+      "origin": "Compendium.sdm.trait_items.Item.x7XMRmT2RpHSdwqQ",
       "img": "icons/consumables/potions/potion-flask-stopped-red.webp",
       "_id": "AGy6HR9Xq6gdnAKk",
       "type": "base",

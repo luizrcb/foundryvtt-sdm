@@ -89,7 +89,7 @@
   "effects": [
     {
       "name": "+1 tho",
-      "origin": "Compendium.sdm.equipment.Item.gVP3ybZHmlbTWuqM",
+      "origin": "Compendium.sdm.consumables.Item.gVP3ybZHmlbTWuqM",
       "img": "icons/magic/perception/eye-winged-pink.webp",
       "_id": "zbeit5NrIyrGsmH7",
       "type": "base",

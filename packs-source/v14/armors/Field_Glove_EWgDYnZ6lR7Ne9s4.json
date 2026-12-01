@@ -89,7 +89,7 @@
   "effects": [
     {
       "name": "Boost Defense Field",
-      "origin": "Compendium.sdm.equipment.Item.EWgDYnZ6lR7Ne9s4",
+      "origin": "Compendium.sdm.armors.Item.EWgDYnZ6lR7Ne9s4",
       "img": "icons/magic/defensive/barrier-shield-dome-blue-purple.webp",
       "_id": "W9OSlIMHOcVBdpo0",
       "type": "base",

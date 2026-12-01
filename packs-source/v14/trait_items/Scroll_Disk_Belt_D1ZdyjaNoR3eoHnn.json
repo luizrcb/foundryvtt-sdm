@@ -84,7 +84,7 @@
   "effects": [
     {
       "name": "3 power slots",
-      "origin": "Compendium.sdm.equipment.Item.D1ZdyjaNoR3eoHnn",
+      "origin": "Compendium.sdm.trait_items.Item.D1ZdyjaNoR3eoHnn",
       "img": "icons/equipment/waist/belt-armored-studded-steel.webp",
       "_id": "E4szllSFwy8HFITm",
       "type": "base",

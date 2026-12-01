@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "Hard Ring Slot Bonus",
-      "origin": "Compendium.sdm.equipment.Item.5vHl6z4nYvnmejwx",
+      "origin": "Compendium.sdm.trait_items.Item.5vHl6z4nYvnmejwx",
       "img": "icons/equipment/finger/ring-eye-silver-brown.webp",
       "_id": "cIncDwVTtKTvKO2O",
       "type": "base",

@@ -82,7 +82,7 @@
   "effects": [
     {
       "name": "+2 Ward",
-      "origin": "Compendium.sdm.equipment.Item.YKuunCm45c23KEqT",
+      "origin": "Compendium.sdm.trait_items.Item.YKuunCm45c23KEqT",
       "img": "icons/equipment/back/cloak-collared-pink-gold.webp",
       "_id": "MY3sV25fZwrbRJpD",
       "type": "base",

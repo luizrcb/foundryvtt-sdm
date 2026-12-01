@@ -88,7 +88,7 @@
   "effects": [
     {
       "name": "+1 Thought",
-      "origin": "Compendium.sdm.equipment.Item.21GUwu6h72zzST10",
+      "origin": "Compendium.sdm.trait_items.Item.21GUwu6h72zzST10",
       "img": "icons/sundries/books/book-tooled-eye-gold-red.webp",
       "_id": "B3xDTGDhcmPIT8FJ",
       "type": "base",
