@@ -625,9 +625,13 @@ async function rollOracle({ oracleType, modifier, rollMode, question }, oracle_c
   </div>
 
   <div class="oracle-outcome">
-    <h6>${outcome}</h6>
-    <p>${description}</p>
-    ${config.showGrade && outcomeEntry.grade ? `<p><strong>${$l10n('SDM.Grade')}:</strong> ${grade}</p>` : ''}
+    ${
+      // The answer first (yes, no, mixed…), then how likely it was; oracles without grades answer in
+      // their outcome already
+      config.showGrade && grade
+        ? `<h6>${grade}</h6><p>${outcome}: ${description}</p>`
+        : `<h6>${outcome}</h6><p>${description}</p>`
+    }
   </div>
 </div>
 `;
