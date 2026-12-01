@@ -159,6 +159,22 @@ export const TOOLS = [
     svg: svg('<circle cx="12" cy="12" r="8"/><path d="M12 7v5l4 2"/>')
   },
   {
+    id: 'adventure',
+    kind: 'site',
+    shape: 'triangle',
+    label: 'SDM.MapEditor.Tool.adventure',
+    icon: 'fa-solid fa-caret-up',
+    svg: svg('<path d="M12 4l9 16H3z" fill="currentColor" fill-opacity=".18"/><path d="M12 4l9 16H3z"/>')
+  },
+  {
+    id: 'adventureSquare',
+    kind: 'site',
+    shape: 'square',
+    label: 'SDM.MapEditor.Tool.adventureSquare',
+    icon: 'fa-regular fa-square',
+    svg: svg('<rect x="4" y="4" width="16" height="16" rx="1" fill="currentColor" fill-opacity=".18"/><rect x="4" y="4" width="16" height="16" rx="1"/>')
+  },
+  {
     id: 'label',
     kind: 'label',
     label: 'SDM.MapEditor.Tool.label',

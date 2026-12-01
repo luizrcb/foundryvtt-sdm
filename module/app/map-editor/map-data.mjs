@@ -25,7 +25,7 @@ export const PATH_VARIANTS = {
   contourPurple: { width: 1.6, label: 'SDM.MapEditor.Tool.contourPurple' }
 };
 
-export const SYMBOL_TYPES = ['node', 'badge', 'diamond', 'time', 'compass'];
+export const SYMBOL_TYPES = ['node', 'badge', 'diamond', 'time', 'compass', 'site'];
 export const LABEL_TYPES = ['label', 'region', 'riverLabel'];
 export const LABEL_POSITIONS = ['right', 'below', 'above', 'left'];
 export const WATER_STYLES = ['lake', 'sea', 'marsh', 'pool'];
@@ -38,7 +38,8 @@ const DEFAULT_TEXT = {
   time: '09:30',
   label: 'LABEL',
   region: 'REGION',
-  riverLabel: 'LABEL'
+  riverLabel: 'LABEL',
+  site: ''
 };
 
 export function newId() {
@@ -360,6 +361,7 @@ function normalizeSymbol(raw, type) {
       west: cleanLabel(raw.labels?.west, '')
     };
   }
+  if (type === 'site') element.shape = raw.shape === 'square' ? 'square' : 'triangle';
   return element;
 }
 
@@ -421,6 +423,7 @@ export function newElement(type, variant, x, y, options = {}) {
     element.labelPos = LABEL_POSITIONS.includes(options.labelPos) ? options.labelPos : 'right';
   }
   if (type === 'time') element.fill = clamp(number(options.fill, 0.25), 0, 1);
+  if (type === 'site') element.shape = options.shape === 'square' ? 'square' : 'triangle';
   return element;
 }
 

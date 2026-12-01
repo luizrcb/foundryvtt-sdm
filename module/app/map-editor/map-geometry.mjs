@@ -279,6 +279,28 @@ export function bounds(element, ctx = null) {
     return { x: element.x - 140 * scale, y: element.y - 18 * scale, w: 160 * scale, h: 36 * scale };
   }
 
+  if (element.type === 'site') {
+    const radius = 18 * scale;
+    const lines = (element.text || '').split('\n').filter(Boolean);
+    let halfWidth = radius;
+    if (ctx && lines.length) {
+      ctx.save();
+      ctx.font = `700 ${Math.max(9, 12 * scale)}px Arial, sans-serif`;
+      halfWidth = Math.max(
+        radius,
+        ...lines.map(line => ctx.measureText(line).width / 2 + 6 * scale)
+      );
+      ctx.restore();
+    }
+    const textHeight = lines.length ? 6 + lines.length * 13 * scale : 0;
+    return {
+      x: element.x - halfWidth,
+      y: element.y - radius,
+      w: halfWidth * 2,
+      h: radius * 2 + textHeight
+    };
+  }
+
   if (['label', 'region', 'riverLabel'].includes(element.type)) {
     const fontSize = (element.type === 'region' ? 22 : element.type === 'riverLabel' ? 19 : 26) * scale;
     let width = 8;
@@ -375,7 +397,7 @@ export function hitTest(p, elements, zoom, ctx = null) {
     const element = elements[i];
     if (isPath(element) || isBlob(element)) continue;
     const local = rotateAround(p, element, -1);
-    if (['node', 'badge', 'diamond', 'time'].includes(element.type)) {
+    if (['node', 'badge', 'diamond', 'time', 'site'].includes(element.type)) {
       const radius =
         element.type === 'node'
           ? 26 * (element.scale || 1)

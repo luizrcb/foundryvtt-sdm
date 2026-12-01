@@ -397,6 +397,40 @@ function drawDiamond(ctx, element, theme) {
   ctx.restore();
 }
 
+function drawSite(ctx, element, theme) {
+  const scale = element.scale || 1;
+  const radius = 16 * scale;
+  const square = element.shape === 'square';
+  ctx.save();
+  ctx.fillStyle = theme.site;
+  ctx.strokeStyle = theme.siteStroke;
+  ctx.lineWidth = Math.max(1, 1.4 * scale);
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  if (square) {
+    const half = radius * 0.82;
+    ctx.rect(element.x - half, element.y - half, half * 2, half * 2);
+  } else {
+    ctx.moveTo(element.x, element.y - radius);
+    ctx.lineTo(element.x + radius * 0.9, element.y + radius * 0.68);
+    ctx.lineTo(element.x - radius * 0.9, element.y + radius * 0.68);
+    ctx.closePath();
+  }
+  ctx.fill();
+  ctx.stroke();
+  const lines = (element.text || '').split('\n').filter(Boolean);
+  if (lines.length) {
+    ctx.fillStyle = theme.siteText;
+    ctx.font = `700 ${Math.max(9, 12 * scale)}px Arial, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    lines.forEach((line, index) => {
+      ctx.fillText(line, element.x, element.y + radius + 4 + index * 13 * scale);
+    });
+  }
+  ctx.restore();
+}
+
 function drawTime(ctx, element, theme) {
   const scale = element.scale || 1;
   const radius = 15 * scale;
@@ -530,6 +564,7 @@ function drawSymbol(ctx, element, theme) {
   else if (element.type === 'badge') drawBadge(ctx, element, theme);
   else if (element.type === 'diamond') drawDiamond(ctx, element, theme);
   else if (element.type === 'time') drawTime(ctx, element, theme);
+  else if (element.type === 'site') drawSite(ctx, element, theme);
   else if (element.type === 'compass') drawCompass(ctx, element, theme);
   else if (['label', 'region', 'riverLabel'].includes(element.type)) drawLabel(ctx, element, theme);
   ctx.restore();

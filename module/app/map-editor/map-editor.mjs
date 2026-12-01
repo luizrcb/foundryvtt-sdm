@@ -884,6 +884,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     for (const element of [...elements].reverse()) {
       const tool =
         TOOLS.find(item => item.variant && item.variant === element.variant) ??
+        TOOLS.find(item => item.shape && item.shape === element.shape) ??
         TOOLS.find(item => item.kind === element.type);
       const row = document.createElement('button');
       row.type = 'button';
@@ -1172,7 +1173,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       scale: this._currentScale(),
       width: this._currentWidth(),
       labelPos: this._currentLabelPos(),
-      fill: this._currentFill()
+      fill: this._currentFill(),
+      shape: tool.shape
     });
     this._commitAction(() => {
       this.doc.elements.push(element);
@@ -1896,6 +1898,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       for (const id of [
         'sdm-map-inspector-type-row',
         'sdm-map-inspector-text-row',
+        'sdm-map-inspector-site-row',
         'sdm-map-inspector-scale-row',
         'sdm-map-inspector-width-row',
         'sdm-map-inspector-taper-row',
@@ -1922,6 +1925,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const curve = isPath(element) || isBlob(element);
     const river = isPath(element) && ['river', 'stream'].includes(element.variant);
     const compass = element.type === 'compass';
+    const site = element.type === 'site';
     const blob = isBlob(element);
     if (editing) editing.textContent = `${game.i18n.localize('SDM.MapEditor.Editing')} · ${this._typeLabel(element)}`;
 
@@ -1933,6 +1937,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     show('sdm-map-inspector-label-row', element.type === 'node');
     show('sdm-map-inspector-fill-row', element.type === 'time');
     show('sdm-map-inspector-compass-row', compass);
+    show('sdm-map-inspector-site-row', site);
     show('sdm-map-inspector-blob-style-row', blob);
     show('sdm-map-inspector-blob-color-row', blob || river);
     show(
@@ -1961,6 +1966,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       const size = field('sdm-map-blob-size');
       if (size && !this.blobResize) size.value = 100;
       this._syncIslandList(element);
+    }
+    if (site) {
+      const shape = field('sdm-map-edit-site-shape');
+      if (shape) shape.value = element.shape === 'square' ? 'square' : 'triangle';
     }
     if (compass) {
       const labels = compassPlaceholders();
@@ -2119,6 +2128,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         item.rotation = Math.max(-360, Math.min(360, number(this.element.querySelector('#sdm-map-rotation-number')?.value, 0)));
         if (item.type === 'node') item.labelPos = this.element.querySelector('#sdm-map-edit-label-pos')?.value ?? 'right';
         if (item.type === 'time') item.fill = Math.max(0, Math.min(1, number(this.element.querySelector('#sdm-map-edit-fill')?.value, 0.25)));
+        if (item.type === 'site') {
+          const shape = this.element.querySelector('#sdm-map-edit-site-shape')?.value;
+          item.shape = shape === 'square' ? 'square' : 'triangle';
+        }
       }
     });
     this._finishInspectorEdit();
@@ -3136,6 +3149,9 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
           element.style = element.style === 'ring' ? 'ring' : 'arrow';
           element.labels ??= { north: '', east: '', south: '', west: '' };
         }
+        if (type === 'site') {
+          element.shape = element.shape === 'square' ? 'square' : 'triangle';
+        }
       });
       this._finishInspectorEdit();
       this._syncInspector();
@@ -3173,6 +3189,15 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         if (element.type === 'compass') element.style = event.target.value === 'ring' ? 'ring' : 'arrow';
       });
       this._finishInspectorEdit();
+    });
+    on(field('sdm-map-edit-site-shape'), 'change', event => {
+      this._modifySelected(element => {
+        if (element.type === 'site') {
+          element.shape = event.target.value === 'square' ? 'square' : 'triangle';
+        }
+      });
+      this._finishInspectorEdit();
+      this._syncInspector();
     });
     for (const id of ['sdm-map-edit-width-start', 'sdm-map-edit-width-end']) {
       on(field(id), 'input', () => {

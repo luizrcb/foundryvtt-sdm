@@ -173,6 +173,8 @@ export function createDemoMap(scene = null) {
   addSymbol('label', 180, 2240, { text: name('LegendWeeks'), scale: 0.65 });
   addSymbol('label', 180, 2300, { text: name('LegendHaze'), scale: 0.6 });
   addSymbol('region', 980, 1120, { text: name('Secret'), scale: 0.6 }, gm.id);
+  addSymbol('site', 1080, 980, { shape: 'triangle' });
+  addSymbol('site', 340, 1760, { shape: 'square' });
 
   return normalizeMap(doc, scene);
 }

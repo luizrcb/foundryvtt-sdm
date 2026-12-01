@@ -68,6 +68,9 @@ export const THEMES = {
       handle: '#e47556',
       handleLine: '#6d90c7',
       rotation: '#86008b',
+      site: '#c9bed2',
+      siteStroke: '#b1a3bf',
+      siteText: '#a99ab8',
       grid: '#34243e20'
     },
     ui: {
@@ -134,6 +137,9 @@ export const THEMES = {
       handle: '#c25b3a',
       handleLine: '#5f7fa8',
       rotation: '#6b2f4f',
+      site: '#cbb994',
+      siteStroke: '#b29f78',
+      siteText: '#a99470',
       grid: '#6b2f4f20'
     },
     ui: {
@@ -200,6 +206,9 @@ export const THEMES = {
       handle: '#ffb199',
       handleLine: '#a3c7f0',
       rotation: '#e07bff',
+      site: '#6e5f7c',
+      siteStroke: '#9a89ab',
+      siteText: '#a99ab8',
       grid: '#ffffff2e'
     },
     ui: {
@@ -266,6 +275,9 @@ export const THEMES = {
       handle: '#6b6b6b',
       handleLine: '#8a8a8a',
       rotation: '#1a1a1a',
+      site: '#c9c9c9',
+      siteStroke: '#a8a8a8',
+      siteText: '#a0a0a0',
       grid: '#00000018'
     },
     ui: {
