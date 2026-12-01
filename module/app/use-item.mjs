@@ -414,7 +414,7 @@ export async function restoreAll(actor, kind, group = '') {
 export async function applyStatusToTargets(
   statusId,
   actor,
-  { self = false, remove = false, targets: given = null, rounds = 0, duration = null, save = null, silent = false, onlyIf = '' } = {}
+  { self = false, remove = false, targets: given = null, rounds = 0, duration = null, save = null, silent = false, onlyIf = '', hazard = false } = {}
 ) {
   const status = CONFIG.statusEffects.find(s => s.id === statusId);
   if (!status) return;
@@ -443,6 +443,8 @@ export async function applyStatusToTargets(
   // How long it lasts: a duration given (a trigger's), else a number of rounds (a feature button's)
   const lasts = duration ?? (rounds > 0 ? durationData(rounds, 'rounds') : null);
   if (data && lasts) data.duration = { ...(data.duration ?? {}), ...lasts };
+  // Put on by a hazard: immunities "only against hazards" (a sealed suit) keep it off
+  if (data && hazard) foundry.utils.setProperty(data, 'flags.sdm.fromHazard', true);
   for (const target of targets) {
     const payload = remove
       ? { actorUuid: target.uuid, restores: [{ kind: 'cure', statuses: [statusId] }], effects: [] }

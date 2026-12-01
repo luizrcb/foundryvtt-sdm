@@ -222,15 +222,17 @@ export function isWeakened(actor) {
 /** Defense penalties and the stun duration, added when the condition is put on. */
 /**
  * Conditions an actor can't get: listed on its traits and its readied gear ("Immune to"). The
- * item that grants it, by condition id.
+ * item that grants it, by condition id. An item marked "only against hazards" keeps off only the
+ * conditions a hazard puts on (`hazard`).
  */
-export function immunitySources(actor) {
+export function immunitySources(actor, { hazard = false } = {}) {
   const sources = new Map();
   for (const item of actor?.items ?? []) {
     const list = item.system?.immunities;
     if (!list?.length) continue;
     if (item.type === 'gear' && !item.system?.readied) continue;
     if (item.type !== 'gear' && item.type !== 'trait') continue;
+    if (item.system?.resistances?.hazards && !hazard) continue;
     for (const id of list) if (!sources.has(id)) sources.set(id, item);
   }
   return sources;
@@ -242,7 +244,8 @@ function onPreCreateImmune(effect, data, options, userId) {
   if (!(actor instanceof Actor) || options?.sdmIgnoreImmunity) return;
   const statuses = [...(data.statuses ?? effect.statuses ?? [])];
   if (!statuses.length) return;
-  const sources = immunitySources(actor);
+  const fromHazard = !!(foundry.utils.getProperty(data ?? {}, 'flags.sdm.fromHazard') ?? effect.getFlag?.('sdm', 'fromHazard'));
+  const sources = immunitySources(actor, { hazard: fromHazard });
   const blocked = statuses.filter(id => sources.has(id));
   if (!blocked.length) return;
   if (userId === game.user.id) {

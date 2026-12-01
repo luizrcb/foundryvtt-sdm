@@ -2003,7 +2003,7 @@ async function applyHazard(hit, result, previous) {
   }
   if (!hit.condition || now.rounds === before.rounds) return;
   if (before.rounds !== null) await applyStatusToTargets(hit.condition, null, { targets: [actor], remove: true, silent: true });
-  if (now.rounds !== null) await applyStatusToTargets(hit.condition, null, { targets: [actor], rounds: now.rounds });
+  if (now.rounds !== null) await applyStatusToTargets(hit.condition, null, { targets: [actor], rounds: now.rounds, hazard: true });
 }
 
 /* -------------------------------------------- */
