@@ -126,6 +126,28 @@ check('Resistances from the description', () => {
   assert.deepEqual(vest.data.system.resistances.double, ['slashing']);
 });
 
+check('OGA stat words: ranges, areas, in-sentence damage, damage type, trigger range', () => {
+  const [rod] = parseImport('Ziggurat Rod\nLong range, restricted, 3d6 damage, reload 4, 2 st, €750', 'weapon', { multiple: false });
+  assert.equal(rod.data.system.weapon.range, 'long');
+  assert.equal(rod.data.system.replenish.value, 4);
+  assert.ok(rod.data.system.features.includes('restricted'));
+  const [pistol] = parseImport('Lignum Pistol\nPistol 10 life, short range, 1d8, 1 st, €85', 'weapon', { multiple: false });
+  assert.equal(pistol.data.system.weapon.range, 'short');
+  const [sack] = parseImport('Spore Sack\nThrown, small area, single use, 1 st, €10', 'weapon', { multiple: false });
+  assert.deepEqual(sack.data.system.area, { value: 'small' });
+  assert.ok(sack.data.system.features.includes('throwing'));
+  assert.ok(sack.data.system.features.includes('consumable'));
+  const [grenade] = parseImport('Force Grenade\nIt explodes dealing 2d4* damage to all nearby. €60', 'weapon', { multiple: false });
+  assert.equal(grenade.data.system.weapon.damage.base, '2d4x');
+  const [circlet] = parseImport('Groom Breaker\nDeals non-lethal psychic damage to mammals. Short, 1d8, 2 sp, €250', 'weapon', { multiple: false });
+  assert.equal(circlet.data.system.weapon.damage.type, 'psychic');
+  const [whip] = parseImport('Cad Whip\nStuns for 1 round on 16–20. Reach, 1d6, 5 sp, €500', 'weapon', { multiple: false });
+  assert.deepEqual(whip.data.system.triggers[0], {
+    roll: 'attack', condition: 'naturalAtLeast', value: '16', attack: 'melee',
+    text: 'Stuns for 1 round', status: 'stun', status_duration: '1', status_duration_units: 'rounds'
+  });
+});
+
 check('OGA rides', () => {
   const r = parseImport(fixture('oga-rides'), 'vehicle');
   const felucca = byName(r, 'Pea Felucca');

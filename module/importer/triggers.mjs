@@ -45,6 +45,12 @@ export function triggersFromText(text = '', { attack = '' } = {}) {
       triggers.push(withStatus({ roll: 'damage', condition: /^max/i.test(m[1]) ? 'max' : 'min', value: '0', text: capital(m[2]) }, m[2]));
       continue;
     }
+    // "… on 16–20" (a range of a d20): from that number up
+    if ((m = text.match(/\bon (\d{1,2})\s*[–—-]\s*(\d{1,2})\b/)) && statusFromText(text)) {
+      const rest = text.replace(m[0], '').replace(/^[,\s]+|[,.\s]+$/g, '').replace(/\s{2,}/g, ' ');
+      triggers.push(withStatus({ roll: 'attack', condition: 'naturalAtLeast', value: m[1], attack, text: capital(rest || text) }, rest));
+      continue;
+    }
     // "… on (a) natural 13", "On a natural 7, they…", "natural 17+", "natural 18 or higher"
     if ((m = text.match(/\bon (?:a |any )?natural (\d{1,2})(\+| or (?:higher|more|better))?/i))) {
       const rest = text.replace(m[0], '').replace(/\s+([.,;])/g, '$1').replace(/^[,\s]+|[,.\s]+$/g, '').replace(/\s{2,}/g, ' ');

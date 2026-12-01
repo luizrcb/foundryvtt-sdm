@@ -27,10 +27,16 @@ const DICE_TOKEN = new RegExp(
 
 /** Classify one stat token. */
 function statToken(raw) {
-  const t = raw.trim().replace(/\.$/, '');
+  const t = raw.trim().replace(/[.,;]$/, '');
   let m;
-  if (RANGE_WORD.test(t)) return { kind: 'range', value: parseRange(t) };
+  const range = t.replace(/\s+range$/i, '').trim();
+  if (RANGE_WORD.test(range)) return { kind: 'range', value: parseRange(range) };
   if ((m = t.match(DICE_TOKEN))) return { kind: 'dice', value: m[1], ability: ABILITY_KEYS[m[2]?.toLowerCase()] ?? '', type: m[3] ?? '' };
+  // "heat damage", "psychic damage" (its kind): the damage type, not a feature or description word
+  if (/\b(?:dmg|damage)$/i.test(t)) {
+    const type = guessDamageType(t);
+    if (type) return { kind: 'damageType', value: type };
+  }
   if ((m = t.match(/^(?:re|reload)\s+(\d+)$/i))) return { kind: 're', value: Number(m[1]) };
   if ((m = t.match(/^(?:armor|arm)\s*\+(\d+)$/i))) return { kind: 'armor', value: Number(m[1]) };
   if ((m = t.match(/^(?:ward|wrd)\s*\+(\d+)$/i))) return { kind: 'ward', value: Number(m[1]) };
@@ -58,7 +64,7 @@ export function takeStatTail(text = '') {
   const cut = [...s.matchAll(/\.\s+(?=["'(\p{Lu}\d])/gu)].map(m => m.index + 1);
   const start = cut.length ? cut.at(-1) : 0;
   const last = s.slice(start).trim();
-  const tokens = last.replace(/\.$/, '').split(/\s*,\s*/);
+  const tokens = last.replace(/[.,;]$/, '').split(/\s*,\s*/);
   const kinds = tokens.map(statToken);
   let first = kinds.findIndex(k => STRONG.has(k.kind));
   if (first < 0) return { description: s, stats: [] };
@@ -189,6 +195,15 @@ function wardTypeFromSize(size) {
   return value <= 1 ? 'wearable' : value === 2 ? 'portable' : 'bulky';
 }
 
+/** The damage type a description names as such ("deals non-lethal psychic damage", "heat damage"). */
+function damageTypeSaidIn(text = '') {
+  for (const m of String(text).matchAll(/\b((?:[a-z-]+\s+){0,3})damage\b/gi)) {
+    const type = guessDamageType(m[1]);
+    if (type) return type;
+  }
+  return '';
+}
+
 /**
  * Turn a row (name, description, cost, stat tokens) into Item data for the chosen type:
  * weapon | armor | ward | gear | consumable | vehicle | mount.
@@ -223,10 +238,12 @@ export function buildGear(row, type) {
   const abilityStats = [];
   let dice = null;
   let diceAbility = '';
+  let saidDamageType = '';
   for (const token of stats) {
     switch (token.kind) {
       case 'range': system.weapon ??= {}; system.weapon.range = token.value; break;
       case 'dice': dice = token; diceAbility = token.ability || diceAbility; break;
+      case 'damageType': saidDamageType = token.value; break;
       case 're': system.replenish = { value: token.value }; system.features.push('replenish'); break;
       case 'armor': system.armor = { ...(system.armor ?? {}), value: token.value }; break;
       case 'ward': system.ward = { ...(system.ward ?? {}), value: token.value }; break;
@@ -255,6 +272,12 @@ export function buildGear(row, type) {
   if (parsed.values.area) system.area = { value: parsed.values.area };
   const extra = [...parsed.unknown];
 
+  // A weapon whose damage the row prints inside a sentence ("explodes dealing 2d4* damage")
+  if (!dice && (type === 'weapon' || system.type === 'weapon')) {
+    const said = text.match(/\b(\d*d\d+\*?(?:\s*[+-]\s*\d+)?)\s+(?:dmg|damage)\b/i);
+    if (said) dice = { kind: 'dice', value: toFormula(said[1]), type: '', ability: '' };
+  }
+
   // Weapons: damage, versatile, damage type, attack ability
   if (dice) {
     const pair = String(dice.value).match(/^(\d*d\d+\*?(?:[+-]\d+)?)\s*(?:\/|or)\s*(\d*d\d+\*?(?:[+-]\d+)?)$/i);
@@ -263,8 +286,11 @@ export function buildGear(row, type) {
       system.weapon.damage = { base: toFormula(pair ? pair[1] : dice.value) };
       if (pair) { system.weapon.damage.versatile = toFormula(pair[2]); system.weapon.versatile = true; }
       if (system.features.includes('versatile') && !pair) system.weapon.versatile = true;
-      const typed = dice.type ? guessDamageType(dice.type) : '';
-      const damageType = typed || guessDamageType([...system.features, ...words, name].join(' ')) || guessWeaponPhysical(name);
+      const typed = dice.type ? guessDamageType(dice.type) : saidDamageType;
+      const damageType = typed
+        || guessDamageType([...system.features, ...words, name].join(' '))
+        || guessWeaponPhysical(name)
+        || damageTypeSaidIn(text);
       if (damageType) system.weapon.damage.type = damageType;
       if (parsed.values.ignores) system.weapon.damage.ignores = parsed.values.ignores;
       if (!systemType && type !== 'weapon') system.type = 'weapon';

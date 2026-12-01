@@ -116,6 +116,8 @@ export function parseFeatures(text = '') {
     if ((m = word.match(/^flare\s+(\d+)$/))) { features.add('flare'); values.flare = Number(m[1]); continue; }
     if ((m = word.match(/^pocket\s+(\d+)$/))) { features.add('pocket'); values.pocket = Number(m[1]); continue; }
     if ((m = word.match(/^area\s+([sml])$/))) { features.add('area'); values.area = { s: 'small', m: 'medium', l: 'large' }[m[1]]; continue; }
+    if ((m = word.match(/^(small|medium|large)\s+(?:radius|area)$/))) { features.add('area'); values.area = m[1].toLowerCase(); continue; }
+    if (/^single use$/.test(word)) { features.add('consumable'); continue; }
     // The books' attack-ability column ("str or agi"): the attack dialog picks it per actor, not the item
     if (/^str or agi$|^strength or agility$/.test(word)) continue;
     if (/^ignores (?:damage )?resist/.test(word)) { values.ignores = 'resistances'; continue; }
