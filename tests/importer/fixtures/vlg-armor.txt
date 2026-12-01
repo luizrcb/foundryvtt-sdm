@@ -1,0 +1,11 @@
+d8                                                                               Features            Armor    Size    Cost
+1     Nomad Robes          Great in the hot desert.                              cool                +2       1 st    €10      _E
+                                                                                                                               _e
+                           Cheap, shiny when oiled, great with a wide-                                                         IP
+2     Artyhide                                                                   hot                 +2       1 st    €10      ME
+                           brimmed high plateau rustler’s hat.                                                                 NT
+3     Riot Pleather Suit   With detachable spike, cloak, and skull hardpoints. hot, spiked           +3       1 st    €50
+4     Ballistic Linen Suit The gentle adventurer getup. Secret nip pocket.       cool, pocket 3      +2       1 st    €100
+                                                                                 bulletproof,
+5     Silk Vest            Elegant protection for the hero-about-town.                               +2       0 st    €150
+                                                                                 stylish

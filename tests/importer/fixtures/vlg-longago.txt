@@ -1,0 +1,22 @@
+     d12 Melee Weapons of the Long Ago                                                    Features             Dmg     Size Cost
+                          This less-lethal phantom blade cuts layers of ego and id.
+                                                                                    re 5, attune,
+     1     Access Flenser Max dmg: give target’s soul one direct command (save                       1d6               1 st   €200
+_E
+_e                                                                                  oldtech, subdual
+QU
+qu                        vs extreme commands).
+IP
+ip
+ME
+me                          Implants the target with your personality homunculus          reach, re 13,
+NT
+nt
+     2     Agon Whip        (save). Each round, each implanted personality tries to       attune, fantasci,    1d4     1 st   €1,500
+                            take control (aura rolls).                                    burdening
+                            Ultralight energy lance. Switch off the null-field to
+     3     Arzax Lance                                                                    reach, cavalry       1d12* 1 st     €200
+                            collapse into a short rod. Stuns on natural 13.
+           Black City       Made of obsidian and shadow and error. It whispers to         ignores damage
+     4                                                                                                         1d10    1 st   €300
+           Blade            you of lost histories.                                        resistances

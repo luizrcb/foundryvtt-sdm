@@ -1,0 +1,17 @@
+LICHES
+also: abmortals, the chosen
+IN ATTRIBUTE
+Level     3 (2d4)                   Number   1 or a family of 1d4
+Life      12 (+3 per level)         Aspect   ageless, angelic, adonic,
+                                             perfected, polished
+Morale    3 (determined to live)    Call     polyphonic, harmonic
+Defense   20 (antentropic silks)    Desire   survive, live, thrive,
+                                             enjoy, experience
+Bonus     +4                        Ethic    hyper-individualistic
+Damage    1d12 forcefield           Mind     arcane, ancient,
+          fantasciences                      idiosyncratic, quaint
+Special   Immune to disease,       Spoils    random access
+          decay, toxins.                     memories (€10–€1,000)
+IN CHARACTER
+Abmortality Animalcules. Microscopic biomechanical friends in
+all your tissues restore you after dire injury.

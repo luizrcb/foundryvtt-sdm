@@ -1,0 +1,74 @@
+/**
+ * Content importer: book text → document data. Entry point for the importer app; pure (no Foundry
+ * globals), so the parsers can be tested in Node.
+ */
+import { normalizeText } from './normalize.mjs';
+import { parseGear } from './gear.mjs';
+import { parsePowers } from './powers.mjs';
+import { parseTraits } from './traits.mjs';
+import { parseNpcs, parseShorthand } from './npcs.mjs';
+import { tableHint } from './rows.mjs';
+
+/** Content types the importer offers: key → document name and the folder type. */
+export const IMPORT_TYPES = {
+  weapon: 'Item',
+  armor: 'Item',
+  ward: 'Item',
+  gear: 'Item',
+  consumable: 'Item',
+  power: 'Item',
+  trait: 'Item',
+  burden: 'Item',
+  vehicle: 'Item',
+  mount: 'Item',
+  npc: 'Actor',
+  npcShorthand: 'Actor'
+};
+
+/** Gear types a row can be switched between in the preview. */
+export const GEAR_TYPES = ['weapon', 'armor', 'ward', 'gear', 'consumable'];
+
+/**
+ * Parse pasted text. Returns [{ documentName, data, warnings, summary, type }]: data is ready for
+ * Item.create / Actor.create (plus a folder).
+ */
+export function parseImport(text, type, { multiple = true } = {}) {
+  const clean = normalizeText(text);
+  if (!clean) return [];
+  let results;
+  switch (type) {
+    case 'weapon':
+    case 'armor':
+    case 'ward':
+    case 'gear':
+    case 'consumable':
+    case 'vehicle':
+    case 'mount':
+      results = parseGear(clean, type, { multiple });
+      break;
+    case 'power':
+      results = parsePowers(clean, { multiple });
+      break;
+    case 'trait':
+    case 'burden':
+      results = parseTraits(clean, type, { multiple });
+      break;
+    case 'npc':
+      results = parseNpcs(clean, { multiple });
+      break;
+    case 'npcShorthand':
+      results = parseShorthand(clean, { multiple });
+      break;
+    default:
+      results = [];
+  }
+  return results.map(r => ({ ...r, type }));
+}
+
+/** The content type a "→ Weapons: VLG p68" pointer in the text suggests (blank: none). */
+export function suggestedType(text) {
+  const hint = tableHint(text);
+  return { weapon: 'weapon', armor: 'armor', ride: 'vehicle', consumable: 'consumable', gear: 'gear', ward: 'ward', trait: 'trait' }[hint] ?? '';
+}
+
+export { normalizeText };

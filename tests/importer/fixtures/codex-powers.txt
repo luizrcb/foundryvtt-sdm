@@ -1,0 +1,38 @@
+Can Trip
+Two Left Foot Curse, Clumsy Cat-astrophe
+P: 1 R: a few meters T: someone who can hear you D: instant
+You wish someone sprawled and humbled and your muttered curse
+may make it so. The target’s shoelaces are suddenly undone or a stone
+or stick hops to trip them. They save or sprawl.
+Overcharge: There’s no save. The target is tripping.
+Tragic Missile
+Antipersonal Guided Force Bolt, Cupid’s Cranial Penetrator
+P: 2 R: roughly 30–50m T: anything with a mind D: instant
+You visualize a channel connecting the local ambient energy fields with
+the soul-personality dyad of an entity you can see or imagine. The effect is quite
+painful, dealing 2d4 damage plus 1 damage for every level, charisma,
+aura, and thought point of the target.
+Overcharge: You visualize three channels at once, striking a single target
+thrice or three different targets.
+46
+E. Apocrypha of the O.S.
+Pyreball
+Instant Incendiary, Damora’s Placid Inferno
+P: 6 R: touch, or as thrown T: 10m diameter D: a day, then instant
+You take a ball-sized burning ember from a pyre or bonfire. When the ball
+strikes a hard surface, all the trapped fires suddenly
+erupt, dealing 5d6 damage to all creatures caught in its blast radius.
+Overcharge: the ball deals 10d6 damage or its fires keep for a month.
+Arbor Sanctuary
+P: 1 R: nearby T: a 7m diameter sphere
+D: a night or a day
+Convince shrubberies to form a hedge domehome.
+Overcharge: Sculpt a thorny hedge wall (1d4 damage).
+USHA’S UPLIFT
+Biotic Enhancement Augment, Value Added Operation
+P: 2 R: tickling distance T: one creature less smart than yourself
+D: permanent
+You manipulate the target’s genetic material.
+Note: Very dangerous for the target. Usually only works once per target.
+Overcharge: Its intelligence increases another step (+2 thought).
+Overcharge Again (x4): Another step (+3 thought).
