@@ -57,7 +57,8 @@ function flowingRows(lines) {
   const header = [];
   let current = null;
   let lastIndex = 0;
-  const startsRow = n => n === 1 || n === lastIndex + 1;
+  // A pasted fragment may start mid-table ("5 Clockwork Exo…"): its first number is a row start
+  const startsRow = n => n === 1 || n === lastIndex + 1 || lastIndex === 0;
   for (const raw of lines) {
     const line = raw.trim();
     if (!line) continue;
@@ -81,15 +82,11 @@ function flowingRows(lines) {
   return { header, rows };
 }
 
-/** Cost on its own line, or at the end of the last line. */
+/** Cost on its own line (or lines: "2,995 albs" then "(€159.95)"), or at the end of the last line. */
 function takeCost(lines) {
-  for (let i = lines.length - 1; i >= 0; i--) {
-    const line = lines[i].trim();
-    if (COST_CELL_RE.test(line)) {
-      lines.splice(i, 1);
-      return line;
-    }
-  }
+  const taken = [];
+  while (lines.length && COST_CELL_RE.test(lines.at(-1).trim())) taken.unshift(lines.pop().trim());
+  if (taken.length) return taken.join(' ');
   const last = lines.length - 1;
   if (last >= 0) {
     const m = lines[last].match(TRAILING_COST);

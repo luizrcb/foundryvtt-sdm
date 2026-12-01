@@ -13,6 +13,11 @@ import { boostFromText, triggersFromText } from './triggers.mjs';
 import { splitGluedName, splitRows } from './rows.mjs';
 
 const RANGE_WORD = /^(?:close|short|medium|med|long|near|far|distant|v\.?\s*short)$/i;
+// A row's type word ("Armor +4, heavy", "Ward +2, trinket"): the type, not a feature
+const TYPE_WORDS = {
+  armor: ['small', 'light', 'medium', 'heavy', 'golem'],
+  ward: ['trinket', 'wearable', 'portable', 'bulky']
+};
 // Ability names, longest first so "aura" is not read as "aur" ("1d6 + str", "2d4 + strength")
 const ABILITY_WORDS = Object.keys(ABILITY_KEYS).sort((a, b) => b.length - a.length).join('|');
 const DICE_TOKEN = new RegExp(
@@ -34,6 +39,8 @@ function statToken(raw) {
   if ((m = t.match(/^(?:carry|cap|capacity)\s*(\d+)$/i))) return { kind: 'capacity', value: Number(m[1]) };
   if (/^(?:v(?:ery)?\s*)?(?:v(?:ery)?\s*)?(?:slow|fast)$/i.test(t)) return { kind: 'speed', value: parseSpeed(t) };
   if ((m = t.match(/^(str|end|agi|cha|aur|tho)\s*([+-]\d+)$/i))) return { kind: 'ability', value: m[0] };
+  // "+3 strength" (the books put the number first, the ability word after it)
+  if ((m = t.match(new RegExp(`^([+-]\\d+)\\s+(${ABILITY_WORDS})$`, 'i')))) return { kind: 'ability', value: m[0] };
   return { kind: 'word', value: t };
 }
 const STRONG = new Set(['range', 'dice', 're', 'armor', 'ward', 'size', 'level', 'capacity']);
@@ -43,7 +50,10 @@ const STRONG = new Set(['range', 'dice', 're', 'armor', 'ward', 'size', 'level',
  * tokens, empty when the text has no tail).
  */
 export function takeStatTail(text = '') {
-  const s = String(text).trim();
+  // a price at the end ("2,995 albs", "(€159.95)") is neither description nor a stat
+  const s = String(text)
+    .replace(/\s+(?:\(?€\s?[\d.,]+k?\)?|[\d.,]+\s*(?:₧|albs)(?:\s*\(€[\d.,]+k?\))?|NA\s*\(€[\d.,]+k?\))$/u, '')
+    .trim();
   // the last sentence (a "." followed by a space and a capital, or the start)
   const cut = [...s.matchAll(/\.\s+(?=["'(\p{Lu}\d])/gu)].map(m => m.index + 1);
   const start = cut.length ? cut.at(-1) : 0;
@@ -231,6 +241,8 @@ export function buildGear(row, type) {
   }
 
   // feature words (and values some carry)
+  const saidType = (TYPE_WORDS[type] ?? []).find(t => words.some(w => w.trim().toLowerCase() === t)) ?? '';
+  if (saidType) words.splice(words.findIndex(w => w.trim().toLowerCase() === saidType), 1);
   const parsed = parseFeatures(words.join(', '));
   for (const f of parsed.features) if (!system.features.includes(f)) system.features.push(f);
   if (parsed.values.replenish && !system.replenish) { system.replenish = { value: parsed.values.replenish }; }
@@ -283,7 +295,7 @@ export function buildGear(row, type) {
       if (wardType) system.ward.type = wardType;
     } else {
       system.armor = { ...(system.armor ?? {}), value: Math.max(1, printedArmor) };
-      const armorType = armorTypeFromSize(system.size);
+      const armorType = saidType || armorTypeFromSize(system.size);
       if (armorType) system.armor.type = armorType;
       if (system.ward?.value && !system.features.includes('ward')) system.features.push('ward');
     }
@@ -293,7 +305,7 @@ export function buildGear(row, type) {
     if (!system.ward?.value && system.armor?.value) { system.ward = { value: system.armor.value, armor: 0 }; delete system.armor; }
     else if (system.ward && system.armor?.value) { system.ward.armor = system.armor.value; delete system.armor; }
     system.ward = { ...(system.ward ?? {}), value: Math.max(1, Number(system.ward?.value) || 0) };
-    const wardType = wardTypeFromSize(system.size);
+    const wardType = saidType || wardTypeFromSize(system.size);
     if (wardType) system.ward.type = wardType;
   }
 

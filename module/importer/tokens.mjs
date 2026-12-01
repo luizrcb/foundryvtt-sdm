@@ -42,7 +42,7 @@ export function parseCost(text = '') {
 }
 
 /** A string that is only a price (a table's cost cell). */
-export const COST_CELL_RE = /^(?:\(?€\s?[\d.,]+k?(?:\s*\/\s*\w+)?\)?|—|-|[\d.,]+\s*(?:₧|albs)\s*\(€[\d.,]+k?\)|NA\s*\(€[\d.,]+k?\))$/iu;
+export const COST_CELL_RE = /^(?:\(?€\s?[\d.,]+k?(?:\s*\/\s*\w+)?\)?|—|-|[\d.,]+\s*(?:₧|albs)(?:\s*\(€[\d.,]+k?\))?|NA\s*\(€[\d.,]+k?\))$/iu;
 
 const SIZE_UNITS = { sk: 'sacks', sack: 'sacks', sacks: 'sacks', st: 'stones', stone: 'stones', stones: 'stones', sp: 'soaps', soap: 'soaps', soaps: 'soaps' };
 

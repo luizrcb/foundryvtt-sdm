@@ -91,6 +91,30 @@ check('Feature words the books print (ward, weapon, limited land)', () => {
   assert.deepEqual(lantern.data.system.features, ['limited_land']);
 });
 
+check('A row copied mid-table keeps its stats, price and type word', () => {
+  const text = '5 Clockwork Exo Configurable plantation exo-skeleton. Double skill bonus when performing\nheavy labor. Armor +4, +3 strength, heavy, powered 6, 3 st.\n2,995 albs\n(€159.95)';
+  for (const multiple of [false, true]) {
+    const rows = parseImport(text, 'armor', { multiple });
+    assert.equal(rows.length, 1);
+    const exo = rows[0].data.system;
+    assert.equal(rows[0].data.name, 'Clockwork Exo');
+    assert.equal(exo.armor.value, 4);
+    assert.equal(exo.armor.type, 'heavy');
+    assert.equal(exo.armor.powered.max_charges, 6);
+    assert.deepEqual(exo.size, { value: 3, unit: 'stones' });
+    assert.equal(exo.cost, 160);
+    assert.ok(rows[0].warnings.includes('localCurrency'));
+    assert.equal(rows[0].data.effects[0].system.changes[0].key, 'system.abilities.str.bonus');
+    assert.equal(rows[0].data.effects[0].system.changes[0].value, 3);
+    assert.ok(!exo.description.includes('albs'));
+  }
+  // the row's own type word wins over the size
+  const [light] = parseImport('Test Rig\nArmor +2, light, 3 st, €9', 'armor', { multiple: false });
+  assert.equal(light.data.system.armor.type, 'light');
+  const [ward] = parseImport('Test Ward\nWard +2, bulky, 1 st, €9', 'ward', { multiple: false });
+  assert.equal(ward.data.system.ward.type, 'bulky');
+});
+
 check('OGA rides', () => {
   const r = parseImport(fixture('oga-rides'), 'vehicle');
   const felucca = byName(r, 'Pea Felucca');
