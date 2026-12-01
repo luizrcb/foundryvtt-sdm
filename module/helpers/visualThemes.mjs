@@ -338,13 +338,29 @@ function itemDamageType(item) {
 /** What an item brings to a life change's sound: its name, its theme, its own Sound, and its damage. */
 export function itemEffectSource(item) {
   if (!item) return '';
+  const damageType = itemDamageType(item);
   return {
     name: `${item.name ?? ''}`.trim(),
-    theme: `${item.system?.visualTheme ?? ''}`.trim(),
+    // Its own theme; else, with no damage type to go by, the one its name, text and categories say
+    // (an older copy of a fire power with no type still burns)
+    theme: `${item.system?.visualTheme ?? ''}`.trim() || (damageType ? '' : itemTextTheme(item)),
     sound: `${item.getFlag?.('sdm', 'visualSound') ?? ''}`.trim(),
     // What its damage is: the look of the impact it causes
-    damageType: itemDamageType(item)
+    damageType
   };
+}
+
+/** The theme an item's name, description (its power's) and categories point to, or ''. */
+function itemTextTheme(item) {
+  const powers = item?.system?.powers;
+  const power =
+    Array.isArray(powers) && powers.length ? powers[item.system.powers_current_index || 0] ?? powers[0] : item?.system?.power;
+  return guessVisualTheme(
+    `${item?.name ?? ''} ${power?.name ?? ''}`,
+    `${item?.system?.description ?? ''} ${power?.description ?? ''}`,
+    [...(item?.system?.categories ?? [])],
+    { fallback: '' }
+  );
 }
 
 /** A weapon's PSFX path, melee or ranged, by what it is. */
