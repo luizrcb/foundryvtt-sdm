@@ -584,7 +584,8 @@ async function damageEachRound(effect, sourceActor, target, reason) {
   if (!rolled.total) return 0;
   const item = effectItem(effect);
   const type = `${effect.system?.roundDamage?.damageType || declaredDamageType(item) || ''}`;
-  const { amount } = resolveDamage(target, { total: rolled.total, type, minimum: rolled.minimum });
+  // An aura's damage each round is a hazard (radiation, bad air): "only against hazards" applies
+  const { amount } = resolveDamage(target, { total: rolled.total, type, minimum: rolled.minimum, hazard: true });
   if (amount <= 0) return 0;
   const { changeLifeOf } = await import('../app/use-item.mjs');
   await changeLifeOf(target, amount, {

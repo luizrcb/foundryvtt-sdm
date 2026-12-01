@@ -1910,7 +1910,8 @@ export async function hazardEvent(behavior, token, eventName = '') {
       const resisted = resolveDamage(token.actor, {
         total: Number(roll.total) || 0,
         type: damageType,
-        minimum: minimumOf(roll)
+        minimum: minimumOf(roll),
+        hazard: true
       });
       amount = Math.max(resisted.amount - areaDamageReduction(token.actor), 0);
       // The roll goes to the Referee only (who can reveal it from the message's menu); applied already,

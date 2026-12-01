@@ -80,18 +80,23 @@ const MODE_SIGNS = { immune: '0', minimum: 'min', half: '½', double: '×2' };
 
 /**
  * Everything the actor resists: `byType` (each damage type, its modes, the most protective first) and
- * `declared` (what the items and effects say, groups included).
+ * `declared` (what the items and effects say, groups included). Resistances marked "only against
+ * hazards" count for hazard damage (`hazard`) and are always declared, marked as such.
  */
-export function collectResistances(actor) {
+export function collectResistances(actor, { hazard = false } = {}) {
   const byType = new Map();
   const declared = [];
   const add = (resistances, source) => {
     if (!resistances) return;
+    const hazardsOnly = !!resistances.hazards;
+    const counts = !hazardsOnly || hazard;
     for (const mode of Object.keys(MODE_RANK)) {
       for (const value of resistances[mode] ?? []) {
         if (!value) continue;
         // The same type and mode from two items of the same list: said once
-        if (!declared.some(entry => entry.value === `${value}` && entry.mode === mode)) declared.push({ value: `${value}`, mode, source });
+        if (!declared.some(entry => entry.value === `${value}` && entry.mode === mode && entry.hazards === hazardsOnly))
+          declared.push({ value: `${value}`, mode, source, hazards: hazardsOnly });
+        if (!counts) continue;
         for (const type of typesCoveredBy(value)) {
           const list = byType.get(type) ?? [];
           if (!list.some(entry => entry.mode === mode)) list.push({ mode, source });
@@ -123,9 +128,9 @@ export function collectResistances(actor) {
 }
 
 /** The resistance that applies to a type, or null: what the item goes through is left out of it. */
-export function resistanceFor(actor, type, ignores = '') {
+export function resistanceFor(actor, type, ignores = '', { hazard = false } = {}) {
   if (!type || ignores === 'both') return null;
-  const list = collectResistances(actor).byType.get(type);
+  const list = collectResistances(actor, { hazard }).byType.get(type);
   if (!list?.length) return null;
   return list.find(entry => (entry.mode === 'immune' ? ignores !== 'immunities' : ignores !== 'resistances')) ?? null;
 }
@@ -158,9 +163,9 @@ function minimumOfTerm(term) {
  * The damage a target really takes: its resistance to the type, if any.
  * `{ amount, mode, source }` (mode '' when nothing applied).
  */
-export function resolveDamage(actor, { total = 0, type = '', minimum = 0, ignores = '' } = {}) {
+export function resolveDamage(actor, { total = 0, type = '', minimum = 0, ignores = '', hazard = false } = {}) {
   const value = Number(total) || 0;
-  const entry = value > 0 ? resistanceFor(actor, type, ignores) : null;
+  const entry = value > 0 ? resistanceFor(actor, type, ignores, { hazard }) : null;
   if (!entry) return { amount: value, mode: '', source: '' };
   const amount =
     entry.mode === 'immune'
@@ -177,5 +182,6 @@ export function resolveDamage(actor, { total = 0, type = '', minimum = 0, ignore
 
 /** A resistance, as a card shows it ("½ fire"). */
 export function resistanceLabel(entry) {
-  return `${MODE_SIGNS[entry.mode] ?? entry.mode} ${damageTypeLabel(entry.value)}`;
+  const label = `${MODE_SIGNS[entry.mode] ?? entry.mode} ${damageTypeLabel(entry.value)}`;
+  return entry.hazards ? `${label} (${$l10n('SDM.Resistance.hazardsShort')})` : label;
 }

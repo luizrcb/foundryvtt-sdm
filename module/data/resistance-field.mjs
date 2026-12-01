@@ -18,6 +18,14 @@ export function defineResistancesField() {
     immune: modes('SDM.ResistanceMode.immune', 'SDM.Resistance.immuneHint'),
     minimum: modes('SDM.ResistanceMode.minimum', 'SDM.Resistance.minimumHint'),
     half: modes('SDM.ResistanceMode.half', 'SDM.Resistance.halfHint'),
-    double: modes('SDM.ResistanceMode.double', 'SDM.Resistance.doubleHint')
+    double: modes('SDM.ResistanceMode.double', 'SDM.Resistance.doubleHint'),
+    // Only against hazards (a hazard region, a lingering area, an aura's damage each round): a sealed
+    // suit ignores radiation and gas around it, not a laser shot
+    hazards: new fields.BooleanField({
+      required: true,
+      initial: false,
+      label: game.i18n.localize('SDM.Resistance.hazards'),
+      hint: game.i18n.localize('SDM.Resistance.hazardsHint')
+    })
   });
 }

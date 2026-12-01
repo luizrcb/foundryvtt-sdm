@@ -74,6 +74,10 @@
         <strong>{{localize 'SDM.ResistanceMode.double'}}</strong>
         <multi-select name="system.resistances.double">{{selectOptions @root.resistanceTypes selected=system.resistances.double}}</multi-select>
       </label>
+      <label class="sdm-counters sdm-immunities" data-tooltip="{{localize 'SDM.Resistance.hazardsHint'}}">
+        <strong>{{localize 'SDM.Resistance.hazards'}}</strong>
+        <input type="checkbox" name="system.resistances.hazards" {{checked system.resistances.hazards}}>
+      </label>
     </div>
   </div>
   {{/if}}
