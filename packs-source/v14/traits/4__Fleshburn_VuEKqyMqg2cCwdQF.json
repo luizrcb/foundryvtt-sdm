@@ -61,9 +61,54 @@
     "categories": [
       "mobility",
       "damage"
-    ]
+    ],
+    "use": {
+      "enabled": true,
+      "cost_life": "1d6-1",
+      "cost_hero_dice": "",
+      "cost_ability": "",
+      "cost_ability_amount": "",
+      "self": true,
+      "tags": [],
+      "except_tags": [],
+      "duration": {
+        "value": 1,
+        "units": "days"
+      }
+    }
   },
-  "effects": [],
+  "effects": [
+    {
+      "name": "Fleshburn",
+      "img": "icons/magic/fire/flame-burning-hand-white.webp",
+      "_id": "FleshburnFast001",
+      "type": "base",
+      "system": {
+        "changes": [
+          {
+            "key": "system.speed",
+            "type": "add",
+            "value": 1,
+            "priority": null,
+            "phase": "initial"
+          }
+        ]
+      },
+      "disabled": false,
+      "duration": {
+        "value": 1,
+        "units": "days",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "<p>Fast for a day: +1 speed.</p>",
+      "tint": "#ffffff",
+      "transfer": false,
+      "statuses": [],
+      "sort": 0,
+      "flags": {}
+    }
+  ],
   "sort": 0,
   "ownership": {
     "default": 0
