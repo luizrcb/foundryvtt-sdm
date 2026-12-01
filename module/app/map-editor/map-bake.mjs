@@ -85,6 +85,33 @@ export async function bakeMap(
 }
 
 /**
+ * Save a version's editable state as a JSON file next to its image (`map-v3.json`), so the Level
+ * keeps only a small index and every client doesn't download every saved version with the scene.
+ * @returns {Promise<string>} the file's path
+ */
+export async function uploadVersionState(doc, scene, version, state) {
+  const directory = mapDirectory(doc, scene);
+  await ensureDirectory(directory);
+  const file = new File([JSON.stringify(state)], `map-v${version}.json`, { type: 'application/json' });
+  const response = await FilePicker.upload('data', directory, file, {}, { notify: false });
+  if (!response?.path) throw bakeError('upload', 'The version could not be saved.');
+  return response.path;
+}
+
+/** A version's editable state, read back from its file (null when it can't be read). */
+export async function loadVersionState(path) {
+  try {
+    const response = await fetch(`${path}?v=${Date.now()}`);
+    if (!response.ok) return null;
+    const state = await response.json();
+    return state && typeof state === 'object' ? state : null;
+  } catch (error) {
+    console.warn('SDM | Map editor: could not read a saved version', error);
+    return null;
+  }
+}
+
+/**
  * Apply a baked image to the scene, a tile or an image popout.
  * @returns {Promise<{target: object|null}>}
  */

@@ -4375,6 +4375,7 @@
   "SDM.MapEditor.VersionRestoreConfirm": "Replace the current editable map with the state saved in {name}?",
   "SDM.MapEditor.VersionHasState": "map state",
   "SDM.MapEditor.VersionImageOnly": "image only",
+  "SDM.MapEditor.VersionStateMissing": "This version's editable state could not be read; only its image is restored.",
   "SDM.MapEditor.VersionRestored": "Version restored: image and editable map.",
   "SDM.MapEditor.VersionImageOnlyRestored": "Image restored. This version has no editable map state.",
   "SDM.MapEditor.VersionRestoreFailed": "Could not restore the version: {error}",

@@ -51,7 +51,7 @@ import { COMPASS_DIRECTIONS, compassPlaceholders } from './map-compass.mjs';
 import { TOOLS, DEFAULT_TOOL, isDrawingTool, toolFor } from './map-tools.mjs';
 import { renderMap, createBakeCanvas } from './map-render.mjs';
 import { renderOverlay } from './map-overlay.mjs';
-import { bakeMap, applyBakeTarget, mapDirectory } from './map-bake.mjs';
+import { bakeMap, applyBakeTarget, mapDirectory, loadVersionState, uploadVersionState } from './map-bake.mjs';
 import { createDemoMap } from './map-demo.mjs';
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -2750,7 +2750,11 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
     const version = path.match(/map-v(\d+)\./i)?.[1] ?? null;
-    const entry = version ? this.doc.versionStates?.[version] : null;
+    const saved = version ? this.doc.versionStates?.[version] : null;
+    // Its editable state: from its file, or kept in the Level by older maps (none: image only)
+    const state = saved ? saved.state ?? (saved.file ? await loadVersionState(saved.file) : null) : null;
+    if (saved && !state) ui.notifications.warn(game.i18n.localize('SDM.MapEditor.VersionStateMissing'));
+    const entry = state ? { ...saved, state } : null;
     if (entry) {
       const confirmed = await foundry.applications.api.DialogV2.confirm({
         window: {
@@ -2908,6 +2912,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         tileId: this.doc.bake?.target?.tileId ?? null
       });
       if (options.snapshot && result.snapshotPath) {
+        // The editable state goes in a file next to the image; the Level keeps only where it is
+        const file = await uploadVersionState(this.doc, this.scene, result.version, JSON.parse(snapshot(this.doc)));
         this.doc.versionStates = pruneVersionStates({
           ...(this.doc.versionStates ?? {}),
           [String(result.version)]: {
@@ -2919,7 +2925,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
               transparent: result.transparent,
               theme: result.theme
             },
-            state: JSON.parse(snapshot(this.doc))
+            file
           }
         });
       }

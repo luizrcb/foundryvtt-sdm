@@ -227,7 +227,7 @@ export function normalizeMap(raw, scene = null) {
 /** Keep only the newest editable states; saved images are not removed. */
 export function pruneVersionStates(states) {
   const entries = Object.entries(states)
-    .filter(([key, value]) => /^\d+$/.test(key) && value?.state)
+    .filter(([key, value]) => /^\d+$/.test(key) && (value?.state || value?.file))
     .sort((a, b) => Number(b[0]) - Number(a[0]))
     .slice(0, MAX_VERSION_STATES);
   return Object.fromEntries(entries);
@@ -238,7 +238,10 @@ function normalizeVersionStates(raw) {
   const out = {};
   for (const [key, value] of Object.entries(raw)) {
     if (!/^\d+$/.test(key) || !value || typeof value !== 'object') continue;
-    if (!value.state || typeof value.state !== 'object') continue;
+    // The state lives in a file next to the image (`file`); older maps kept it here (`state`)
+    const file = typeof value.file === 'string' && value.file ? value.file : null;
+    const state = value.state && typeof value.state === 'object' ? value.state : null;
+    if (!file && !state) continue;
     out[key] = {
       savedAt: Math.max(0, Math.trunc(number(value.savedAt, 0))),
       bake:
@@ -251,7 +254,7 @@ function normalizeVersionStates(raw) {
               theme: isTheme(value.bake.theme) ? value.bake.theme : null
             }
           : null,
-      state: value.state
+      ...(file ? { file } : { state })
     };
   }
   return pruneVersionStates(out);
