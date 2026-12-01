@@ -82,7 +82,7 @@
           "portrait": false,
           "creature": "",
           "defense": "",
-          "speed": 2,
+          "speed": 1,
           "abilities": {
             "str": "2 + @rank",
             "end": "",

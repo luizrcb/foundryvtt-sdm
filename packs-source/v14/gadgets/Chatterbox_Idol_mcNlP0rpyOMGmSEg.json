@@ -94,7 +94,7 @@
         "value": 1,
         "unit": "stones"
       },
-      "speed": 2,
+      "speed": -1,
       "damageSource": "creature",
       "filled": true
     }
