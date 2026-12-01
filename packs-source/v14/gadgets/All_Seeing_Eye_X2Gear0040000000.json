@@ -96,7 +96,7 @@
         "vision": {
           "enabled": true,
           "mode": "",
-          "range": 6,
+          "range": 12,
           "senses": {
             "feelTremor": false,
             "senseInvisibility": true,

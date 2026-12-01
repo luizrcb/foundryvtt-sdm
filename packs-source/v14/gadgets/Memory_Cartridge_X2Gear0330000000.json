@@ -6,7 +6,7 @@
   "img": "icons/commodities/treasure/puzzle-box-glowing-blue.webp",
   "system": {
     "readied": false,
-    "cost": 400,
+    "cost": 500,
     "cost_frequency": "",
     "description": "<p>Someone’s afternoon, pressed into crystal. Readied, it lends you their patience.</p>",
     "quantity": 1,

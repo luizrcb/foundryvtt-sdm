@@ -6,7 +6,7 @@
   "img": "icons/containers/bags/sack-open-grain-red-tan.webp",
   "system": {
     "readied": false,
-    "cost": 5,
+    "cost": 30,
     "cost_frequency": "",
     "description": "<p>Woven wire-mesh: everything inside visible, nothing inside dry.</p>",
     "quantity": 1,
