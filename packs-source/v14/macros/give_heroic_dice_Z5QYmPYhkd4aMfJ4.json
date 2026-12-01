@@ -2,7 +2,7 @@
   "name": "give heroic dice",
   "type": "script",
   "author": "ubbQuuuaFUXKToRg",
-  "img": "icons/magic/control/modfiy-luck-fortune-brown.webp",
+  "img": "icons/magic/control/modify-luck-fortune-brown.webp",
   "scope": "global",
   "command": "await sdm.api.gm.giveHeroDice();",
   "folder": null,
