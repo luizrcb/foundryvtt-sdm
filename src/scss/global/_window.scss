@@ -3528,8 +3528,9 @@ a.sdm-proto-link {
     gap: 0.25rem;
   }
 
+  // Breathing room above each heading (Time, Weather, Referee, Tools)
   h4.divider {
-    margin: 0.25rem 0 0;
+    margin: 0.75rem 0 0.125rem;
   }
 
   .sdm-wtf-row {
@@ -3549,19 +3550,6 @@ a.sdm-proto-link {
     }
   }
 
-  // The weather picker: its label above the dropdown
-  .sdm-wtf-weather {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-
-    // The theme's text color (light or dark interface)
-    > span {
-      color: var(--color-text-primary);
-      font-size: var(--font-size-12, 0.75rem);
-      font-weight: bold;
-    }
-  }
 }
 
 // The FXMaster looks menu: the sections scroll, Save stays below them

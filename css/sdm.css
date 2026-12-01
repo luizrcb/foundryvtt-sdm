@@ -3510,7 +3510,7 @@ a.sdm-proto-link.warn {
 }
 
 .sdm-wtf-tab h4.divider {
-  margin: 0.25rem 0 0;
+  margin: 0.75rem 0 0.125rem;
 }
 
 .sdm-wtf-tab .sdm-wtf-row {
@@ -3528,18 +3528,6 @@ a.sdm-proto-link.warn {
 .sdm-wtf-tab .sdm-wtf-row > select {
   flex: 1 1 auto;
   min-width: 0;
-}
-
-.sdm-wtf-tab .sdm-wtf-weather {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-}
-
-.sdm-wtf-tab .sdm-wtf-weather > span {
-  color: var(--color-text-primary);
-  font-size: var(--font-size-12, 0.75rem);
-  font-weight: bold;
 }
 
 .sdm-fxmaster-config .window-content {
