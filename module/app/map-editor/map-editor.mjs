@@ -352,11 +352,12 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
     const raw = payload?.map ?? payload?.doc ?? payload;
+    // Ultraviolet Atlas files have no layers; normalizeMap puts their elements on one layer.
     if (
       !raw ||
       typeof raw !== 'object' ||
       Array.isArray(raw) ||
-      !Array.isArray(raw.layers) ||
+      (raw.layers !== undefined && !Array.isArray(raw.layers)) ||
       !Array.isArray(raw.elements)
     ) {
       ui.notifications.error(game.i18n.localize('SDM.MapEditor.ImportInvalid'));
