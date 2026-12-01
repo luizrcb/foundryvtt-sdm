@@ -213,9 +213,17 @@ export function bindAreaApply(message, html) {
   const applied = message.getFlag('sdm', 'areaApplied') ?? [];
   const allowed = game.user.isGM || message.isAuthor;
   // The item the area came from: its theme and its own Sound, for the damage/healing sound
+  // (an area card's item; else the damage roll's own source and type, on a damage card hitting an area)
   const card = message.getFlag('sdm', 'areaCard');
   const cardActor = card?.actor ? fromUuidSync(card.actor) : null;
-  const effectSource = itemEffectSource(cardActor?.items?.get(card?.itemId) ?? null);
+  const cardItem = cardActor?.items?.get(card?.itemId) ?? null;
+  const flags = message.flags?.sdm ?? {};
+  const rolledType = `${flags.damageType ?? ''}`;
+  const effectSource = cardItem
+    ? { ...itemEffectSource(cardItem), ...(rolledType ? { damageType: rolledType } : {}) }
+    : flags.source || rolledType
+      ? { name: `${flags.source ?? ''}`, theme: `${flags.sourceTheme ?? ''}`, sound: `${flags.sourceSound ?? ''}`, damageType: rolledType }
+      : '';
   const shares = [...box.querySelectorAll('.sdm-area-share')];
   const pending = [];
   for (const share of shares) {
@@ -299,7 +307,8 @@ export function bindAreaApply(message, html) {
         {
           uuid: button.dataset.targetUuid,
           amount: Number(button.dataset.amount) || 0,
-          heal: button.dataset.heal === '1'
+          heal: button.dataset.heal === '1',
+          source: button.dataset.source ?? ''
         }
       ]);
     })
