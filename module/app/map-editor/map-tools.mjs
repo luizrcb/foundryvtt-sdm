@@ -196,6 +196,13 @@ export const TOOLS = [
     svg: svg('<path d="M2 15q6-8 10 0t10 0M5 5h14"/>')
   },
   {
+    id: 'siteLabel',
+    kind: 'siteLabel',
+    label: 'SDM.MapEditor.Tool.siteLabel',
+    icon: 'fa-solid fa-signature',
+    svg: svg('<path d="M4 17c3 0 4-11 7-11s-2 9 1 9 4-6 7-6 2 5 1 8"/>')
+  },
+  {
     id: 'compass',
     kind: 'compass',
     label: 'SDM.MapEditor.Tool.compass',

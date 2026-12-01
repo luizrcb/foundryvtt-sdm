@@ -8,6 +8,7 @@
 
 import {
   cleanLabel,
+  cleanNote,
   cleanTitle,
   clone,
   isBlob,
@@ -948,7 +949,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   /* -------------------------------------------- */
 
   _currentText() {
-    return cleanLabel(this.element.querySelector('#sdm-map-element-text')?.value);
+    const value = this.element.querySelector('#sdm-map-element-text')?.value;
+    return this.tool?.kind === 'siteLabel' ? cleanNote(value) : cleanLabel(value);
   }
 
   _currentScale() {
@@ -2123,7 +2125,9 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         }
         item.labels = labels;
       } else {
-        item.text = cleanLabel(this.element.querySelector('#sdm-map-edit-text')?.value, item.text);
+        const text = this.element.querySelector('#sdm-map-edit-text')?.value;
+        item.text =
+          item.type === 'siteLabel' ? cleanNote(text, item.text) : cleanLabel(text, item.text);
         item.scale = Math.max(0.5, Math.min(3, number(this.element.querySelector('#sdm-map-edit-scale')?.value, 1)));
         item.rotation = Math.max(-360, Math.min(360, number(this.element.querySelector('#sdm-map-rotation-number')?.value, 0)));
         if (item.type === 'node') item.labelPos = this.element.querySelector('#sdm-map-edit-label-pos')?.value ?? 'right';
@@ -3160,8 +3164,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       on(field(id), 'input', event => {
         const value = event.target.value;
         this._modifySelected(element => {
-          if (id === 'sdm-map-edit-text') element.text = cleanLabel(value, element.text);
-          else if (id === 'sdm-map-edit-scale') element.scale = Math.max(0.5, Math.min(3, number(value, 1)));
+          if (id === 'sdm-map-edit-text') {
+            element.text =
+              element.type === 'siteLabel' ? cleanNote(value, element.text) : cleanLabel(value, element.text);
+          } else if (id === 'sdm-map-edit-scale') element.scale = Math.max(0.5, Math.min(3, number(value, 1)));
           else if (id === 'sdm-map-edit-width') element.width = Math.max(1, Math.min(150, number(value, 3)));
           else element.fill = Math.max(0, Math.min(1, number(value, 0.25)));
         });

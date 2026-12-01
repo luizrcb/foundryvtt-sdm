@@ -1155,6 +1155,10 @@ function _configureFonts() {
       editor: true,
       fonts: [{ urls: ['systems/sdm/fonts/bonheur_royale/BonheurRoyale-Regular.ttf'] }]
     },
+    'Patrick Hand': {
+      editor: true,
+      fonts: [{ urls: ['systems/sdm/fonts/patrick_hand/PatrickHand-Regular.ttf'] }]
+    },
     'Medieval Sharp': {
       editor: true,
       fonts: [{ urls: ['systems/sdm/fonts/medieval_sharp/MedievalSharp-Regular.ttf'] }]

@@ -462,10 +462,36 @@ function drawTime(ctx, element, theme) {
   ctx.restore();
 }
 
+function drawSiteLabel(ctx, element, theme) {
+  const lines = (element.text || '').split('\n');
+  const scale = element.scale || 1;
+  const size = 32 * scale;
+  const lineHeight = size * 1.05;
+  ctx.save();
+  ctx.fillStyle = theme.siteLabel ?? theme.siteText;
+  ctx.strokeStyle = theme.regionHalo;
+  ctx.lineWidth = Math.max(2, 2 * scale);
+  ctx.lineJoin = 'round';
+  ctx.font = `400 ${size}px "Patrick Hand", "Segoe Print", "Comic Sans MS", cursive`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.translate(element.x, element.y);
+  lines.forEach((line, index) => {
+    const y = (index - (lines.length - 1) / 2) * lineHeight;
+    ctx.strokeText(line, 0, y);
+    ctx.fillText(line, 0, y);
+  });
+  ctx.restore();
+}
+
 function drawLabel(ctx, element, theme) {
+  const kind = element.type;
+  if (kind === 'siteLabel') {
+    drawSiteLabel(ctx, element, theme);
+    return;
+  }
   const lines = (element.text || 'LABEL').split('\n');
   const scale = element.scale || 1;
-  const kind = element.type;
   ctx.save();
   ctx.fillStyle =
     kind === 'riverLabel' ? theme.riverLabel : kind === 'region' ? theme.region : theme.label;
@@ -566,7 +592,7 @@ function drawSymbol(ctx, element, theme) {
   else if (element.type === 'time') drawTime(ctx, element, theme);
   else if (element.type === 'site') drawSite(ctx, element, theme);
   else if (element.type === 'compass') drawCompass(ctx, element, theme);
-  else if (['label', 'region', 'riverLabel'].includes(element.type)) drawLabel(ctx, element, theme);
+  else if (['label', 'region', 'riverLabel', 'siteLabel'].includes(element.type)) drawLabel(ctx, element, theme);
   ctx.restore();
 }
 

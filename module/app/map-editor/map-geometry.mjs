@@ -301,18 +301,21 @@ export function bounds(element, ctx = null) {
     };
   }
 
-  if (['label', 'region', 'riverLabel'].includes(element.type)) {
-    const fontSize = (element.type === 'region' ? 22 : element.type === 'riverLabel' ? 19 : 26) * scale;
+  if (['label', 'region', 'riverLabel', 'siteLabel'].includes(element.type)) {
+    const handwritten = element.type === 'siteLabel';
+    const fontSize = (handwritten ? 32 : element.type === 'region' ? 22 : element.type === 'riverLabel' ? 19 : 26) * scale;
+    const weight = handwritten ? 400 : element.type === 'region' ? 600 : 800;
+    const family = handwritten ? '"Patrick Hand", "Segoe Print", "Comic Sans MS", cursive' : 'Arial, sans-serif';
     let width = 8;
     if (ctx) {
       ctx.save();
-      ctx.font = `${element.type === 'region' ? 600 : 800} ${fontSize}px Arial, sans-serif`;
+      ctx.font = `${weight} ${fontSize}px ${family}`;
       width = Math.max(8, ...text.map(line => ctx.measureText(line).width));
       ctx.restore();
     } else {
-      width = Math.max(8, longest * fontSize * 0.62);
+      width = Math.max(8, longest * fontSize * (handwritten ? 0.48 : 0.62));
     }
-    const lineHeight = fontSize * 1.15;
+    const lineHeight = fontSize * (handwritten ? 1.02 : 1.15);
     const height = (text.length - 1) * lineHeight + fontSize;
     return {
       x: element.x - width / 2 - 2,

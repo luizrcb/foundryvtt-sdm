@@ -71,6 +71,7 @@ export const THEMES = {
       site: '#c9bed2',
       siteStroke: '#b1a3bf',
       siteText: '#a99ab8',
+      siteLabel: '#9b8bab',
       grid: '#34243e20'
     },
     ui: {
@@ -140,6 +141,7 @@ export const THEMES = {
       site: '#cbb994',
       siteStroke: '#b29f78',
       siteText: '#a99470',
+      siteLabel: '#947d57',
       grid: '#6b2f4f20'
     },
     ui: {
@@ -209,6 +211,7 @@ export const THEMES = {
       site: '#6e5f7c',
       siteStroke: '#9a89ab',
       siteText: '#a99ab8',
+      siteLabel: '#c9bbd6',
       grid: '#ffffff2e'
     },
     ui: {
@@ -278,6 +281,7 @@ export const THEMES = {
       site: '#c9c9c9',
       siteStroke: '#a8a8a8',
       siteText: '#a0a0a0',
+      siteLabel: '#8a8a8a',
       grid: '#00000018'
     },
     ui: {

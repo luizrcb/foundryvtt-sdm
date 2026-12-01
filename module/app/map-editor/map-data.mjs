@@ -26,7 +26,7 @@ export const PATH_VARIANTS = {
 };
 
 export const SYMBOL_TYPES = ['node', 'badge', 'diamond', 'time', 'compass', 'site'];
-export const LABEL_TYPES = ['label', 'region', 'riverLabel'];
+export const LABEL_TYPES = ['label', 'region', 'riverLabel', 'siteLabel'];
 export const LABEL_POSITIONS = ['right', 'below', 'above', 'left'];
 export const WATER_STYLES = ['lake', 'sea', 'marsh', 'pool'];
 export const WATER_COLORS = ['natural', 'wine', 'radioactive', 'lava', 'frozen', 'oil'];
@@ -39,6 +39,7 @@ const DEFAULT_TEXT = {
   label: 'LABEL',
   region: 'REGION',
   riverLabel: 'LABEL',
+  siteLabel: 'Site name',
   site: ''
 };
 
@@ -62,6 +63,16 @@ export function cleanTitle(value, fallback = 'UNTITLED ATLAS') {
     .slice(0, 100)
     .trim()
     .toUpperCase() || fallback;
+}
+
+/** Handwritten site notes keep their case: the handwriting face only looks right in mixed case. */
+export function cleanNote(value, fallback = '') {
+  const text = String(value ?? '')
+    .slice(0, 160)
+    .split('\n')
+    .map(line => line.trim())
+    .join('\n');
+  return text || fallback;
 }
 
 export function isPath(element) {
@@ -345,7 +356,10 @@ function normalizeSymbol(raw, type) {
     y: number(raw.y),
     scale: clamp(number(raw.scale, 1), 0.2, 4),
     rotation: clamp(number(raw.rotation, 0), -360, 360),
-    text: cleanLabel(raw.text, DEFAULT_TEXT[type] ?? '')
+    text:
+      type === 'siteLabel'
+        ? cleanNote(raw.text, DEFAULT_TEXT[type] ?? '')
+        : cleanLabel(raw.text, DEFAULT_TEXT[type] ?? '')
   };
   if (type === 'node') {
     element.roman = String(raw.roman ?? '').slice(0, 12);
@@ -416,7 +430,10 @@ export function newElement(type, variant, x, y, options = {}) {
     y: number(y),
     scale: ['badge', 'diamond'].includes(type) ? scale * 0.8 : scale,
     rotation: 0,
-    text: cleanLabel(options.text, DEFAULT_TEXT[type] ?? '')
+    text:
+      type === 'siteLabel'
+        ? cleanNote(options.text, DEFAULT_TEXT[type] ?? '')
+        : cleanLabel(options.text, DEFAULT_TEXT[type] ?? '')
   };
   if (type === 'node') {
     element.roman = '';
