@@ -10,7 +10,7 @@
     "resources": "",
     "cost": 0,
     "cost_frequency": "",
-    "description": "<p>A cold pall hangs two squares around you. Enemies in it lose 2 defense; the strongest pall wins. Only in combat, and it lights you with a violet glow.</p>",
+    "description": "<p>A cold pall hangs two squares around you. Enemies in it lose 1 defense; the strongest pall wins. Only in combat, and it lights you with a violet glow.</p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -75,7 +75,7 @@
         "changes": [
           {
             "key": "system.defense_bonus",
-            "value": -2,
+            "value": -1,
             "type": "add",
             "priority": null,
             "phase": "initial"
@@ -108,7 +108,7 @@
         "expiry": null,
         "expired": false
       },
-      "description": "Enemies within two spaces lose 2 defense. The strongest pall wins.",
+      "description": "Enemies within two spaces lose 1 defense. The strongest pall wins.",
       "tint": "#ffffff",
       "transfer": true,
       "statuses": [],
