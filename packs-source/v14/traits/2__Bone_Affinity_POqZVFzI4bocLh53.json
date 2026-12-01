@@ -61,7 +61,21 @@
     "categories": [
       "ability",
       "power"
-    ]
+    ],
+    "use": {
+      "enabled": true,
+      "cost_life": "1",
+      "cost_hero_dice": "",
+      "cost_ability": "",
+      "cost_ability_amount": "",
+      "self": true,
+      "tags": [],
+      "except_tags": [],
+      "duration": {
+        "value": null,
+        "units": ""
+      }
+    }
   },
   "effects": [],
   "sort": 0,

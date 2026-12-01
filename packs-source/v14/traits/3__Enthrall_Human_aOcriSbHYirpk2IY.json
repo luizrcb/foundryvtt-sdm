@@ -62,7 +62,31 @@
       "mental",
       "personality",
       "social"
-    ]
+    ],
+    "use": {
+      "enabled": true,
+      "cost_life": "",
+      "cost_hero_dice": "",
+      "cost_ability": "",
+      "cost_ability_amount": "",
+      "self": false,
+      "tags": [
+        "human"
+      ],
+      "except_tags": [],
+      "duration": {
+        "value": null,
+        "units": ""
+      },
+      "actions": {
+        "status": "controlled",
+        "status_target": "targets",
+        "status_mode": "apply",
+        "status_save": true,
+        "status_save_ability": "aur",
+        "text": ""
+      }
+    }
   },
   "effects": [],
   "sort": 0,
