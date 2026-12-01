@@ -283,6 +283,27 @@ check('Consumable uses', () => {
   assert.deepEqual(oil.data.system.use.cures, ['poison']);
 });
 
+check('OGA weapons (one row per line, several tables, local prices)', () => {
+  const r = parseImport(fixture('oga-weapons-inline'), 'weapon');
+  assert.equal(r.length, 36);
+  assert.ok(r.every(x => !x.warnings.includes('nameGuessed')));
+  const groom = byName(r, 'Groom Breaker');
+  assert.equal(groom.system.cost, 250);
+  assert.equal(groom.system.replenish.value, 3);
+  assert.equal(groom.system.weapon.damage.type, 'psychic');
+  assert.equal(byName(r, 'Violent Cat Rifle Mk II').system.weapon.damage.base, '2d10');
+  assert.equal(byName(r, 'Ziggurat Rod').system.weapon.range, 'long');
+  assert.equal(byName(r, 'Aspera Ray').system.weapon.range, 'long');
+  assert.equal(byName(r, 'Spore Spray').system.area.value, 'small');
+  assert.equal(byName(r, 'Force Grenade').system.weapon.damage.base, '2d4x');
+  assert.equal(byName(r, 'Instruction Stone').system.quantity, 12);
+  assert.equal(byName(r, 'Thawnette').system.weapon.range, 'short');
+  const whip = byName(r, 'Cad Whip').system.triggers[0];
+  assert.deepEqual([whip.condition, whip.value, whip.status], ['naturalAtLeast', '16', 'stun']);
+  const spice = byName(r, 'Spicegun').system.triggers[0];
+  assert.deepEqual([spice.condition, spice.status, spice.status_save, spice.status_duration_units], ['success', 'confused', true, 'rounds']);
+});
+
 check('Creature shorthand', () => {
   const r = parseImport('violet detectives (L2, educated, physick) with fine white cats (L3, aristocratic, vicious)', 'npcShorthand');
   assert.deepEqual(r.map(x => x.data.name), ['Violet detectives', 'Fine white cats']);

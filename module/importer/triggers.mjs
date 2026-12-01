@@ -73,6 +73,16 @@ export function triggersFromText(text = '', { attack = '' } = {}) {
       triggers.push(withStatus({ roll: 'damage', condition: 'total', value: m[1], text: capital(m[2]) }, m[2]));
       continue;
     }
+    // "Save or confused for 1d4 rounds", "The target saves or is knocked prone": on a hit
+    if (/\bsaves? or\b/i.test(text) && !/^spend\b/i.test(text) && statusFromText(text.replace(/^.*?\bsaves? or\b/i, ''))) {
+      const after = text.replace(/^.*?\bsaves? or\b/i, '');
+      const trigger = withStatus({ roll: 'attack', condition: 'success', attack, text: capital(text) }, after);
+      trigger.status_save = true;
+      const { difficulty } = saveFromText(text);
+      if (difficulty) trigger.status_save_difficulty = difficulty;
+      triggers.push(trigger);
+      continue;
+    }
     // "Spend 1 life to stun (save)" (a damage boost is not a trigger: see boostFromText)
     if (boostFromText(text)) continue;
     if ((m = text.match(/^spend (\d+|one|a|an) (life|strength|endurance|agility|charisma|aura|thought|hero die)\b\s+to\s+(.+)$/i))) {

@@ -42,11 +42,9 @@ function nameAndBody(lines, warnings) {
     }
     return { name: first, body: rest };
   }
+  // "Fishing Spear It floats. …": the name ends where the description's first sentence starts
   const glued = splitGluedName(first);
-  if (glued) {
-    warnings.push('nameGuessed');
-    return { name: glued.name, body: [glued.rest, ...rest] };
-  }
+  if (glued) return { name: glued.name, body: [glued.rest, ...rest] };
   warnings.push('nameGuessed');
   return { name: first.split(/\s+/).slice(0, 4).join(' '), body: lines };
 }

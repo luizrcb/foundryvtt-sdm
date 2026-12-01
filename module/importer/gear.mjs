@@ -316,6 +316,10 @@ export function buildGear(row, type) {
     if (said) dice = { kind: 'dice', value: toFormula(said[1]), type: '', ability: '' };
   }
 
+  // "Set of 12", "Sold in packs of 10": how many come together
+  const set = text.match(/\b(?:set|pack|box|bundle|bag|quiver)s? of (\d+)\b/i);
+  if (set) system.quantity = Number(set[1]);
+
   // Weapons: damage, versatile, damage type, attack ability
   if (dice) {
     const pair = String(dice.value).match(/^(\d*d\d+\*?(?:[+-]\d+)?)\s*(?:\/|or)\s*(\d*d\d+\*?(?:[+-]\d+)?)$/i);
@@ -344,7 +348,8 @@ export function buildGear(row, type) {
     // the field makes the damage roll add that bonus, so it stays empty like the system's own weapons
     const ability = diceAbility || damageAbilityFromText(text);
     if (ability) system.default_ability = ability;
-    if (system.weapon && !system.weapon.range) system.weapon.range = 'close';
+    // thrown weapons have a short range (Vastlands p71); others without one are melee
+    if (system.weapon && !system.weapon.range) system.weapon.range = system.features.includes('throwing') ? 'short' : 'close';
     // "deals double damage to fairies and cats", "double dmg vs. metal targets": x2 against those tags
     const damageVs = damageVsFromText(text);
     if (damageVs) system.damage_vs = damageVs;
