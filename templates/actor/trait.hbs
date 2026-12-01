@@ -61,6 +61,10 @@
       {{#if (and (gt trait.system.charges.max 0) (has trait.system.features 'charges'))}}
         <span data-tooltip="{{localize 'SDM.ItemCharges'}}">({{trait.system.charges.value}}/{{trait.system.charges.max}})&nbsp;</span>
       {{/if}}
+      {{!-- A trait's Use (paid with its bearer's resources) --}}
+      {{#if (and (sdmShowsUse trait) @root.editable)}}
+        <a class="rollable mr-3" data-action="useItem" data-tooltip="{{sdmUseTooltip trait}}"><i class="fa-solid fa-hand-holding-medical"></i></a>
+      {{/if}}
       {{#if (sdmIsLit trait)}}
         <a class="rollable sdm-lit-icon mr-3" {{#if @root.editable}}data-action="putOutLight"{{/if}} data-tooltip="{{localize 'SDM.Light.LitHint'}}"><i class="fa-solid fa-fire-flame-curved"></i></a>
       {{else if (and @root.editable (sdmCanLight trait))}}

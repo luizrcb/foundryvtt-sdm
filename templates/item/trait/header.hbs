@@ -189,6 +189,44 @@
       {{/if}}
       {{/if}}
 
+      {{!-- A Use paid with its bearer's resources (Fleshburn); never used up --}}
+      <div class='resource' data-tooltip="{{localize 'SDM.Use.TraitHint'}}">
+        <label class='resource-label'>{{localize 'SDM.Use.TraitEnabled'}}</label>
+        <div class='resource-content'><input type='checkbox' name="system.use.enabled" {{checked system.use.enabled}} /></div>
+      </div>
+      {{#if system.use.enabled}}
+      <div class='resource' data-tooltip="{{localize 'SDM.Use.CostLifeHint'}}">
+        <label class='resource-label'>{{localize 'SDM.Use.CostLifeLabel'}}</label>
+        <div class='resource-content'><input type='text' name="system.use.cost_life" value="{{system.use.cost_life}}" /></div>
+      </div>
+      <div class='resource'>
+        <label class='resource-label'>{{localize 'SDM.Use.CostHeroDiceLabel'}}</label>
+        <div class='resource-content'><input type='text' name="system.use.cost_hero_dice" value="{{system.use.cost_hero_dice}}" /></div>
+      </div>
+      <div class='resource' data-tooltip="{{localize 'SDM.Use.CostAbilityHint'}}">
+        <label class='resource-label'>{{localize 'SDM.Use.CostAbilityLabel'}}</label>
+        <div class='resource-content'>
+          <select name="system.use.cost_ability">{{selectOptions @root.config.abilities localize=true blank='' selected=system.use.cost_ability}}</select>
+          <input type='text' name="system.use.cost_ability_amount" value="{{system.use.cost_ability_amount}}" />
+        </div>
+      </div>
+      <div class='resource' data-tooltip="{{localize 'SDM.Use.SelfHint'}}">
+        <label class='resource-label'>{{localize 'SDM.Use.SelfLabel'}}</label>
+        <div class='resource-content'><input type='checkbox' name="system.use.self" {{checked system.use.self}} /></div>
+      </div>
+      <div class='resource' data-tooltip="{{localize 'SDM.Tag.TargetsHint'}}">
+        <label class='resource-label'>{{localize 'SDM.Tag.Targets'}}</label>
+        <div class='resource-content'>{{> ($$ "parts/tag-chips") tags=useTags path="system.use.tags" edit=@root.editable}}</div>
+      </div>
+      <div class='resource' data-tooltip="{{localize 'SDM.Tag.ExceptHint'}}">
+        <label class='resource-label'>{{localize 'SDM.Tag.Except'}}</label>
+        <div class='resource-content'>{{> ($$ "parts/tag-chips") tags=useExceptTags path="system.use.except_tags" edit=@root.editable}}</div>
+      </div>
+      <div class="sdm-use-actions sdm-triggers" data-tooltip="{{localize 'SDM.Use.ActionsHint'}}">
+        {{> ($$ "item/trigger-actions") trigger=system.use.actions index="use" prefix="system.use.actions."}}
+      </div>
+      {{/if}}
+
       {{#if (eq item.system.type 'power')}}
       {{!-- fragment --}}
       {{> ($$ "item/power") item=item abilities=@root.abilities}}

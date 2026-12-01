@@ -1687,8 +1687,14 @@ export class SdmActor extends Actor {
         icon: '<i class="fa-solid fa-hand-holding-medical"></i>',
         visible: target => {
           const item = this.sheet._getEmbeddedDocument(target);
-          // Only readied: a packed item takes an action to ready first
-          return this.type !== ActorType.CARAVAN && !!item?.isOwner && showsUse(item) && !!item.system?.readied && !blockedReason(item);
+          // Only readied: a packed item takes an action to ready first (a trait is always at hand)
+          return (
+            this.type !== ActorType.CARAVAN &&
+            !!item?.isOwner &&
+            showsUse(item) &&
+            (item.type === 'trait' || !!item.system?.readied) &&
+            !blockedReason(item)
+          );
         },
         onClick: async (event, target) => {
           await useItem(this.sheet._getEmbeddedDocument(target));

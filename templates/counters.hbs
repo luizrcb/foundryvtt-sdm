@@ -56,7 +56,7 @@
         <select name="system.once_ability">{{selectOptions (sdmOnceAbilityChoices) selected=@root.item.system.once_ability localize=true}}</select></label>
     </div>
     {{/if}}
-    {{#if (and (eq @root.counterScope '@item') (eq @root.item.type 'gear'))}}
+    {{#if (and (eq @root.counterScope '@item') (or (eq @root.item.type 'gear') (eq @root.item.type 'trait')))}}
     <div class="sdm-counter-row sdm-uses-row">
       <label data-tooltip="{{localize 'SDM.Uses.Hint'}}">{{localize 'SDM.Uses.Label'}}
         <select name="system.uses.counter">{{selectOptions @root.usesCounterChoices selected=@root.system.uses.counter}}</select></label>

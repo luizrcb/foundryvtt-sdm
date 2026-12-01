@@ -1,4 +1,4 @@
-import { defineTriggersField } from './triggers-field.mjs';
+import { defineTriggerSchema, defineTriggersField } from './triggers-field.mjs';
 import { defineLightField } from './light-field.mjs';
 import { getDefaultAbility } from '../helpers/globalUtils.mjs';
 import SdmItemBase from './base-item.mjs';
@@ -88,6 +88,26 @@ export default class SdmTrait extends SdmItemBase {
     });
     // A trait can light its bearer's token (lit and put out by the player, free); none by default
     schema.light = defineLightField({ preset: 'none' });
+    // A Use (Fleshburn, Vome Birth): it costs its bearer's own resources (life, hero dice, an ability)
+    // and, with the item's uses counter, it can be limited; a trait is never used up
+    schema.use = new fields.SchemaField({
+      enabled: new fields.BooleanField({ required: true, initial: false }),
+      // What it costs, paid first (formulas): you can't pay what you don't have
+      cost_life: new fields.StringField({ required: true, blank: true, initial: '' }),
+      cost_hero_dice: new fields.StringField({ required: true, blank: true, initial: '' }),
+      cost_ability: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'str', 'end', 'agi', 'cha', 'aur', 'tho'] }),
+      cost_ability_amount: new fields.StringField({ required: true, blank: true, initial: '' }),
+      // On its bearer only; otherwise its targets (the targeted tokens)
+      self: new fields.BooleanField({ required: true, initial: true }),
+      tags: new fields.SetField(new fields.StringField({ required: true, blank: false })),
+      except_tags: new fields.SetField(new fields.StringField({ required: true, blank: false })),
+      // What it does: the trigger actions, and its effects that are not passive (not transferred)
+      actions: defineTriggerSchema(),
+      duration: new fields.SchemaField({
+        value: new fields.NumberField({ required: true, nullable: true, integer: true, initial: null, min: 0 }),
+        units: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'rounds', 'minutes', 'hours', 'days', 'weeks'] })
+      })
+    });
     return schema;
   }
 

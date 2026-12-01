@@ -1,4 +1,4 @@
-import { ItemType } from '../helpers/constants.mjs';
+import { ActorType, ItemType } from '../helpers/constants.mjs';
 import { areaBlock, areaDamageReduction, areaState, itemArea, lingerEffects, placeArea, requestAreaSaves } from '../helpers/areas.mjs';
 import { createChatMessage } from '../helpers/chatUtils.mjs';
 import { cardHeader, cardWrap } from '../rolls/ui/cardParts.mjs';
@@ -34,8 +34,18 @@ const esc = text => foundry.utils.escapeHTML?.(String(text ?? '')) ?? String(tex
 export const isFullRestore = formula => `${formula ?? ''}`.trim().toLowerCase() === 'full';
 
 /** Gear with the consumable feature. */
-export function isUsable(item) {
+function isConsumable(item) {
   return item?.type === ItemType.GEAR && !!item.system?.features?.has?.('consumable');
+}
+
+/** A trait with a Use (paid with its bearer's resources; never used up). */
+export function isTraitUse(item) {
+  return item?.type === ItemType.TRAIT && !!item.system?.use?.enabled;
+}
+
+/** It can be used: a consumable, or a trait with a Use. */
+export function isUsable(item) {
+  return isConsumable(item) || isTraitUse(item);
 }
 
 /** Use would do nothing: no restoring, harm, cures, rest, purge, recharge, item, table, actions or effects to copy. */
@@ -63,6 +73,8 @@ export function showsUse(item) {
  * puts effects on one picked then) reaches nobody: its picker is not an area, so no area is placed.
  */
 function useReachesArea(item) {
+  // A trait's Use has no area (a power trait's area is its power's)
+  if (isTraitUse(item)) return false;
   const use = item.system?.use ?? {};
   const area = itemArea(item);
   if (!area) return false;
@@ -584,7 +596,9 @@ export async function applyItemEffectToTargets(item, effectId, actor, { self = f
 
 /** The item's effects, as temporary effects of the target (removed by hand). */
 function effectsToCopy(item) {
-  return item.effects.map(effect => {
+  // A trait's passive effects (transferred) stay on its bearer; its Use gives the others
+  const effects = isTraitUse(item) ? item.effects.filter(effect => !effect.transfer) : item.effects.contents;
+  return effects.map(effect => {
     const data = effect.toObject();
     delete data._id;
     data.origin = item.uuid;
@@ -614,13 +628,15 @@ export function describeUse(item) {
     );
   }
   if (use.temp_life?.trim()) lines.push($fmt('SDM.Use.TempLife', { formula: esc(use.temp_life) }));
-  const effects = item.effects?.contents ?? [...(item.effects ?? [])];
+  const effects = (item.effects?.contents ?? [...(item.effects ?? [])]).filter(effect => !isTraitUse(item) || !effect.transfer);
   if (effects.length) {
     const lasts = describeDuration(use);
     lines.push($fmt('SDM.Use.Tip.Effects', { effects: effects.map(e => esc(e.name)).join(', ') }) + (lasts ? ` (${lasts})` : ''));
   }
   // Always happen (not options)
   const always = [];
+  const cost = costParts(item, { formulas: true });
+  if (cost.length) always.push($fmt('SDM.Use.ChatCost', { cost: cost.join(', ') }));
   if (use.harm?.trim()) {
     const type = use.harm_type ? ` (${damageTypeLabel(use.harm_type)})` : '';
     always.push($fmt('SDM.Use.Tip.Harm', { formula: esc(use.harm) }) + type);
@@ -648,6 +664,8 @@ export function describeUse(item) {
 /** Can it be used now? Returns a warning key, or null. */
 export function blockedReason(item) {
   const system = item.system;
+  // A trait: only its uses counter (if any) can stop it; it doesn't break or run out
+  if (isTraitUse(item)) return getUsesCounter(item) && usesLeft(item) <= 0 ? 'SDM.Use.NoUses' : null;
   if (system.status === 'broken') return 'SDM.Use.Broken';
   if (system.resources === 'run_out') return 'SDM.Use.RunOut';
   const replenish = system.features?.has?.('replenish');
@@ -769,7 +787,11 @@ export async function useItem(item) {
     return;
   }
   // Chat card: who used what on whom, and what it did (and who it is meant for: a reminder)
+  // A trait's cost, paid by its bearer before anything happens (not enough: nothing does)
+  const paid = await payUseCost(item, actor);
+  if (!paid) return;
   const what = [];
+  if (paid.length) what.push($fmt('SDM.Use.ChatCost', { cost: paid.join(', ') }));
   if (use.for?.trim()) what.push(`<i>${$fmt('SDM.Use.For', { for: esc(use.for.trim()) })}</i>`);
   for (const restore of restores) {
     if (restore.full && restore.kind === 'life') what.push($l10n('SDM.Use.RestoreAllLife'));
@@ -1042,6 +1064,12 @@ function describeDuration(use) {
 /** Replenish: usage roll (charges untouched). Uses counter: one use. Charges: one charge. Otherwise: one of its quantity. */
 async function spend(item) {
   const system = item.system;
+  // A trait is never used up: only its uses counter, if it has one
+  if (isTraitUse(item)) {
+    const update = getUsesCounter(item) ? spendUsesUpdate(item) : null;
+    if (update) await item.update(update);
+    return;
+  }
   // Not used up: a usage roll, charges or uses still go; the item itself never does
   if (system.use?.keep && !system.features?.has?.('replenish') && !getUsesCounter(item) && !system.features?.has?.('charges')) return;
   if (system.features?.has?.('replenish')) {
@@ -1068,5 +1096,58 @@ async function spend(item) {
 
 /** Usable items' effects only reach the actor when used, not while carried. */
 export function isDormantEffect(effect) {
-  return effect?.parent?.documentName === 'Item' && isUsable(effect.parent);
+  return effect?.parent?.documentName === 'Item' && isConsumable(effect.parent);
+}
+
+/**
+ * A trait Use's cost as words ("1d6-1 life, 1 hero die, 2 Strength"): its formulas, or the amounts
+ * rolled (`amounts`).
+ */
+function costParts(item, { formulas = false, amounts = {} } = {}) {
+  if (!isTraitUse(item)) return [];
+  const use = item.system.use;
+  const value = (key, formula) => (formulas ? `${formula ?? ''}`.trim() : amounts[key]);
+  const parts = [];
+  const life = value('life', use.cost_life);
+  if (life) parts.push($fmt('SDM.Use.CostLife', { amount: life }));
+  const hero = value('hero', use.cost_hero_dice);
+  if (hero) parts.push($fmt('SDM.Use.CostHeroDice', { amount: hero }));
+  const ability = use.cost_ability ? value('ability', use.cost_ability_amount) : 0;
+  if (ability) parts.push(`${ability} ${$l10n(CONFIG.SDM.abilities[use.cost_ability])}`);
+  return parts;
+}
+
+/**
+ * Pay a trait Use's cost from its bearer: life (it must keep at least 1), hero dice, ability points.
+ * Returns the words of what was paid ([] when it costs nothing), or null when it can't be paid.
+ */
+async function payUseCost(item, actor) {
+  if (!isTraitUse(item)) return [];
+  const use = item.system.use;
+  const roll = async formula => {
+    if (!`${formula ?? ''}`.trim()) return 0;
+    const result = await new Roll(resolveFormula(formula, { item, actor }), actor.getRollData()).evaluate();
+    return Math.max(Math.round(Number(result.total) || 0), 0);
+  };
+  const amounts = {
+    life: await roll(use.cost_life),
+    hero: await roll(use.cost_hero_dice),
+    ability: use.cost_ability ? await roll(use.cost_ability_amount) : 0
+  };
+  const lifeNow = Number(actor.system?.life?.value) || 0;
+  const heroNow = Number(actor.system?.hero_dice?.value) || 0;
+  const abilityNow = Number(actor.system?.abilities?.[use.cost_ability]?.current) || 0;
+  const short =
+    (amounts.life && lifeNow <= amounts.life) ||
+    (amounts.hero && (actor.type !== ActorType.CHARACTER || heroNow < amounts.hero)) ||
+    (amounts.ability && (!actor.system?.abilities?.[use.cost_ability] || abilityNow < amounts.ability));
+  const parts = costParts(item, { amounts });
+  if (short) {
+    ui.notifications.warn($fmt('SDM.Use.CostShort', { item: item.name, cost: parts.join(', ') }));
+    return null;
+  }
+  if (amounts.life) await changeLifeOf(actor, amounts.life, { reason: item.name });
+  if (amounts.hero) await actor.update({ 'system.hero_dice.value': heroNow - amounts.hero });
+  if (amounts.ability) await damageAbilityOf(actor, use.cost_ability, amounts.ability, item.name);
+  return parts;
 }

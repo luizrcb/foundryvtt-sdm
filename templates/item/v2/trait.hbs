@@ -116,6 +116,49 @@
 </section>
 {{/if}}
 
+{{!-- A Use paid with its bearer's resources (Fleshburn); never used up --}}
+<section class="v2-card v2-item-card v2-use-card">
+  <span class="v2-card-title">{{localize 'SDM.Use.CardTitle'}}</span>
+  <div class="v2-fields v2-use-fields">
+    <label class="v2-field v2-check" data-tooltip="{{localize 'SDM.Use.TraitHint'}}">
+      <input type="checkbox" name="system.use.enabled" {{checked system.use.enabled}} />
+      <span class="v2-label">{{localize 'SDM.Use.TraitEnabled'}}</span>
+    </label>
+    {{#if system.use.enabled}}
+    <label class="v2-field">
+      <span class="v2-label">{{localize 'SDM.Use.CostLifeLabel'}}</span>
+      <input type="text" name="system.use.cost_life" value="{{system.use.cost_life}}" data-tooltip="{{localize 'SDM.Use.CostLifeHint'}}" />
+    </label>
+    <label class="v2-field">
+      <span class="v2-label">{{localize 'SDM.Use.CostHeroDiceLabel'}}</span>
+      <input type="text" name="system.use.cost_hero_dice" value="{{system.use.cost_hero_dice}}" />
+    </label>
+    <div class="v2-field" data-tooltip="{{localize 'SDM.Use.CostAbilityHint'}}">
+      <span class="v2-label">{{localize 'SDM.Use.CostAbilityLabel'}}</span>
+      <div class="v2-pair">
+        <select name="system.use.cost_ability">{{selectOptions @root.config.abilities localize=true blank='' selected=system.use.cost_ability}}</select>
+        <input type="text" name="system.use.cost_ability_amount" value="{{system.use.cost_ability_amount}}" />
+      </div>
+    </div>
+    <label class="v2-field v2-check" data-tooltip="{{localize 'SDM.Use.SelfHint'}}">
+      <input type="checkbox" name="system.use.self" {{checked system.use.self}} />
+      <span class="v2-label">{{localize 'SDM.Use.SelfLabel'}}</span>
+    </label>
+    <label class="v2-field" data-tooltip="{{localize 'SDM.Tag.TargetsHint'}}">
+      <span class="v2-label">{{localize 'SDM.Tag.Targets'}}</span>
+      {{> ($$ "parts/tag-chips") tags=useTags path="system.use.tags" edit=@root.editable}}
+    </label>
+    <label class="v2-field" data-tooltip="{{localize 'SDM.Tag.ExceptHint'}}">
+      <span class="v2-label">{{localize 'SDM.Tag.Except'}}</span>
+      {{> ($$ "parts/tag-chips") tags=useExceptTags path="system.use.except_tags" edit=@root.editable}}
+    </label>
+    <div class="v2-span-all sdm-use-actions sdm-triggers" data-tooltip="{{localize 'SDM.Use.ActionsHint'}}">
+      {{> ($$ "item/trigger-actions") trigger=system.use.actions index="use" prefix="system.use.actions."}}
+    </div>
+    {{/if}}
+  </div>
+</section>
+
 {{> ($$ "item/v2/hallmark")}}
 
 {{#if (eq system.type 'power')}}{{> ($$ "item/v2/power")}}{{/if}}
