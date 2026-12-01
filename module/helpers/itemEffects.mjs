@@ -70,6 +70,12 @@ function endsFor(duration) {
  */
 export async function putEffectsOnItem(target, effects, { duration = null, source = '', until = '' } = {}) {
   if (!target || !effects?.length) return [];
+  // The same effect from the same source again (a second coat of oil) replaces the first: it doesn't stack
+  const names = new Set(effects.map(effect => effect.name));
+  const again = (target.effects?.contents ?? []).filter(
+    existing => names.has(existing.name) && existing.getFlag('sdm', ON_ITEM_FLAG) && (existing.getFlag('sdm', ON_ITEM_FLAG)?.source ?? '') === source
+  );
+  if (again.length) await deleteEffects(target, again.map(existing => existing.id));
   const data = effects.map(effect => {
     const copy = foundry.utils.deepClone(effect);
     delete copy._id;
