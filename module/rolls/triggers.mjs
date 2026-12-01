@@ -14,6 +14,8 @@ import { numberValue, resolveFormula, rollAmount } from '../helpers/formulas.mjs
 import { isLightSource, isLit, lightItem, putOutLight, toggleLight } from '../helpers/lights.mjs';
 import { summonAction } from '../helpers/summons.mjs';
 import { noosphereAction } from '../helpers/noosphere.mjs';
+import { damageKindOfItem, resolveDamage } from '../helpers/damage.mjs';
+import { itemEffectSource } from '../helpers/visualThemes.mjs';
 
 /**
  * Roll triggers of gear, highlighted on chat cards:
@@ -464,7 +466,15 @@ async function lifeAction(holder, actor, trigger, targets, times = 1) {
     ui.notifications.warn($fmt('SDM.Trigger.NoTargets', { item: holder.name }));
     return;
   }
-  for (const target of actors) await changeLifeOf(target, amount, { heal: trigger.life_mode === 'heal' });
+  const heal = trigger.life_mode === 'heal';
+  // Damage is the item's (its power's for a power roll): each target's resistance to it applies, and
+  // the hit looks and sounds like the item
+  const kind = heal ? { type: '', ignores: '' } : damageKindOfItem(holder, { power: trigger.roll === 'power' });
+  const source = { ...itemEffectSource(holder), ...(kind.type ? { damageType: kind.type } : {}) };
+  for (const target of actors) {
+    const dealt = kind.type ? resolveDamage(target, { total: amount, ...kind }).amount : amount;
+    await changeLifeOf(target, dealt, { heal, reason: holder.name, source });
+  }
 }
 
 /**
