@@ -165,6 +165,20 @@
   - Reliquary summons from its Use (no idle 1d6); Deathsight Monocle, Chatterbox Idol and Sable Kite say what they really do; Inquisition Squirtgun without the double space; Access Noötree has a tree icon
   - Core Foundry icons that fit the new Extra content (no flat status icons, none shared by unrelated items)
 - Fixed: adding a tag to a trigger or an album power could reset the rest of its list; a readied weapon's *Damage against* multiplier was suggested for any attack (now only its own); a consumable's Harm ignored *minimum* resistances, and its resistance now applies before Bystander (as in areas); *Only in the Noösphere* effects could switch on unreadied gear; the test runner loads again
+- **Effects modules**: the *WTF animations* window starts with the optional modules for effects and sounds — Sequencer, JB2A, Automated Animations, PSFX, Token Magic FX and Gambit's FXMaster — each active, installed but off, or not installed, with what WTF does with it and a link
+- **FXMaster** (optional, Gambit's FXMaster): **FXMaster looks** (Settings) sets where its effects play, alongside the system's animations:
+  - **Looks**: particles while they last on hazards, lingering areas, placed areas and visible auras — each *Off*, *Always* or *Without animations* (only while the system's animations are off, so the loops don't stack; lingering and placed areas and auras default to it, hazards to Always) — and on the Noösphere's levels (a violet drift by default); a *Density* (light, normal, heavy). A hazard has its own **Look** (by its damage type, none, or one of 17); a region with the Referee's own FXMaster behaviors is left alone
+  - **Moments**: a short flash on the whole scene for critical hits, heavy hits (a shake at half a creature's life), area bursts and, optionally, every hit
+  - **Themes**: each visual theme's look and flash (fire: embers and a fiery tint, electric and tech: sparks and lightning, poison: toxic fog…)
+  - **Weather**: a picker in the WTF tab's Time section, FXMaster's weather for the viewed scene — hidden while Calendaria keeps the weather
+  - The menu's sections fold on their title and *Save* stays in view
+- **Photosensitivity**: with Foundry's *Photosensitivity Mode* on, a warning names the system's effects that still flash on that client (full-intensity animations, Token Magic condition filters, FXMaster moments) and where to turn them down
+- **Damage sounds by type**: each damage type has its own hit — slashing, piercing (a spear thrust), acid (a splash), poison (a spray), sonic (a thunderclap), stuckforce (a force blast), necrotic (a cold, ghostly touch) — after the item's own Sound and Visual theme; blunt, fire, cold, electric, psychic and radiant keep theirs, and each falls back to its theme's. A power with no damage type sounds like what its name and text say (an older Pyreball still burns)
+- **Oldtech shots** crackle (unarmed oldtech attacks and oldtech ranged weapons), apart from fantascience's laser hum
+- Item sheets: the *Visual theme* and *Sound* fields are the Referee's only (their two settings now only hide them for the Referee)
+- WTF tab: more room above each heading (Time, Weather, Referee, Tools)
+- **Clear regions** (GM macro, `sdm.api.gm.clearRegions()`): deletes every region of the viewed scene on the viewed level after a confirmation; aura regions stay (run npm run build:packs)
+- Fixed: a trigger's damage had no type (now its item's, its power's on a power roll: resistances apply and it looks and sounds like the item); a splash tie ruled a hit took the raw splash (now resisted like the other hits); a power's lingering area hurt with its weapon's type and lost what it goes through; an attack card's power button showed the weapon's type; hero dice on a damage card lost the damage's source; a damage card's per-token area buttons kept no source or type (Pyreball sounded physical), and the source is the item's name without the cost; an error drawing target arrows when the canvas was redrawn with tokens targeted (a scene or level switch, entering the Noösphere)
 
 ## v1.11.0
 
