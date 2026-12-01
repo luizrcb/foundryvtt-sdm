@@ -139,6 +139,8 @@ check('OGA stat words: ranges, areas, in-sentence damage, damage type, trigger r
   assert.ok(sack.data.system.features.includes('consumable'));
   const [grenade] = parseImport('Force Grenade\nIt explodes dealing 2d4* damage to all nearby. €60', 'weapon', { multiple: false });
   assert.equal(grenade.data.system.weapon.damage.base, '2d4x');
+  // no size printed: 1 stone
+  assert.deepEqual(grenade.data.system.size, { value: 1, unit: 'stones' });
   const [circlet] = parseImport('Groom Breaker\nDeals non-lethal psychic damage to mammals. Short, 1d8, 2 sp, €250', 'weapon', { multiple: false });
   assert.equal(circlet.data.system.weapon.damage.type, 'psychic');
   const [whip] = parseImport('Cad Whip\nStuns for 1 round on 16–20. Reach, 1d6, 5 sp, €500', 'weapon', { multiple: false });

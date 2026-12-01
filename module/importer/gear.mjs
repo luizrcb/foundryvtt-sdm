@@ -374,7 +374,7 @@ export function buildGear(row, type) {
     if (type === 'vehicle' && /\b(?:golem|self-propelled|engine|motor|autogolem|propeller|drives itself)\b/i.test(`${name} ${text}`)) system.automatic = true;
   }
 
-  if (!system.size && !isRide) warnings.push('noSize');
+  if (!system.size && !isRide) system.size = { value: 1, unit: 'stones' };
   if (!costText) warnings.push('noCost');
 
   const descriptionParts = [text];
