@@ -8,6 +8,8 @@ import {
   parseFeatures, parseRange, parseSize, parseSpeed, toFormula
 } from './tokens.mjs';
 import { escapeHtml, flow } from './normalize.mjs';
+import { changesFromText, durationFromText, effectData, statusFromText } from './effects.mjs';
+import { boostFromText, triggersFromText } from './triggers.mjs';
 import { splitGluedName, splitRows } from './rows.mjs';
 
 const RANGE_WORD = /^(?:close|short|medium|med|long|near|far|distant|v\.?\s*short)$/i;
@@ -43,11 +45,25 @@ export function takeStatTail(text = '') {
   const last = s.slice(start).trim();
   const tokens = last.replace(/\.$/, '').split(/\s*,\s*/);
   const kinds = tokens.map(statToken);
-  const first = kinds.findIndex(k => STRONG.has(k.kind));
+  let first = kinds.findIndex(k => STRONG.has(k.kind));
   if (first < 0) return { description: s, stats: [] };
+  // known feature words right before the stats belong to them ("reach, cavalry, 1d12*, 1 st.")
+  while (first > 0 && kinds[first - 1].kind === 'word') {
+    const value = kinds[first - 1].value;
+    // "Stuns on natural 13. reach": the sentence stays, the feature word after it goes to the stats
+    const dot = value.lastIndexOf('. ');
+    const tailWord = dot >= 0 ? value.slice(dot + 2) : value;
+    if (!parseFeatures(tailWord).features.length) break;
+    if (dot >= 0) {
+      tokens.splice(first - 1, 1, value.slice(0, dot + 1), tailWord);
+      kinds.splice(first - 1, 1, { kind: 'word', value: value.slice(0, dot + 1) }, statToken(tailWord));
+      break;
+    }
+    first--;
+  }
   // a stat tail ends with a stat, or is made of stats from its first token ("L1, carry 2, light")
   if (kinds.at(-1).kind === 'word' && first !== 0) return { description: s, stats: [] };
-  const kept = tokens.slice(0, first).join(', ');
+  const kept = tokens.slice(0, first).join(', ').replace(/\.$/, '');
   const description = `${s.slice(0, start).trim()}${kept ? ` ${kept}.` : ''}`.trim();
   return { description, stats: kinds.slice(first) };
 }
@@ -146,6 +162,7 @@ export function buildGear(row, type) {
   applyCost(system, costText, warnings);
 
   const words = [];
+  const abilityStats = [];
   let dice = null;
   for (const token of stats) {
     switch (token.kind) {
@@ -159,6 +176,7 @@ export function buildGear(row, type) {
       case 'capacity': system.capacity = token.value; break;
       case 'speed': if (token.value !== null) system.speed = token.value; break;
       case 'supply': system.supply = token.value === '-' || token.value === '—' ? '' : token.value; break;
+      case 'ability': abilityStats.push(token.value); break;
       default: words.push(token.value);
     }
   }
@@ -210,18 +228,33 @@ export function buildGear(row, type) {
     if (!system.features.includes('ward')) system.features.push('ward');
   }
 
-  // Consumables: what Use restores
+  // Weapons: roll triggers from the description ("Stuns on natural 13", "Max dmg: …")
+  if (system.type === 'weapon') {
+    const f = system.features;
+    const attack = f.includes('oldtech') ? 'oldtech' : f.includes('fantascience') ? 'fantascience'
+      : system.weapon?.range && system.weapon.range !== 'close' ? 'ranged' : 'melee';
+    const triggers = triggersFromText(text, { attack });
+    if (triggers.length) system.triggers = triggers;
+    const boost = boostFromText(text);
+    if (boost) system.boost = boost;
+  }
+
+  // Consumables: what Use does
   if (type === 'consumable') {
     if (!system.features.includes('consumable')) system.features.push('consumable');
-    const use = {};
-    const life = text.match(/\b(?:restores?|regain|heals?)\s+(\d*d\d+\*?(?:\s*[+-]\s*\d+)?|\d+)\s+life\b/i);
-    if (life) use.life = toFormula(life[1]);
-    const temp = text.match(/\b(?:grants?|gain)\s+\+?(\d*d\d+|\d+)\s+(?:temporary\s+)?life\b/i);
-    if (temp && !life) use.temp_life = toFormula(temp[1]);
-    const ability = text.match(/\b(?:restores?|regain)\b[^.]*?\b(\d+)\s+(physical|mental)?\s*(?:ability|stat)\s+points?/i);
-    if (ability) { use.ability = ability[1]; if (ability[2]) use.ability_group = ability[2].toLowerCase(); }
+    const use = consumableUse(text);
     if (Object.keys(use).length) system.use = use;
     if (!system.size) system.size = { value: 1, unit: 'soaps' };
+  }
+
+  // Bonuses the item gives ("str +1, end +1", "Grants cha +2", "+1 thought"): an effect, on the
+  // bearer while readied (a consumable's go on its targets when used)
+  if (!isRide) {
+    const { changes } = changesFromText([abilityStats.join(', '), consumableEffectText(type, text)].filter(Boolean).join('. '));
+    if (changes.length) {
+      const duration = type === 'consumable' ? durationFromText(text) : null;
+      data.effects = [effectData(cleanName(name), changes, { transfer: type !== 'consumable', duration: numericDuration(duration) })];
+    }
   }
 
   if (isRide) {
@@ -238,6 +271,61 @@ export function buildGear(row, type) {
   system.description = descriptionParts.filter(Boolean).map(p => `<p>${escapeHtml(flow(p))}</p>`).join('');
   data.name = cleanName(data.name);
   return { documentName: 'Item', data, warnings: [...new Set(warnings)], summary: gearSummary(data), source: row };
+}
+
+/** A duration with a plain number (formulas are left to the Referee). */
+function numericDuration(duration) {
+  return duration && /^\d+$/.test(String(duration.value)) ? { value: Number(duration.value), units: duration.units } : null;
+}
+
+/** The text a consumable's effect reads: its bonuses, not its healing ("restores 1d6 life"). */
+function consumableEffectText(type, text) {
+  return type === 'consumable' ? text.replace(/\b(?:restores?|regain|heals?)\b[^.]*\./gi, '') : text;
+}
+
+/** A consumable's Use, by phrase: healing, temporary life, abilities, harm, cures, rest, overdose, duration. */
+export function consumableUse(text) {
+  const use = {};
+  const life = text.match(/\b(?:restores?|regain|heals?)\s+(\d*d\d+\*?(?:\s*[+-]\s*\d+)?|\d+)\s+life\b/i);
+  if (life) use.life = toFormula(life[1]);
+  const temp = text.match(/\b(?:grants?|gain)\s+\+?(\d*d\d+|\d+)\s+(?:temporary\s+|bonus\s+)?life\b/i);
+  if (temp && !life) use.temp_life = toFormula(temp[1]);
+  const ability = text.match(/\b(?:restores?|regain)\b[^.]*?\b(\d+|\d*d\d+)\s+(physical|mental)?\s*(?:ability|stat)(?:\s+score)?\s+points?/i);
+  if (ability) { use.ability = toFormula(ability[1]); if (ability[2]) use.ability_group = ability[2].toLowerCase(); }
+  else if (/\brestores? (?:lost |missing )?mental (?:attributes|abilities|stats)\b/i.test(text)) { use.ability = '1'; use.ability_group = 'mental'; }
+  // what it costs the user ("lose 1d3 life throwing up", "drains 1 life")
+  const harm = text.match(/\b(?:lose|loses|drains?|costs?)\s+(\d*d\d+|\d+)\s+life\b/i);
+  if (harm) use.harm = toFormula(harm[1]);
+  // conditions it removes ("stops bleeding", "cures poison", "remedies against venom, …")
+  const cures = new Set();
+  const cureLists = [
+    ...[...text.matchAll(/\b(?:cures?|removes?|stops?|ends?|purges?|neutrali[sz]es?|remed(?:y|ies) against|antidote (?:to|for)|against)\s+([^.;]+)/gi)].map(m => m[1]),
+    // "Generic venom, toxin, … remedy."
+    ...[...text.matchAll(/([^.;]+?)\s+(?:remed(?:y|ies)|antidotes?|cures?)\b(?!\s+(?:against|for|to))/gi)].map(m => m[1])
+  ];
+  for (const list of cureLists) {
+    const m = [null, list];
+    for (const part of m[1].split(/,|\band\b|\bor\b/)) {
+      const id = statusFromText(part);
+      if (id) cures.add(id);
+    }
+  }
+  if (cures.size) use.cures = [...cures];
+  if (/\b(?:like|counts as|as good as) a (?:short |long )?rest\b/i.test(text)) use.rest = true;
+  // "Excessive consumption may cause petrification (easy save after 2nd can, medium after 3rd…)"
+  const od = text.match(/\b(?:may cause|causes?|risks?)\s+([^(.]+?)\s*\((very easy|easy|medium|moderate|hard|very hard)\s+save after (\d+)(?:st|nd|rd|th)\b([^)]*)\)/i);
+  if (od) {
+    const status = statusFromText(od[1]);
+    use.overdose = {
+      ...(status ? { status } : {}),
+      after: Number(od[3]) - 1,
+      difficulty: { 'very easy': 'veryEasy', easy: 'easy', medium: '', moderate: '', hard: 'hard', 'very hard': 'veryHard' }[od[2].toLowerCase()],
+      escalate: /\b(?:medium|hard|etc)\b/i.test(od[4])
+    };
+  }
+  const duration = numericDuration(durationFromText(text));
+  if (duration) use.duration = duration;
+  return use;
 }
 
 function cleanName(name) {
@@ -257,6 +345,12 @@ export function gearSummary(data) {
   if (s.level !== undefined) bits.push(`L${s.level}`);
   if (s.capacity !== undefined) bits.push(`cap ${s.capacity}`);
   if (s.use?.life) bits.push(`+${s.use.life} life`);
+  if (s.use?.temp_life) bits.push(`+${s.use.temp_life} temp life`);
+  if (s.use?.cures?.length) bits.push(`cures ${s.use.cures.join(', ')}`);
+  if (s.use?.overdose) bits.push('overdose');
+  if (s.boost) bits.push(`boost ${s.boost.extra ? `+${s.boost.extra}` : `x${s.boost.multiplier}`} for ${s.boost.cost} ${s.boost.resource}`);
+  if (s.triggers?.length) bits.push(`${s.triggers.length} trigger${s.triggers.length > 1 ? 's' : ''}`);
+  if (data.effects?.length) bits.push(data.effects[0].system.changes.map(c => `${c.key.replace(/^system\.(?:abilities\.)?/, '')} ${c.value}`).join(', '));
   if (s.size) bits.push(`${s.size.value} ${s.size.unit}`);
   if (s.cost !== undefined) bits.push(`€${s.cost}${s.cost_frequency ? `/${s.cost_frequency}` : ''}`);
   if (s.features?.length) bits.push(s.features.join(', '));
