@@ -102,6 +102,9 @@ export default class SdmGear extends SdmItemBase {
     // Conditions its bearer can't get while it is readied (nasal filters: nausea)
     schema.immunities = new fields.ArrayField(new fields.StringField({ blank: false }), { initial: [] });
     // Conditions it saves against with advantage (Hardened: stun, paralysis…), gear only while readied
+    // Shared in a bond (The Hard Ring): the partner carries a copy too, and its powers can be paid with
+    // either one's life (the abilities are shared already)
+    schema.bond_shared = new fields.BooleanField({ required: true, initial: false });
     schema.save_advantage = new fields.ArrayField(new fields.StringField({ blank: false }), { initial: [] });
     // Damage multiplied against a target with these conditions (Stabber: ×2 against surprised)
     schema.damage_vs = new fields.SchemaField({

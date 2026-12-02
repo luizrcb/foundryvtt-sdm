@@ -76,7 +76,9 @@ export function redirectBorrowed(actor, changes) {
 }
 
 const isWeaponItem = item =>
-  item?.type === ItemType.GEAR && (item.system?.type === GearType.WEAPON || !!item.system?.features?.has?.('weapon')) && !isBondMirror(item);
+  item?.type === ItemType.GEAR &&
+  (item.system?.type === GearType.WEAPON || !!item.system?.features?.has?.('weapon') || !!item.system?.bond_shared) &&
+  !isBondMirror(item);
 
 /**
  * A mirror of a weapon item, for the bearer: readied, flagged with its source. On the weapon the form
@@ -166,14 +168,20 @@ async function onItemCreated(item, options, userId) {
 }
 
 async function onItemUpdated(item, changes, options, userId) {
-  if (userId !== game.user.id || options?.sdmBond || !isWeaponItem(item) || bondRole(item.parent) !== 'weapon') return;
+  if (userId !== game.user.id || options?.sdmBond || isBondMirror(item) || bondRole(item.parent) !== 'weapon') return;
   const bearer = bondPartner(item.parent);
   if (!bearer?.isOwner) return;
+  const mirrors = bearer.items.filter(mirror => mirror.getFlag('sdm', MIRROR) === item.uuid);
+  // No longer a weapon nor shared: its copy goes
+  if (!isWeaponItem(item)) {
+    if (mirrors.length) await bearer.deleteEmbeddedDocuments('Item', mirrors.map(m => m.id), { sdmBond: true });
+    return;
+  }
   const fresh = mirrorData(item);
-  const updates = bearer.items
-    .filter(mirror => mirror.getFlag('sdm', MIRROR) === item.uuid)
-    .map(mirror => ({ _id: mirror.id, name: fresh.name, img: fresh.img, system: { ...fresh.system, readied: mirror.system.readied }, 'system.-=slots_override': null }));
-  if (updates.length) await bearer.updateEmbeddedDocuments('Item', updates, { sdmBond: true });
+  // Just made a weapon or shared (Shared in a bond ticked): the bearer gets its copy now
+  if (!mirrors.length) return bearer.createEmbeddedDocuments('Item', [fresh], { sdmBond: true });
+  const updates = mirrors.map(mirror => ({ _id: mirror.id, name: fresh.name, img: fresh.img, system: { ...fresh.system, readied: mirror.system.readied }, 'system.-=slots_override': null }));
+  await bearer.updateEmbeddedDocuments('Item', updates, { sdmBond: true });
 }
 
 async function onItemDeleted(item, options, userId) {

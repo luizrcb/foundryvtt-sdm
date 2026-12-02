@@ -877,7 +877,8 @@ export default class SDMRoll {
     if ([RollType.ATTACK, RollType.POWER, RollType.POWER_ALBUM].includes(this.type) && this.attackTarget && this.attackTarget !== AttackTarget.PHYSICAL) {
       chips.push($l10n('SDM.Attack' + capitalizeFirstLetter(this.attackTarget)).toLowerCase());
     }
-    if (fixedModifiers) chips.push({ text: `${fixedModifiers > 0 ? '+' : ''}${fixedModifiers}`, tooltip: $l10n('SDM.RollModifiers') });
+    // The total modifier isn't a chip: the formula under the result shows it (with a skill it only
+    // repeated the skill's chip, or looked like a second bonus)
     if (diceModifiers) chips.push(`${diceModifiers}`);
     if (this.mode && this.mode !== RollMode.NORMAL) chips.push($l10n(CONFIG.SDM.rollMode[this.mode] ?? this.mode).toLowerCase());
     if (this.versatile) chips.push($l10n('SDM.TwoHanded').toLowerCase());

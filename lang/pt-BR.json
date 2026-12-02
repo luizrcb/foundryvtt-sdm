@@ -4459,5 +4459,11 @@
   "SDM.Use.CostEitherHint": "Custa um dos custos acima, não todos: o portador escolhe qual (1 de carisma ou 1d6 de vida).",
   "SDM.SaveAdvantage.Title": "Salvaguardas com vantagem contra",
   "SDM.SaveAdvantage.Hint": "Condições contra as quais o portador faz salvaguarda com vantagem (equipamento só quando preparado).",
-  "SDM.SaveAdvantage.Chip": "vantagem"
+  "SDM.SaveAdvantage.Chip": "vantagem",
+  "SDM.BondShared.Label": "Compartilhado no vínculo",
+  "SDM.BondShared.Hint": "Num personagem arma: o portador também carrega uma cópia, e seus poderes podem ser pagos com a vida de qualquer um dos dois (O Anel Duro).",
+  "SDM.PowerCostPay.LifeFrom": "Vida de",
+  "SDM.PowerCostPay.LifeFromHint": "De quem é a vida que paga o resto do custo: a sua ou a do seu parceiro de vínculo (um item compartilhado no vínculo).",
+  "SDM.PowerCostPay.LifeFromSelf": "minha ({life})",
+  "SDM.PowerCostPay.LifeFromPartner": "{name} ({life})"
 }

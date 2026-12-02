@@ -463,6 +463,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       }
     }
     // Power cost: paid with life and/or ability points when casting
+    // A power of an item shared in a bond can be paid with the partner's life
+    const lifePartner = item?.system?.bond_shared ? bondPartner(this.actor) : null;
     const powerCost =
       ((isPower || isPowerAlbum) && paysPowerCost(this.actor)) || attackCasts
         ? {
@@ -473,6 +475,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
             unpaid: !!unpaidOnAttack,
             hidden: attackCasts && !(suggestedAttackItem in attackPowerCosts),
             life: Number(this.actor.system.life?.value) || 0,
+            // Shared with the bond partner (The Hard Ring): its life can pay instead
+            partner: lifePartner ? { name: lifePartner.name, life: Number(lifePartner.system.life?.value) || 0 } : null,
             abilities: Object.keys(CONFIG.SDM.getOrderedAbilities(game.i18n.lang))
               .filter(key => !inPlane || PLANE_ABILITIES.includes(key))
               .map(key => ({
@@ -915,6 +919,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     const wantsToPay = (isShift && !unpaidOnAttack) || rollOptions?.payPowerCost;
     // The form gives flat keys ("costFrom.agi"): expand them
     const fromAbilities = () => foundry.utils.expandObject(rollOptions ?? {}).costFrom ?? {};
+    // Life from the bond partner instead (an item shared in the bond: The Hard Ring)
+    const lifeFrom = () => (rollOptions?.lifeFrom === 'partner' && item?.system?.bond_shared ? bondPartner(this.actor) : null);
     if (powerCost && item && !freeCast && !attackCasts && wantsToPay) {
       const castData = isPowerAlbum ? item.system.powers?.[powerIndex] : item.system.power;
       let cost = getPowerCost(this.actor.system, castData, !!rollOptions?.overcharge);
@@ -922,7 +928,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       // (not paid on the attack: ticking Pay now pays it all)
       if (castOnAttack && !unpaidOnAttack) cost -= getPowerCost(this.actor.system, castData, !!overchargedOnAttack);
       if (cost > 0) {
-        costPaid = await payPowerCost(this.actor, cost, { fromAbilities: fromAbilities() });
+        costPaid = await payPowerCost(this.actor, cost, { fromAbilities: fromAbilities(), lifeFrom: lifeFrom() });
         if (!costPaid) return;
       }
     }
@@ -932,7 +938,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       if (!wantsToPay) plan.castUnpaid = true;
       if (!freeCast && wantsToPay) {
         const attackCost = castsOvercharged ? attackOvercharge[plan.attackItem.id] : attackPowerCosts[plan.attackItem.id];
-        costPaid = await payPowerCost(this.actor, attackCost, { fromAbilities: fromAbilities() });
+        costPaid = await payPowerCost(this.actor, attackCost, { fromAbilities: fromAbilities(), lifeFrom: lifeFrom() });
         if (!costPaid) return;
       }
     }

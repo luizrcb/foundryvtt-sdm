@@ -38,6 +38,10 @@
       <span class="v2-label">{{localize 'SDM.GearMaxPowers'}}</span>
       <input type="text" name="system.max_powers" value="{{system.max_powers}}" data-dtype="Number" />
     </label>
+    <label class="v2-field v2-check" data-tooltip="{{localize 'SDM.BondShared.Hint'}}">
+      <input type="checkbox" name="system.bond_shared" {{checked system.bond_shared}} />
+      <span class="v2-label">{{localize 'SDM.BondShared.Label'}}</span>
+    </label>
     {{/if}}
     {{#if v2.showMods}}{{> ($$ "item/v2/installed-mods")}}{{/if}}
   </div>
