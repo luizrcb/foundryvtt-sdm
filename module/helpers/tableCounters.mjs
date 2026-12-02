@@ -157,7 +157,7 @@ function placeBar(bar) {
 }
 
 function bindBar(bar) {
-  // A click raises a counter, a right-click lowers it, Shift+click asks for a value (Referee)
+  // A click raises a counter, a right-click lowers it, Shift+click asks for a value, Shift+right-click resets it (Referee)
   bar.addEventListener('click', event => {
     if (event.target.closest('.sdm-table-counters-config')) {
       import('../app/table-counters-config.mjs').then(({ default: App }) => App.open());
@@ -172,7 +172,11 @@ function bindBar(bar) {
     const chip = event.target.closest('.sdm-table-counter.editable');
     if (!chip) return;
     event.preventDefault();
-    stepTableCounter(chip.dataset.key, -1);
+    // Shift+right-click: back to its start value
+    if (event.shiftKey) {
+      const counter = tableCounters().find(c => c.key === chip.dataset.key);
+      if (counter) setTableCounter(counter.key, resetValue(counter));
+    } else stepTableCounter(chip.dataset.key, -1);
   });
   dragBy(bar, () => bar.querySelector('.sdm-table-counters-handle'));
 }

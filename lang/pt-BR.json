@@ -4323,7 +4323,7 @@
   "SDM.TableCounterVisibleAll": "Todos",
   "SDM.TableCounterVisibleGm": "Mediador",
   "SDM.TableCounterColor": "Cor",
-  "SDM.TableCounterClickHint": "Clique: +1 · Botão direito: −1 · Shift+clique: definir",
+  "SDM.TableCounterClickHint": "Clique: +1 · Botão direito: −1 · Shift+clique: definir · Shift+botão direito: reiniciar",
   "SDM.TableCounterGmOnly": "Só o Mediador muda os contadores da mesa.",
   "SDM.WorldTriggers": "Gatilhos do mundo",
   "SDM.WorldTriggersSaved": "Gatilhos do mundo salvos.",

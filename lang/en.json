@@ -4323,7 +4323,7 @@
   "SDM.TableCounterVisibleAll": "Everyone",
   "SDM.TableCounterVisibleGm": "Referee",
   "SDM.TableCounterColor": "Color",
-  "SDM.TableCounterClickHint": "Click: +1 · Right-click: −1 · Shift+click: set",
+  "SDM.TableCounterClickHint": "Click: +1 · Right-click: −1 · Shift+click: set · Shift+right-click: reset",
   "SDM.TableCounterGmOnly": "Only the Referee changes table counters.",
   "SDM.WorldTriggers": "World triggers",
   "SDM.WorldTriggersSaved": "World triggers saved.",
