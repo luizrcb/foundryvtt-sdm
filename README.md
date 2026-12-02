@@ -132,6 +132,29 @@ The WTF system provides companion add-on modules to integrate with the following
 - **Referee utility functions** are available directly as buttons in the token controls left menu (no need to use macros).
 - Referee and Player utility functions are exposed in the system API for automation.
 
+### Map Editor
+
+- Per-level vector maps, opened from a level's configuration sheet with the **Edit map** button.
+- Ultraviolet, sepia, dark and black & white themes with a live preview and a baked scene image.
+- Tools for routes, rivers and streams, contours, labels, nodes, badges, diamonds, clocks, regions, river labels, compasses and lakes.
+- Site labels: a handwritten note in a pale pencil tone (Patrick Hand), resizable and rotatable like every other element.
+- Adventure site marks: very light pencil-like triangles and squares, with optional text and a shape selector in the inspector.
+- Compass roses with four editable labels (defaults follow the system language), two styles, rotation and resize.
+- Lakes, seas, marshes and terrain pools as closed, editable shapes with Bézier anchors, resize and configurable shore width.
+- Water bodies that overlap are painted with a single outer rim, and rivers are drawn beneath lakes so their mouths merge.
+- River mouths cut a short gap in the lake/ocean shoreline, so rivers open into the water instead of stopping at the rim.
+- Water styles (lake, sea, marsh, pool) use theme-specific colours; pools have no shore by default.
+- Water colour variants: natural, dark wine, radioactive, lava, frozen and oil/petrol. Rivers and streams use the same variants.
+- Islands are drawn inside a lake and become true holes, with their own editable anchors, shore outline and removal controls.
+- Share maps as editable JSON, excluding baked images and version history. Import replaces the current level map after confirmation.
+- Built-in **Demo Map**: a tall regional map with a forked river, pale uplands and contours, four settlements, dotted routes, week diamonds, a haze-clock column, and two adventure sites reached by pale side trails with 1- and 2-day notes. It uses Terrain, Water, Routes, Labels and a hidden GM Notes layer.
+- **Resize scene** in the Image panel matches the scene to the map dimensions; the bake dialog warns about stretched backgrounds and defaults to resizing when proportions differ.
+- Freehand or click-to-place paths, Bézier anchor editing, simplification and variable-width rivers.
+- Multi-select with Shift-click or marquee, group move/delete/duplicate/rotation, grid and anchor snapping, and Alt+arrow nudging.
+- Named layers with visibility and lock, an object list, and z-order controls.
+- Bake to a level background or tile, with resolution/quality options. Updates overwrite one current image; **Save version** keeps numbered snapshots on purpose. Saved versions keep the editable map state and can be previewed or fully restored.
+- Layers can be deleted with their elements or have those elements moved to another layer.
+
 ### Customization & UI
 
 - Highly configurable core game values (base defenses, item and trait slots, etc.).

@@ -1,0 +1,361 @@
+<div class="sdm-map-editor">
+  <aside class="sdm-map-sidebar">
+    <div class="sdm-map-brand">
+      <div class="sdm-map-brand-mark"><i class="fa-solid fa-pen-ruler"></i></div>
+      <div>
+        <h1>{{localize 'SDM.MapEditor.Title'}}</h1>
+        <p>{{sceneName}}{{#if levelName}} · {{levelName}}{{/if}}</p>
+      </div>
+    </div>
+
+    <section id="sdm-map-selection-editor" class="sdm-map-inspector hidden">
+      <div class="sdm-map-inspector-head">
+        <strong id="sdm-map-editing-type">{{localize 'SDM.MapEditor.Editing'}}</strong>
+        <button type="button" class="sdm-map-btn tiny" id="sdm-map-deselect" title="{{localize 'SDM.MapEditor.Deselect'}}">✕</button>
+      </div>
+      <div class="sdm-map-field" id="sdm-map-inspector-layer-row">
+        <label for="sdm-map-edit-layer">{{localize 'SDM.MapEditor.Field.Layer'}}</label>
+        <select id="sdm-map-edit-layer"></select>
+      </div>
+      <div class="sdm-map-field" id="sdm-map-inspector-type-row">
+        <label for="sdm-map-edit-type">{{localize 'SDM.MapEditor.Field.Type'}}</label>
+        <select id="sdm-map-edit-type">
+          <option value="label">{{localize 'SDM.MapEditor.Type.label'}}</option>
+          <option value="region">{{localize 'SDM.MapEditor.Type.region'}}</option>
+          <option value="riverLabel">{{localize 'SDM.MapEditor.Type.riverLabel'}}</option>
+          <option value="siteLabel">{{localize 'SDM.MapEditor.Type.siteLabel'}}</option>
+          <option value="node">{{localize 'SDM.MapEditor.Type.node'}}</option>
+          <option value="badge">{{localize 'SDM.MapEditor.Type.badge'}}</option>
+          <option value="diamond">{{localize 'SDM.MapEditor.Type.diamond'}}</option>
+          <option value="time">{{localize 'SDM.MapEditor.Type.time'}}</option>
+          <option value="compass">{{localize 'SDM.MapEditor.Type.compass'}}</option>
+          <option value="site">{{localize 'SDM.MapEditor.Type.site'}}</option>
+        </select>
+      </div>
+      <div class="sdm-map-field hidden" id="sdm-map-inspector-site-row">
+        <label for="sdm-map-edit-site-shape">{{localize 'SDM.MapEditor.Field.SiteShape'}}</label>
+        <select id="sdm-map-edit-site-shape">
+          <option value="triangle">{{localize 'SDM.MapEditor.SiteShape.triangle'}}</option>
+          <option value="square">{{localize 'SDM.MapEditor.SiteShape.square'}}</option>
+        </select>
+      </div>
+      <div class="sdm-map-field" id="sdm-map-inspector-text-row">
+        <label for="sdm-map-edit-text">{{localize 'SDM.MapEditor.Field.Text'}}</label>
+        <textarea id="sdm-map-edit-text" rows="2" maxlength="160"></textarea>
+      </div>
+      <div class="sdm-map-compass-block hidden" id="sdm-map-inspector-compass-row">
+        <div class="sdm-map-field">
+          <label>{{localize 'SDM.MapEditor.Field.CompassLabels'}}</label>
+          <div class="sdm-map-compass-grid">
+            <input id="sdm-map-compass-north" type="text" maxlength="24" placeholder="N" aria-label="{{localize 'SDM.MapEditor.Field.CompassNorth'}}">
+            <input id="sdm-map-compass-east" type="text" maxlength="24" placeholder="EAST" aria-label="{{localize 'SDM.MapEditor.Field.CompassEast'}}">
+            <input id="sdm-map-compass-south" type="text" maxlength="24" placeholder="S" aria-label="{{localize 'SDM.MapEditor.Field.CompassSouth'}}">
+            <input id="sdm-map-compass-west" type="text" maxlength="24" placeholder="WEST" aria-label="{{localize 'SDM.MapEditor.Field.CompassWest'}}">
+          </div>
+        </div>
+        <div class="sdm-map-field">
+          <label for="sdm-map-compass-top">{{localize 'SDM.MapEditor.Field.CompassTop'}}</label>
+          <select id="sdm-map-compass-top">
+            <option value="north">{{localize 'SDM.MapEditor.Field.CompassNorth'}}</option>
+            <option value="east">{{localize 'SDM.MapEditor.Field.CompassEast'}}</option>
+            <option value="south">{{localize 'SDM.MapEditor.Field.CompassSouth'}}</option>
+            <option value="west">{{localize 'SDM.MapEditor.Field.CompassWest'}}</option>
+          </select>
+        </div>
+        <div class="sdm-map-field">
+          <label for="sdm-map-compass-style">{{localize 'SDM.MapEditor.Field.CompassStyle'}}</label>
+          <select id="sdm-map-compass-style">
+            <option value="arrow">{{localize 'SDM.MapEditor.CompassStyle.arrow'}}</option>
+            <option value="ring">{{localize 'SDM.MapEditor.CompassStyle.ring'}}</option>
+          </select>
+        </div>
+      </div>
+      <div class="sdm-map-field hidden" id="sdm-map-inspector-blob-style-row">
+        <label for="sdm-map-blob-style">{{localize 'SDM.MapEditor.Field.WaterStyle'}}</label>
+        <select id="sdm-map-blob-style">
+          <option value="lake">{{localize 'SDM.MapEditor.WaterStyle.lake'}}</option>
+          <option value="sea">{{localize 'SDM.MapEditor.WaterStyle.sea'}}</option>
+          <option value="marsh">{{localize 'SDM.MapEditor.WaterStyle.marsh'}}</option>
+          <option value="pool">{{localize 'SDM.MapEditor.WaterStyle.pool'}}</option>
+        </select>
+      </div>
+      <div class="sdm-map-field hidden" id="sdm-map-inspector-blob-color-row">
+        <label for="sdm-map-blob-color">{{localize 'SDM.MapEditor.Field.WaterColor'}}</label>
+        <select id="sdm-map-blob-color">
+          <option value="natural">{{localize 'SDM.MapEditor.WaterColor.natural'}}</option>
+          <option value="wine">{{localize 'SDM.MapEditor.WaterColor.wine'}}</option>
+          <option value="radioactive">{{localize 'SDM.MapEditor.WaterColor.radioactive'}}</option>
+          <option value="lava">{{localize 'SDM.MapEditor.WaterColor.lava'}}</option>
+          <option value="frozen">{{localize 'SDM.MapEditor.WaterColor.frozen'}}</option>
+          <option value="oil">{{localize 'SDM.MapEditor.WaterColor.oil'}}</option>
+        </select>
+      </div>
+      <div class="sdm-map-field hidden" id="sdm-map-inspector-blob-shore-row">
+        <label for="sdm-map-blob-shore">{{localize 'SDM.MapEditor.Field.ShoreWidth'}}</label>
+        <input id="sdm-map-blob-shore" type="range" min="0" max="24" step="0.5" value="4">
+      </div>
+      <div class="sdm-map-field hidden" id="sdm-map-inspector-blob-size-row">
+        <label for="sdm-map-blob-size">{{localize 'SDM.MapEditor.Field.ShapeSize'}}</label>
+        <input id="sdm-map-blob-size" type="range" min="50" max="200" step="5" value="100">
+      </div>
+      <div class="sdm-map-field hidden" id="sdm-map-inspector-islands-row">
+        <label>{{localize 'SDM.MapEditor.Field.Islands'}}</label>
+        <div class="sdm-map-action-row">
+          <button type="button" class="sdm-map-btn tiny" id="sdm-map-add-island">{{localize 'SDM.MapEditor.AddIsland'}}</button>
+          <button type="button" class="sdm-map-btn tiny" id="sdm-map-main-shape">{{localize 'SDM.MapEditor.MainShape'}}</button>
+        </div>
+        <div class="sdm-map-island-list" id="sdm-map-island-list"></div>
+      </div>
+      <div class="sdm-map-inline">
+        <div class="sdm-map-field" id="sdm-map-inspector-scale-row">
+          <label for="sdm-map-edit-scale">{{localize 'SDM.MapEditor.Field.Size'}}</label>
+          <input id="sdm-map-edit-scale" type="range" min="0.5" max="3" step="0.05" value="1">
+        </div>
+        <div class="sdm-map-field" id="sdm-map-inspector-width-row">
+          <label for="sdm-map-edit-width">{{localize 'SDM.MapEditor.Field.Width'}}</label>
+          <input id="sdm-map-edit-width" type="range" min="1" max="150" step="0.5" value="3.5">
+        </div>
+        <div class="sdm-map-field" id="sdm-map-inspector-label-row">
+          <label for="sdm-map-edit-label-pos">{{localize 'SDM.MapEditor.Field.LabelPos'}}</label>
+          <select id="sdm-map-edit-label-pos">
+            <option value="right">{{localize 'SDM.MapEditor.Pos.right'}}</option>
+            <option value="below">{{localize 'SDM.MapEditor.Pos.below'}}</option>
+            <option value="above">{{localize 'SDM.MapEditor.Pos.above'}}</option>
+            <option value="left">{{localize 'SDM.MapEditor.Pos.left'}}</option>
+          </select>
+        </div>
+        <div class="sdm-map-field" id="sdm-map-inspector-fill-row">
+          <label for="sdm-map-edit-fill">{{localize 'SDM.MapEditor.Field.ClockFill'}}</label>
+          <input id="sdm-map-edit-fill" type="range" min="0" max="1" step="0.05" value="0.25">
+        </div>
+      </div>
+      <div class="sdm-map-field" id="sdm-map-inspector-taper-row">
+        <label for="sdm-map-edit-width-start">{{localize 'SDM.MapEditor.Field.RiverWidths'}}</label>
+        <div class="sdm-map-inline">
+          <div class="sdm-map-field">
+            <input id="sdm-map-edit-width-start" type="number" min="0.5" max="150" step="0.5" aria-label="{{localize 'SDM.MapEditor.Field.StartWidth'}}">
+          </div>
+          <div class="sdm-map-field">
+            <input id="sdm-map-edit-width-end" type="number" min="0.5" max="150" step="0.5" aria-label="{{localize 'SDM.MapEditor.Field.EndWidth'}}">
+          </div>
+        </div>
+      </div>
+      <div id="sdm-map-rotation-group">
+        <div class="sdm-map-field">
+          <label for="sdm-map-rotation-slider">{{localize 'SDM.MapEditor.Field.Rotation'}}</label>
+          <div class="sdm-map-angle-row">
+            <input id="sdm-map-rotation-slider" type="range" min="-180" max="180" step="1" value="0">
+            <input id="sdm-map-rotation-number" type="number" min="-360" max="360" step="1" value="0" aria-label="{{localize 'SDM.MapEditor.Field.Rotation'}}">
+          </div>
+        </div>
+        <div class="sdm-map-inspector-actions">
+          <button type="button" class="sdm-map-btn tiny" id="sdm-map-rotate-left">↶ 15°</button>
+          <button type="button" class="sdm-map-btn tiny" id="sdm-map-rotate-reset">{{localize 'SDM.MapEditor.Reset'}}</button>
+          <button type="button" class="sdm-map-btn tiny" id="sdm-map-rotate-right">↷ 15°</button>
+        </div>
+      </div>
+      <div class="sdm-map-inspector-actions">
+        <button type="button" class="sdm-map-btn primary" id="sdm-map-apply-edits">{{localize 'SDM.MapEditor.Apply'}}</button>
+        <button type="button" class="sdm-map-btn" id="sdm-map-simplify">{{localize 'SDM.MapEditor.Simplify'}}</button>
+        <button type="button" class="sdm-map-btn" id="sdm-map-inspector-duplicate">{{localize 'SDM.MapEditor.Duplicate'}}</button>
+        <button type="button" class="sdm-map-btn danger" id="sdm-map-inspector-delete">{{localize 'SDM.MapEditor.Delete'}}</button>
+        <button type="button" class="sdm-map-btn" id="sdm-map-bring-front">{{localize 'SDM.MapEditor.BringFront'}}</button>
+        <button type="button" class="sdm-map-btn" id="sdm-map-send-back">{{localize 'SDM.MapEditor.SendBack'}}</button>
+      </div>
+    </section>
+
+    <div class="sdm-map-scroller">
+      <section class="sdm-map-section">
+        <h2>{{localize 'SDM.MapEditor.Tools'}}</h2>
+        <div id="sdm-map-tool-grid" class="sdm-map-tool-grid">
+          {{#each tools}}
+          <button type="button" class="sdm-map-tool" data-tool="{{this.id}}">
+            <span class="sdm-map-tool-icon">{{{this.svg}}}</span>
+            <span>{{localize this.label}}</span>
+          </button>
+          {{/each}}
+        </div>
+      </section>
+
+      <section class="sdm-map-section">
+        <h2>{{localize 'SDM.MapEditor.Layers'}}</h2>
+        <div class="sdm-map-panel">
+          <div id="sdm-map-layer-list" class="sdm-map-layer-list"></div>
+          <button type="button" class="sdm-map-btn" id="sdm-map-layer-add">{{localize 'SDM.MapEditor.AddLayer'}}</button>
+        </div>
+      </section>
+
+      <section class="sdm-map-section">
+        <h2>{{localize 'SDM.MapEditor.Objects'}}</h2>
+        <div class="sdm-map-panel sdm-map-objects">
+          <div id="sdm-map-object-list" class="sdm-map-object-list"></div>
+        </div>
+      </section>
+
+      <section class="sdm-map-section">
+        <h2>{{localize 'SDM.MapEditor.Settings'}}</h2>
+        <div class="sdm-map-panel">
+          <div class="sdm-map-field">
+            <label for="sdm-map-element-text">{{localize 'SDM.MapEditor.Field.LabelText'}}</label>
+            <textarea id="sdm-map-element-text" rows="2" maxlength="160"></textarea>
+          </div>
+          <div class="sdm-map-inline">
+            <div class="sdm-map-field">
+              <label for="sdm-map-element-size">{{localize 'SDM.MapEditor.Field.Scale'}}</label>
+              <input id="sdm-map-element-size" type="range" min="0.5" max="3" step="0.05" value="1">
+            </div>
+            <div class="sdm-map-field">
+              <label for="sdm-map-path-width">{{localize 'SDM.MapEditor.Field.StrokeWidth'}}</label>
+              <input id="sdm-map-path-width" type="range" min="1" max="72" step="0.5" value="3.5">
+            </div>
+          </div>
+          <div class="sdm-map-inline">
+            <div class="sdm-map-field">
+              <label for="sdm-map-label-pos">{{localize 'SDM.MapEditor.Field.LabelPos'}}</label>
+              <select id="sdm-map-label-pos">
+                <option value="right">{{localize 'SDM.MapEditor.Pos.right'}}</option>
+                <option value="below">{{localize 'SDM.MapEditor.Pos.below'}}</option>
+                <option value="above">{{localize 'SDM.MapEditor.Pos.above'}}</option>
+                <option value="left">{{localize 'SDM.MapEditor.Pos.left'}}</option>
+              </select>
+            </div>
+            <div class="sdm-map-field">
+              <label for="sdm-map-time-fill">{{localize 'SDM.MapEditor.Field.ClockFill'}}</label>
+              <input id="sdm-map-time-fill" type="range" min="0" max="1" step="0.05" value="0.25">
+            </div>
+          </div>
+          <label class="sdm-map-check"><input type="checkbox" id="sdm-map-snap" checked> {{localize 'SDM.MapEditor.SnapNodes'}}</label>
+          <label class="sdm-map-check"><input type="checkbox" id="sdm-map-snap-grid"> {{localize 'SDM.MapEditor.SnapGrid'}}</label>
+          <label class="sdm-map-check"><input type="checkbox" id="sdm-map-snap-anchors"> {{localize 'SDM.MapEditor.SnapAnchors'}}</label>
+          <label class="sdm-map-check"><input type="checkbox" id="sdm-map-click-draw"> {{localize 'SDM.MapEditor.ClickDraw'}}</label>
+          <div class="sdm-map-action-row">
+            <button type="button" class="sdm-map-btn" id="sdm-map-bezier" aria-pressed="false">{{localize 'SDM.MapEditor.BezierOff'}}</button>
+            <button type="button" class="sdm-map-btn" id="sdm-map-unlink">{{localize 'SDM.MapEditor.Unlink'}}</button>
+          </div>
+          <div class="sdm-map-action-row">
+            <button type="button" class="sdm-map-btn" id="sdm-map-finish">{{localize 'SDM.MapEditor.Finish'}}</button>
+            <button type="button" class="sdm-map-btn" id="sdm-map-cancel">{{localize 'SDM.MapEditor.Cancel'}}</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="sdm-map-section">
+        <h2>{{localize 'SDM.MapEditor.MapFraming'}}</h2>
+        <div class="sdm-map-panel">
+          <div class="sdm-map-field">
+            <label for="sdm-map-preset">{{localize 'SDM.MapEditor.Field.Preset'}}</label>
+            <select id="sdm-map-preset">
+              <option value="1360x756">1,360 × 756 — atlas</option>
+              <option value="1600x900">1,600 × 900 — widescreen</option>
+              <option value="1920x1080">1,920 × 1,080 — HD</option>
+              <option value="1200x1200">1,200 × 1,200 — square</option>
+              <option value="1360x2400">1,360 × 2,400 — short scroll</option>
+              <option value="1360x4800">1,360 × 4,800 — medium scroll</option>
+              <option value="2400x3600">2,400 × 3,600 — portrait</option>
+              <option value="custom">{{localize 'SDM.MapEditor.Custom'}}</option>
+            </select>
+          </div>
+          <div class="sdm-map-inline">
+            <div class="sdm-map-field">
+              <label for="sdm-map-width">{{localize 'SDM.MapEditor.Field.WidthPx'}}</label>
+              <input id="sdm-map-width" type="number" min="400" max="8192" step="1">
+            </div>
+            <div class="sdm-map-field">
+              <label for="sdm-map-height">{{localize 'SDM.MapEditor.Field.HeightPx'}}</label>
+              <input id="sdm-map-height" type="number" min="400" max="8192" step="1">
+            </div>
+          </div>
+          <button type="button" class="sdm-map-btn" id="sdm-map-apply-size">{{localize 'SDM.MapEditor.ApplySize'}}</button>
+          <div class="sdm-map-rule"></div>
+          <div class="sdm-map-field">
+            <label for="sdm-map-grid-size">{{localize 'SDM.MapEditor.Field.GridSize'}}</label>
+            <input id="sdm-map-grid-size" type="number" min="8" max="1000" step="1">
+          </div>
+          <label class="sdm-map-check"><input type="checkbox" id="sdm-map-grid-show"> {{localize 'SDM.MapEditor.ShowGrid'}}</label>
+          <div class="sdm-map-rule"></div>
+          <label class="sdm-map-check"><input type="checkbox" id="sdm-map-frame"> {{localize 'SDM.MapEditor.DecoratedFrame'}}</label>
+          <label class="sdm-map-check"><input type="checkbox" id="sdm-map-top-line"> {{localize 'SDM.MapEditor.TopBorder'}}</label>
+          <div class="sdm-map-field">
+            <label>{{localize 'SDM.MapEditor.Colors'}}</label>
+            <div class="sdm-map-theme-row">
+              {{#each themes}}
+              <button type="button" class="sdm-map-theme" data-theme="{{this.id}}">{{localize this.label}}</button>
+              {{/each}}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sdm-map-section">
+        <h2>{{localize 'SDM.MapEditor.Image'}}</h2>
+        <div class="sdm-map-panel">
+          <p class="sdm-map-image-status" id="sdm-map-image-status"></p>
+          <div class="sdm-map-action-row">
+            <button type="button" class="sdm-map-btn" id="sdm-map-update-image">{{localize 'SDM.MapEditor.UpdateImage'}}</button>
+            <button type="button" class="sdm-map-btn" id="sdm-map-resize-scene">{{localize 'SDM.MapEditor.ResizeScene'}}</button>
+            <button type="button" class="sdm-map-btn" id="sdm-map-bake">{{localize 'SDM.MapEditor.Bake'}}</button>
+            <button type="button" class="sdm-map-btn" id="sdm-map-save-version">{{localize 'SDM.MapEditor.SaveVersion'}}</button>
+            <button type="button" class="sdm-map-btn" id="sdm-map-versions">{{localize 'SDM.MapEditor.Versions'}}</button>
+          </div>
+          <label class="sdm-map-check"><input type="checkbox" id="sdm-map-auto-update"> {{localize 'SDM.MapEditor.AutoUpdate'}}</label>
+          <p class="sdm-map-note">{{localize 'SDM.MapEditor.ImageHint'}}</p>
+        </div>
+      </section>
+
+      <section class="sdm-map-section">
+        <h2>{{localize 'SDM.MapEditor.Save'}}</h2>
+        <div class="sdm-map-action-grid">
+          <button type="button" class="sdm-map-btn" id="sdm-map-undo">{{localize 'SDM.MapEditor.Undo'}}</button>
+          <button type="button" class="sdm-map-btn" id="sdm-map-redo">{{localize 'SDM.MapEditor.Redo'}}</button>
+          <button type="button" class="sdm-map-btn" id="sdm-map-duplicate">{{localize 'SDM.MapEditor.Duplicate'}}</button>
+          <button type="button" class="sdm-map-btn danger" id="sdm-map-delete">{{localize 'SDM.MapEditor.Delete'}}</button>
+          <button type="button" class="sdm-map-btn danger" id="sdm-map-clear">{{localize 'SDM.MapEditor.Clear'}}</button>
+          <button type="button" class="sdm-map-btn primary" id="sdm-map-save">{{localize 'SDM.MapEditor.SaveData'}}</button>
+        </div>
+      </section>
+
+      <section class="sdm-map-section">
+        <h2>{{localize 'SDM.MapEditor.Share'}}</h2>
+        <div class="sdm-map-panel">
+          <p class="sdm-map-note">{{localize 'SDM.MapEditor.ShareHint'}}</p>
+          <div class="sdm-map-action-row">
+            <button type="button" class="sdm-map-btn" id="sdm-map-export-json">{{localize 'SDM.MapEditor.ExportJSON'}}</button>
+            <button type="button" class="sdm-map-btn" id="sdm-map-import-json">{{localize 'SDM.MapEditor.ImportJSON'}}</button>
+          </div>
+          <div class="sdm-map-action-row">
+            <button type="button" class="sdm-map-btn" id="sdm-map-load-demo">{{localize 'SDM.MapEditor.Demo.Load'}}</button>
+          </div>
+          <input type="file" id="sdm-map-import-file" accept="application/json,.json" hidden>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <main class="sdm-map-main">
+    <header class="sdm-map-toolbar">
+      <div class="sdm-map-toolbar-left">
+        <input id="sdm-map-title" class="sdm-map-title" type="text" maxlength="100" aria-label="{{localize 'SDM.MapEditor.Field.Title'}}">
+        <span class="sdm-map-pill" id="sdm-map-tool-status"></span>
+        <span class="sdm-map-pill" id="sdm-map-selection-status"></span>
+      </div>
+      <div class="sdm-map-toolbar-right">
+        <button type="button" class="sdm-map-btn" id="sdm-map-zoom-out" aria-label="{{localize 'SDM.MapEditor.ZoomOut'}}" title="{{localize 'SDM.MapEditor.ZoomOutTitle'}}">−</button>
+        <span class="sdm-map-pill" id="sdm-map-zoom-status">100%</span>
+        <button type="button" class="sdm-map-btn" id="sdm-map-zoom-in" aria-label="{{localize 'SDM.MapEditor.ZoomIn'}}" title="{{localize 'SDM.MapEditor.ZoomInTitle'}}">+</button>
+        <button type="button" class="sdm-map-btn" id="sdm-map-fit" title="{{localize 'SDM.MapEditor.FitTitle'}}">{{localize 'SDM.MapEditor.Fit'}}</button>
+      </div>
+    </header>
+    <div class="sdm-map-viewport" id="sdm-map-viewport">
+      <div class="sdm-map-pad">
+        <div class="sdm-map-paper" id="sdm-map-paper">
+          <canvas id="sdm-map-canvas" tabindex="0"></canvas>
+          <svg id="sdm-map-overlay" class="sdm-map-overlay"></svg>
+        </div>
+      </div>
+    </div>
+    <footer class="sdm-map-statusbar">
+      <span id="sdm-map-hint">{{localize 'SDM.MapEditor.Hint'}}</span>
+      <span id="sdm-map-stats"></span>
+    </footer>
+  </main>
+</div>

@@ -58,6 +58,7 @@ const templatesToLoad = [
   $$('compendium/browser-filter-set'),
   $$('compendium/browser-entry'),
   $$('compendium/browser-footer'),
+  $$('app/map-editor'),
 ];
 
 export const preloadHandlebarsTemplates = async function () {
