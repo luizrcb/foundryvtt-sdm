@@ -206,6 +206,27 @@ export function toEnglish(text = '') {
 // The text fields of a result that hold written words (others are keys: types, features, ranges…)
 const TEXT_KEYS = new Set(['name', 'description', 'text', 'overcharge', 'label', 'supply', 'target', 'duration', 'note']);
 
+/** Undo change `i` in a text, except inside the English of an earlier, longer change still there. */
+function undo(text, pairs, i) {
+  const [en, pt] = pairs[i];
+  if (!en || !text.includes(en)) return text;
+  const guarded = [];
+  for (let j = 0; j < i; j++) {
+    const earlier = pairs[j][0];
+    if (earlier.length <= en.length || !earlier.includes(en)) continue;
+    for (let at = text.indexOf(earlier); at >= 0; at = text.indexOf(earlier, at + 1)) guarded.push([at, at + earlier.length]);
+  }
+  if (!guarded.length) return text.split(en).join(pt);
+  let out = '';
+  let from = 0;
+  for (let at = text.indexOf(en); at >= 0; at = text.indexOf(en, at + en.length)) {
+    if (guarded.some(([a, b]) => at >= a && at + en.length <= b)) continue;
+    out += text.slice(from, at) + pt;
+    from = at + en.length;
+  }
+  return out + text.slice(from);
+}
+
 /** Put back what was written (Portuguese) in the text fields of a result, deep. */
 function restore(value, pairs, key = '', parent = '') {
   if (typeof value === 'string') {
@@ -213,8 +234,9 @@ function restore(value, pairs, key = '', parent = '') {
     if (!isText) return value;
     let out = value;
     // last change first: a phrase changed again later ("metade do dano de fogo" → "half damage from
-    // fogo" → "… from fire") comes back step by step
-    for (let i = pairs.length - 1; i >= 0; i--) out = out.split(pairs[i][0]).join(pairs[i][1]);
+    // fogo" → "… from fire") comes back step by step. A word is not put back inside an earlier
+    // phrase that is already whole again ("save" inside "save for half")
+    for (let i = pairs.length - 1; i >= 0; i--) out = undo(out, pairs, i);
     return out;
   }
   if (Array.isArray(value)) return value.map(v => restore(v, pairs, key, parent));
