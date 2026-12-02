@@ -40,7 +40,11 @@ function statToken(raw) {
   if ((m = t.match(/^(?:re|reload)\s+(\d+)$/i))) return { kind: 're', value: Number(m[1]) };
   if ((m = t.match(/^(?:armou?r|arm|ar)\s*\+(\d+)$/i))) return { kind: 'armor', value: Number(m[1]) };
   if ((m = t.match(/^(?:ward|wrd|wd)\s*\+(\d+)$/i))) return { kind: 'ward', value: Number(m[1]) };
+  // "+2 ward", "+1 armor" (the number first)
+  if ((m = t.match(/^\+(\d+)\s+(armou?r|ward)$/i))) return { kind: /^w/i.test(m[2]) ? 'ward' : 'armor', value: Number(m[1]) };
   if (SIZE_CELL_RE.test(t)) return { kind: 'size', value: parseSize(t) };
+  // "5 sp (none if attached)": the size, the remark stays in the text
+  if ((m = t.match(/^(.+?)\s*(\([^)]*\))$/)) && SIZE_CELL_RE.test(m[1])) return { kind: 'size', value: parseSize(m[1]), note: m[2] };
   if ((m = t.match(/^L(\d+)$/))) return { kind: 'level', value: Number(m[1]) };
   if ((m = t.match(/^(?:carry|cap|capacity)\s*(\d+)$/i))) return { kind: 'capacity', value: Number(m[1]) };
   // "fast (day)": the first speed the row gives
@@ -246,6 +250,8 @@ const IRREGULAR = {
   halves: 'half', leaves: 'leaf', calves: 'calf', men: 'man', women: 'woman', mice: 'mouse',
   lice: 'louse', children: 'child', geese: 'goose', feet: 'foot', teeth: 'tooth', oxen: 'ox',
   people: 'person', fungi: 'fungus', cacti: 'cactus', larvae: 'larva', octopi: 'octopus',
+  zombies: 'zombie', movies: 'movie', cookies: 'cookie', pies: 'pie', rookies: 'rookie', hippies: 'hippie',
+  brownies: 'brownie', smoothies: 'smoothie', goalies: 'goalie', pixies: 'pixie', bogies: 'bogie',
   undead: 'undead', species: 'species', sheep: 'sheep', deer: 'deer', fish: 'fish', bison: 'bison'
 };
 
@@ -326,6 +332,11 @@ export function buildGear(row, type) {
     text = tail.description;
     stats = [...tail.stats, ...stats];
   }
+  // A general-gear row with an armor or ward bonus ("Ward +1, 9 sp."): that kind of item
+  if (type === 'gear') {
+    const protects = stats.find(s => s.kind === 'ward' || s.kind === 'armor');
+    if (protects) return buildGear(row, protects.kind);
+  }
 
   const isRide = type === 'vehicle' || type === 'mount';
   const systemType = { weapon: 'weapon', armor: 'armor', ward: 'ward', gear: '', consumable: '' }[type] ?? '';
@@ -339,7 +350,7 @@ export function buildGear(row, type) {
   const abilityStats = [];
   let lifeBonus = 0;
   const lifePools = [];
-  const speedNotes = [];
+  const notes = [];
   let dice = null;
   let diceAbility = '';
   let saidDamageType = '';
@@ -351,13 +362,13 @@ export function buildGear(row, type) {
       case 're': system.replenish = { value: token.value }; system.features.push('replenish'); break;
       case 'armor': system.armor = { ...(system.armor ?? {}), value: token.value }; break;
       case 'ward': system.ward = { ...(system.ward ?? {}), value: token.value }; break;
-      case 'size': if (token.value) system.size = token.value; break;
+      case 'size': if (token.value) system.size = token.value; if (token.note) notes.push(`${token.value.value} ${token.value.unit} ${token.note}`); break;
       case 'level': system.level = token.value; break;
       case 'capacity': system.capacity = token.value; break;
       case 'speed':
         // "fast (day), slow (night)": the first is the speed, the text keeps both
         if (token.value !== null && system.speed === undefined) system.speed = token.value;
-        if (token.raw && /\(/.test(token.raw)) speedNotes.push(token.raw);
+        if (token.raw && /\(/.test(token.raw)) notes.push(token.raw);
         break;
       case 'supply': system.supply = token.value === '-' || token.value === '—' ? '' : token.value; break;
       case 'ability': abilityStats.push(token.value); break;
@@ -388,7 +399,7 @@ export function buildGear(row, type) {
     else { system.charges = { value: parsed.values.charges, max: parsed.values.charges }; system.features.push('charges'); }
   }
   if (parsed.values.area) system.area = { value: parsed.values.area };
-  const extra = [...lifePools.map(p => p.raw), ...speedNotes, ...parsed.unknown];
+  const extra = [...lifePools.map(p => p.raw), ...notes, ...parsed.unknown];
   // "Hidden inventory (+4 sp)", "pockets (+2 sp)": room for small items
   const pocket = text.match(/\b(?:inventory|pockets?|storage)\s*\(\+(\d+)\s*(?:sp|soaps?)\)/i);
   if (pocket && !system.pocket) {
@@ -492,6 +503,13 @@ export function buildGear(row, type) {
   // Consumables: what Use does
   if (type === 'consumable') {
     if (!system.features.includes('consumable')) system.features.push('consumable');
+    // "Bottle contains 3.75 cups", "holds 5 doses": whole doses, as charges
+    const doses = text.match(/\b(?:contains?|holds?|has|with|of)\s+(\d+(?:\.\d+)?|two|three|four|five|six|ten|twelve)\s+(?:cups?|doses?|servings?|shots?|uses?|portions?|drinks?|sips?|helpings?|slices?|pills?|tablets?)\b/i);
+    const count = doses ? Math.floor(Number(doses[1]) || { two: 2, three: 3, four: 4, five: 5, six: 6, ten: 10, twelve: 12 }[doses[1].toLowerCase()]) : 0;
+    if (count > 1 && !system.charges) {
+      system.charges = { value: count, max: count };
+      if (!system.features.includes('charges')) system.features.push('charges');
+    }
     const use = consumableUse(text);
     if (Object.keys(use).length) system.use = use;
     if (!system.size) system.size = { value: 1, unit: 'soaps' };
@@ -597,7 +615,32 @@ export function consumableUse(text) {
   }
   const duration = numericDuration(durationFromText(text));
   if (duration) use.duration = duration;
+  // Who it is for ("Feeds a vampire", "used to instruct zombies and other post-mortals") and who never
+  // ("not for constructs"): creature tags, singular
+  const tags = targetTags(text, /\b(?:feeds?|nourishes|only for|meant for|made for|for use by|used to (?:instruct|feed|heal|revive|nourish|train|calm|tame))\s+([^.;!?]+)/gi);
+  if (tags.length) use.tags = tags;
+  const except = targetTags(text, /\bnot (?:for|meant for|safe for|to be used (?:on|by))\s+([^.;!?]+)/gi);
+  if (except.length) use.except_tags = except;
   return use;
+}
+
+const NOT_A_TARGET = /^(?:few|several|many|days?|hours?|weeks?|months?|years?|minutes?|while|long|you|yourself|them|it|one|person|people|anyone|everyone|use|sale|free|life|now|later)$/i;
+
+/** Creature tags a phrase names: "a vampire for a few days" → vampire; "zombies and other post-mortals" → zombie, post-mortal. */
+function targetTags(text, re) {
+  const tags = [];
+  for (const m of String(text).matchAll(re)) {
+    for (const part of m[1].split(/,|\band\b|\bor\b|&/i)) {
+      const words = part.trim().toLowerCase().replace(/^(?:a|an|one|the|all|any|other|some)\s+/, '').replace(/^(?:other|some)\s+/, '').split(/\s+/);
+      const word = words[0];
+      if (!word || !/^[a-z-]+$/.test(word) || NOT_A_TARGET.test(word)) break;
+      const tag = singular(word);
+      if (tag && !tags.includes(tag)) tags.push(tag);
+      // stop at the first part with more than a noun ("a vampire for a few days")
+      if (words.length > 1) break;
+    }
+  }
+  return tags;
 }
 
 function cleanName(name) {
