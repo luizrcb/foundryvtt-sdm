@@ -19,6 +19,7 @@ export const IMPORT_TYPES = {
   power: 'Item',
   trait: 'Item',
   burden: 'Item',
+  ride: 'Item',
   vehicle: 'Item',
   mount: 'Item',
   npc: 'Actor',
@@ -27,6 +28,9 @@ export const IMPORT_TYPES = {
 
 /** Gear types a row can be switched between in the preview. */
 export const GEAR_TYPES = ['weapon', 'armor', 'ward', 'gear', 'consumable'];
+
+/** Ride types a row can be switched between (a ride table holds mounts and vehicles). */
+export const RIDE_TYPES = ['vehicle', 'mount'];
 
 /**
  * Parse pasted text. Returns [{ documentName, data, warnings, summary, type }]: data is ready for
@@ -42,6 +46,7 @@ export function parseImport(text, type, { multiple = true } = {}) {
     case 'ward':
     case 'gear':
     case 'consumable':
+    case 'ride':
     case 'vehicle':
     case 'mount':
       results = parseGear(clean, type, { multiple });
@@ -65,6 +70,7 @@ export function parseImport(text, type, { multiple = true } = {}) {
   return results.map(r => {
     // The preview's kind is what will actually be created: an armor row that the book prints as only
     // a ward becomes a ward item
+    if (RIDE_TYPES.includes(r.data?.type)) return { ...r, type: r.data.type };
     const gearType = r.documentName === 'Item' ? r.data?.system?.type : '';
     return { ...r, type: GEAR_TYPES.includes(gearType) ? gearType : type };
   });
@@ -73,7 +79,7 @@ export function parseImport(text, type, { multiple = true } = {}) {
 /** The content type a "→ Weapons: VLG p68" pointer in the text suggests (blank: none). */
 export function suggestedType(text) {
   const hint = tableHint(text);
-  return { weapon: 'weapon', armor: 'armor', ride: 'vehicle', consumable: 'consumable', gear: 'gear', ward: 'ward', trait: 'trait' }[hint] ?? '';
+  return { weapon: 'weapon', armor: 'armor', ride: 'ride', consumable: 'consumable', gear: 'gear', ward: 'ward', trait: 'trait' }[hint] ?? '';
 }
 
 export { normalizeText };

@@ -12,7 +12,7 @@ import { flow, looksLikeLayout } from './normalize.mjs';
 const INDEX_ONLY = /^(\d{1,3})[.)]?$/;
 const INDEX_LEAD = /^(\d{1,3})[.)]?\s+(?=["'(\p{Lu}])/u;
 const HINT_RE = /→\s*(Weapons|Armor|Armors|Rides|Consumables|Equipment|Wards|Traits|Corruption)\b/i;
-const TRAILING_COST = /\s+(\(?€\s?[\d.,]+k?(?:\s*\/\s*\w+)?\)?|[\d.,]+\s*(?:₧|albs)\s*\(€(?:[\d.,]+k?|NA)\)|NA\s*\(€[\d.,]+k?\))\s*$/u;
+const TRAILING_COST = /\s+(\(?€\s?[\d.,]+k?(?:\s*\/\s*\w+)?\)?|[\d.,]+k?\s*(?:₧|m?albs|mlbs)\s*\(€(?:[\d.,]+k?|NA)\)|NA\s*\(€[\d.,]+k?\)|"free"|free)\s*$/u;
 
 /** The table kind a "→ Weapons: VLG p68" pointer gives (weapon, armor, ride, consumable…). */
 export function tableHint(text) {
@@ -283,7 +283,10 @@ export function splitRows(text, { multiple = true } = {}) {
     const { rows } = layoutRows(lines);
     if (rows.length) return { hint, rows: rows.map(r => ({ index: r.index, cells: r.cells, layout: true, warnings: [] })) };
   }
-  const { rows } = flowingRows(lines.filter(l => !HINT_RE.test(l)));
+  // Two tables copied onto one line ("… €15 1 Woodoola Sparkling…", "…regenerating. 1 Bamboo Bicycle…"):
+  // a "1" and a capital word after a price or a sentence end starts the next table
+  const split = lines.flatMap(l => (/\S\s{2,}\S/.test(l.trim()) ? [l] : l.split(/(?<=(?:€\s?[\d.,]+k?\)?|[.!?"]))\s{1,3}(?=1\s+\p{Lu}\p{Ll})/u)));
+  const { rows } = flowingRows(split.filter(l => !HINT_RE.test(l)));
   return {
     hint,
     rows: rows.map(r => {

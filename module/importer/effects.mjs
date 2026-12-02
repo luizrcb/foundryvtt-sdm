@@ -71,6 +71,13 @@ export function changesFromText(text = '', { scaled = false } = {}) {
   for (const m of s.matchAll(new RegExp(`\\b(?:increases?|raises?)\\s+(?:the\\s+\\w+'s\\s+|your\\s+|its\\s+)?${ABILITY}\\s+by\\s+(\\d+)`, 'gi'))) ability(m[1], Number(m[2]));
   for (const m of s.matchAll(new RegExp(`\\b${ABILITY}\\s*([+-]\\d+)\\b`, 'gi'))) ability(m[1], Number(m[2]));
   for (const m of s.matchAll(new RegExp(`(?:^|[\\s(])([+-]\\d+)\\s+${ABILITY}\\b(?!\\s+(?:damage|point|test|roll|save))`, 'gi'))) ability(m[2], Number(m[1]));
+  // "reduces initiative and thought by 1", "lowers your strength by 2": a penalty
+  for (const m of s.matchAll(/\b(?:reduces?|lowers?|decreases?)\s+(?:your\s+|its\s+|the\s+)?([a-z ,]+?)\s+by\s+(\d+)\b/gi)) {
+    for (const word of m[1].split(/,|\band\b/)) {
+      const key = ABILITY_KEYS[word.trim().toLowerCase()];
+      if (key) ability(word.trim(), -Number(m[2]));
+    }
+  }
   // "Gain 1 life per level", "gain 2 extra life per level", "grants +3 life"
   const perLevel = s.match(/\b(?:gain|gains)\s+(\d+)\s+(?:extra\s+|more\s+)?life\s+per\s+level\b/i);
   if (perLevel) add('system.life.bonus', `${perLevel[1]}*@level`);

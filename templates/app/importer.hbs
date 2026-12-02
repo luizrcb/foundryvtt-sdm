@@ -31,7 +31,7 @@
         <div class="flexrow">
           <input type="text" data-field="name" value="{{name}}" aria-label="{{localize 'Name'}}">
           {{#if gearType}}
-          <select data-field="gearType" aria-label="{{localize 'SDM.ImporterType'}}">{{selectOptions ../gearTypes selected=gearType}}</select>
+          <select data-field="gearType" aria-label="{{localize 'SDM.ImporterType'}}">{{selectOptions typeOptions selected=gearType}}</select>
           {{/if}}
         </div>
         <span class="sdm-importer-summary">{{summary}}</span>
