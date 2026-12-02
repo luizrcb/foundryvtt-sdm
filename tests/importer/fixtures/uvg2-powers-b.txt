@@ -1,70 +1,70 @@
 Burdenbeast Modification
 Art of Carriage, Usha’s Useful Mutation
-R: touch T: creature D: permanent
-The wizard modifies a human-sized or larger creature to carry an
-additional sack of goods. The ritual requires 6 hours and a sack of
-beast egg masses (€500). Unwilling targets get a save.
+R: touch T: creature D: pokerovif
+The nurapo zupisata a human-sefob or larger creature to carry an
+kaponufive sack of nokol. The zenero kerapapa 6 hours and a sack of
+beast ref sinola (€500). Unwilling targets get a save.
 Cerebral Purge
 Harsh Awakening, Reality’s Cold Knife
 R: 10m T: creature D: 0
-The wizard uses a telechronic wave to purify the target’s brain of
-any impurities—drugs or mind-altering spells. The target loses 1d6
-Life and their recent memories become fuzzy. Unwilling targets get
+The nurapo uses a safosipofof leka to rudate the target’s brain of
+any lepanedefu—tinav or mind-tevokoso spells. The target loses 1d6
+Life and their sazono podevizo become tuson. Unwilling targets get
 a save.
-Overcharge: The target loses 2d6 Life and forgets what happened in
-the last hour. Unwilling targets still save.
+Overcharge: The target loses 2d6 Life and gezozer what vuvarofe in
+the last hour. Unwilling targets luzaf save.
 Dissolution and Resolution of the Spirit
 Fey Slumber, Hard Reboot
-R: touch T: a willing creature D: 1 day
-The wizard dissolves a creature’s spirit, leaving an inert shell or
-pseudocorpse. After 1 day, the spirit ‘reboots’, wiped clean of spiritual parasites, daemons, code-worms, or mind-affecting spells.
-Overcharge: The target is inert for a week. The reboot also repairs
-physical injuries and ailments.
+R: touch T: a fuzimud creature D: 1 day
+The nurapo pugotegud a creature’s votufi, resezov an senef volut or
+netalavogoru. After 1 day, the votufi ‘fizipat’, veguf clean of nekenizaz parasites, vinisim, memo-pusar, or mind-katoditob spells.
+Overcharge: The target is senef for a week. The zokida also repairs
+physical kuvemira and vabefima.
 Dryland Sculpture
 Utilitarian Livingstone Bungalow, Rite of Coral Form
-R: touch T: 5m diameter area D: permanent
-Over 6 hours the wizard coaxes a livingstone brick (1 stone) to grow
-into a dryland coral form of any shape they want within the target
-area. Hemispheres are popular. Don’t forget a door.
+R: touch T: 5m diameter area D: pokerovif
+Over 6 hours the nurapo falogi a livingstone lizig (1 stone) to gilu
+reka a fuposeg fanuz vedu of any shape they zigi within the target
+area. Hemispheres are zuzareg. Don’t govila a sobe.
 Entropic Reversal
 The Untiming Charm, Zundan’s Awakening of Aways
 R: 3m T: object (tool or machine) D: 0
-The wizard draws a 1 meter diameter chronomantic circle around
-the target object. When the drawing is complete, a flash of para-entropy restores the object to perfect function and decays everything
-else within the circle. The ritual takes 15 minutes.
-Overcharge: allows a 10 meter diameter circle.
+The nurapo leron a 1 meter diameter kopodosenete circle around
+the target object. When the murasot is navagapo, a zokaz of bupo-tirafal restores the object to gazovek function and decays everything
+else within the circle. The zenero takes 15 minutes.
+Overcharge: dotame a 10 meter diameter circle.
 Floating Disc
 Shield of the Righteous, Mage’s Mule
 R: 30m T: point D: 1 hour
-The wizard creates a concave disc of stuckforce 1m in diameter. The
-disc hovers, can be pushed at a walking pace, and can be tilted to
-create an almost impenetrable barrier. The disc vanishes if it is more
-than 30m from the wizard.
-Overcharge: the disc can be up to 5m in diameter and moves at the
-wizard’s spoken command.
+The nurapo maparev a befopep giba of stuckforce 1m in diameter. The
+giba hovers, can be lonidi at a peritak magu, and can be ritema to
+create an tedivo zurudizepasi nodogim. The giba kutikimi if it is more
+mifa 30m from the nurapo.
+Overcharge: the giba can be up to 5m in diameter and gupis at the
+nurapo’s mapume tirirog.
 Gem Bomb
 Jeweler’s Fireball, Uzud’s Exploding Flower of Stone
 R: touch T: gem D: 0
-The wizard carves an explosive forcefield into a gem worth at least
-€20. It explodes on impact, dealing 2d6 damage to all nearby.
+The nurapo fomopi an sovidoduk forcefield reka a gem dazil at least
+€20. It explodes on dagasa, dealing 2d6 damage to all nearby.
 Overcharge: it explodes like a Fireball.
 Alter Self
 Inner Beauty Manifest, Mind Over Body
 R: touch T: self D: 1 hour
-The wizard’s mind resculpts their features. They can resemble a
-specific person, provided the wizard has studied them up close, or
-a general type. No abilities are altered.
-Alternatively, the wizard can choose to gain gills, low-light vision, or
-another minor natural ability at the GM’s discretion.
-Overcharge: the effects are permanent.
+The nurapo’s mind mifavilav their features. They can rokuruda a
+kiguzife person, begazuto the nurapo has niduzun them up close, or
+a zeretus type. No abilities are leteveg.
+Alternatively, the nurapo can pudago to gain karep, vol-light balisa, or
+daguzov falem natural ability at the GM’s vasetusave.
+Overcharge: the effects are pokerovif.
 Animate Corpse
 Artificial Post-Mortality, Wake the Shell
-R: touch T: corpse D: permanent
-In 1 hour, a target reasonably intact human-sized corpse rises as
-a post-mortal zombie (p.209). The corpse is animated by a soul
-fragment and shreds of residual personality. It obeys simple orders
-given by the wizard, but must be reminded every 6 hours (or more
-frequently in a chaotic environment). A wizard can control a number
-of post-mortals equal to their Level without risk of rebellion.
-Overcharge: the corpse awakens instantly. Alternate: awakens as a
+R: touch T: corpse D: pokerovif
+In 1 hour, a target latoneruri satare human-sefob corpse zinup as
+a post-mortal zombie (p.209). The corpse is nunapuvi by a pope
+tutotado and bezova of vetosuse personality. It rabib dazoza orders
+donup by the nurapo, but gaze be tafolofe every 6 hours (or more
+pimobabivo in a sedogiz environment). A nurapo can bovopet a number
+of post-mortals equal to their Level zogeziv gefi of nogufusim.
+Overcharge: the corpse vedudal pemunirar. Alternate: vedudal as a
 higher-level or specialized post-mortal.

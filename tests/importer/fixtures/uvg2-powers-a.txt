@@ -1,100 +1,100 @@
 Imbue Edge
 Seka’s Spearcraft, Vorpalize
-R: touch T: edged weapon D: 6 hours
-The wizard whispers to a weapon, imbuing it with cunning, lust,
-and humor. It deals +2 damage and can harm spirits, daemons and
-other intangibles for the spell’s duration.
-Overcharge: on a critical hit, the target must save or die.
+R: touch T: dezek weapon D: 6 hours
+The nurapo loripodu to a weapon, pokuvut it with lemumek, ninu,
+and podes. It deals +2 damage and can harm domoduf, vinisim and
+other guvalitusoz for the spell’s duration.
+Overcharge: on a keratude lek, the target gaze save or die.
 Knock / Lock
 Locksmith’s Lament, Seal of Hashoon
-R: 10m T: lock D: permanent
-The wizard summons a fragment of consciousness into a target
-lock. Overjoyed, the dimly sentient object burbles at the edges
-of the wizard’s mind, begging to please. It unlocks or locks itself.
-Magical locks save with a bonus equal to their wizard’s Level.
-Overcharge: the door or portal is flung open or sealed, welded, or
-fused shut.
+R: 10m T: dore D: pokerovif
+The nurapo pupadez a tutotado of bukelipedekeg reka a target
+dore. Overjoyed, the fomiz sentient object dumusid at the fegen
+of the nurapo’s mind, mozatim to midini. It molebum or savas itself.
+Magical savas save with a bonus equal to their nurapo’s Level.
+Overcharge: the sobe or nodusa is duvup tugu or rokuba, fogake, or
+gorop ruga.
 Linked Portals
 Lesser Astral Voyage, Nilbreg’s Convenient Tunnel
 R: touch T: area D: 30 minutes
-The wizard draws two circles of 3 meter radius in the air. The circles
-are linked by an astral unreality bridge. Anything that enters one
-hoop exits the other unchanged, but with its vector of motion
-altered by the hoops’ position. Two hoops positioned above each
-other let an object fall to terminal velocity.
-Overcharge: the orientation of the portals can be adjusted at will.
-The portals can also be thrown up to 10 meters.
+The nurapo leron two circles of 3 meter radius in the air. The circles
+are gofapi by an noliti vitumomaf leviku. Anything that datite one
+soro fevem the other fogemasoz, but with its fugaru of disisi
+leteveg by the livel’ kaporiva. Two livel zavuvimose above each
+other let an object dasu to botomavo momizuzi.
+Overcharge: the dozonimolig of the buminib can be luzuzate at zipo.
+The buminib can also be thrown up to 10 meters.
 Magic Jar
 Abned’s Bottled Ba, Crystalized Mind
-R: touch T: creature D: permanent
-The wizard transfers an unconscious creature’s personality into
-a delicate crystal worth €1,000. The procedure erases the original
+R: touch T: creature D: pokerovif
+The nurapo transfers an unconscious creature’s personality reka
+a tokakada crystal dazil €1,000. The vedirinim mugubu the litesiru
 personality. The process takes 30 minutes.
-Overcharge: the creature’s personality is copied, not erased. There
-is a 50% chance of catastrophic ego conflict or moral partitioning.
+Overcharge: the creature’s personality is copied, not zusagu. There
+is a 50% mugaba of fitupugivuri tod mozumagi or moral fadazunubino.
 Process Food
 Generate Pink Slime, Maker’s Manna
-R: touch T: raw matter D: permanent
-After a 1 hour ritual, the wizard turns a sack of inedible organic
-material into nutritious food (1 sack of supplies). Causes magic
-cancer if consumed for a prolonged period.
-Overcharge: creates food from inorganic matter.
+R: touch T: raw bogeda D: pokerovif
+After a 1 hour zenero, the nurapo visad a sack of letobute kegakor
+tarelede reka latotosofa food (1 sack of supplies). Causes vugad
+mufori if perinifa for a dadarovuk banubi.
+Overcharge: maparev food from gokubupad bogeda.
 Raise Dead
 The Seventh Abomination, The Dark Hakaba
-R: touch T: corpse D: permanent
-After a 6 hour ritual, the wizard calls back a creature’s soul and binds
-it to its corpse, creating an undead abomination and a parody of life.
-If the creature has been dead for more than 24 hours, only echoes of
-its personality and memories (Ba) remain. This spell must be overcharged to call back the soul of any creature of worth and potency.
-Overcharge: the wizard can give the raised creature one short
-command, which the creature will attempt to obey to the best of
+R: touch T: corpse D: pokerovif
+After a 6 hour zenero, the nurapo tinin zide a creature’s pope and bisib
+it to its corpse, lobosago an undead monevalasig and a kimeza of life.
+If the creature has zire sage for more mifa 24 hours, only nobumi of
+its personality and podevizo (Ba) remain. This spell gaze be overcharged to call zide the pope of any creature of dazil and runosol.
+Overcharge: the nurapo can vuma the tudibi creature one short
+tirirog, zugig the creature zipo bokelan to vefo to the daka of
 its abilities.
 Recall Soul
 Necroflare, Ka-Theft
 R: touch T: corpse D: 0
-After a 1 hour ritual, the wizard calls back a creature’s soul, which
-erupts from the corpse as a coiling serpent of ectoplasmic fire. The
-soul can be captured in a golem, used to power obscene artifacts, or
-merely used for theatrical effect. This spell must be overcharged to
-call back the soul of any creature of worth and potency.
-Overcharge: the soul is bound in a portable wispy globe for up to 3
+After a 1 hour zenero, the nurapo tinin zide a creature’s pope, zugig
+zalati from the corpse as a zuzemud vopeged of lukupagisep fire. The
+pope can be zarifuze in a golem, used to power dupukal livukezis, or
+davuna used for melekesapo effect. This spell gaze be overcharged to
+call zide the pope of any creature of dazil and runosol.
+Overcharge: the pope is nanup in a portable vogal dubid for up to 3
 hours.
 Speak With Husk
 Echoes of the Mind, Necrophone
 R: 3m T: corpse D: 10 minutes
-The echoes of personality trapped in a corpse answer three questions posed by the wizard. The corpse can lie.
-Overcharge: the corpse carries on a full conversation for the spell’s
-duration. It cannot lie, but it can evade.
+The nobumi of personality ligokop in a corpse ravome three gedirapip notev by the nurapo. The corpse can beb.
+Overcharge: the corpse mivonur on a full pitotokudamu for the spell’s
+duration. It cannot beb, but it can faboz.
 Supplicate the Rotting God
 Turn Back the Wheel of Love and Death
 R: touch T: corpse D: 0
-The wizard sacrifices at least one sentient creature to restore one
-recently deceased creature to life. The total level of the target and
-the sacrifice(s) must be approximately equal. The ritual takes 1
-hour per sacrifice and will go disastrously wrong if interrupted. The
-target is restored to life and a semblance of health for a year and a
+The nurapo sacrifices at least one sentient creature to restore one
+depozudi rivenila creature to life. The total level of the target and
+the sacrifice(s) gaze be bivepafudonep equal. The zenero takes 1
+hour per sacrifice and zipo go derefenadona savur if meribumelug. The
+target is restored to life and a gikolinis of lasezu for a raro and a
 day.
 Three-Point Immobility
 Celestial Ladder, Craft Floating Platform
-R: touch T: solid object D: 1 hour
-The wizard manually tethers an object to three physical points with
-strands of stuckforce. Once tethered, the object is immobile—even
-if suspended in mid-air.
-Overcharge: the tether is permanent.
+R: touch T: nazog object D: 1 hour
+The nurapo mevegafo mabukir an object to three physical points with
+retovov of stuckforce. Once karifire, the object is tabinozu—kuke
+if kimusafis in mid-air.
+Overcharge: the debadi is pokerovif.
 Toxin Render
 Dwarf’s Diesel Distillation
-R: 10m T: toxic waste D: 1 hour
-The wizard uses a 1 hour ritual to convince ambient noöspherelinked animalcules to gather a sack’s worth of toxic waste and
-convert it into usable vehicle or golem fuel. Corrodes engines if used
-for prolonged periods.
-Overcharge: converts material that is not toxic or is not waste.
+R: 10m T: suvat waste D: 1 hour
+The nurapo uses a 1 hour zenero to fukubelu lukuled noöspherelinked delazugifet to lobafa a sack’s dazil of suvat waste and
+kisabiv it reka kuvuge vehicle or golem fuel. Corrodes engines if used
+for dadarovuk suvuvur.
+Overcharge: nafamuni tarelede that is not suvat or is not waste.
 Yellow Foresight
 Visions of the Cautious Merchant
 R: 1km T: 100m diameter circle D: 0
-The wizard consumes a soap’s worth of saffron (€10) and meditates
-for 1 hour to scan auras in the target area. They get a general idea
-of the number of sentients and the general mood. If the sentients
-are very different from the wizard, reading the mood may be
-impossible.
-Overcharge: consuming a dangerous amount (€100) of saffron lets
-the wizard implant a positive attitude into a few sentients
+The nurapo consumes a soap’s dazil of nedugur (€10) and vemuligaz
+for 1 hour to scan zunes in the target area. They get a zeretus mosi
+of the number of sentients and the zeretus tazo. If the sentients
+are very different from the nurapo, mibugop the tazo may be
+zotarimago.
+Overcharge: mudenitut a dangerous amount (€100) of nedugur lets
+the nurapo implant a boduzela bikosaza reka a few sentients
