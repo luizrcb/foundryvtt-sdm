@@ -178,7 +178,7 @@
     {{#if system.weapon.melee.enabled}}
     <label class="v2-field" data-tooltip="{{localize 'SDM.WeaponMeleeModeLabelHint'}}">
       <span class="v2-label">{{localize 'SDM.WeaponMeleeModeLabel'}}</span>
-      <input type="text" name="system.weapon.melee.label" value="{{system.weapon.melee.label}}" placeholder="{{localize 'SDM.WeaponMeleeModeDefault'}}" />
+      <input type="text" name="system.weapon.melee.label" value="{{system.weapon.melee.label}}" />
     </label>
     <label class="v2-field">
       <span class="v2-label">{{localize 'SDM.WeaponMeleeModeDamage'}}</span>
@@ -243,6 +243,49 @@
 {{/if}}
 
 {{#if (eq system.type 'power')}}{{> ($$ "item/v2/power")}}{{/if}}
+{{/if}}
+
+{{!-- A skill it grants while carried (a skill lemma, a skill chip, a manual), and what removing it takes --}}
+{{#if (ne system.size.unit 'cash')}}
+<section class="v2-card v2-item-card">
+  <span class="v2-card-title">{{localize 'SDM.SkillGrant.Title'}}</span>
+  <div class="v2-fields">
+    <label class="v2-field v2-check" data-tooltip="{{localize 'SDM.SkillGrant.EnabledHint'}}">
+      <input type="checkbox" name="system.skill_grant.enabled" {{checked system.skill_grant.enabled}} />
+      <span class="v2-label">{{localize 'SDM.SkillGrant.Enabled'}}</span>
+    </label>
+    {{#if system.skill_grant.enabled}}
+    <label class="v2-field">
+      <span class="v2-label">{{localize 'SDM.SkillGrant.Name'}}</span>
+      <input type="text" name="system.skill_grant.name" value="{{system.skill_grant.name}}" />
+    </label>
+    <label class="v2-field">
+      <span class="v2-label">{{localize 'SDM.SkillMod'}}</span>
+      <select name="system.skill_grant.rank" data-dtype="Number">
+        {{#each @root.skillMod as |skill key|}}
+        {{#if (ne key '')}}<option value="{{key}}" {{#if (eq (toInt key) ../system.skill_grant.rank)}}selected{{/if}}>{{localize skill}} (+{{multiply key @root.skillModifierStep}})</option>{{/if}}
+        {{/each}}
+      </select>
+    </label>
+    <label class="v2-field" data-tooltip="{{localize 'SDM.SkillGrant.BonusHint'}}">
+      <span class="v2-label">{{localize 'SDM.SkillGrant.Bonus'}}</span>
+      <input type="number" name="system.skill_grant.bonus" value="{{system.skill_grant.bonus}}" step="1" data-dtype="Number" />
+    </label>
+    <label class="v2-field">
+      <span class="v2-label">{{localize 'SDM.SkillGrant.When'}}</span>
+      <select name="system.skill_grant.when">{{selectOptions @root.skillGrantWhen localize=true selected=system.skill_grant.when}}</select>
+    </label>
+    <label class="v2-field v2-check" data-tooltip="{{localize 'SDM.SkillGrant.ImprovableHint'}}">
+      <input type="checkbox" name="system.skill_grant.improvable" {{checked system.skill_grant.improvable}} />
+      <span class="v2-label">{{localize 'SDM.SkillGrant.Improvable'}}</span>
+    </label>
+    {{/if}}
+    <label class="v2-field" data-tooltip="{{localize 'SDM.RemovalNote.Hint'}}">
+      <span class="v2-label">{{localize 'SDM.RemovalNote.Label'}}</span>
+      <input type="text" name="system.removal_note" value="{{system.removal_note}}" />
+    </label>
+  </div>
+</section>
 {{/if}}
 
 {{#if (eq system.type 'affliction')}}

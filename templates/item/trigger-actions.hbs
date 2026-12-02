@@ -1,5 +1,5 @@
 {{! A trigger's actions (or a consumable's Use actions). Params: trigger, index, prefix ("system.triggers.N." / "system.use.actions.") }}
-<details class="sdm-trigger-actions" data-index="{{index}}" {{#if (or trigger.cost_resource trigger.table trigger.effect trigger.wear trigger.counter_scope trigger.counter trigger.cast trigger.use trigger.light trigger.charges_mode trigger.status trigger.life_mode trigger.ability_damage trigger.purge trigger.roll_formula trigger.hero_dice trigger.animate trigger.noosphere)}}open{{/if}}>
+<details class="sdm-trigger-actions" data-index="{{index}}" {{#if (or trigger.cost_resource trigger.table trigger.effect trigger.wear trigger.counter_scope trigger.counter trigger.cast trigger.use trigger.light trigger.charges_mode trigger.status trigger.life_mode trigger.ability_damage trigger.purge trigger.roll_formula trigger.hero_dice trigger.animate trigger.noosphere trigger.create_item)}}open{{/if}}>
   <summary>{{localize 'SDM.Trigger.Actions'}}</summary>
   <div class="sdm-counter-row">
     <label class="{{#if trigger.cost_resource}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.CostHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.Cost'}}</span>
@@ -209,6 +209,16 @@
       <span class="sdm-trigger-check" data-tooltip="{{localize 'SDM.Trigger.SummonRaiseAsHint'}}"><input type="checkbox" name="{{prefix}}summon_raise_as" {{checked trigger.summon_raise_as}} /> {{localize 'SDM.Trigger.SummonRaiseAs'}}</span>
       {{else}}
       <input type="hidden" name="{{prefix}}summon_raise_as" value="{{trigger.summon_raise_as}}" data-dtype="Boolean" />
+      {{/if}}</label>
+    <label class="sdm-trigger-create {{#if trigger.create_item}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.CreateItemHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.CreateItem'}}</span>
+      <input type="hidden" name="{{prefix}}create_item" value="{{trigger.create_item}}" />
+      {{#if trigger.create_item}}
+      <span class="sdm-trigger-summon-name">{{lookup @root.triggerCreateNames trigger.create_item}}</span>
+      <a class="sdm-trigger-summon-clear" data-tooltip="{{localize 'SDM.Trigger.CreateItemClear'}}"><i class="fa-solid fa-xmark" inert></i></a>
+      <input type="text" name="{{prefix}}create_name" value="{{trigger.create_name}}" data-tooltip="{{localize 'SDM.Trigger.CreateItemNameHint'}}" />
+      {{else}}
+      <span class="sdm-trigger-summon-name sdm-trigger-summon-empty">{{localize 'SDM.Trigger.CreateItemDrop'}}</span>
+      <input type="hidden" name="{{prefix}}create_name" value="{{trigger.create_name}}" />
       {{/if}}</label>
     <label class="{{#if trigger.choose}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.ChooseHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.Choose'}}</span>
       <input class="sdm-trigger-amount" type="text" name="{{prefix}}choose" value="{{trigger.choose}}" /></label>

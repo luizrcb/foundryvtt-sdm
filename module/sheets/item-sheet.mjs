@@ -334,6 +334,13 @@ export function triggerEditorContext(item, triggers = []) {
           .filter(Boolean)
           .map(uuid => [uuid, fromUuidSync(uuid)?.name ?? uuid])
       ),
+      // The item each Create item action copies (by uuid), for the editor
+      triggerCreateNames: Object.fromEntries(
+        [...triggers, item.system?.use?.actions]
+          .map(trigger => trigger?.create_item)
+          .filter(Boolean)
+          .map(uuid => [uuid, fromUuidSync(uuid)?.name ?? uuid])
+      ),
       ...triggerItemChoices(item, triggers)
   };
 }
@@ -345,7 +352,8 @@ export function triggerEditorContext(item, triggers = []) {
 export function bindTriggerDrops(root) {
   const fields = [
     ['input.sdm-trigger-table', data => data?.type === 'RollTable'],
-    ['.sdm-trigger-summon', data => ['Actor', 'RollTable'].includes(data?.type)]
+    ['.sdm-trigger-summon', data => ['Actor', 'RollTable'].includes(data?.type)],
+    ['.sdm-trigger-create', data => data?.type === 'Item']
   ];
   for (const [selector, accepts] of fields) {
     root?.querySelectorAll(selector).forEach(field => {
@@ -367,7 +375,7 @@ export function bindTriggerDrops(root) {
     button.addEventListener('click', event => {
       event.preventDefault();
       event.stopPropagation();
-      const input = button.closest('.sdm-trigger-summon')?.querySelector('input[type="hidden"]');
+      const input = button.closest('.sdm-trigger-summon, .sdm-trigger-create')?.querySelector('input[type="hidden"]');
       if (!input) return;
       input.value = '';
       input.dispatchEvent(new Event('change', { bubbles: true }));
@@ -630,6 +638,7 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       powerAreaValues: Object.fromEntries(Object.entries(CONFIG.SDM.areaValues).filter(([key]) => key !== 'single')),
       rangeValues: CONFIG.SDM.rangeType,
       skillMod: allSKillMods,
+      skillGrantWhen: { carried: 'SDM.SkillGrant.WhenCarried', readied: 'SDM.SkillGrant.WhenReadied' },
       skillModifierStep: defaultModifierStep,
       abilities: CONFIG.SDM.getOrderedAbilities(language),
       isGM: game.user.isGM,

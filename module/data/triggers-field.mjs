@@ -143,6 +143,10 @@ export function defineTriggerSchema() {
       cast: new fields.StringField({ required: true, blank: true, initial: '' }),
       cast_power: new fields.StringField({ required: true, blank: true, initial: '' }),
       cast_free: new fields.BooleanField({ required: true, initial: false }),
+      // Create an item on the one who rolled: a copy of this item (uuid; a skill lemma, a seed), named
+      // by the pattern ("Lemma: {name}": asks for the name; blank: the item's own name)
+      create_item: new fields.StringField({ required: true, blank: true, initial: '' }),
+      create_name: new fields.StringField({ required: true, blank: true, initial: '' }),
       // Use a consumable ('' none, '@self', or an identifier), as its Use action
       use: new fields.StringField({ required: true, blank: true, initial: '' }),
       // Light: light / put out / toggle an item's light ('@self' or an identifier)

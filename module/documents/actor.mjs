@@ -61,6 +61,7 @@ import {
   requestDeanimation
 } from '../helpers/animatedItems.mjs';
 import { addCashToActor, removeCashFromActor } from '../macros/gm/giveCash.mjs';
+import { grantedSkillMod, grantedSkillName, grantsSkill } from '../helpers/skillGrants.mjs';
 import { postDiceSummary } from '../macros/gm/giveHeroDice.mjs';
 import { heroDieCounters, rechargeWithHeroDie, zeroLifeRescue } from '../helpers/onceAbilities.mjs';
 
@@ -933,6 +934,12 @@ export class SdmActor extends Actor {
         mod: mod || modifierStep,
         label: `${trait.name}${mod > 0 ? ` (+${mod})` : ''}`
       };
+    });
+    // Gear that grants a skill while carried (a skill lemma, a skill chip): skilled (+3) or its rank
+    itemsArray.filter(grantsSkill).forEach(item => {
+      const name = grantedSkillName(item);
+      const mod = grantedSkillMod(item);
+      result[item.uuid] = { id: item.uuid, name, mod, label: `${name}${mod > 0 ? ` (+${mod})` : ''}` };
     });
     return result;
   }

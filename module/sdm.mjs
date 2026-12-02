@@ -62,6 +62,7 @@ import { hasAnyTag, tagAxes, tagLabel, tagsOf } from './helpers/tags.mjs';
 import { setupAnimatedItems } from './helpers/animatedItems.mjs';
 import { setupItemEffects } from './helpers/itemEffects.mjs';
 import { getLightItems, getLitEffect, isLightSource, isLit, lightItem, putOutLight, setupLights, toggleLight } from './helpers/lights.mjs';
+import { setupSkillGrants } from './helpers/skillGrants.mjs';
 import { restActor, setupRest } from './app/rest.mjs';
 import { setupHeroDieOnNat20 } from './helpers/heroDieOnNat20.mjs';
 import { setupTokenLifeBar } from './canvas/token-life-bar.mjs';
@@ -891,6 +892,7 @@ Hooks.once('init', function () {
   setupSaveAgainst();
   setupAnimatedItems();
   setupLights();
+  setupSkillGrants();
   setupItemEffects();
   setupRest();
   setupHeroDieOnNat20();
