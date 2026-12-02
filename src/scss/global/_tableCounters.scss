@@ -93,7 +93,13 @@
     padding: 0.5rem;
   }
 
+  .sdm-table-config-root {
+    height: 100%;
+    gap: 0.5rem;
+  }
+
   .sdm-table-config-body {
+    flex: 1 1 auto;
     gap: 0.5rem;
     overflow-y: auto;
   }
