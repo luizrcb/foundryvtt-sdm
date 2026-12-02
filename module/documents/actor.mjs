@@ -1,5 +1,6 @@
 import { applyNpcProfile, getNpcProfile } from '../helpers/npcVariability.mjs';
 import { applyFormAbilities, applyFormNumbers, dismissForm, itemFormOn, itemForms, takeItemForm } from '../helpers/forms.mjs';
+import { applyBondAbilities, redirectBorrowed } from '../helpers/bonds.mjs';
 import { featureEnabled } from '../helpers/features.mjs';
 import { canLeaveLight, isLightSource, isLit, leaveLight, lightBlockedReason, lightItem, putOutLight } from '../helpers/lights.mjs';
 import { blockedReason, isDormantEffect, showsUse, useItem } from '../app/use-item.mjs';
@@ -126,6 +127,15 @@ export class SdmActor extends Actor {
   async _preUpdate(changes, options, user) {
     const result = await super._preUpdate(changes, options, user);
     if (result === false) return false;
+
+    // A borrowed ability (a weapon's strength is its bearer's) changes on the one that has it
+    if (this.type === ActorType.CHARACTER && user.id === game.user.id) {
+      const redirected = redirectBorrowed(this, changes);
+      if (redirected) {
+        if (redirected.partner.isOwner) redirected.partner.update(redirected.update);
+        else ui.notifications.warn(game.i18n.format('SDM.Bond.NotOwner', { name: redirected.partner.name }));
+      }
+    }
 
     // Only the Referee edits XP directly; players invest it (sdmInvestXp option) or reroll their
     // character (sdmReroll: XP back to a new character's)
@@ -2094,6 +2104,8 @@ export class SdmActor extends Actor {
     super.prepareDerivedData();
     // In a form: its ability scores replace the character's own
     if (this.type === ActorType.CHARACTER) applyFormAbilities(this);
+    // A weapon and its bearer: the abilities each lacks are the other's
+    if (this.type === ActorType.CHARACTER) applyBondAbilities(this);
     if (this.type === ActorType.CHARACTER) this._prepareCharacterData();
     if (this.type === ActorType.NPC) this._prepareNpcData();
     if (this.type === ActorType.CARAVAN) this._prepareCaravanData();

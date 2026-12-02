@@ -7924,6 +7924,10 @@ a.sdm-proto-link.warn {
   opacity: 0.45;
 }
 
+.is-borrowed input[disabled] {
+  font-style: italic;
+}
+
 .application.sheet.sdm.item {
   --sdm-cond-warn: #b07a1e;
   --sdm-cond-danger: #9b2c22;

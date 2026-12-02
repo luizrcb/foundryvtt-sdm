@@ -570,12 +570,15 @@ export default class SdmCharacter extends SdmActorBase {
   get item_slots() {
     const baseItemSlots = game.settings.get('sdm', 'baseItemSlots') || 7;
     // Never below 0 (a weapon carries no items: its effect takes them all away)
-    return Math.max(0, baseItemSlots + this.abilities['str'].current + this.item_slots_bonus);
+    // A borrowed strength (a weapon's, its bearer's) carries nothing for it
+    const str = this.abilities['str'].borrowed ? 0 : this.abilities['str'].current;
+    return Math.max(0, baseItemSlots + str + this.item_slots_bonus);
   }
 
   get trait_slots() {
     const baseTraitSlots = game.settings.get('sdm', 'baseTraitSlots') || 7;
-    return baseTraitSlots + this.abilities['tho'].current + this.trait_slots_bonus;
+    const tho = this.abilities['tho'].borrowed ? 0 : this.abilities['tho'].current;
+    return baseTraitSlots + tho + this.trait_slots_bonus;
   }
 
   get burden_slots() {

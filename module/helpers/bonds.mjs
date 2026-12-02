@@ -1,0 +1,221 @@
+/**
+ * A weapon and its bearer (Eternal Weapon and Mortal Bearer): two characters paired. Each borrows the
+ * abilities it lacks — the ones an effect marks faded (0. Weapon: strength, endurance, agility;
+ * 0. Bearer: charisma, aura, thought) — from the other, live: shown, rolled, used for defenses and
+ * spent on the one that has them. The weapon's weapon items (its form) are mirrored on the bearer, so
+ * the bearer attacks with them; a mirror follows its source and goes with the pairing.
+ *
+ * Pairing: drop the bearer's actor on the weapon's sheet. The weapon gets a pet item for the bearer
+ * (its free pet slot); deleting that item ends the pairing. Flags: flags.sdm.bond = { partner, role }
+ * on both actors, flags.sdm.bondPet on the pet item, flags.sdm.bondMirror = source item uuid on mirrors.
+ */
+import { ActorType, GearType, ItemType } from './constants.mjs';
+import { $fmt } from './globalUtils.mjs';
+
+const BOND = 'bond';
+const PET = 'bondPet';
+const MIRROR = 'bondMirror';
+
+/** The actor paired with this one (or null). */
+export function bondPartner(actor) {
+  const uuid = actor?.flags?.sdm?.[BOND]?.partner;
+  if (!uuid) return null;
+  const partner = fromUuidSync(uuid);
+  return partner instanceof Actor && partner !== actor ? partner : null;
+}
+
+/** This actor's role in its pairing: 'weapon', 'bearer' or ''. */
+export const bondRole = actor => `${actor?.flags?.sdm?.[BOND]?.role ?? ''}`;
+
+/** A mirrored weapon item (the weapon's form, on its bearer). */
+export const isBondMirror = item => !!item?.getFlag?.('sdm', MIRROR);
+
+/**
+ * Data preparation: the faded abilities take the partner's values (base, current, bonus) and say
+ * whose they are (ability.borrowed: the partner's name).
+ */
+export function applyBondAbilities(actor) {
+  const partner = bondPartner(actor);
+  if (!partner) return;
+  for (const [key, ability] of Object.entries(actor.system.abilities ?? {})) {
+    const source = partner.system?.abilities?.[key];
+    if (!ability?.faded || !source || source.faded) continue;
+    ability.base = Number(source.base) || 0;
+    ability.current = Number(source.current) || 0;
+    ability.bonus = Number(source.bonus) || 0;
+    ability.borrowed = partner.name;
+  }
+}
+
+/** The borrowed abilities of an actor (keys). */
+function borrowedKeys(actor) {
+  return Object.entries(actor?.system?.abilities ?? {})
+    .filter(([, ability]) => ability?.borrowed)
+    .map(([key]) => key);
+}
+
+/**
+ * Actor._preUpdate: a change to a borrowed ability (spent, damaged, restored) goes to the partner
+ * that has it. Returns the partner's update (or null); the change is taken out of this one.
+ */
+export function redirectBorrowed(actor, changes) {
+  const partner = bondPartner(actor);
+  const abilities = changes?.system?.abilities;
+  if (!partner || !abilities) return null;
+  const update = {};
+  for (const key of borrowedKeys(actor)) {
+    const change = abilities[key];
+    if (!change) continue;
+    for (const field of ['current', 'base']) {
+      if (change[field] === undefined) continue;
+      if (Number(change[field]) !== Number(actor.system.abilities[key][field])) update[`system.abilities.${key}.${field}`] = change[field];
+      delete change[field];
+    }
+  }
+  return Object.keys(update).length ? { partner, update } : null;
+}
+
+const isWeaponItem = item =>
+  item?.type === ItemType.GEAR && (item.system?.type === GearType.WEAPON || !!item.system?.features?.has?.('weapon')) && !isBondMirror(item);
+
+/** A mirror of a weapon item, for the bearer: readied, flagged with its source. */
+function mirrorData(item) {
+  const data = item.toObject();
+  delete data._id;
+  delete data.folder;
+  delete data.sort;
+  data.system.readied = true;
+  data.system.container = '';
+  foundry.utils.setProperty(data, `flags.sdm.${MIRROR}`, item.uuid);
+  return data;
+}
+
+/** Pair a weapon character with its bearer (the dropped actor). */
+export async function pairBearer(weapon, bearer) {
+  if (!weapon?.isOwner || !bearer?.isOwner) {
+    ui.notifications.warn($fmt('SDM.Bond.NotOwner', { name: (!weapon?.isOwner ? weapon : bearer)?.name ?? '' }));
+    return false;
+  }
+  for (const actor of [weapon, bearer]) if (bondPartner(actor)) await unpair(actor);
+  await weapon.setFlag('sdm', BOND, { partner: bearer.uuid, role: 'weapon' });
+  await bearer.setFlag('sdm', BOND, { partner: weapon.uuid, role: 'bearer' });
+  await weapon.createEmbeddedDocuments(
+    'Item',
+    [{ name: bearer.name, type: ItemType.GEAR, img: bearer.img, system: { type: GearType.PET, pet: bearer.uuid, size: { value: 1, unit: 'soaps' } }, flags: { sdm: { [PET]: true } } }],
+    { sdmBond: true }
+  );
+  const mirrors = weapon.items.filter(isWeaponItem).map(mirrorData);
+  if (mirrors.length) await bearer.createEmbeddedDocuments('Item', mirrors, { sdmBond: true });
+  ui.notifications.info($fmt('SDM.Bond.Paired', { bearer: bearer.name, weapon: weapon.name }));
+  return true;
+}
+
+/** End a pairing (either side): flags off, the pet item and the mirrors gone. */
+export async function unpair(actor) {
+  const partner = bondPartner(actor);
+  const weapon = bondRole(actor) === 'weapon' ? actor : partner;
+  const bearer = weapon === actor ? partner : actor;
+  for (const side of [weapon, bearer]) if (side?.isOwner && side.getFlag('sdm', BOND)) await side.unsetFlag('sdm', BOND);
+  const pets = weapon?.isOwner ? weapon.items.filter(item => item.getFlag('sdm', PET)).map(item => item.id) : [];
+  if (pets.length) await weapon.deleteEmbeddedDocuments('Item', pets, { sdmBond: true });
+  const mirrors = bearer?.isOwner ? bearer.items.filter(isBondMirror).map(item => item.id) : [];
+  if (mirrors.length) await bearer.deleteEmbeddedDocuments('Item', mirrors, { sdmBond: true });
+  if (weapon && bearer) ui.notifications.info($fmt('SDM.Bond.Unpaired', { bearer: bearer.name, weapon: weapon.name }));
+}
+
+/** Drop of a character on a character's sheet: make it the bearer of this one (asks first). */
+export async function dropBearer(weapon, dropped) {
+  if (weapon?.type !== ActorType.CHARACTER || dropped?.type !== ActorType.CHARACTER || dropped === weapon) return false;
+  if (bondPartner(weapon) === dropped) return false;
+  const yes = await foundry.applications.api.DialogV2.confirm({
+    window: { title: weapon.name },
+    content: `<p>${$fmt('SDM.Bond.Confirm', { bearer: foundry.utils.escapeHTML(dropped.name), weapon: foundry.utils.escapeHTML(weapon.name) })}</p>`,
+    rejectClose: false
+  });
+  if (!yes) return false;
+  return pairBearer(weapon, dropped);
+}
+
+/** The partner's sheets and data follow this actor's changes (its abilities, its name). */
+function onUpdateActor(actor, changes) {
+  if (!changes.system?.abilities && changes.name === undefined && !changes.effects) return;
+  const partner = bondPartner(actor);
+  if (!partner) return;
+  partner.reset();
+  partner.sheet?.rendered && partner.sheet.render(false);
+}
+
+/** An effect on one side changes what the other borrows. */
+function onEffectChanged(effect) {
+  const actor = effect.parent instanceof Actor ? effect.parent : effect.parent?.parent;
+  const partner = actor instanceof Actor ? bondPartner(actor) : null;
+  if (!partner) return;
+  partner.reset();
+  partner.sheet?.rendered && partner.sheet.render(false);
+}
+
+/** The weapon's weapon items: mirrored on the bearer (created, changed, deleted with them). */
+async function onItemCreated(item, options, userId) {
+  if (userId !== game.user.id || options?.sdmBond || !isWeaponItem(item) || bondRole(item.parent) !== 'weapon') return;
+  const bearer = bondPartner(item.parent);
+  if (bearer?.isOwner) await bearer.createEmbeddedDocuments('Item', [mirrorData(item)], { sdmBond: true });
+}
+
+async function onItemUpdated(item, changes, options, userId) {
+  if (userId !== game.user.id || options?.sdmBond || !isWeaponItem(item) || bondRole(item.parent) !== 'weapon') return;
+  const bearer = bondPartner(item.parent);
+  if (!bearer?.isOwner) return;
+  const fresh = mirrorData(item);
+  const updates = bearer.items
+    .filter(mirror => mirror.getFlag('sdm', MIRROR) === item.uuid)
+    .map(mirror => ({ _id: mirror.id, name: fresh.name, img: fresh.img, system: { ...fresh.system, readied: mirror.system.readied } }));
+  if (updates.length) await bearer.updateEmbeddedDocuments('Item', updates, { sdmBond: true });
+}
+
+async function onItemDeleted(item, options, userId) {
+  if (userId !== game.user.id || options?.sdmBond) return;
+  // The bearer's pet item gone: the pairing ends
+  if (item.getFlag('sdm', PET) && item.parent) return unpair(item.parent);
+  if (!isWeaponItem(item) || bondRole(item.parent) !== 'weapon') return;
+  const bearer = bondPartner(item.parent);
+  const mirrors = bearer?.isOwner ? bearer.items.filter(mirror => mirror.getFlag('sdm', MIRROR) === item.uuid).map(m => m.id) : [];
+  if (mirrors.length) await bearer.deleteEmbeddedDocuments('Item', mirrors, { sdmBond: true });
+}
+
+/** A mirror stays while they are paired: it can't be deleted by hand, nor copied anywhere else. */
+function onPreDeleteMirror(item, options, userId) {
+  if (options?.sdmBond || !isBondMirror(item)) return;
+  // The Referee can always remove it, and anyone once the pairing is gone
+  if (game.users.get(userId)?.isGM || !bondPartner(item.parent)) return;
+  if (userId === game.user.id) ui.notifications.warn($fmt('SDM.Bond.MirrorStays', { item: item.name }));
+  return false;
+}
+
+function onPreCreateMirror(item, data, options) {
+  if (options?.sdmBond || !foundry.utils.getProperty(data, `flags.sdm.${MIRROR}`)) return;
+  return false;
+}
+
+/** One of a pair deleted: the other is left on its own (no flag, no pet item, no mirrors). */
+async function onDeleteActor(actor, options, userId) {
+  if (userId !== game.user.id) return;
+  for (const other of game.actors ?? []) {
+    if (other.flags?.sdm?.[BOND]?.partner !== actor.uuid || !other.isOwner) continue;
+    await other.unsetFlag('sdm', BOND);
+    const leftovers = other.items.filter(item => isBondMirror(item) || item.getFlag('sdm', PET)).map(item => item.id);
+    if (leftovers.length) await other.deleteEmbeddedDocuments('Item', leftovers, { sdmBond: true });
+  }
+}
+
+export function setupBonds() {
+  Hooks.on('deleteActor', onDeleteActor);
+  Hooks.on('updateActor', onUpdateActor);
+  Hooks.on('createActiveEffect', onEffectChanged);
+  Hooks.on('updateActiveEffect', onEffectChanged);
+  Hooks.on('deleteActiveEffect', onEffectChanged);
+  Hooks.on('createItem', onItemCreated);
+  Hooks.on('updateItem', onItemUpdated);
+  Hooks.on('deleteItem', onItemDeleted);
+  Hooks.on('preDeleteItem', onPreDeleteMirror);
+  Hooks.on('preCreateItem', onPreCreateMirror);
+}
