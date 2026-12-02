@@ -26,16 +26,21 @@ export function tableHint(text) {
 export function splitGluedName(line) {
   const words = line.trim().split(/\s+/);
   let run = 0;
-  const capital = w => /^[\p{Lu}\d"'(.]/u.test(w);
+  const capital = (w, i) => (i === 0 ? /^[\p{Lu}\d"'(.]/u : /^[\p{Lu}"'(.]/u).test(w);
   // a name runs over capital words and the small words between them ("Cloak of Scales")
   while (run < words.length) {
-    if (capital(words[run])) { run++; continue; }
-    if (run && /^(?:of|the|and|de|du|la|le|a|an|in|on)$/i.test(words[run]) && capital(words[run + 1] ?? '')) { run++; continue; }
+    if (capital(words[run], run)) { run++; continue; }
+    if (run && /^(?:of|the|and|de|du|la|le|a|an|in|on)$/i.test(words[run]) && capital(words[run + 1] ?? '', run + 1)) { run++; continue; }
     break;
   }
   // a capital word ending a sentence ("Spider Collar Decapitated? This…") starts the description
   const end = words.slice(0, run).findIndex((w, i) => i > 0 && /[.?!]$/.test(w));
   if (end > 0) return { name: words.slice(0, end).join(' '), rest: words.slice(end).join(' ') };
+  // a description that opens with a rules verb ("Hollow Compass Spend 1 life…")
+  const verb = words.slice(1, run).findIndex(w => /^(?:Spend|Use|Pay|Gain|Roll|Take|Deal|Add|Grants?|Lose|Costs?|Heals?|Restores?)$/.test(w));
+  if (verb >= 0) return { name: words.slice(0, verb + 1).join(' '), rest: words.slice(verb + 1).join(' ') };
+  // a description that starts with a number ("Humanhead Steer 8-inch miniature…"): the whole run is the name
+  if (run >= 2 && run < words.length && /^\d/.test(words[run])) return { name: words.slice(0, run).join(' '), rest: words.slice(run).join(' ') };
   if (run >= 2 && run < words.length) return { name: words.slice(0, run - 1).join(' '), rest: words.slice(run - 1).join(' ') };
   return null;
 }
@@ -65,15 +70,27 @@ function flowingRows(lines) {
   let current = null;
   let lastIndex = 0;
   // A pasted fragment may start mid-table ("5 Clockwork Exo…"): its first number is a row start
-  const startsRow = n => n === 1 || n === lastIndex + 1 || lastIndex === 0;
+  // …and after a row that ended with its price, a lower number starts the next table
+  let priced = false;
+  const startsRow = n => n === 1 || n === lastIndex + 1 || lastIndex === 0 || (priced && n <= lastIndex);
   for (const raw of lines) {
     const line = raw.trim();
     if (!line) continue;
+    // A row whose number was lost in the copy (" Humanhead Steer 8-inch…"), right after a priced row:
+    // a new row, and the next number starts counting again
+    if (priced && current && !INDEX_ONLY.test(line) && !INDEX_LEAD.test(line) && !COST_CELL_RE.test(line) && /^\p{Lu}/u.test(line)) {
+      current = { index: 0, lines: [line] };
+      rows.push(current);
+      lastIndex = 0;
+      priced = TRAILING_COST.test(` ${line}`);
+      continue;
+    }
     let m = line.match(INDEX_ONLY);
     if (m && startsRow(Number(m[1]))) {
       current = { index: Number(m[1]), lines: [] };
       rows.push(current);
       lastIndex = current.index;
+      priced = false;
       continue;
     }
     m = line.match(INDEX_LEAD);
@@ -81,10 +98,12 @@ function flowingRows(lines) {
       current = { index: Number(m[1]), lines: [line.slice(m[0].length)] };
       rows.push(current);
       lastIndex = current.index;
+      priced = TRAILING_COST.test(` ${line}`);
       continue;
     }
     if (current) current.lines.push(line);
     else header.push(line);
+    priced = !!current && (COST_CELL_RE.test(line) || TRAILING_COST.test(` ${line}`));
   }
   return { header, rows };
 }

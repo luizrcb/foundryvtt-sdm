@@ -347,6 +347,26 @@ check('OGA food (tables glued on one line, local prices, penalties)', () => {
   const slurry = byName(r, 'Pet Slurry');
   assert.equal(slurry.system.use.life, '1d6');
   assert.deepEqual(slurry.effects[0].system.changes.map(c => `${c.key}=${c.value}`), ['system.abilities.tho.bonus=-1']);
+  // doses as charges, and who it is for
+  assert.deepEqual(byName(r, 'Vampire Wine').system.charges, { value: 3, max: 3 });
+  assert.deepEqual(byName(r, 'Bloodwine').system.charges, { value: 3, max: 3 });
+  assert.deepEqual([...byName(r, 'Leech').system.use.tags], ['vampire']);
+  assert.deepEqual([...byName(r, 'Instruction').system.use.tags], ['zombie', 'post-mortal']);
+  const tonic = parseImport('Not for constructs or golems. Restores 1d6 life.', 'consumable', { multiple: false })[0].data.system.use;
+  assert.deepEqual([...tonic.except_tags], ['construct', 'golem']);
+});
+
+check('OGA souvenirs (a row with no number, wards among gear, rules verbs)', () => {
+  const r = parseImport(fixture('oga-souvenirs-inline'), 'gear', { multiple: true });
+  assert.equal(r.length, 64);
+  assert.ok(byName(r, 'Humanhead Steer'));
+  assert.ok(byName(r, 'Hollow Compass'));
+  assert.equal(byName(r, 'Gray Sponge').system.cost, 225);
+  assert.equal(byName(r, 'Aerolith Belt Buckle').system.type, 'ward');
+  const skull = byName(r, 'Singing Dreamskull');
+  assert.deepEqual([skull.system.type, skull.system.ward.value], ['ward', 2]);
+  assert.deepEqual(byName(r, 'Voting Parasite').system.size, { value: 5, unit: 'soaps' });
+  assert.ok(byName(r, 'Amusebox'));
 });
 
 check('OGA rides: mounts and vehicles in one table', () => {
