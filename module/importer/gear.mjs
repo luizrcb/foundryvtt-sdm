@@ -298,6 +298,12 @@ export function damageVsFromText(text = '') {
   return tags.length ? { tags, multiplier } : null;
 }
 
+/** The kind a weapon is said to be ("Sonic blaster", "laser rifle", "acid sprayer"): its damage type. */
+function elementalWeaponType(text = '') {
+  const m = String(text).match(/\b([a-z]+)(?:[- ]powered)?[- ](?:blasters?|guns?|rifles?|pistols?|cannons?|throwers?|projectors?|beams?|rays?|emitters?|sprayers?|whips?|blades?|swords?|knives|knife|grenades?|bombs?|launchers?|wands?|staffs?|staves|rods?|lances?|spears?|maces?|gauntlets?|weapons?)\b/i);
+  return m ? guessDamageType(m[1]) : '';
+}
+
 /**
  * Turn a row (name, description, cost, stat tokens) into Item data for the chosen type:
  * weapon | armor | ward | gear | consumable | vehicle | mount.
@@ -428,6 +434,7 @@ export function buildGear(row, type) {
       const typed = dice.type ? guessDamageType(dice.type) : saidDamageType;
       const damageType = typed
         || guessDamageType([...system.features, ...words, name].join(' '))
+        || elementalWeaponType(text)
         || guessWeaponPhysical(name)
         || physicalTypeInText(text)
         || damageTypeSaidIn(text);
