@@ -1,0 +1,126 @@
+{
+  "name": "Marked by the Rotting God",
+  "type": "burden",
+  "_id": "ZqRodhAHsB2CABqY",
+  "img": "icons/magic/unholy/strike-body-life-soul-green.webp",
+  "system": {
+    "readied": false,
+    "status": "",
+    "resources": "",
+    "charges": {
+      "value": 0,
+      "max": 0
+    },
+    "cost": 0,
+    "cost_frequency": "",
+    "description": "<p>The Rotting God has marked you. Each time you return from death, add the next mark (raise <em>Marks</em>). Some say the marks are gifts; the wise know long, decayed lives are another curse.</p><ol><li>Milk turns sour at your touch.</li><li>Dogs and cats are repulsed by you.</li><li>Plants wither in your presence.</li><li>Maggots grow in your footsteps and skin.</li><li>Pestilence follows your breath.</li><li>Your eyes turn white, but still see, and your touch bears an uncomfortable curse.</li><li>Inanimate objects age and decay in your presence.</li></ol>",
+    "quantity": 1,
+    "size": {
+      "value": 1,
+      "unit": "stones"
+    },
+    "features": [],
+    "attributes": {
+      "initiative": "",
+      "level": 0,
+      "life": {
+        "value": 1,
+        "max": 1
+      },
+      "morale": 2,
+      "defense": 7,
+      "bonus": 1,
+      "damage": "1d4"
+    },
+    "is_hallmark": false,
+    "hallmark": {
+      "level": 0,
+      "experience": "0"
+    },
+    "type": "",
+    "power": null,
+    "categories": [
+      "appearance"
+    ],
+    "counters": {
+      "marks": {
+        "label": "Marks",
+        "value": 1,
+        "max": 7,
+        "reset_value": 1,
+        "reset_on_combat_end": false,
+        "reset_each": "",
+        "hero_die": false,
+        "cooldown": null,
+        "cooldown_unit": "round",
+        "cooldown_from": "use",
+        "cooldown_left": 0
+      }
+    }
+  },
+  "effects": [
+    {
+      "name": "-1 charisma",
+      "origin": "Compendium.sdm.burdens.Item.WRQoCVQylcEGQ986",
+      "img": "icons/svg/aura.svg",
+      "_id": "Q3iXwnaMh7KP9Zvd",
+      "type": "base",
+      "system": {
+        "changes": [
+          {
+            "key": "system.abilities.cha.bonus",
+            "value": -1,
+            "priority": null,
+            "type": "add"
+          }
+        ]
+      },
+      "disabled": false,
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.364",
+        "systemId": "sdm",
+        "systemVersion": "0.7.0",
+        "createdTime": 1769255377171,
+        "modifiedTime": 1769255551078,
+        "lastModifiedBy": "6KLfb35TARh0OlRZ"
+      },
+      "start": null,
+      "showIcon": 1,
+      "folder": null,
+      "_key": "!items.effects!WRQoCVQylcEGQ986.Q3iXwnaMh7KP9Zvd"
+    }
+  ],
+  "folder": null,
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "createdTime": 1796229290909,
+    "modifiedTime": 1796229290909,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!ZqRodhAHsB2CABqY"
+}
