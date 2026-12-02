@@ -79,6 +79,18 @@
       "mental",
       "stun",
       "save"
+    ],
+    "triggers": [
+      {
+        "roll": "power",
+        "condition": "always",
+        "overcharged": "only",
+        "status": "stun",
+        "status_target": "targets",
+        "status_duration": "1d4",
+        "status_duration_units": "rounds",
+        "text": "The evil creature is stunned for 1d4 rounds"
+      }
     ]
   },
   "effects": [],

@@ -78,6 +78,30 @@
     "categories": [
       "attack",
       "save"
+    ],
+    "triggers": [
+      {
+        "roll": "power",
+        "condition": "always",
+        "overcharged": "not",
+        "status": "stun",
+        "status_target": "targets",
+        "status_duration": "1",
+        "status_duration_units": "rounds",
+        "status_save": true,
+        "text": "Soul, mind and body disconnect for one round (save)"
+      },
+      {
+        "roll": "power",
+        "condition": "always",
+        "overcharged": "only",
+        "status": "stun",
+        "status_target": "targets",
+        "status_duration": "1d4",
+        "status_duration_units": "rounds",
+        "status_save": true,
+        "text": "Soul, mind and body disconnect for 1d4 rounds (save)"
+      }
     ]
   },
   "effects": [],

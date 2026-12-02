@@ -39,6 +39,11 @@ export function defineTriggerSchema() {
       ability: new fields.StringField({ required: true, blank: true, initial: '' }),
       // Only when a target has one of these creature tags (a hit against the undead, say); none: any
       target_tags: new fields.SetField(new fields.StringField({ blank: false })),
+      // Only on targets of a lower level than the one who rolled ('below_self') or than its bond partner
+      // ('below_partner': a bearer's weapon, Doombringer); the others are left out
+      target_level: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'below_self', 'below_partner'] }),
+      // Power rolls: only when overcharged ('only') or only when not ('not'); '' either way
+      overcharged: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'only', 'not'] }),
       // Power rolls of an album: which power, by name ('' any)
       power: new fields.StringField({ required: true, blank: true, initial: '' }),
       condition: new fields.StringField({
@@ -168,8 +173,15 @@ export function defineTriggerSchema() {
       ability_damage: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'choose', 'str', 'end', 'agi', 'cha', 'aur', 'tho'] }),
       ability_damage_amount: new fields.StringField({ required: true, blank: true, initial: '1' }),
       ability_damage_target: new fields.StringField({ required: true, blank: false, initial: 'targets', choices: ['targets', 'self'] }),
+      // The score itself is lowered for good (base and current), not just its current points (Revenant-in-Waiting)
+      ability_damage_permanent: new fields.BooleanField({ required: true, initial: false }),
       // Purge: remove the effects of consumables from the targets or the one who rolled ('' none)
       purge: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'targets', 'self'] }),
+      // Dispel: end a power or enchantment on the targets or the one who rolled: an effect a power put
+      // there (picked when there is more than one) ('' none)
+      dispel: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'targets', 'self'] }),
+      // Revive: the one who rolled comes back from death (dead and unconscious off, full life)
+      revive: new fields.BooleanField({ required: true, initial: false }),
       // Roll a formula to chat (blank: none)
       roll_formula: new fields.StringField({ required: true, blank: true, initial: '' }),
       // Hero dice the one who rolled gains (negative: loses), never above the maximum (blank: none)

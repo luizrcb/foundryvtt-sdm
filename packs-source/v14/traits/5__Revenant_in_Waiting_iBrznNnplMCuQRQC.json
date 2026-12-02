@@ -67,6 +67,12 @@
       {
         "roll": "death",
         "condition": "always",
+        "cost_ask": true,
+        "ability_damage": "choose",
+        "ability_damage_amount": "1",
+        "ability_damage_target": "self",
+        "ability_damage_permanent": true,
+        "revive": true,
         "text": "Your weapon may revive you: lower one ability score by 1"
       }
     ]

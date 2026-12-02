@@ -62,7 +62,26 @@
       "weapon",
       "attack",
       "damage"
-    ]
+    ],
+    "use": {
+      "enabled": true,
+      "cost_life": "",
+      "cost_hero_dice": "",
+      "cost_ability": "str",
+      "cost_ability_amount": "1",
+      "cost_ability_or": "end",
+      "cost_either": true,
+      "self": true,
+      "tags": [],
+      "except_tags": [],
+      "actions": {
+        "text": "Demolish an object up to the size of a compact car"
+      },
+      "duration": {
+        "value": null,
+        "units": ""
+      }
+    }
   },
   "effects": [
     {

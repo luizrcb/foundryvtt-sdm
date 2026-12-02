@@ -79,6 +79,8 @@ export default class SdmTrait extends SdmItemBase {
     schema.triggers = defineTriggersField();
     // Conditions its bearer can't get (a skeleton doesn't bleed)
     schema.immunities = new fields.ArrayField(new fields.StringField({ blank: false }), { initial: [] });
+    // Conditions it saves against with advantage (Hardened: stun, paralysis…), gear only while readied
+    schema.save_advantage = new fields.ArrayField(new fields.StringField({ blank: false }), { initial: [] });
     // Damage multiplied against a target with these conditions (Stabber: ×2 against surprised)
     schema.damage_vs = new fields.SchemaField({
       statuses: new fields.ArrayField(new fields.StringField({ blank: false }), { initial: [] }),
@@ -97,6 +99,10 @@ export default class SdmTrait extends SdmItemBase {
       cost_hero_dice: new fields.StringField({ required: true, blank: true, initial: '' }),
       cost_ability: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'str', 'end', 'agi', 'cha', 'aur', 'tho'] }),
       cost_ability_amount: new fields.StringField({ required: true, blank: true, initial: '' }),
+      // …or this ability instead (Demolisher: 1 strength or endurance), the same amount
+      cost_ability_or: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'str', 'end', 'agi', 'cha', 'aur', 'tho'] }),
+      // Pays one of its costs, not all of them: the bearer picks (Cleanser: 1 charisma or 1d6 life)
+      cost_either: new fields.BooleanField({ required: true, initial: false }),
       // On its bearer only; otherwise its targets (the targeted tokens)
       self: new fields.BooleanField({ required: true, initial: true }),
       tags: new fields.SetField(new fields.StringField({ required: true, blank: false })),

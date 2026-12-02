@@ -67,7 +67,13 @@
       "half": [
         "radiant"
       ]
-    }
+    },
+    "save_advantage": [
+      "stun",
+      "paralysis",
+      "unconscious",
+      "sleep"
+    ]
   },
   "effects": [],
   "sort": 0,

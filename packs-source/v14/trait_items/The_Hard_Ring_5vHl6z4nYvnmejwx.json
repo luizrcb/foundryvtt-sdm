@@ -16,7 +16,9 @@
       "value": 1,
       "unit": "soaps"
     },
-    "features": [],
+    "features": [
+      "album"
+    ],
     "attributes": {
       "initiative": "",
       "level": 0,
@@ -52,8 +54,30 @@
       "overcharge_roll_formula": ""
     },
     "powers_current_index": 0,
-    "max_powers": 3,
-    "powers": [],
+    "max_powers": 1,
+    "powers": [
+      {
+        "img": "icons/svg/book.svg",
+        "name": "Suspended in the Light",
+        "description": "<p><em>Luminous Grasp, Hard Light Hold</em></p><p>You glow, your bearer’s hand glows, the air glows, and you lift your target a handsbreadth off the ground as hard light throttles them. They suffer [[/r 1d4]] damage and lose their next action.</p>",
+        "level": 1,
+        "range": "nearby",
+        "target": "creature or object",
+        "duration": "instant",
+        "overcharge": "they suffer [[/r 1d8]] damage instead.",
+        "roll_formula": "1d4",
+        "overcharge_roll_formula": "1d8",
+        "default_ability": "",
+        "light": {
+          "preset": "glow",
+          "bright": 4,
+          "dim": 8,
+          "color": "#ff9329",
+          "animation": "torch"
+        },
+        "damage_type": "radiant"
+      }
+    ],
     "armor": {
       "value": 0,
       "type": "",
@@ -78,7 +102,19 @@
       "weapon",
       "power"
     ],
-    "slots_override": 0
+    "slots_override": 0,
+    "triggers": [
+      {
+        "roll": "power",
+        "condition": "always",
+        "status": "stun",
+        "status_target": "targets",
+        "status_duration": "1",
+        "status_duration_units": "rounds",
+        "text": "Lifted and throttled: loses their next action",
+        "power": "Suspended in the Light"
+      }
+    ]
   },
   "effects": [
     {

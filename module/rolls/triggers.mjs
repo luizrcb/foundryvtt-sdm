@@ -6,6 +6,7 @@ import { getItemIdentifier } from '../helpers/effectReferences.mjs';
 import { getUsesCounter, refillUsesUpdate, setUsesLeftUpdate, usesLeft } from '../helpers/itemUses.mjs';
 import { featureEnabled } from '../helpers/features.mjs';
 import { hasAnyTag } from '../helpers/tags.mjs';
+import { bondPartner } from '../helpers/bonds.mjs';
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
 import { pickItemOfKind } from '../helpers/itemEffects.mjs';
 import { hasPowerAlbum, UnarmedDamageItem } from '../helpers/itemUtils.mjs';
@@ -243,11 +244,39 @@ export async function runTriggerActions(fired, { actor, targets = null, overchar
   if (chainDepth >= MAX_CHAIN) return;
   chainDepth++;
   try {
-    const ready = list.map(entry => ({ ...entry, trigger: withOvercharge(entry.trigger, overcharged) }));
+    const ready = list
+      .filter(entry => overchargeFits(entry.trigger, overcharged))
+      .map(entry => ({ ...entry, trigger: withOvercharge(entry.trigger, overcharged) }))
+      .map(entry => withLevelTargets(entry, actor, targets))
+      .filter(Boolean);
     await runActions(await chooseAmong(ready), { actor, targets });
   } finally {
     chainDepth--;
   }
+}
+
+/** Fired only when overcharged ('only'), only when not ('not'), or either way. */
+function overchargeFits(trigger, overcharged) {
+  if (trigger?.overcharged === 'only') return !!overcharged;
+  if (trigger?.overcharged === 'not') return !overcharged;
+  return true;
+}
+
+const levelOf = actor => Number(actor?.system?.level) || 0;
+
+/**
+ * A trigger limited to targets of a lower level than the one who rolled, or than its bond partner (a
+ * bearer striking for its weapon: Doombringer): it acts on those only, and not at all when none is.
+ */
+function withLevelTargets(entry, actor, targets) {
+  const mode = entry?.trigger?.target_level;
+  if (!mode) return entry;
+  const roller = actor ?? entry.item?.actor;
+  const reference = mode === 'below_partner' ? bondPartner(roller) : roller;
+  if (!reference) return null;
+  const level = levelOf(reference);
+  const lower = [...(targets ?? game.user?.targets ?? [])].map(target => target?.actor ?? target).filter(target => target && levelOf(target) < level);
+  return lower.length ? { ...entry, targets: lower } : null;
 }
 
 /**
@@ -322,7 +351,10 @@ function withOvercharge(trigger, overcharged) {
 // `targets`: the roll's own target (a damage roll from the card of an attack that hit it), used instead
 // of the user's targeted tokens, which may have changed or be empty by then
 async function runActions(fired, { actor, targets = null } = {}) {
-  for (const { item, trigger, delta = 0 } of fired) {
+  const allTargets = targets;
+  for (const { item, trigger, delta = 0, targets: ownTargets = null } of fired) {
+    // A trigger limited to some of the targets (lower level) acts on those only
+    const targets = ownTargets ?? allTargets;
     // Counter / charge triggers can scale their add and spend amounts by the size of the change
     const times = trigger.by_change && delta ? Math.abs(delta) : 1;
     try {
@@ -372,6 +404,8 @@ async function runActions(fired, { actor, targets = null } = {}) {
       if (trigger.life_mode) await lifeAction(item, roller, trigger, targets, times);
       if (trigger.purge) await purgeAction(item, roller, trigger, targets);
       if (trigger.ability_damage) await abilityDamageAction(item, roller, trigger, targets, times);
+      if (trigger.dispel) await dispelAction(item, roller, trigger, targets);
+      if (trigger.revive) await reviveAction(item, roller);
       if (`${trigger.roll_formula ?? ''}`.trim()) await rollAction(item, roller, trigger);
       if (`${trigger.hero_dice ?? ''}`.trim()) await heroDiceAction(item, roller, trigger, times);
       if (trigger.animate) await animateAction(item, roller, trigger);
@@ -386,7 +420,24 @@ async function runActions(fired, { actor, targets = null } = {}) {
 
 /** Pay a trigger's cost (asking first if set); false when it is declined or cannot be paid. */
 async function payTriggerCost(item, trigger, actor) {
-  if (!trigger.cost_resource || !actor) return true;
+  if (!actor) return true;
+  // Asked with nothing to pay: a choice to make (the weapon may revive its bearer)
+  if (!trigger.cost_resource) {
+    if (!trigger.cost_ask) return true;
+    const confirmed = await foundry.applications.api.DialogV2.confirm({
+      window: { title: item.name },
+      content: `<p>${esc($fmt('SDM.Trigger.AskQuestion', { item: item.name }))}</p>${trigger.text ? `<p><i>${esc(trigger.text)}</i></p>` : ''}`,
+      rejectClose: false
+    });
+    if (!confirmed) {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor }),
+        content: `<p><i class="fa-solid fa-ban"></i> ${esc($fmt('SDM.Trigger.AskDeclined', { item: item.name }))}</p>`
+      });
+      return false;
+    }
+    return true;
+  }
   const cost = `${trigger.cost ?? ''}`.trim() || '1';
   // Shown with counter references as their current values ("pay 3 life"); rolled only when paid
   const shownCost = resolveFormula(cost, { item, actor }) || cost;
@@ -514,7 +565,70 @@ async function abilityDamageAction(holder, actor, trigger, targets, times = 1) {
   const amount = total * times;
   if (amount <= 0) return;
   const { damageAbilityOf } = await import('../app/use-item.mjs');
-  for (const target of actors) await damageAbilityOf(target, ability, amount, holder.name);
+  for (const target of actors) await damageAbilityOf(target, ability, amount, holder.name, { permanent: !!trigger.ability_damage_permanent });
+}
+
+/**
+ * Dispel: end a power or enchantment on the targets (or the one who rolled): an effect a power put
+ * there (its origin is a power, an album or a gear with powers). More than one: the roller picks.
+ */
+async function dispelAction(holder, actor, trigger, targets) {
+  const actors =
+    trigger.dispel === 'self'
+      ? [actor].filter(Boolean)
+      : (targets ?? [...game.user.targets]).map(target => target?.actor ?? target).filter(Boolean);
+  if (!actors.length) {
+    ui.notifications.warn($fmt('SDM.Trigger.NoTargets', { item: holder.name }));
+    return;
+  }
+  const fromPower = effect => {
+    const origin = effect.origin ? fromUuidSync(effect.origin) : null;
+    const item = origin?.documentName === 'Item' ? origin : origin?.parent?.documentName === 'Item' ? origin.parent : null;
+    return !!item && item !== holder && (item.system?.type === GearType.POWER || hasPowerAlbum(item));
+  };
+  const choices = actors.flatMap(target => target.effects.filter(fromPower).map(effect => ({ target, effect })));
+  if (!choices.length) {
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<p><i class="fa-solid fa-ban"></i> ${esc($fmt('SDM.Trigger.DispelNone', { item: holder.name }))}</p>`
+    });
+    return;
+  }
+  let picked = choices[0];
+  if (choices.length > 1) {
+    const options = choices.map(({ target, effect }, index) => `<option value="${index}">${esc(`${effect.name} (${target.name})`)}</option>`).join('');
+    const index = await foundry.applications.api.DialogV2.prompt({
+      window: { title: holder.name },
+      content: `<p>${esc($l10n('SDM.Trigger.DispelChoose'))}</p><select name="effect">${options}</select>`,
+      ok: { label: $l10n('SDM.Trigger.Dispel'), callback: (event, button) => button.form.elements.effect.value },
+      rejectClose: false
+    });
+    if (index === null || index === undefined) return;
+    picked = choices[Number(index)];
+  }
+  const { target, effect } = picked;
+  const name = effect.name;
+  if (!target.isOwner && !game.users.activeGM) return ui.notifications.warn($l10n('SDM.ErrorNoActiveGM'));
+  const { deleteEffectsOf } = await import('../app/use-item.mjs');
+  await deleteEffectsOf(target, [effect.id]);
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<p><i class="fa-solid fa-wand-magic"></i> ${esc($fmt('SDM.Trigger.DispelChat', { effect: name, actor: target.name, item: holder.name }))}</p>`
+  });
+}
+
+/** Revive: the one who rolled comes back from death (dead and unconscious off, full life). */
+async function reviveAction(holder, actor) {
+  if (!actor || !actor.isOwner) return;
+  for (const status of ['dead', 'unconscious']) {
+    if (actor.statuses?.has?.(status)) await actor.toggleStatusEffect(status, { active: false });
+  }
+  const max = Number(actor.system?.life?.max) || 1;
+  await actor.update({ 'system.life.value': max });
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<p><i class="fa-solid fa-heart-pulse"></i> ${esc($fmt('SDM.Trigger.ReviveChat', { actor: actor.name, item: holder.name }))}</p>`
+  });
 }
 
 /** Purge the targets (or the one who rolled) of consumables: the effects they copied go. */
