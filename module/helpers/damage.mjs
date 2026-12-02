@@ -26,8 +26,11 @@ export function currentPowerOf(item) {
  * What an item's damage is: its weapon's, or its power's (`power`: the roll is the power, not the
  * weapon); a consumable's Harm, when neither says. `{ type: '', ignores: '' }` when it has none.
  */
-export function damageKindOfItem(item, { power = false } = {}) {
+export function damageKindOfItem(item, { power = false, melee = false } = {}) {
   if (!item) return { type: '', ignores: '' };
+  // Its melee mode (a gun swung as a club): that damage's type, and it ignores nothing
+  const mode = melee && !power ? meleeMode(item) : null;
+  if (mode) return { type: mode.type, ignores: '' };
   const weapon = power ? null : item.system?.weapon?.damage;
   const source = weapon ?? currentPowerOf(item);
   return {
@@ -36,9 +39,26 @@ export function damageKindOfItem(item, { power = false } = {}) {
   };
 }
 
+/**
+ * A weapon's melee mode ("works as a club (1d8) in melee"): { damage, type, label }, or null when it
+ * has none (not enabled, or no damage).
+ */
+export function meleeMode(item) {
+  const melee = item?.system?.weapon?.melee;
+  const damage = `${melee?.damage ?? ''}`.trim();
+  if (!melee?.enabled || !damage) return null;
+  return { damage, type: `${melee.type ?? ''}`, label: `${melee.label ?? ''}`.trim() || $l10n('SDM.WeaponMeleeModeDefault') };
+}
+
+/** "RLD Revolutionary (club)": the weapon used in its melee mode. */
+export function meleeModeName(item) {
+  const mode = meleeMode(item);
+  return mode ? `${item.name} (${mode.label})` : `${item?.name ?? ''}`;
+}
+
 /** The type, and what it ignores, of a roll (SdmRoll): its item's, else the NPC's own damage. */
 export function damageKindOfRoll(roll) {
-  if (roll?.item) return damageKindOfItem(roll.item, { power: roll.type === 'power' || roll.type === 'power_album' });
+  if (roll?.item) return damageKindOfItem(roll.item, { power: roll.type === 'power' || roll.type === 'power_album', melee: !!roll.meleeMode });
   if (roll?.actor?.type === 'npc') return { type: `${roll.actor.system?.damage_type ?? ''}`, ignores: '' };
   return { type: '', ignores: '' };
 }
