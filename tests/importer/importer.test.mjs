@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { parseImport } from '../../module/importer/index.mjs';
 import { parseCost, parseSize, toFormula } from '../../module/importer/tokens.mjs';
 import { damageVsFromText, meleeModeFromText } from '../../module/importer/gear.mjs';
+import { immunitiesFromText } from '../../module/importer/effects.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixture = name => readFileSync(join(here, 'fixtures', `${name}.txt`), 'utf8');
@@ -345,6 +346,10 @@ check('OGA armor (one row per line, golems, abbreviations, resistances)', () => 
   assert.equal(sys('Géant Bark Skin').use, undefined);
   assert.equal(sys('Phylake Feathers').use.harm, '1d4');
   assert.ok(sys('Fairy Fur Boots').features.includes('restricted'));
+  // conditions the wearer can't get
+  assert.deepEqual(sys('Truebrass Ring').immunities, ['poison']);
+  assert.deepEqual(sys('Spore Mask').immunities, ['poison']);
+  assert.equal(sys('Moss Hat').immunities, undefined);
 });
 
 check('OGA food (tables glued on one line, local prices, penalties)', () => {
@@ -388,6 +393,7 @@ check('OGA souvenirs (a row with no number, wards among gear, rules verbs)', () 
   // life it holds or gives is not a cost
   assert.equal(byName(r, "Miller's Mud").system.use, undefined);
   assert.equal(byName(r, 'Artificial Watertick').system.use, undefined);
+  assert.equal(byName(r, 'Poncho Keychain').system.immunities, undefined);
 });
 
 check('OGA rides: mounts and vehicles in one table', () => {
@@ -409,6 +415,14 @@ check('OGA rides: mounts and vehicles in one table', () => {
   assert.ok(!byName(r, 'Bone Tregger').system.features.includes('cart'));
   const pulled = parseImport('1 Hay Wagon Four wheels and a canvas top. L1, carry 6. €40\n2 Ice Sledge Bone runners for the salt flats. L1, carry 3. €25', 'ride');
   assert.deepEqual(pulled.map(x => [x.type, x.data.system.features]), [['vehicle', ['cart']], ['vehicle', ['sled']]]);
+});
+
+check('Immunities from the text', () => {
+  assert.deepEqual(immunitiesFromText("You can't be stunned or knocked prone."), ['stun', 'prone']);
+  assert.deepEqual(immunitiesFromText('Fearless. Nasal filters: nausea immunity.'), ['fear', 'nauseated']);
+  assert.deepEqual(immunitiesFromText('Bonus vs charms and nausea.'), []);
+  const hat = parseImport('Fear Hat Wearer is immune to fear. Ward +1, 1 st. €10', 'ward', { multiple: false })[0].data.system;
+  assert.deepEqual(hat.immunities, ['fear']);
 });
 
 check('Melee mode phrases', () => {

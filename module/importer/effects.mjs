@@ -136,6 +136,30 @@ const STATUS_WORDS = [
   [/\b(?:entangl|immobili[sz]|restrain|grab(?:s|bed)?|wraps? around|pinned)/i, 'restrain']
 ];
 
+/**
+ * Conditions a worn or carried item keeps off its bearer: "immune to fear", "Protects from all skin
+ * infections and most contact poisons", "can't be stunned", "filters … toxins", "fearless" → status
+ * ids. A bonus against them ("bonus vs charms") is not an immunity.
+ */
+export function immunitiesFromText(text = '') {
+  const found = new Set();
+  for (const sentence of String(text).split(/(?<=[.!?])\s+/)) {
+    if (/\bbonus\b|\badvantage\b/i.test(sentence)) continue;
+    const lists = [
+      ...[...sentence.matchAll(/\b(?:immune to|immunity (?:to|from)|protects? (?:you |the wearer |its wearer )?(?:from|against)|proof (?:vs\.?|against)|prevents?|wards? off|filters?(?: out)?|can'?t be|cannot be)\s+([^.;!?]+)/gi)].map(m => m[1]),
+      ...[...sentence.matchAll(/\b([a-z]+)\s+immun(?:ity|e)\b/gi)].map(m => m[1])
+    ];
+    if (/\bfearless\b/i.test(sentence)) found.add('fear');
+    for (const list of lists) {
+      for (const part of list.split(/,|\band\b|\bor\b|&/i)) {
+        const id = statusFromText(part);
+        if (id) found.add(id);
+      }
+    }
+  }
+  return [...found];
+}
+
 /** The condition a phrase names (blank: none). */
 export function statusFromText(text = '') {
   for (const [re, id] of STATUS_WORDS) if (re.test(text)) return id;
