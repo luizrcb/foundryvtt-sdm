@@ -3,7 +3,7 @@
   "name": "0. Bearer",
   "type": "trait",
   "_id": "88kqmUx4PKEDWjlQ",
-  "img": "icons/skills/social/diplomacy-handshake-gray.webp",
+  "img": "icons/magic/control/control-influence-puppet.webp",
   "system": {
     "readied": false,
     "status": "",
@@ -70,7 +70,7 @@
     {
       "name": "Bearer mind",
       "origin": null,
-      "img": "icons/magic/control/hypnosis-mesmerism-swirl.webp",
+      "img": "icons/magic/control/silhouette-hold-change-green.webp",
       "_id": "AdKgQnb1j8I1Qi64",
       "type": "base",
       "system": {
