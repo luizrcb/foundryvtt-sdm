@@ -4367,7 +4367,7 @@
   "SDM.WorldTriggerModeSet": "Definir como",
   "SDM.WorldTriggerAmount": "Quantidade",
   "SDM.WorldTriggerAmountHint": "Um número ou uma fórmula.",
-  "SDM.WorldTriggerChatText": "Texto",
+  "SDM.WorldTriggerChatText": "Texto (@world.<chave>: o valor do contador)",
   "SDM.WorldTriggerWhisper": "Só o Mediador",
   "SDM.WorldTriggerHeroTo": "Para",
   "SDM.WorldTriggerHeroToRoller": "Quem rolou",

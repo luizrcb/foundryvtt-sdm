@@ -1,7 +1,7 @@
 <div class="sdm-table-config-root flexcol">
   <div class="sdm-table-config-body flexcol">
     {{#each triggers as |trigger|}}
-    <section class="sdm-world-trigger{{#unless trigger.enabled}} disabled{{/unless}}" data-trigger="{{trigger.index}}">
+    <section class="sdm-world-trigger{{#unless trigger.enabled}} sdm-trigger-off{{/unless}}" data-trigger="{{trigger.index}}">
       <header class="sdm-world-trigger-line sdm-world-trigger-header">
         <input type="checkbox" name="{{trigger.path}}.enabled" {{checked trigger.enabled}} data-rerender data-tooltip="SDM.WorldTriggerEnabled" aria-label="{{localize 'SDM.WorldTriggerEnabled'}}">
         <input type="text" class="sdm-world-trigger-name" name="{{trigger.path}}.name" value="{{trigger.name}}" aria-label="{{localize 'Name'}}">
@@ -46,7 +46,7 @@
             <input type="text" class="sdm-world-trigger-small" name="{{action.path}}.amount" value="{{action.amount}}" data-tooltip="SDM.WorldTriggerAmountHint" aria-label="{{localize 'SDM.WorldTriggerAmount'}}">
             {{/if}}
             {{#if action.isChat}}
-            <input type="text" name="{{action.path}}.text" value="{{action.text}}" aria-label="{{localize 'SDM.WorldTriggerChatText'}}">
+            <input type="text" name="{{action.path}}.text" value="{{action.text}}" data-tooltip="SDM.WorldTriggerChatText" aria-label="{{localize 'SDM.WorldTriggerChatText'}}">
             <label class="sdm-world-trigger-check"><input type="checkbox" name="{{action.path}}.whisper" {{checked action.whisper}}> {{localize "SDM.WorldTriggerWhisper"}}</label>
             {{/if}}
             {{#if action.isTable}}
