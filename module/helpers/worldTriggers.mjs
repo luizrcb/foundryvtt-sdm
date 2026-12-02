@@ -1,7 +1,7 @@
 /**
  * World triggers (Referee, WTF tab): rules of the table, not of an item.
  *  - On a roll: any roll posted to chat (by characters, NPCs or anyone; attacks, checks and saves,
- *    damage, or any), with the item triggers' conditions (natural 13, total 20+, all dice max…).
+ *    saves, damage, or any), with the item triggers' conditions (natural 13, total 20+, all dice max…).
  *  - On a counter: a table counter (world or scene) reaching a value, going up or down, full, empty.
  * Actions: play a sound for everyone, change a table counter, a chat line, draw from a roll table,
  * hero dice for the roller or every character, run a macro.
@@ -21,7 +21,7 @@ const MAX_DEPTH = 3;
 const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
 
 export const WorldTriggerOn = Object.freeze({ ROLL: 'roll', COUNTER: 'counter' });
-export const ROLL_KINDS = ['any', 'attack', 'check', 'damage'];
+export const ROLL_KINDS = ['any', 'attack', 'save', 'check', 'damage'];
 export const ROLLERS = ['all', 'character', 'npc'];
 export const ROLL_CONDITIONS = ['natural', 'naturalAtLeast', 'naturalAtMost', 'total', 'totalAtLeast', 'totalAtMost', 'die', 'max', 'min', 'matching', 'success', 'failure'];
 export const COUNTER_CONDITIONS = ['total', 'totalAtLeast', 'totalAtMost', 'full', 'empty', 'changes', 'increases', 'decreases'];
@@ -83,12 +83,30 @@ function isActiveGM() {
   return game.user === game.users.activeGM;
 }
 
-/** What a chat roll is, for the trigger's filter: attack, check (other d20 rolls), damage, or null. */
+/** What a chat roll is, for the trigger's filter: attack, save, check (other d20 rolls), damage, or null. */
 function rollKindOf(message, roll) {
   const flag = key => message.getFlag('sdm', key);
   if (flag('isDamageRoll')) return 'damage';
-  if (flag('triggerCheck')?.kind === 'attack') return 'attack';
+  const kind = flag('triggerCheck')?.kind;
+  if (kind === 'attack' || kind === 'save') return kind;
   if ((roll?.dice ?? []).some(die => die.faces === 20)) return 'check';
+  return null;
+}
+
+/** "Checks and saves" takes saves too. */
+function kindMatches(wanted, kind) {
+  if (wanted === 'any') return true;
+  if (wanted === 'check') return kind === 'check' || kind === 'save';
+  return wanted === kind;
+}
+
+/** Success or failure of a roll, when its card knows: an attack against a target, a save against its target number. */
+function successOf(message, roll) {
+  const check = message.getFlag('sdm', 'triggerCheck');
+  if (!check) return null;
+  if (typeof check.success === 'boolean') return check.success;
+  const target = Number(check.target);
+  if (check.kind === 'save' && check.target !== undefined && Number.isFinite(target)) return Number(roll.total) >= target;
   return null;
 }
 
@@ -108,13 +126,11 @@ async function onChatMessage(message) {
   if (!triggers.length) return;
   const actor = message.speakerActor ?? null;
   const scene = game.scenes.get(message.speaker?.scene) ?? defaultScene();
-  const success = message.getFlag('sdm', 'triggerCheck')?.success ?? null;
   for (const trigger of triggers) {
     if (!rollerMatches(trigger.who, actor)) continue;
     const roll = rolls.find(r => {
-      const kind = rollKindOf(message, r);
-      if (trigger.kind !== 'any' && kind !== trigger.kind) return false;
-      return rollMatches({ condition: trigger.condition, value: trigger.value }, r, { success }, null);
+      if (!kindMatches(trigger.kind, rollKindOf(message, r))) return false;
+      return rollMatches({ condition: trigger.condition, value: trigger.value }, r, { success: successOf(message, r) }, null);
     });
     if (!roll) continue;
     await runWorldTrigger(trigger, { actor, message, roll, scene, depth: 0 });
