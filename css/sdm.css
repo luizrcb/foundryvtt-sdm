@@ -9070,7 +9070,8 @@ a.sdm-proto-link.warn {
   min-height: 1.75rem;
 }
 
-.sdm-world-triggers .sdm-world-trigger.disabled {
+.sdm-world-triggers .sdm-world-trigger.sdm-trigger-off > :not(.sdm-world-trigger-header),
+.sdm-world-triggers .sdm-world-trigger.sdm-trigger-off .sdm-world-trigger-header > :not(input[type=checkbox]) {
   opacity: 0.55;
 }
 

@@ -4367,7 +4367,7 @@
   "SDM.WorldTriggerModeSet": "Set to",
   "SDM.WorldTriggerAmount": "Amount",
   "SDM.WorldTriggerAmountHint": "A number or a formula.",
-  "SDM.WorldTriggerChatText": "Text",
+  "SDM.WorldTriggerChatText": "Text (@world.<key>: the counter's value)",
   "SDM.WorldTriggerWhisper": "Referee only",
   "SDM.WorldTriggerHeroTo": "To",
   "SDM.WorldTriggerHeroToRoller": "The roller",

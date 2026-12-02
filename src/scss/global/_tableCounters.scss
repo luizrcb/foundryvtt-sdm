@@ -239,8 +239,10 @@
 
 // World triggers: a header, "When" and "Do"
 .sdm-world-triggers {
-  .sdm-world-trigger {
-    &.disabled {
+  // Off: dimmed, but still editable (Foundry's own .disabled class blocks clicks)
+  .sdm-world-trigger.sdm-trigger-off {
+    > :not(.sdm-world-trigger-header),
+    .sdm-world-trigger-header > :not(input[type='checkbox']) {
       opacity: 0.55;
     }
   }

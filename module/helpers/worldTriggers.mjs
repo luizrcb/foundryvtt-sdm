@@ -10,7 +10,7 @@
  * result cards don't fire them: only the roll's own dice count. A trigger that changes a counter can
  * fire counter triggers, at most MAX_DEPTH steps deep (no endless loops).
  */
-import { TRIGGERS_SETTING, parseCounterRef } from './tableCounterStore.mjs';
+import { TRIGGERS_SETTING, counterValue, parseCounterRef } from './tableCounterStore.mjs';
 import { setTableCounter, stepTableCounter } from './tableCounters.mjs';
 import { $fmt, $l10n } from './globalUtils.mjs';
 import { numberValue } from './formulas.mjs';
@@ -183,7 +183,12 @@ async function runAction(action, trigger, { actor = null, message = null, roll =
     }
     case 'chat': {
       if (!action.text.trim()) return;
-      const content = `<div class="sdm-world-trigger-chat">${esc(action.text).replace(/\n/g, '<br>')}</div>`;
+      // @world.<key> becomes the counter's value now (an unknown key stays as written)
+      const text = action.text.replace(/@world\.([\w-]+?)(?:\.value)?(?![\w-])/g, (full, key) => {
+        const value = counterValue(key);
+        return value === null ? full : String(value);
+      });
+      const content = `<div class="sdm-world-trigger-chat">${esc(text).replace(/\n/g, '<br>')}</div>`;
       await ChatMessage.create({
         content,
         speaker: { alias: trigger.name || $l10n('SDM.WorldTriggers') },
