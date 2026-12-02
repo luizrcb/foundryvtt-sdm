@@ -527,6 +527,12 @@ export function buildGear(row, type) {
       ['all_terrain', /\ball[- ]terrain\b/i]
     ];
     for (const [feature, re] of said) if (re.test(all) && !system.features.includes(feature)) system.features.push(feature);
+    // a cart or sled a steed pulls (one that moves on its own, pedalled or powered, is neither)
+    const ownPower = system.automatic || /\b(?:[\w-]+-powered|powered by|propulsion|propelled|pedal(?:s|led)?|self-\w+ing)\b/i.test(all);
+    if (type === 'vehicle' && !ownPower) {
+      const pulled = /\b(?:sled|sledge|sleigh|skids?|toboggan)s?\b/i.test(all) ? 'sled' : /\b(?:carts?|wagons?|carriages?|coach|chariots?|buggy|trailers?)\b/i.test(all) ? 'cart' : '';
+      if (pulled && !system.features.includes(pulled)) system.features.push(pulled);
+    }
   }
 
   if (!system.size && !isRide) system.size = { value: 1, unit: 'stones' };
