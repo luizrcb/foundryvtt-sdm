@@ -5,7 +5,7 @@
   "_id": "5vHl6z4nYvnmejwx",
   "img": "icons/equipment/finger/ring-eye-silver-brown.webp",
   "system": {
-    "readied": false,
+    "readied": true,
     "status": "",
     "resources": "",
     "cost": 0,
@@ -77,7 +77,8 @@
     "categories": [
       "weapon",
       "power"
-    ]
+    ],
+    "slots_override": 0
   },
   "effects": [
     {

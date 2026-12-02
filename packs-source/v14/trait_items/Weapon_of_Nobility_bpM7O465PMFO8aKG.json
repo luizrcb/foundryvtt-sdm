@@ -5,7 +5,7 @@
   "_id": "bpM7O465PMFO8aKG",
   "img": "icons/weapons/swords/sword-gold-holy.webp",
   "system": {
-    "readied": false,
+    "readied": true,
     "status": "",
     "resources": "",
     "cost": 0,
@@ -79,7 +79,8 @@
     "categories": [
       "weapon",
       "resistance"
-    ]
+    ],
+    "slots_override": 0
   },
   "effects": [],
   "sort": 0,
