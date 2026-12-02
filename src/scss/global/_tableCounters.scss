@@ -1,0 +1,173 @@
+// Table counters: the bar everyone sees (top of the screen, draggable) and the Referee's editors
+#sdm-table-counters {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.7);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+  color: #fff;
+  user-select: none;
+
+  .sdm-table-counters-handle {
+    display: flex;
+    align-items: center;
+    padding: 0 2px;
+    cursor: grab;
+    opacity: 0.6;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  .sdm-table-counter {
+    --sdm-counter-color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 3.5rem;
+    padding: 2px 8px;
+    border: 1px solid color-mix(in srgb, var(--sdm-counter-color) 60%, transparent);
+    border-radius: 4px;
+    line-height: 1.1;
+
+    &.editable {
+      cursor: pointer;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.12);
+      }
+    }
+  }
+
+  .sdm-table-counter-name {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    font-size: var(--font-size-11, 11px);
+    white-space: nowrap;
+    opacity: 0.85;
+
+    i {
+      font-size: 0.8em;
+    }
+  }
+
+  .sdm-table-counter-value {
+    font-size: var(--font-size-20, 20px);
+    font-weight: bold;
+    color: var(--sdm-counter-color);
+    text-shadow: 1px 1px 2px #000;
+  }
+
+  .sdm-table-counter-max {
+    font-size: 0.6em;
+    opacity: 0.7;
+  }
+
+  .sdm-table-counters-config {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 0 6px;
+    background: none;
+    border: none;
+    color: inherit;
+    opacity: 0.6;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+
+.sdm-table-config {
+  .window-content {
+    padding: 0.5rem;
+  }
+
+  .sdm-table-config-body {
+    gap: 0.5rem;
+    overflow-y: auto;
+  }
+
+  .sdm-table-config-section {
+    gap: 0.25rem;
+  }
+
+  .sdm-table-counter-row {
+    display: grid;
+    grid-template-columns: 2fr 1.4fr repeat(4, 3.5rem) 1.3fr 1.1fr 2.5rem 2rem;
+    gap: 4px;
+    align-items: center;
+
+    &.sdm-table-counter-head {
+      font-size: var(--font-size-11, 11px);
+      font-weight: bold;
+    }
+  }
+
+  .sdm-table-config-add {
+    align-self: flex-start;
+    width: auto;
+  }
+
+  button.icon {
+    flex: 0 0 auto;
+    width: 2rem;
+  }
+}
+
+.sdm-world-triggers {
+  .sdm-world-trigger {
+    gap: 4px;
+  }
+
+  .sdm-world-trigger-line {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+
+    select,
+    input[type='text'],
+    textarea {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    label.checkbox {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+  }
+
+  .sdm-world-trigger-name {
+    flex: 2 1 0 !important;
+  }
+
+  .sdm-world-trigger-value,
+  .sdm-world-trigger-small {
+    flex: 0 0 4.5rem !important;
+    width: 4.5rem;
+  }
+
+  .sdm-world-trigger-sound {
+    flex: 2 1 0;
+    gap: 4px;
+  }
+
+  .sdm-world-trigger-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0 0 0 1rem;
+  }
+}

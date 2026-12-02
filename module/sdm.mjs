@@ -69,6 +69,15 @@ import { setupLifeHiding } from './helpers/lifeVisibility.mjs';
 import { setupDefenseHiding } from './helpers/attackVisibility.mjs';
 import { newDay, newSession, newWeek, setupOnceAbilities } from './helpers/onceAbilities.mjs';
 import WtfTab from './app/wtf-tab.mjs';
+import {
+  registerTableCounterSettings,
+  resetTableCounters,
+  setTableCounter,
+  setupTableCounters,
+  stepTableCounter
+} from './helpers/tableCounters.mjs';
+import { counterValue, sceneCounters, worldCounters } from './helpers/tableCounterStore.mjs';
+import { runWorldTrigger, setupWorldTriggers, worldTriggers } from './helpers/worldTriggers.mjs';
 import { setupSummons } from './helpers/summons.mjs';
 import { setupInitiativeHeroDice } from './helpers/initiativeHeroDice.mjs';
 import { availableForms, dismissForm, formNow, setupForms, takeOneForm } from './helpers/forms.mjs';
@@ -214,6 +223,17 @@ globalThis.sdm = {
       reset: resetCounters,
       add: promptNewCounter,
       remove: removeCounter
+    },
+    // Table counters (world and scene; the Referee changes them) and world triggers
+    table: {
+      world: worldCounters,
+      scene: sceneCounters,
+      value: counterValue,
+      set: setTableCounter,
+      step: stepTableCounter,
+      reset: resetTableCounters,
+      triggers: worldTriggers,
+      runTrigger: runWorldTrigger
     }
   },
   apps: {
@@ -825,6 +845,7 @@ Hooks.once('init', function () {
   registerFxMasterSettings();
   registerSDMGMSettingMenus();
   registerGroupCheckSettings();
+  registerTableCounterSettings();
 
   // What the core ActiveEffectRegistry does with expired effects ("update" marks them expired)
   CONFIG.ActiveEffect.expiryAction = game.settings.get('sdm', 'effectExpiryAction');
@@ -880,6 +901,9 @@ Hooks.once('init', function () {
   // After the life bar's token class (it replaces CONFIG.Token.objectClass): the Noosphere's own
   registerNoosphereTokenClasses();
   setupOnceAbilities();
+  // Table counters (bar, resets) and world triggers (rolls, counters)
+  setupTableCounters();
+  setupWorldTriggers();
   setupSummons();
   setupInitiativeHeroDice();
   setupForms();

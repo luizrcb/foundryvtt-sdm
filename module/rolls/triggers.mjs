@@ -89,6 +89,11 @@ function matches(trigger, roll, { usageTarget = null, success = null } = {}, ite
   }
 }
 
+/** Does a roll fire a trigger's condition (natural N, total N, max…)? Used by world triggers too. */
+export function rollMatches(trigger, roll, options = {}, item = null) {
+  return matches(trigger, roll, options, item);
+}
+
 /** Items whose triggers watch the actor's own rolls: readied gear, and all traits and burdens. */
 function watchingItems(actor) {
   return (actor?.items ?? []).filter(item =>
@@ -884,7 +889,7 @@ function thresholdMatches(condition, target, value, max) {
  * every change; "=" when the value lands on the number; "≥" / "≤" on every change while true (or only
  * when they become true, with "once"); full / empty when they are reached.
  */
-function changeMatches(trigger, before, now, max, item = null) {
+export function changeMatches(trigger, before, now, max, item = null) {
   if (before === now) return false;
   const target = triggerTarget(trigger, item);
   const condition = trigger.condition === 'counterMax' ? 'full' : trigger.condition;

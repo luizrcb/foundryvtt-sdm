@@ -8838,6 +8838,175 @@ a.sdm-proto-link.warn {
   white-space: nowrap;
 }
 
+#sdm-table-counters {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.7);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+  color: #fff;
+  user-select: none;
+}
+
+#sdm-table-counters .sdm-table-counters-handle {
+  display: flex;
+  align-items: center;
+  padding: 0 2px;
+  cursor: grab;
+  opacity: 0.6;
+}
+
+#sdm-table-counters .sdm-table-counters-handle:hover {
+  opacity: 1;
+}
+
+#sdm-table-counters .sdm-table-counter {
+  --sdm-counter-color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.5rem;
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, var(--sdm-counter-color) 60%, transparent);
+  border-radius: 4px;
+  line-height: 1.1;
+}
+
+#sdm-table-counters .sdm-table-counter.editable {
+  cursor: pointer;
+}
+
+#sdm-table-counters .sdm-table-counter.editable:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+#sdm-table-counters .sdm-table-counter-name {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: var(--font-size-11, 11px);
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+#sdm-table-counters .sdm-table-counter-name i {
+  font-size: 0.8em;
+}
+
+#sdm-table-counters .sdm-table-counter-value {
+  font-size: var(--font-size-20, 20px);
+  font-weight: bold;
+  color: var(--sdm-counter-color);
+  text-shadow: 1px 1px 2px #000;
+}
+
+#sdm-table-counters .sdm-table-counter-max {
+  font-size: 0.6em;
+  opacity: 0.7;
+}
+
+#sdm-table-counters .sdm-table-counters-config {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0 6px;
+  background: none;
+  border: none;
+  color: inherit;
+  opacity: 0.6;
+}
+
+#sdm-table-counters .sdm-table-counters-config:hover {
+  opacity: 1;
+}
+
+.sdm-table-config .window-content {
+  padding: 0.5rem;
+}
+
+.sdm-table-config .sdm-table-config-body {
+  gap: 0.5rem;
+  overflow-y: auto;
+}
+
+.sdm-table-config .sdm-table-config-section {
+  gap: 0.25rem;
+}
+
+.sdm-table-config .sdm-table-counter-row {
+  display: grid;
+  grid-template-columns: 2fr 1.4fr repeat(4, 3.5rem) 1.3fr 1.1fr 2.5rem 2rem;
+  gap: 4px;
+  align-items: center;
+}
+
+.sdm-table-config .sdm-table-counter-row.sdm-table-counter-head {
+  font-size: var(--font-size-11, 11px);
+  font-weight: bold;
+}
+
+.sdm-table-config .sdm-table-config-add {
+  align-self: flex-start;
+  width: auto;
+}
+
+.sdm-table-config button.icon {
+  flex: 0 0 auto;
+  width: 2rem;
+}
+
+.sdm-world-triggers .sdm-world-trigger {
+  gap: 4px;
+}
+
+.sdm-world-triggers .sdm-world-trigger-line {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.sdm-world-triggers .sdm-world-trigger-line select,
+.sdm-world-triggers .sdm-world-trigger-line input[type=text],
+.sdm-world-triggers .sdm-world-trigger-line textarea {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.sdm-world-triggers .sdm-world-trigger-line label.checkbox {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.sdm-world-triggers .sdm-world-trigger-name {
+  flex: 2 1 0 !important;
+}
+
+.sdm-world-triggers .sdm-world-trigger-value,
+.sdm-world-triggers .sdm-world-trigger-small {
+  flex: 0 0 4.5rem !important;
+  width: 4.5rem;
+}
+
+.sdm-world-triggers .sdm-world-trigger-sound {
+  flex: 2 1 0;
+  gap: 4px;
+}
+
+.sdm-world-triggers .sdm-world-trigger-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0 0 0 1rem;
+}
+
 .sdm :root {
   --sdm-font-primary: 'Baron Neue';
   --sdm-font-secondary: 'Alegreya', sans-serif;
