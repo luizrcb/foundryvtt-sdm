@@ -157,7 +157,7 @@ export function guessDamageType(text = '') {
 export function guessWeaponPhysical(name = '') {
   const s = String(name).toLowerCase();
   if (/(?:sword|sabre|saber|axe|blade|knife|dagger|machete|shiv|scimitar|claw|whip|flenser|siphon)/.test(s)) return 'slashing';
-  if (/(?:spear|lance|bow|bolt|crossbow|needle|pike|arrow|rifle|pistol|gun|bolter|tooth)/.test(s)) return 'piercing';
+  if (/(?:spear|lance|bow|bolt|crossbow|needle|pike|arrow|rifle|pistol|gun|bolter|tooth|smg|carbine|musket|bayonet|spike)/.test(s)) return 'piercing';
   if (/(?:club|mace|hammer|stick|rod|staff|pole|truncheon|baton|rock|stone|flail|cane|fist)/.test(s)) return 'blunt';
   return '';
 }
