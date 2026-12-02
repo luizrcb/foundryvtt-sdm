@@ -226,8 +226,8 @@ export const THEME_SOUNDS = {
 /**
  * Each damage type's hit (PSFX), first choice first: so types that share a theme (acid, poison and
  * radiant; psychic and sonic; necrotic and stuckforce) or have none (the physical ones) still sound
- * apart. Fire, cold, electric, psychic and radiant (lasers and radiation, not a magic beam) keep their
- * theme's impact.
+ * apart. Fire, cold, electric and psychic keep their theme's impact. Radiant (lasers, radiation) is a
+ * crackling beam; stuckforce, solid force shards, the hard thud of a force bolt.
  */
 export const DAMAGE_SOUNDS = {
   blunt: ['psfx.impacts.bludgeoning.v1'],
@@ -238,7 +238,8 @@ export const DAMAGE_SOUNDS = {
   // A cold, ghostly touch (five takes), else PSFX's necrotic hit
   necrotic: ['psfx.cantrips.chill-touch.v1.001', 'psfx.cantrips.chill-touch.v1.001.01', 'psfx.impacts.magicaleffects.necrotic'],
   sonic: ['psfx.cantrips.thunderclap.v1'],
-  stuckforce: ['psfx.cantrips.eldritch-blast.v1']
+  radiant: ['psfx.cantrips.eldritch-blast.v1'],
+  stuckforce: ['psfx.1st-level-spells.magic-missile.v1', 'psfx.1st-level-spells.magic-missile']
 };
 
 /** A damage type's hit sounds, best first ([] for a type without its own: its theme's then). */
