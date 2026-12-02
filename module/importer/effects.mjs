@@ -146,7 +146,7 @@ export function immunitiesFromText(text = '') {
   for (const sentence of String(text).split(/(?<=[.!?])\s+/)) {
     if (/\bbonus\b|\badvantage\b/i.test(sentence)) continue;
     const lists = [
-      ...[...sentence.matchAll(/\b(?:immune to|immunity (?:to|from)|protects? (?:you |the wearer |its wearer )?(?:from|against)|proof (?:vs\.?|against)|prevents?|wards? off|filters?(?: out)?|can'?t be|cannot be)\s+([^.;!?]+)/gi)].map(m => m[1]),
+      ...[...sentence.matchAll(/\b(?:immune to|immunity (?:to|from)|protects? (?:you |the wearer |its wearer )?(?:from|against)|proof (?:vs\.?|against)|prevents?|wards? off|filters?(?: out)?|stops?|can'?t be|cannot be)\s+([^.;!?]+)/gi)].map(m => m[1]),
       ...[...sentence.matchAll(/\b([a-z]+)\s+immun(?:ity|e)\b/gi)].map(m => m[1])
     ];
     if (/\bfearless\b/i.test(sentence)) found.add('fear');
@@ -194,7 +194,9 @@ const RESISTANCE_PHRASES = [
   // "grants electrical immunity", "fire immune"
   ['immune', /\b((?:[a-z]+\s+){1,2})(?:immunity|immune)\b/i],
   // "Resist energy attacks!", "resists fire": half damage
-  ['half', /\bresists?\s+([^.;!]+)/i]
+  ['half', /\bresists?\s+([^.;!]+)/i],
+  // "provides resistance against radiant damage"
+  ['half', /\bresistance (?:against|to)\s+([^.;!]+)/i]
 ];
 
 /** The damage types (or groups) a phrase lists: "coherent light (lasers) and fire attacks" → radiant, fire. */

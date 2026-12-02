@@ -328,6 +328,74 @@ function elementalWeaponType(text = '') {
   return m ? guessDamageType(m[1]) : '';
 }
 
+// UVG 2E tables print the stats right after the name: "Axe 1d6 Close 1 st Combine with…", "Chain Mail
+// +6 Heavy 3 st Hot and cumbersome…", "Chronometer 1 sp Jeweled timepiece…", and rides "Porter 1
+// Tough-ass professionals. 2 sacks normal 1 supply"
+const LEAD_SIZE = '\\d+(?:\\.\\d+)?\\s*(?:sp|st|sk|sacks?|stones?|soaps?)\\.?';
+const LEAD_DICE = '\\d*d\\d+\\*?(?:[+-]\\d+)?(?:\\/\\d*d\\d+\\*?(?:[+-]\\d+)?)?';
+const LEAD_SPEED = 'v\\s*v\\s*slow|v(?:ery)?\\s*slow|slow|normal|fast|v(?:ery)?\\s*fast';
+const ARMOR_COLUMN = 'light|medium|heavy|shield|golem|small|trinket|wearable|portable|bulky';
+// A name: a few words, no sentence in it
+const leadName = name => !!name && !/[.!?]\s/.test(name) && name.split(/\s+/).length <= 8;
+
+/** The stats of a 2E row, when it is one: { name, text, stats } (stat tokens, as takeStatTail gives). */
+export function leadColumns(row, type) {
+  const full = String((row.warnings ?? []).includes('nameGuessed') ? row.text : `${row.name ?? ''} ${row.text ?? ''}`)
+    .replace(/\s+/g, ' ')
+    .trim();
+  let m;
+  if (type === 'weapon' || type === 'augment') {
+    m = full.match(new RegExp(`^(.+?)\\s+(${LEAD_DICE})\\s+(close|short|medium|long)\\s+(${LEAD_SIZE})\\s+(.*)$`, 'i'));
+    if (m && leadName(m[1])) return { name: m[1], text: m[5], stats: [statToken(m[2]), statToken(m[3]), statToken(m[4])] };
+  }
+  if (type === 'armor' || type === 'ward') {
+    m = full.match(new RegExp(`^(.+?)\\s+\\+(\\d+)\\s+(${ARMOR_COLUMN})\\s+(${LEAD_SIZE})\\s+(.*)$`, 'i'));
+    if (m && leadName(m[1])) {
+      // A shield is light armor (UVG 2E)
+      const kind = m[3].toLowerCase() === 'shield' ? 'light' : m[3].toLowerCase();
+      return { name: m[1], text: m[5], stats: [{ kind: type, value: Number(m[2]) }, { kind: 'word', value: kind }, statToken(m[4])] };
+    }
+  }
+  if (type === 'vehicle' || type === 'mount' || type === 'ride') {
+    m = full.match(new RegExp(`^(.+?)\\s+(\\d+)\\s+(.*?)\\s*(\\d+(?:\\.\\d+)?)\\s+sacks?\\s+(${LEAD_SPEED})\\s+(.+)$`, 'i'));
+    if (m && leadName(m[1])) {
+      return {
+        name: m[1],
+        text: m[3],
+        stats: [
+          { kind: 'level', value: Number(m[2]) },
+          { kind: 'capacity', value: Number(m[4]) },
+          { kind: 'speed', value: parseSpeed(m[5]) },
+          { kind: 'supply', value: m[6].trim() }
+        ]
+      };
+    }
+  }
+  if (['gear', 'consumable', 'augment', 'kit'].includes(type)) {
+    m = full.match(new RegExp(`^(.+?)\\s+(${LEAD_SIZE})\\s+([\\p{Lu}\\d].*)$`, 'iu'));
+    if (m && leadName(m[1]) && !/\d\s*(?:sp|st|sk)\b/i.test(m[1])) return { name: m[1], text: m[3], stats: [statToken(m[2])] };
+  }
+  return null;
+}
+
+/** Feature words a 2E row writes in its text ("Versatile, throwing (Short).", "Hot and cumbersome."). */
+function leadFeatureWords(text, type) {
+  // weapons: the first sentence lists them; armor: anywhere ("Cool. Woven from…", "…breathable, cumbersome.")
+  const sentences = String(text).split(/(?<=[.!?])\s+/);
+  const scan = type === 'weapon' || type === 'augment' ? sentences.slice(0, 1) : sentences;
+  const words = [];
+  for (const sentence of scan) {
+    for (const raw of sentence.replace(/[.!?]$/, '').split(/,|\band\b/i)) {
+      const word = raw.trim().replace(/^(?:pretty|very|quite|also|but)\s+/i, '');
+      // "rare" in a sentence is how often it is found, not the restricted feature
+      if (!word || /^(?:very )?rare$/i.test(word)) continue;
+      const parsed = parseFeatures(word);
+      if (parsed.features.length || Object.keys(parsed.values).length || /^cumbersome$/i.test(word)) words.push(word);
+    }
+  }
+  return words;
+}
+
 /**
  * Turn a row (name, description, cost, stat tokens) into Item data for the chosen type:
  * weapon | armor | ward | gear | consumable | vehicle | mount.
@@ -346,14 +414,31 @@ export function buildGear(row, type) {
     stats = read.stats;
     if (read.guessed) warnings.push('nameGuessed');
   }
-  // A ride table can hold both: a living one is a mount, a machine a vehicle
-  if (type === 'ride') type = rideKind(name, text);
+  // UVG 2E: the stats right after the name; the features its text names
+  const lead = row.cells ? null : leadColumns(row, type);
+  if (lead) {
+    name = lead.name;
+    text = lead.text;
+    const i = warnings.indexOf('nameGuessed');
+    if (i >= 0) warnings.splice(i, 1);
+    // "Shield (there is only one)", "Dagger: a cult classic": the remark goes to the description
+    const remark = name.match(/^(.+?)(?::\s+|\s+\()(\p{Ll}[^)]*)\)?$/u);
+    if (remark) { name = remark[1].trim(); text = `${remark[2].charAt(0).toUpperCase()}${remark[2].slice(1)}. ${text}`; }
+  }
+  // A ride table can hold both: a living one is a mount, a machine a vehicle (what it eats says it too)
+  if (type === 'ride') {
+    const supply = lead?.stats.find(s => s.kind === 'supply')?.value ?? '';
+    type = /\b(?:grazing|necromancy)\b/i.test(supply) ? 'mount' : /\b(?:animals?|humans?)\b/i.test(supply) ? 'vehicle' : rideKind(name, text);
+  }
   // A ride's stats are their own sentence, even before a last remark ("L3, carry 4, levitating.
   // Propeller fans cost an extra €300.")
-  const rideStats = (type === 'vehicle' || type === 'mount') && !stats.some(s => s.kind === 'level')
+  const rideStats = !lead && (type === 'vehicle' || type === 'mount') && !stats.some(s => s.kind === 'level')
     ? text.match(/(?:^|[.!?]\s+)(L\d+,\s*(?:carry|cap(?:acity)?)\s*\d+[^.]*)\.?/i)
     : null;
-  if (rideStats) {
+  if (lead) {
+    const featureWords = ['weapon', 'armor', 'ward', 'augment'].includes(type) ? leadFeatureWords(text, type) : [];
+    stats = [...lead.stats, ...featureWords.map(word => statToken(word)), ...stats];
+  } else if (rideStats) {
     stats = [...rideStats[1].split(/\s*,\s*/).map(statToken), ...stats];
     const before = text.slice(0, rideStats.index) + (/^[.!?]/.test(rideStats[0]) ? rideStats[0][0] : '');
     text = `${before} ${text.slice(rideStats.index + rideStats[0].length)}`.replace(/\s+/g, ' ').trim();
@@ -366,10 +451,12 @@ export function buildGear(row, type) {
   if (type === 'gear') {
     const protects = stats.find(s => s.kind === 'ward' || s.kind === 'armor');
     if (protects) return buildGear(row, protects.kind);
+    // …one that heals or cures ("Restores 2d6 Life", "Generic remedies against venom"): a consumable
+    if (/\b(?:restores?|heals?)\s+(?:\d*d\d+|\d+)\s+life\b|\bremed(?:y|ies) against\b|\bcures?\b/i.test(text)) return buildGear(row, 'consumable');
   }
 
   const isRide = type === 'vehicle' || type === 'mount';
-  const systemType = { weapon: 'weapon', armor: 'armor', ward: 'ward', gear: '', consumable: '' }[type] ?? '';
+  const systemType = { weapon: 'weapon', armor: 'armor', ward: 'ward', gear: '', consumable: '', augment: 'augment', kit: '' }[type] ?? '';
   const data = isRide
     ? { name: name || 'Ride', type, system: { features: [], description: '' } }
     : baseGear(name, systemType);
@@ -444,13 +531,14 @@ export function buildGear(row, type) {
   }
 
   // "Set of 12", "Sold in packs of 10": how many come together
-  const set = text.match(/\b(?:set|pack|box|bundle|bag|quiver)s? of (\d+)\b/i);
+  const set = text.match(/\b(?:set|pack|box|bundle|bag|quiver)s? of (\d+)\b/i) ?? text.match(/\b(\d+)-(?:pack|set|box)\b/i);
   if (set) system.quantity = Number(set[1]);
 
   // Weapons: damage, versatile, damage type, attack ability
   if (dice) {
     const pair = String(dice.value).match(/^(\d*d\d+\*?(?:[+-]\d+)?)\s*(?:\/|or)\s*(\d*d\d+\*?(?:[+-]\d+)?)$/i);
-    if (type === 'weapon' || (!isRide && !systemType)) {
+    if (type === 'augment') system.features.push('weapon');
+    if (type === 'weapon' || type === 'augment' || (!isRide && !systemType)) {
       system.weapon ??= {};
       system.weapon.damage = { base: toFormula(pair ? pair[1] : dice.value) };
       if (pair) { system.weapon.damage.versatile = toFormula(pair[2]); system.weapon.versatile = true; }
@@ -466,7 +554,7 @@ export function buildGear(row, type) {
         || damageTypeSaidIn(text);
       if (damageType) system.weapon.damage.type = damageType;
       if (parsed.values.ignores) system.weapon.damage.ignores = parsed.values.ignores;
-      if (!systemType && type !== 'weapon') system.type = 'weapon';
+      if (!systemType && type !== 'weapon' && type !== 'augment') system.type = 'weapon';
     } else if (isRide) {
       system.attributes = { damage: toFormula(dice.value) };
     } else {
@@ -540,8 +628,8 @@ export function buildGear(row, type) {
     }
   }
 
-  // Weapons: roll triggers from the description ("Stuns on natural 13", "Max dmg: …")
-  if (system.type === 'weapon') {
+  // Weapons (and implants that are weapons): roll triggers from the description ("Stuns on natural 13", "Max dmg: …")
+  if (system.type === 'weapon' || system.features.includes('weapon')) {
     const f = system.features;
     const attack = f.includes('oldtech') ? 'oldtech' : f.includes('fantascience') ? 'fantascience'
       : system.weapon?.range && system.weapon.range !== 'close' ? 'ranged' : 'melee';
@@ -616,14 +704,26 @@ export function buildGear(row, type) {
   const resistances = resistancesFromText(text);
   if (Object.keys(resistances).length) system.resistances = { ...(system.resistances ?? {}), ...resistances };
 
+  // A starting kit: packed items (ten per sack it would weigh), carried as 1 stone
+  if (type === 'kit') {
+    const sacks = system.size?.unit === 'sacks' ? Number(system.size.value) || 1 : 1;
+    system.starting_kit = true;
+    system.packed_remaining_items = Math.round(10 * sacks);
+    system.size = { value: 1, unit: 'stones' };
+  }
+
   if (isRide) {
+    // what it eats: grazing → grazer, necromancy → undead
+    if (/\bgrazing\b/i.test(system.supply ?? '') && !system.features.includes('grazer')) system.features.push('grazer');
+    if (/\bnecromancy\b/i.test(system.supply ?? '') && !system.features.includes('undead')) system.features.push('undead');
     if (system.level === undefined) warnings.push('noLevel');
     if (system.capacity === undefined) warnings.push('noCapacity');
     const all = `${name} ${text} ${words.join(', ')}`;
     if (type === 'vehicle' && /\b(?:golem|self-propelled|engines?|motors?|autogolem|propellers?|autopilot|drives itself)\b/i.test(all)) system.automatic = true;
     // what the ride is, as the transport features name it
     const said = [
-      ['golem', /\b(?:auto|bio-?)?golems?\b/i],
+      // (not "might be a golem", "golem versions also exist")
+      ['golem', /^(?![\s\S]*\b(?:might|may) be an? golem|[\s\S]*golem versions)[\s\S]*\b(?:auto|bio-?)?golems?\b/i],
       ['solar', /\bsolar\b|\bphotosynthetic\b/i],
       ['sentient', /(?<!semi-)\bsentient\b/i],
       ['flying', /\b(?:flying|flies|gliding|glider|balloon|blimp|airship)\b/i],
@@ -646,7 +746,8 @@ export function buildGear(row, type) {
   if (extra.length) descriptionParts.push(extra.join(', '));
   system.description = descriptionParts.filter(Boolean).map(p => `<p>${escapeHtml(flow(p))}</p>`).join('');
   data.name = cleanName(data.name);
-  return { documentName: 'Item', data, warnings: [...new Set(warnings)], summary: gearSummary(data), source: row };
+  // kind: what it was read as (a gear row that heals is read as a consumable)
+  return { documentName: 'Item', data, warnings: [...new Set(warnings)], summary: gearSummary(data), source: row, kind: type };
 }
 
 /** A duration with a plain number (formulas are left to the Referee). */
@@ -703,7 +804,11 @@ export function consumableUse(text) {
   if (duration) use.duration = duration;
   // Who it is for ("Feeds a vampire", "used to instruct zombies and other post-mortals") and who never
   // ("not for constructs"): creature tags, singular
-  const tags = targetTags(text, /\b(?:feeds?|nourishes|only for|meant for|made for|for use by|used to (?:instruct|feed|heal|revive|nourish|train|calm|tame))\s+([^.;!?]+)/gi);
+  const tags = [
+    ...targetTags(text, /\b(?:feeds?|nourishes|only for|meant for|made for|for use by|used to (?:instruct|feed|heal|revive|nourish|train|calm|tame))\s+([^.;!?]+)/gi),
+    // "Restores 2d8 Life to a machine"
+    ...targetTags(text, /\b(?:restores?|heals?|repairs?)\s+(?:\d*d\d+|\d+)\s+life\s+to\s+([^.;!?]+)/gi)
+  ].filter((tag, i, all) => all.indexOf(tag) === i);
   if (tags.length) use.tags = tags;
   const except = targetTags(text, /\bnot (?:for|meant for|safe for|to be used (?:on|by))\s+([^.;!?]+)/gi);
   if (except.length) use.except_tags = except;
@@ -761,7 +866,7 @@ export function gearSummary(data) {
 
 // What a ride is, by its words: machines and craft are vehicles, beasts and grown creatures mounts
 const VEHICLE_WORDS = /\b(?:bikes?|bicycles?|cycles?|carts?|cars?|carriages?|wagons?|coach|boats?|ships?|vessels?|rafts?|(?:water|hover|air)?crafts?|canoes?|feluccas?|gondolas?|catamarans?|navettes?|balloons?|blimps?|airships?|kites?|gliders?|bus|buses|trains?|trams?|rail|rovers?|pods?|discs?|discus|palanquins?|sleds?|sledges?|rickshaws?|wheels?|propellers?|engines?|motors?|hulls?|sails?|vehicles?|autopilot|outboard|machines?)\b/gi;
-const MOUNT_WORDS = /\b(?:beasts?|servantbeasts?|animals?|creatures?|steeds?|horses?|mules?|camels?|ox|oxen|mounts?|arthropods?|insects?|spiders?|arachnids?|crabs?|birds?|lizards?|equines?|felines?|canines?|symbiotes?|flesh|bred|breed|sentient|brain|legs|flippers|wings|saddle)\b/gi;
+const MOUNT_WORDS = /\b(?:beasts?|servantbeasts?|animals?|creatures?|steeds?|horses?|mules?|camels?|ox|oxen|mounts?|arthropods?|insects?|spiders?|arachnids?|crabs?|birds?|lizards?|equines?|felines?|canines?|symbiotes?|flesh|bred|breed|sentient|brain|legs|flippers|wings|saddle|humans?|laborers?|porters?|slaves?|hirelings?|professionals?|\w+beasts?)\b/gi;
 
 /** "vehicle" or "mount" for a ride row: the name counts double; a tie is a vehicle. */
 export function rideKind(name = '', text = '') {
