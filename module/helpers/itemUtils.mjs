@@ -194,6 +194,8 @@ export function getSlotsTaken(itemSystem) {
   if (itemSystem?.parent?.getFlag?.('sdm', 'lightLeft')) return 0;
   // Granted by a form while it lasts (claws, a bite): no slots
   if (itemSystem?.parent?.getFlag?.('sdm', 'fromForm')) return 0;
+  // The weapon's form on its bearer: the weapon itself, not something carried
+  if (itemSystem?.parent?.getFlag?.('sdm', 'bondMirror')) return 0;
 
   if (itemSystem?.slots_override !== undefined && itemSystem?.slots_override >= 0) {
     return itemSystem?.slots_override;

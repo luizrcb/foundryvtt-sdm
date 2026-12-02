@@ -2661,3 +2661,11 @@ $v2-wide: 1100px;
 .is-plane-faded {
   opacity: 0.45;
 }
+
+// A weapon and its bearer (helpers/bonds.mjs): an ability that is the partner's, shown and rolled
+// here, changed on the partner's sheet
+.is-borrowed {
+  input[disabled] {
+    font-style: italic;
+  }
+}

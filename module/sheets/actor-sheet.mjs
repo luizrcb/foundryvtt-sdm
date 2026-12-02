@@ -35,6 +35,7 @@ import {
 } from '../helpers/constants.mjs';
 import { prepareActiveEffectCategories } from '../helpers/effects.mjs';
 import { inNoosphere, planeAbility, planeAbilityKey, PLANE_ABILITIES, samePlane } from '../helpers/noosphere.mjs';
+import { dropBearer } from '../helpers/bonds.mjs';
 import {
   $fmt,
   $l10n,
@@ -3342,6 +3343,10 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
    */
   async _onDropActor(event, data) {
     if (!this.actor.isOwner) return false;
+    // A character dropped on a character: its bearer (a weapon and its bearer share abilities)
+    const dropped = await fromUuid(data?.uuid ?? '');
+    if (dropped instanceof Actor) return dropBearer(this.actor, dropped);
+    return false;
   }
 
   /* -------------------------------------------- */

@@ -324,7 +324,7 @@
         {{!-- <div class='abilities flexcol'> --}}
           <div class='resources grid grid-3col' style="margin-bottom: 0px;margin-top: 0px;">
             {{#each system.abilities as |ability key|}}
-            <div class="main grid-span-1{{#if (or ability.faded (and @root.inNoosphere (or (eq key 'str') (eq key 'end') (eq key 'agi'))))}} is-plane-faded{{/if}}">
+            <div class="main grid-span-1{{#if (or (and ability.faded (not ability.borrowed)) (and @root.inNoosphere (or (eq key 'str') (eq key 'end') (eq key 'agi'))))}} is-plane-faded{{/if}}{{#if ability.borrowed}} is-borrowed{{/if}}" {{#if ability.borrowed}}data-tooltip="{{localize 'SDM.Bond.From' name=ability.borrowed}}"{{/if}}>
               {{#if (or @root.isEditMode (not @root.editable))}}
               <div class='ability flexrow flex-group-center'>
                 <span class='resource-label' data-label='{{localize (lookup @root.config.abilities key)}}'
@@ -332,10 +332,10 @@
                   {{toUpperCase (localize (lookup @root.config.abilityAbbreviations key))}}
                 </span>
                 <input type='text' name='system.abilities.{{key}}.base' value='{{ability.base}}'
-                  class="ability-score ability-full" data-dtype='Number'
+                  class="ability-score ability-full" data-dtype='Number' {{#if ability.borrowed}}disabled{{/if}}
                   data-tooltip="{{localize 'SDM.AbilityBaseValue' ability=(localize (lookup @root.config.abilities key))}}" />
                 <input type='text' name='system.abilities.{{key}}.current' value='{{ability.current}}'
-                  class="ability-score" data-dtype='Number'
+                  class="ability-score" data-dtype='Number' {{#if ability.borrowed}}disabled{{/if}}
                   data-tooltip="{{localize 'SDM.AbilityCurrent' ability=(localize (lookup @root.config.abilities key))}}" />
                 <div class='flexrow'>
                   <i class="fa-solid {{lookup @root.config.abilitySaveIcons key}} saveIcon"></i>
@@ -393,7 +393,7 @@
                   data-tooltip="{{localize 'SDM.AbilityFull' ability=(localize (lookup @root.config.abilities key))}}<br/>{{
                   localize 'SDM.AbilityBase'}}: {{ability.base}}<br/>{{localize 'SDM.AbilityBonus'}}: {{ability.bonus}}" disabled />
                 <input type='text' name='system.abilities.{{key}}.current' value='{{ability.current}}'
-                  class="ability-score" data-dtype='Number'
+                  class="ability-score" data-dtype='Number' {{#if ability.borrowed}}disabled{{/if}}
                   data-tooltip="{{localize 'SDM.AbilityCurrent' ability=(localize (lookup @root.config.abilities key))}}" />
                 <div
                   class='rollable flexrow'
@@ -867,7 +867,7 @@
         {{!-- <div class='abilities flexcol'> --}}
           <div class='resources grid grid-3col'>
             {{#each system.abilities as |ability key|}}
-            <div class="main grid-span-1{{#if (or ability.faded (and @root.inNoosphere (or (eq key 'str') (eq key 'end') (eq key 'agi'))))}} is-plane-faded{{/if}}">
+            <div class="main grid-span-1{{#if (or (and ability.faded (not ability.borrowed)) (and @root.inNoosphere (or (eq key 'str') (eq key 'end') (eq key 'agi'))))}} is-plane-faded{{/if}}{{#if ability.borrowed}} is-borrowed{{/if}}" {{#if ability.borrowed}}data-tooltip="{{localize 'SDM.Bond.From' name=ability.borrowed}}"{{/if}}>
               {{#if (or @root.isEditMode (not @root.editable))}}
               <div class='ability flexrow flex-group-center'>
                 <span class='resource-label' data-label='{{localize (lookup @root.config.abilities key)}}'
@@ -875,10 +875,10 @@
                   {{toUpperCase (localize (lookup @root.config.abilityAbbreviations key))}}
                 </span>
                 <input type='text' name='system.abilities.{{key}}.base' value='{{ability.base}}'
-                  class="ability-score ability-full" data-dtype='Number'
+                  class="ability-score ability-full" data-dtype='Number' {{#if ability.borrowed}}disabled{{/if}}
                   data-tooltip="{{localize 'SDM.AbilityBaseValue' ability=(localize (lookup @root.config.abilities key))}}" />
                 <input type='text' name='system.abilities.{{key}}.current' value='{{ability.current}}'
-                  class="ability-score" data-dtype='Number'
+                  class="ability-score" data-dtype='Number' {{#if ability.borrowed}}disabled{{/if}}
                   data-tooltip="{{localize 'SDM.AbilityCurrent' ability=(localize (lookup @root.config.abilities key))}}" />
                 <div class='flexrow'>
                   <i class="fa-solid {{lookup @root.config.abilitySaveIcons key}} saveIcon"></i>
@@ -936,7 +936,7 @@
                   data-tooltip="{{localize 'SDM.AbilityFull' ability=(localize (lookup @root.config.abilities key))}}<br/>{{
                   localize 'SDM.AbilityBase'}}: {{ability.base}}<br/>{{localize 'SDM.AbilityBonus'}}: {{ability.bonus}}" disabled />
                 <input type='text' name='system.abilities.{{key}}.current' value='{{ability.current}}'
-                  class="ability-score" data-dtype='Number'
+                  class="ability-score" data-dtype='Number' {{#if ability.borrowed}}disabled{{/if}}
                   data-tooltip="{{localize 'SDM.AbilityCurrent' ability=(localize (lookup @root.config.abilities key))}}" />
                 <div
                   class='rollable flexrow'

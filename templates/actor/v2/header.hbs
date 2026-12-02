@@ -180,7 +180,7 @@
   {{! Abilities }}
   <div class="v2-abilities">
     {{#each system.abilities as |ability key|}}
-    <div class="v2-ability ab-{{key}} {{lookup @root.config.abilityColors @index}}{{#if (or ability.faded (and @root.inNoosphere (or (eq key 'str') (eq key 'end') (eq key 'agi'))))}} is-plane-faded{{/if}}">
+    <div class="v2-ability ab-{{key}} {{lookup @root.config.abilityColors @index}}{{#if (or (and ability.faded (not ability.borrowed)) (and @root.inNoosphere (or (eq key 'str') (eq key 'end') (eq key 'agi'))))}} is-plane-faded{{/if}}{{#if ability.borrowed}} is-borrowed{{/if}}" {{#if ability.borrowed}}data-tooltip="{{localize 'SDM.Bond.From' name=ability.borrowed}}"{{/if}}>
       <div class="v2-ability-head">
         {{#if (or @root.isEditMode (not @root.editable))}}
         <span class="v2-ability-code" data-tooltip="{{localize (lookup @root.config.abilities key)}}">
@@ -219,12 +219,12 @@
       </div>
       <div class="v2-ability-values">
         <input type="text" class="v2-ability-current" name="system.abilities.{{key}}.current" value="{{ability.current}}"
-          data-dtype="Number"
+          data-dtype="Number" {{#if ability.borrowed}}disabled{{/if}}
           data-tooltip="{{localize 'SDM.AbilityCurrent' ability=(localize (lookup @root.config.abilities key))}}" />
         <span class="v2-ability-sep">/</span>
         {{#if (or @root.isEditMode (not @root.editable))}}
         <input type="text" class="v2-ability-max is-editable" name="system.abilities.{{key}}.base" value="{{ability.base}}"
-          data-dtype="Number"
+          data-dtype="Number" {{#if ability.borrowed}}disabled{{/if}}
           data-tooltip="{{localize 'SDM.AbilityBaseValue' ability=(localize (lookup @root.config.abilities key))}}" />
         {{else}}
         <input type="text" class="v2-ability-max" name="system.abilities.{{key}}.full" value="{{ability.full}}"
