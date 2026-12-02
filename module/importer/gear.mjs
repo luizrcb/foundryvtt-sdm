@@ -311,7 +311,9 @@ export function meleeModeFromText(text = '') {
     // "its bayonet (1d6) in melee", "a club (1d8) in melee"
     [new RegExp(`\\b([a-z-]+)\\s*\\(${dice}[^)]*\\)\\s+in (?:melee|close combat|close quarters)\\b`, 'i'), 1, 2],
     // "1d6 in melee as a club"
-    [new RegExp(`\\b${dice}\\s+(?:damage\\s+)?in (?:melee|close combat)(?:\\s+as\\s+(?:a|an)\\s+([a-z-]+))?`, 'i'), 2, 1]
+    [new RegExp(`\\b${dice}\\s+(?:damage\\s+)?in (?:melee|close combat)(?:\\s+as\\s+(?:a|an)\\s+([a-z-]+))?`, 'i'), 2, 1],
+    // "In melee it deals [[/r 1d8]] damage" (Hunting Lance)
+    [new RegExp(`\\bin (?:melee|close combat),?\\s+(?:it\\s+)?(?:deals|does|hits for)\\s+(?:\\[\\[\\/r\\s*)?${dice}(?:\\]\\])?()`, 'i'), 2, 1]
   ];
   for (const [re, labelAt, diceAt] of patterns) {
     const m = s.match(re);

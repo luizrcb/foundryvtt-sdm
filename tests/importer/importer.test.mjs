@@ -428,6 +428,7 @@ check('Immunities from the text', () => {
 check('Melee mode phrases', () => {
   assert.deepEqual(meleeModeFromText('Can be swung as a hammer (1d6).'), { enabled: true, damage: '1d6', type: 'blunt', label: 'hammer' });
   assert.deepEqual(meleeModeFromText('Rifle with its bayonet (1d6) in melee.'), { enabled: true, damage: '1d6', type: 'piercing', label: 'bayonet' });
+  assert.deepEqual(meleeModeFromText('A precise oldtech beam-spear. In melee it deals [[/r 1d8]] damage and consumes no charge.'), { enabled: true, damage: '1d8', type: '', label: '' });
   assert.equal(meleeModeFromText('Stuns on natural 20.'), null);
   // a melee weapon has no melee mode
   const knife = parseImport('Knife Works as a club (1d4) in melee. 1d6, 1 sp. €2', 'weapon', { multiple: false })[0].data.system.weapon;

@@ -75,7 +75,13 @@
         "type": "radiant"
       },
       "range": "long",
-      "versatile": false
+      "versatile": false,
+      "melee": {
+        "enabled": true,
+        "damage": "1d8",
+        "type": "piercing",
+        "label": "spear"
+      }
     },
     "default_ability": "",
     "replenish": {
