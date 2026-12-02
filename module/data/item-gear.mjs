@@ -7,6 +7,7 @@ import { defineLightField } from './light-field.mjs';
 import { defineTriggerSchema, defineTriggersField } from './triggers-field.mjs';
 import WardDataModel from './ward_data.mjs';
 import WeaponDataModel from './weapon-data.mjs';
+import { TagField } from './tag-field.mjs';
 
 export default class SdmGear extends SdmItemBase {
   static LOCALIZATION_PREFIXES = ['SDM.Item.base', 'SDM.Item.Gear'];
@@ -110,7 +111,7 @@ export default class SdmGear extends SdmItemBase {
     schema.damage_vs = new fields.SchemaField({
       statuses: new fields.ArrayField(new fields.StringField({ blank: false }), { initial: [] }),
       // … or with one of these creature tags (Stakehammer: ×2 against vampires)
-      tags: new fields.SetField(new fields.StringField({ blank: false })),
+      tags: new fields.SetField(new TagField({ blank: false })),
       multiplier: new fields.NumberField({ required: true, nullable: false, integer: true, initial: 2, min: 1 })
     });
 
@@ -145,12 +146,12 @@ export default class SdmGear extends SdmItemBase {
       // ones Use checks.
       for: new fields.StringField({ required: true, blank: true, initial: '' }),
       // The tags its targets must have (one of them: helpers/tags.mjs); the others are left out
-      tags: new fields.SetField(new fields.StringField({ required: true, blank: false }), {
+      tags: new fields.SetField(new TagField({ required: true, blank: false }), {
         label: game.i18n.localize('SDM.Tag.Targets'),
         hint: game.i18n.localize('SDM.Tag.TargetsHint')
       }),
       // …and the tags it never reaches (a tonic "not for constructs"), even among the ones it is for
-      except_tags: new fields.SetField(new fields.StringField({ required: true, blank: false }), {
+      except_tags: new fields.SetField(new TagField({ required: true, blank: false }), {
         label: game.i18n.localize('SDM.Tag.Except'),
         hint: game.i18n.localize('SDM.Tag.ExceptHint')
       }),

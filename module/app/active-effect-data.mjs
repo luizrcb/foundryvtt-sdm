@@ -2,6 +2,7 @@ import { $l10n } from '../helpers/globalUtils.mjs';
 import { damageTypeChoices } from '../helpers/damage.mjs';
 import { defineTriggersField } from '../data/triggers-field.mjs';
 import { defineResistancesField } from '../data/resistance-field.mjs';
+import { TagField } from '../data/tag-field.mjs';
 
 /** Aura reach: a zone band of the scene, or a distance of its own. */
 export const AURA_BANDS = {
@@ -88,7 +89,7 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
         distance: new fields.NumberField({ required: true, nullable: false, min: 0, initial: 0, label: $l10n('SDM.Aura.Distance') }),
         disposition: new fields.StringField({ required: true, initial: 'allies', choices: AURA_DISPOSITIONS, label: $l10n('SDM.Aura.Disposition') }),
         // …and only the tokens with one of these creature tags (a holy aura that burns the undead)
-        tags: new fields.SetField(new fields.StringField({ blank: false }), { label: $l10n('SDM.Tag.Targets'), hint: $l10n('SDM.Aura.TagsHint') }),
+        tags: new fields.SetField(new TagField({ blank: false }), { label: $l10n('SDM.Tag.Targets'), hint: $l10n('SDM.Aura.TagsHint') }),
         applyToSelf: new fields.BooleanField({ required: true, initial: false, label: $l10n('SDM.Aura.ApplyToSelf'), hint: $l10n('SDM.Aura.ApplyToSelfHint') }),
         canStack: new fields.BooleanField({ required: true, initial: false, label: $l10n('SDM.Aura.CanStack'), hint: $l10n('SDM.Aura.CanStackHint') }),
         bestFormula: new fields.StringField({ required: true, blank: true, initial: '', label: $l10n('SDM.Aura.BestFormula'), hint: $l10n('SDM.Aura.BestFormulaHint') }),

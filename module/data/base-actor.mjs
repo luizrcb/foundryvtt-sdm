@@ -1,5 +1,6 @@
 import { SizeUnit } from '../helpers/constants.mjs';
 import { defineCountersField } from './counters-field.mjs';
+import { TagField } from './tag-field.mjs';
 
 export default class SdmActorBase extends foundry.abstract.TypeDataModel {
   static LOCALIZATION_PREFIXES = ['SDM.Actor.base'];
@@ -16,7 +17,7 @@ export default class SdmActorBase extends foundry.abstract.TypeDataModel {
 
     // What it is (machine, animal, vampire…: helpers/tags.mjs): a consumable's Use can be limited to
     // the targets with one of its tags. Its traits' tags count too.
-    schema.tags = new fields.SetField(new fields.StringField({ required: true, blank: false }), {
+    schema.tags = new fields.SetField(new TagField({ required: true, blank: false }), {
       label: game.i18n.localize('SDM.Tag.Label'),
       hint: game.i18n.localize('SDM.Tag.AddHint')
     });
