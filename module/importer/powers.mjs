@@ -14,6 +14,9 @@ const SUB = /^\s*(Overcharge(?:\s+Again)?(?:\s*\((x\d+)\))?|Note|Extract|Limit|D
 const TIER_1E = /^\s*(?:⁘⁘|-)?\s*Power\s+(\d+):\s*(.*)$/iu;
 const AREA_WORDS = [
   [/\b(?:small (?:radius|area)|adjacent)\b/i, 'small'],
+  [/(?:área|area|raio) pequen[oa]|adjacente/i, 'small'],
+  [/(?:área|area|raio) médi[oa]/i, 'medium'],
+  [/(?:área|area|raio) grande/i, 'large'],
   [/\b(\d+)\s*m(?:eter)?s?\s*(?:cube|sphere|diameter|radius|across)\b/i, null],
   [/\bmedium area\b/i, 'medium'],
   [/\blarge area\b/i, 'large']
@@ -163,7 +166,13 @@ const PT_SUB = [
   [/^(\s*)Sobrecarga(\s+de\s+novo)?(\s*\(x\d+\))?\s*:/i, (m, a, again, mult) => `${a}Overcharge${again ? ' Again' : ''}${mult ?? ''}:`],
   [/^(\s*)Nota\s*:/i, '$1Note:'],
   [/^(\s*)Perigos[oa]\s*:/i, '$1Dangerous:'],
-  [/^(\s*)Limite\s*:/i, '$1Limit:']
+  [/^(\s*)Limite\s*:/i, '$1Limit:'],
+  [/^(\s*)Extra(?:ir|ção|cao)\s*:/i, '$1Extract:'],
+  [/^(\s*)Sucesso\s*:/i, '$1Success:'],
+  [/^(\s*)Falha\s*:/i, '$1Failure:'],
+  [/^(\s*)(?:Alternativa(?:mente)?|Alternado)\s*:/i, '$1Alternate:'],
+  // UVG 1E tiers: "Poder 2:" (and "⁘⁘ Poder 2:")
+  [/^(\s*(?:⁘⁘|-)?\s*)Poder\s+(\d+)\s*:/i, '$1Power $2:']
 ];
 function fromPortuguese(line) {
   const markers = (line.match(/(?:^|\s)(?:N|Alc|Alv|Dur):\s/gi) ?? []).length;

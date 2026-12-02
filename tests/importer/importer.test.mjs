@@ -507,6 +507,33 @@ check('Powers with the pt-BR markers', () => {
   assert.deepEqual([p.level, p.range, p.target, p.duration, p.roll_formula, p.overcharge_roll_formula], [2, 'perto', 'uma criatura', 'instantâneo', '1d6', '2d6']);
 });
 
+check('Portuguese tables (the system pt-BR terms)', () => {
+  const w = parseImport('1 Lança de Pesca Ela flutua. Curto, 1d6+1, 1 mochila. €5\n2 Morte das Fadas Esta lâmina causa dano em dobro contra vampiros e gatos. Perto, 1d6, oculto, 5 crt. €1.350\n3 Cassetete Pacificador Gaste 1 vida para causar +1d6 de dano. Perto, 1d6, 1 mochila. €250\n4 Chicote Atordoa por 1 rodada em 16–20. Extensão, 1d6, 5 crt. €500\n5 Arpão Faiscante Dispara dano elétrico. Longo, 1d10, recarga 3, arremessável, 2 mochilas. €15', 'weapon');
+  assert.deepEqual(w.map(x => x.data.name), ['Lança de Pesca', 'Morte das Fadas', 'Cassetete Pacificador', 'Chicote', 'Arpão Faiscante']);
+  const sys = name => byName(w, name).system;
+  assert.deepEqual([sys('Lança de Pesca').weapon.range, sys('Lança de Pesca').size.unit], ['short', 'stones']);
+  assert.deepEqual([[...sys('Morte das Fadas').damage_vs.tags], sys('Morte das Fadas').cost], [['vampire', 'cat'], 1350]);
+  assert.ok(sys('Morte das Fadas').description.includes('dano em dobro contra vampiros e gatos'));
+  assert.equal(sys('Cassetete Pacificador').boost.extra, '1d6');
+  assert.equal(sys('Chicote').triggers[0].status, 'stun');
+  assert.deepEqual([sys('Arpão Faiscante').weapon.damage.type, sys('Arpão Faiscante').replenish.value, sys('Arpão Faiscante').features.includes('throwing')], ['electric', 3, true]);
+  const a = parseImport('1 Capa de Escamas Metade do dano de fogo e radiação. Armadura +1, Égide +1, 1 mochila. €60\n2 Máscara de Esporos Imune a veneno e náusea. Armadura +1, 1 mochila. €40', 'armor', { multiple: true });
+  assert.deepEqual([...byName(a, 'Capa de Escamas').system.resistances.half].sort(), ['fire', 'radiant']);
+  assert.equal(byName(a, 'Capa de Escamas').system.description, '<p>Metade do dano de fogo e radiação.</p>');
+  assert.deepEqual(byName(a, 'Máscara de Esporos').system.immunities, ['poison', 'nauseated']);
+  const c = parseImport('1 Vinho de Vampiro Contém três doses. Só para vampiros. Recupera 1d6 de vida. €30', 'consumable', { multiple: true });
+  assert.deepEqual([byName(c, 'Vinho de Vampiro').system.use.life, [...byName(c, 'Vinho de Vampiro').system.use.tags]], ['1d6', ['vampire']]);
+  const r = parseImport('1 Mula Velha Animal teimoso de quatro pernas. N2, carga 3. €40\n2 Carroça de Feno Quatro rodas e uma lona. N1, carga 6. €40', 'ride');
+  assert.deepEqual(r.map(x => [x.type, x.data.system.level, x.data.system.capacity]), [['mount', 2, 3], ['vehicle', 1, 6]]);
+  const n = parseImport('Gato Guardião\nNúmero: 1\nNível: 1 / Vida: 9 (+2 por nível)\nDefesa: 19\nMovimento: Rápido.\nMoral: 5\nAtaque: Mordida. +6 de bônus, 1d3 de dano.', 'npc')[0].data.system;
+  assert.deepEqual([n.level, n.life.max, n.defense, n.speed, n.morale, n.bonus, n.damage], [1, 9, 19, 1, 5, 6, '1d3']);
+  const t = parseImport('1.   Escapista. Você é habilidoso em fugir. Isso é +3 de bônus em todas as salvaguardas.\n2.   Veloz. Uma vez por turno, você pode se mover de novo.', 'trait');
+  assert.equal(byName(t, 'Escapista').effects[0].system.changes[0].key, 'system.all_save_bonus');
+  assert.equal(byName(t, 'Veloz').system.counters.used.reset_each, 'turn');
+  // English is left as it was
+  assert.equal(parseImport('Long Spear\nA long spear for the brave. Close, 1d8, 1 st. €10', 'weapon', { multiple: false })[0].data.system.description, '<p>A long spear for the brave.</p>');
+});
+
 check('Creature shorthand', () => {
   const r = parseImport('violet detectives (L2, educated, physick) with fine white cats (L3, aristocratic, vicious)', 'npcShorthand');
   assert.deepEqual(r.map(x => x.data.name), ['Violet detectives', 'Fine white cats']);
