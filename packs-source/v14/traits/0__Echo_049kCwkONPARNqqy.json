@@ -1,0 +1,234 @@
+{
+  "folder": "yTYytPB9tJZ1MKg5",
+  "name": "0. Echo",
+  "type": "trait",
+  "_id": "049kCwkONPARNqqy",
+  "img": "icons/magic/death/skull-energy-light-white.webp",
+  "system": {
+    "readied": false,
+    "status": "",
+    "resources": "",
+    "cost": 0,
+    "cost_frequency": "",
+    "description": "<p>Body and soul are gone. Only your personality (ba) remains, kept artificially in an anchor: a canopic jar, a jewel, a skull, your old weapon. A ghost, an echo of who you were.</p><p>You have charisma, aura and thought. Whoever carries your anchor lends you their body: drop them on your sheet. If your anchor is destroyed, you dissipate into the All-Mind.</p><p><span style=\"text-decoration:underline\">No body: no strength, endurance or agility, weightless, and no items. One more pet slot, for your carrier. Roll on <em>This Returned Is Changed</em>.</span></p>",
+    "quantity": 1,
+    "size": {
+      "value": 1,
+      "unit": "stones"
+    },
+    "features": [],
+    "attributes": {
+      "initiative": "",
+      "level": 0,
+      "life": {
+        "value": 1,
+        "max": 1
+      },
+      "morale": 2,
+      "defense": 7,
+      "bonus": 1,
+      "damage": "1d4"
+    },
+    "is_hallmark": false,
+    "hallmark": {
+      "level": 0,
+      "experience": "0"
+    },
+    "type": "skill",
+    "learning": {
+      "sources": 0,
+      "required_successes": 0
+    },
+    "skill": {
+      "rank": 1,
+      "modifier_step": 3,
+      "modifier_bonus": 0,
+      "modifier_final": 0,
+      "custom_modifiers": false
+    },
+    "power": {
+      "img": "icons/svg/book.svg",
+      "name": "",
+      "description": "",
+      "level": 1,
+      "range": "",
+      "target": "",
+      "duration": "",
+      "overcharge": "",
+      "roll_formula": "",
+      "overcharge_roll_formula": ""
+    },
+    "categories": [
+      "weapon",
+      "bearer",
+      "communication",
+      "mental",
+      "social"
+    ],
+    "tags": [
+      "ghost"
+    ]
+  },
+  "effects": [
+    {
+      "name": "Echo (no body)",
+      "origin": null,
+      "img": "icons/magic/death/skull-energy-light-white.webp",
+      "_id": "ihzfCMR4RwpBjLcX",
+      "type": "base",
+      "system": {
+        "changes": [
+          {
+            "key": "system.size.value",
+            "type": "override",
+            "value": 0,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.str.base",
+            "type": "override",
+            "value": 0,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.str.current",
+            "type": "override",
+            "value": 0,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.str.bonus",
+            "type": "override",
+            "value": 0,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.str.faded",
+            "type": "override",
+            "value": true,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.end.base",
+            "type": "override",
+            "value": 0,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.end.current",
+            "type": "override",
+            "value": 0,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.end.bonus",
+            "type": "override",
+            "value": 0,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.end.faded",
+            "type": "override",
+            "value": true,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.agi.base",
+            "type": "override",
+            "value": 0,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.agi.current",
+            "type": "override",
+            "value": 0,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.agi.bonus",
+            "type": "override",
+            "value": 0,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.agi.faded",
+            "type": "override",
+            "value": true,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.item_slots_bonus",
+            "type": "override",
+            "value": -7,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.pet_slots_bonus",
+            "type": "add",
+            "value": 1,
+            "priority": null,
+            "phase": "initial"
+          }
+        ]
+      },
+      "disabled": false,
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "<p>No strength, endurance or agility (borrowed from whoever carries your anchor), weightless, no items, one more pet slot.</p>",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "showIcon": 1,
+      "folder": null,
+      "start": null,
+      "_key": "!items.effects!049kCwkONPARNqqy.ihzfCMR4RwpBjLcX"
+    }
+  ],
+  "sort": 0,
+  "ownership": {
+    "default": 0,
+    "XnQAppzUXfkn5LcX": 3
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.350",
+    "systemId": "sdm",
+    "systemVersion": "0.4.5",
+    "createdTime": 1796226764180,
+    "modifiedTime": 1796226764180,
+    "lastModifiedBy": "XnQAppzUXfkn5LcX"
+  },
+  "_key": "!items!049kCwkONPARNqqy"
+}

@@ -1,0 +1,221 @@
+{
+  "name": "This Returned Is Changed",
+  "description": "<p>Whoever comes back from death (raised, animated, resurrected, a remnant) rolls once.</p>",
+  "formula": "1d8",
+  "results": [
+    {
+      "range": [
+        1,
+        1
+      ],
+      "description": "They are marked by the Rotting God: the first of the <em>Seven Marks</em> (milk turns sour at their touch).",
+      "_id": "U7UbJaV24fbUQ6yd",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "13.346",
+        "systemId": "sdm",
+        "systemVersion": "0.1.20",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!TkamaAvsUOaCV4k7.U7UbJaV24fbUQ6yd"
+    },
+    {
+      "range": [
+        2,
+        2
+      ],
+      "description": "Their face is dark with the death they have lived.",
+      "_id": "2TsU1Nqm8mrFQw2P",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "13.346",
+        "systemId": "sdm",
+        "systemVersion": "0.1.20",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!TkamaAvsUOaCV4k7.2TsU1Nqm8mrFQw2P"
+    },
+    {
+      "range": [
+        3,
+        3
+      ],
+      "description": "Their mind is hazy with the fog of the shadow realm.",
+      "_id": "5YBJayy8q4pAn2qd",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "13.346",
+        "systemId": "sdm",
+        "systemVersion": "0.1.20",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!TkamaAvsUOaCV4k7.5YBJayy8q4pAn2qd"
+    },
+    {
+      "range": [
+        4,
+        4
+      ],
+      "description": "Their instincts are tinged with their fated reincarnation.",
+      "_id": "v6ypTRg2sXp43t5t",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "13.346",
+        "systemId": "sdm",
+        "systemVersion": "0.1.20",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!TkamaAvsUOaCV4k7.v6ypTRg2sXp43t5t"
+    },
+    {
+      "range": [
+        5,
+        5
+      ],
+      "description": "Their body is desiccated by the cosmic winds.",
+      "_id": "uMwZTPNaRHI5R4lY",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "13.346",
+        "systemId": "sdm",
+        "systemVersion": "0.1.20",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!TkamaAvsUOaCV4k7.uMwZTPNaRHI5R4lY"
+    },
+    {
+      "range": [
+        6,
+        6
+      ],
+      "description": "Their hands tremble with the terror of not-being.",
+      "_id": "kYRg6TMePDMyDU5l",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "13.346",
+        "systemId": "sdm",
+        "systemVersion": "0.1.20",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!TkamaAvsUOaCV4k7.kYRg6TMePDMyDU5l"
+    },
+    {
+      "range": [
+        7,
+        7
+      ],
+      "description": "They cough from the dust of limbo.",
+      "_id": "q1QFkw0SWNSzcXUD",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "13.346",
+        "systemId": "sdm",
+        "systemVersion": "0.1.20",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!TkamaAvsUOaCV4k7.q1QFkw0SWNSzcXUD"
+    },
+    {
+      "range": [
+        8,
+        8
+      ],
+      "description": "Memories of unity-with-existence have crushed their ambition.",
+      "_id": "wtk28VOIYvAfYxgG",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "13.346",
+        "systemId": "sdm",
+        "systemVersion": "0.1.20",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!TkamaAvsUOaCV4k7.wtk28VOIYvAfYxgG"
+    }
+  ],
+  "img": "icons/magic/death/skull-humanoid-white-blue.webp",
+  "replacement": true,
+  "displayRoll": true,
+  "folder": null,
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "createdTime": 1796229290909,
+    "modifiedTime": 1796229290909,
+    "lastModifiedBy": null
+  },
+  "ownership": {
+    "default": 0
+  },
+  "_id": "TkamaAvsUOaCV4k7",
+  "sort": 100000,
+  "_key": "!tables!TkamaAvsUOaCV4k7"
+}
