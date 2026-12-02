@@ -64,6 +64,7 @@ import { setupItemEffects } from './helpers/itemEffects.mjs';
 import { getLightItems, getLitEffect, isLightSource, isLit, lightItem, putOutLight, setupLights, toggleLight } from './helpers/lights.mjs';
 import { setupSkillGrants } from './helpers/skillGrants.mjs';
 import { setupBonds } from './helpers/bonds.mjs';
+import { setupAfterDeath } from './helpers/afterDeath.mjs';
 import { restActor, setupRest } from './app/rest.mjs';
 import { setupHeroDieOnNat20 } from './helpers/heroDieOnNat20.mjs';
 import { setupTokenLifeBar } from './canvas/token-life-bar.mjs';
@@ -895,6 +896,7 @@ Hooks.once('init', function () {
   setupLights();
   setupSkillGrants();
   setupBonds();
+  setupAfterDeath();
   setupItemEffects();
   setupRest();
   setupHeroDieOnNat20();

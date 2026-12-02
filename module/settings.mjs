@@ -738,7 +738,9 @@ export function registerSystemSettings() {
   // Automations that can each be turned off (Optional Automations)
   for (const [key, label] of [
     ['enableNpcExtras', 'SDM.SettingsEnableNpcExtras'],
-    ['npcNaturalLight', 'SDM.SettingsNpcNaturalLight']
+    ['npcNaturalLight', 'SDM.SettingsNpcNaturalLight'],
+    // A dead character can go on: relife, or as a remnant (helpers/afterDeath.mjs)
+    ['continueAfterDeath', 'SDM.SettingsContinueAfterDeath']
   ]) {
     game.settings.register('sdm', key, {
       name: label,
