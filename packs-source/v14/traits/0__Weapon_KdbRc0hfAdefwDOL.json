@@ -155,7 +155,28 @@
           {
             "key": "system.item_slots_bonus",
             "type": "override",
-            "value": -99,
+            "value": -7,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.str.faded",
+            "type": "override",
+            "value": true,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.end.faded",
+            "type": "override",
+            "value": true,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.agi.faded",
+            "type": "override",
+            "value": true,
             "priority": null,
             "phase": "initial"
           }

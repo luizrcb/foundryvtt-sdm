@@ -324,7 +324,7 @@
         {{!-- <div class='abilities flexcol'> --}}
           <div class='resources grid grid-3col' style="margin-bottom: 0px;margin-top: 0px;">
             {{#each system.abilities as |ability key|}}
-            <div class="main grid-span-1{{#if (or (lookup @root.absentAbilities key) (and @root.inNoosphere (or (eq key 'str') (eq key 'end') (eq key 'agi'))))}} is-plane-faded{{/if}}">
+            <div class="main grid-span-1{{#if (or ability.faded (and @root.inNoosphere (or (eq key 'str') (eq key 'end') (eq key 'agi'))))}} is-plane-faded{{/if}}">
               {{#if (or @root.isEditMode (not @root.editable))}}
               <div class='ability flexrow flex-group-center'>
                 <span class='resource-label' data-label='{{localize (lookup @root.config.abilities key)}}'
@@ -867,7 +867,7 @@
         {{!-- <div class='abilities flexcol'> --}}
           <div class='resources grid grid-3col'>
             {{#each system.abilities as |ability key|}}
-            <div class="main grid-span-1{{#if (or (lookup @root.absentAbilities key) (and @root.inNoosphere (or (eq key 'str') (eq key 'end') (eq key 'agi'))))}} is-plane-faded{{/if}}">
+            <div class="main grid-span-1{{#if (or ability.faded (and @root.inNoosphere (or (eq key 'str') (eq key 'end') (eq key 'agi'))))}} is-plane-faded{{/if}}">
               {{#if (or @root.isEditMode (not @root.editable))}}
               <div class='ability flexrow flex-group-center'>
                 <span class='resource-label' data-label='{{localize (lookup @root.config.abilities key)}}'
