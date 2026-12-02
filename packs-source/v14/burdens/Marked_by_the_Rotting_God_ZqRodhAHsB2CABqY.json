@@ -58,53 +58,7 @@
       }
     }
   },
-  "effects": [
-    {
-      "name": "-1 charisma",
-      "origin": "Compendium.sdm.burdens.Item.WRQoCVQylcEGQ986",
-      "img": "icons/svg/aura.svg",
-      "_id": "Q3iXwnaMh7KP9Zvd",
-      "type": "base",
-      "system": {
-        "changes": [
-          {
-            "key": "system.abilities.cha.bonus",
-            "value": -1,
-            "priority": null,
-            "type": "add"
-          }
-        ]
-      },
-      "disabled": false,
-      "duration": {
-        "value": null,
-        "units": "seconds",
-        "expiry": null,
-        "expired": false
-      },
-      "description": "",
-      "tint": "#ffffff",
-      "transfer": true,
-      "statuses": [],
-      "sort": 0,
-      "flags": {},
-      "_stats": {
-        "compendiumSource": null,
-        "duplicateSource": null,
-        "exportSource": null,
-        "coreVersion": "14.364",
-        "systemId": "sdm",
-        "systemVersion": "0.7.0",
-        "createdTime": 1769255377171,
-        "modifiedTime": 1769255551078,
-        "lastModifiedBy": "6KLfb35TARh0OlRZ"
-      },
-      "start": null,
-      "showIcon": 1,
-      "folder": null,
-      "_key": "!items.effects!WRQoCVQylcEGQ986.Q3iXwnaMh7KP9Zvd"
-    }
-  ],
+  "effects": [],
   "folder": null,
   "sort": 0,
   "ownership": {
