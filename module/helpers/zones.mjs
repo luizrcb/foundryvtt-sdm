@@ -18,6 +18,7 @@
 
 import { ActorType, GearType, ItemType, RollMode } from './constants.mjs';
 import { UnarmedDamageItem } from './itemUtils.mjs';
+import { meleeMode, meleeModeName } from './damage.mjs';
 import { bindingLabel, currentBinding, registerKeybindingSetting } from './keybindingSettings.mjs';
 
 /**
@@ -543,7 +544,11 @@ export function attackItems(actor, attack = '') {
         damageType: `${albumPower.damage_type ?? ''}`
       });
     }
-    if (!isAlbum && isWeaponItem(item) && !isUnarmed(item)) {
+    // A weapon with a melee mode, in a melee attack: used that way (a club), close, with that damage
+    const melee = attack === 'melee' && isWeaponItem(item) ? meleeMode(item) : null;
+    if (!isAlbum && melee) {
+      entries.push({ id: item.id, name: meleeModeName(item), kind: 'weapon', band: 0, roll: melee.damage, damageType: melee.type, melee: true });
+    } else if (!isAlbum && isWeaponItem(item) && !isUnarmed(item)) {
       entries.push({
         id: item.id,
         name: item.name,
