@@ -786,6 +786,25 @@ export default class SDMRoll {
     return fixedAndDice;
   }
 
+  /**
+   * The parts of the modifier, as the formula adds them (not for saves: their card lists its own):
+   * the ability (with its roll bonus), the burden penalty and the fixed number typed in the dialog.
+   */
+  #modifierParts() {
+    const parts = { ability: 0, burden: 0, typed: 0 };
+    if (this.type === 'save' || this.type === 'custom') return parts;
+    const actorData = this.actor?.system;
+    if (this.actor?.type === ActorType.CHARACTER && this.ability) {
+      parts.ability = (Number(planeAbility(this.actor, this.ability)) || 0) + (Number(actorData?.abilities?.[this.ability]?.roll_bonus) || 0);
+    } else if (this.actor?.type === ActorType.NPC && ![RollType.DAMAGE, RollType.POWER, RollType.POWER_ALBUM].includes(this.type)) {
+      parts.ability = Number(actorData?.bonus) || 0;
+    }
+    parts.burden = Number(actorData?.burden_penalty) || 0;
+    const { fixedModifiers } = this.#separateFixedAndDice(this.#parseModifierString(this.modifier));
+    parts.typed = Number(fixedModifiers) || 0;
+    return parts;
+  }
+
   /** The card's title: "Ranged attack · Bola", "Damage · Spear", a power's name, an ability check. */
   #cardTitle() {
     if (this.type === RollType.ATTACK) {
@@ -870,15 +889,20 @@ export default class SDMRoll {
     }
     const chips = [];
     if (this.type === RollType.ATTACK && this.attackItem?.name && this.#attackKind()) chips.push(this.#attackKind());
-    if (this.ability && this.type !== RollType.ABILITY && CONFIG.SDM.abilityAbbreviations?.[this.ability]) {
-      chips.push({ text: $l10n(CONFIG.SDM.abilityAbbreviations[this.ability]), color: abilityColor(this.ability) });
+    // Where the modifier comes from, part by part (the formula shows the total): the ability with its
+    // value, the skill, the burden penalty and what was typed in the roll dialog
+    const parts = this.#modifierParts();
+    const signed = value => `${value > 0 ? '+' : '−'}${Math.abs(value)}`;
+    if (this.ability && CONFIG.SDM.abilityAbbreviations?.[this.ability] && (this.type !== RollType.ABILITY || parts.ability)) {
+      const abbr = $l10n(CONFIG.SDM.abilityAbbreviations[this.ability]);
+      chips.push({ text: parts.ability ? `${abbr} ${signed(parts.ability)}` : abbr, color: abilityColor(this.ability) });
     }
     if (this.skill?.name) chips.push(`${this.skill.name}${this.skill.mod ? ` ${this.skill.mod > 0 ? '+' : ''}${this.skill.mod}` : ''}`);
     if ([RollType.ATTACK, RollType.POWER, RollType.POWER_ALBUM].includes(this.type) && this.attackTarget && this.attackTarget !== AttackTarget.PHYSICAL) {
       chips.push($l10n('SDM.Attack' + capitalizeFirstLetter(this.attackTarget)).toLowerCase());
     }
-    // The total modifier isn't a chip: the formula under the result shows it (with a skill it only
-    // repeated the skill's chip, or looked like a second bonus)
+    if (parts.burden) chips.push({ text: `${$l10n('SDM.Card.BurdenChip')} ${signed(-parts.burden)}`, tooltip: $l10n('SDM.Card.BurdenChipHint') });
+    if (parts.typed) chips.push({ text: `${$l10n('SDM.RollModifier').toLowerCase()} ${signed(parts.typed)}`, tooltip: $l10n('SDM.Card.TypedChipHint') });
     if (diceModifiers) chips.push(`${diceModifiers}`);
     if (this.mode && this.mode !== RollMode.NORMAL) chips.push($l10n(CONFIG.SDM.rollMode[this.mode] ?? this.mode).toLowerCase());
     if (this.versatile) chips.push($l10n('SDM.TwoHanded').toLowerCase());

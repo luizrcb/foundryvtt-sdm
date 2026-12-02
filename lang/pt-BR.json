@@ -4465,5 +4465,8 @@
   "SDM.PowerCostPay.LifeFrom": "Vida de",
   "SDM.PowerCostPay.LifeFromHint": "De quem é a vida que paga o resto do custo: a sua ou a do seu parceiro de vínculo (um item compartilhado no vínculo).",
   "SDM.PowerCostPay.LifeFromSelf": "minha ({life})",
-  "SDM.PowerCostPay.LifeFromPartner": "{name} ({life})"
+  "SDM.PowerCostPay.LifeFromPartner": "{name} ({life})",
+  "SDM.Card.BurdenChip": "fardo",
+  "SDM.Card.BurdenChipHint": "A penalidade de fardo (carga demais, ou fardos)",
+  "SDM.Card.TypedChipHint": "Digitado na janela de rolagem"
 }
