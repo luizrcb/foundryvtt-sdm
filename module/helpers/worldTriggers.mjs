@@ -22,7 +22,8 @@ const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
 
 export const WorldTriggerOn = Object.freeze({ ROLL: 'roll', COUNTER: 'counter' });
 export const ROLL_KINDS = ['any', 'attack', 'save', 'check', 'damage'];
-export const ROLLERS = ['all', 'character', 'npc'];
+// NPCs can be narrowed: allies (a friendly token) or not, crew of a players' caravan or not
+export const ROLLERS = ['all', 'character', 'npc', 'npcAlly', 'npcOther', 'npcCrew', 'npcNotCrew'];
 export const ROLL_CONDITIONS = ['natural', 'naturalAtLeast', 'naturalAtMost', 'total', 'totalAtLeast', 'totalAtMost', 'die', 'max', 'min', 'matching', 'success', 'failure'];
 export const COUNTER_CONDITIONS = ['total', 'totalAtLeast', 'totalAtMost', 'full', 'empty', 'changes', 'increases', 'decreases'];
 export const ACTION_TYPES = ['sound', 'counter', 'chat', 'table', 'heroDice', 'macro'];
@@ -110,10 +111,34 @@ function successOf(message, roll) {
   return null;
 }
 
-function rollerMatches(who, actor) {
+/** The roller's disposition: its token's on the card (else its prototype token's). */
+function dispositionOf(actor, message) {
+  const scene = game.scenes.get(message?.speaker?.scene);
+  const token = scene?.tokens?.get(message?.speaker?.token) ?? actor?.token ?? null;
+  return Number(token?.disposition ?? actor?.prototypeToken?.disposition ?? CONST.TOKEN_DISPOSITIONS.NEUTRAL);
+}
+
+/** On the crew of a caravan that a player owns (the actor, or the world actor an unlinked token copies). */
+function isPlayerCrew(actor) {
+  if (!actor) return false;
+  const ids = new Set([actor.uuid, actor.baseActor?.uuid, actor.id && `Actor.${actor.id}`].filter(Boolean));
+  return game.actors.some(
+    caravan =>
+      caravan.type === ActorType.CARAVAN &&
+      caravan.hasPlayerOwner &&
+      Object.values(caravan.system?.crew ?? {}).some(member => member?.id && ids.has(member.id))
+  );
+}
+
+function rollerMatches(who, actor, message = null) {
   if (who === 'all') return true;
   if (who === 'character') return actor?.type === ActorType.CHARACTER;
-  if (who === 'npc') return actor?.type === ActorType.NPC;
+  if (actor?.type !== ActorType.NPC) return false;
+  if (who === 'npc') return true;
+  if (who === 'npcAlly') return dispositionOf(actor, message) === CONST.TOKEN_DISPOSITIONS.FRIENDLY;
+  if (who === 'npcOther') return dispositionOf(actor, message) !== CONST.TOKEN_DISPOSITIONS.FRIENDLY;
+  if (who === 'npcCrew') return isPlayerCrew(actor);
+  if (who === 'npcNotCrew') return !isPlayerCrew(actor);
   return false;
 }
 
@@ -128,7 +153,7 @@ async function onChatMessage(message) {
   const scene = game.scenes.get(message.speaker?.scene) ?? null;
   const fired = [];
   for (const trigger of triggers) {
-    if (!rollerMatches(trigger.who, actor)) continue;
+    if (!rollerMatches(trigger.who, actor, message)) continue;
     const roll = rolls.find(r => {
       if (!kindMatches(trigger.kind, rollKindOf(message, r))) return false;
       return rollMatches({ condition: trigger.condition, value: trigger.value }, r, { success: successOf(message, r) }, null);
