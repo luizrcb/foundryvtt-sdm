@@ -692,6 +692,7 @@ export function gearSummary(data) {
   if (s.weapon?.damage?.base) bits.push(s.weapon.damage.versatile ? `${s.weapon.damage.base}/${s.weapon.damage.versatile}` : s.weapon.damage.base);
   if (s.weapon?.damage?.type) bits.push(s.weapon.damage.type);
   if (s.weapon?.range) bits.push(s.weapon.range);
+  if (s.weapon?.melee?.enabled) bits.push(`${s.weapon.melee.label || 'melee'} ${s.weapon.melee.damage}`);
   if (s.armor?.value) bits.push(`armor +${s.armor.value}`);
   if (s.ward?.value) bits.push(`ward +${s.ward.value}`);
   if (s.replenish?.value) bits.push(`re ${s.replenish.value}`);
