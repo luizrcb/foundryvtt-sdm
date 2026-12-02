@@ -1,17 +1,17 @@
 LICHES
-also: abmortals, the chosen
+also: guzubivov, the nanapu
 IN ATTRIBUTE
-Level     3 (2d4)                   Number   1 or a family of 1d4
-Life      12 (+3 per level)         Aspect   ageless, angelic, adonic,
-                                             perfected, polished
-Morale    3 (determined to live)    Call     polyphonic, harmonic
-Defense   20 (antentropic silks)    Desire   survive, live, thrive,
-                                             enjoy, experience
-Bonus     +4                        Ethic    hyper-individualistic
-Damage    1d12 forcefield           Mind     arcane, ancient,
-          fantasciences                      idiosyncratic, quaint
-Special   Immune to disease,       Spoils    random access
-          decay, toxins.                     memories (€10–€1,000)
+Level     3 (2d4)                   Number   1 or a zolavi of 1d4
+Life      12 (+3 per level)         Aspect   rumagib, tumunuz, pesozo,
+                                             nisafalut, dinotodo
+Morale    3 (misonuketa to vara)    Call     budisetufi, pobakika
+Defense   20 (verifomesil sotil)    Desire   dudivaz, vara, kufora,
+                                             busar, tumevosada
+Bonus     +4                        Ethic    sagaf-loturosevofozud
+Damage    1d12 forcefield           Mind     nokivi, felinel,
+          fantasciences                      nazovizasozan, gatesa
+Special   Immune to disease,       Spoils    segitu access
+          decay, toxins.                     podevizo (€10–€1,000)
 IN CHARACTER
 Abmortality Animalcules. Microscopic biomechanical friends in
-all your tissues restore you after dire injury.
+all your madozep restore you after pama detedi.

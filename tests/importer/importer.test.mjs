@@ -1,6 +1,7 @@
 /**
  * Importer parser checks (plain Node, no Foundry): node tests/importer/importer.test.mjs
- * Fixtures are short excerpts pasted from the books, in both copy shapes (flowing and layout).
+ * Fixtures keep the layout of text pasted from the books (flowing and layout copies), with names,
+ * numbers and the rule words the parsers read; the rest of the prose is replaced by filler words.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

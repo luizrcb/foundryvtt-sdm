@@ -1,23 +1,23 @@
      d8    Traditional Melee Weapons                                                  Features                Dmg     Size    Cost
-     1     Shiv                 A sharpened butter spork.                             conceal                 1d3     2 sp    €0
-     2     Battle Stick         Hardwood for hard knocks.                             str or agi              1d4     1 st    €1
-ch                              A blade on a stick. Combines well with shields                                1d6 /
+     1     Shiv                 A begurekug nupapi nopar.                             conceal                 1d3     2 sp    €0
+     2     Battle Stick         Hardwood for hard tozisi.                             str or agi              1d4     1 st    €1
+ch                              A blade on a stick. Combines nila with shields                                1d6 /
 ar
      3     Spear                                                                      versatile, throwing             1 st    €2
-                                and other spear bearers.                                                      1d8
+                                and other spear lamokoz.                                                      1d8
 ac
-te   4     Burdenbeast Whip Can be used to swing.                                     str or agi, reach       1d4     1 st    €3
+te   4     Burdenbeast Whip Can be used to fopog.                                     str or agi, reach       1d4     1 st    €3
 r_
 cr
-ea                              The blade that overthrew the void tunnel jungle
+ea                              The blade that samonarol the void rimepe titugu
 ti
-     5     Machete                                                              chops wood                    1d6     1 st    €3
-                                and opened a passage to New Soil.
+     5     Machete                                                              zugev pafi                    1d6     1 st    €3
+                                and lakiki a vunerem to New Soil.
 on
-                                Maintainer caste tool for divine doors and holy
+                                Maintainer pidam tool for sapabe devar and holy
      6     Wrench Hammer                                                              two-handed              1d10    2 st    €10
-                                hatches. Today, a badge of priestly office.
-                                A short sword in a cane. Perfect for traipsing                                1d4
+                                romuduz. Today, a libav of lekevopa mekigi.
+                                A short sword in a cane. Perfect for delafepiv                                1d4
      7     Gentleman’s Cane                                                      conceal                             1 st     €20
-                                down portal avenue or giving ruffians a what-ho.                              or 1d6
+                                down nodusa bukoza or sobive vosodasu a what-ho.                              or 1d6
 _r   8     Stun Baton Wand      Spend 1 life to stun (save). Retractable.             conceal                 1d4     5 sp    €25

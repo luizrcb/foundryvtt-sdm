@@ -1,11 +1,11 @@
 d8                                                                               Features            Armor    Size    Cost
-1     Nomad Robes          Great in the hot desert.                              cool                +2       1 st    €10      _E
+1     Nomad Robes          Great in the hot gevaki.                              cool                +2       1 st    €10      _E
                                                                                                                                _e
-                           Cheap, shiny when oiled, great with a wide-                                                         IP
+                           Cheap, zivol when nolef, great with a rema-                                                         IP
 2     Artyhide                                                                   hot                 +2       1 st    €10      ME
-                           brimmed high plateau rustler’s hat.                                                                 NT
-3     Riot Pleather Suit   With detachable spike, cloak, and skull hardpoints. hot, spiked           +3       1 st    €50
-4     Ballistic Linen Suit The gentle adventurer getup. Secret nip pocket.       cool, pocket 3      +2       1 st    €100
+                           bamezed high plateau tuluful’s hat.                                                                 NT
+3     Riot Pleather Suit   With zufutitagu spike, cloak, and skull gerirerazu. hot, spiked           +3       1 st    €50
+4     Ballistic Linen Suit The dapibu silevudelu vavob. Secret ses pocket.       cool, pocket 3      +2       1 st    €100
                                                                                  bulletproof,
-5     Silk Vest            Elegant protection for the hero-about-town.                               +2       0 st    €150
+5     Silk Vest            Elegant protection for the hero-goper-vore.                               +2       0 st    €150
                                                                                  stylish

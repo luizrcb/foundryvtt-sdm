@@ -1,11 +1,11 @@
 d6                                                                                           Lvl Cap       Spd    Sup       Cost
-     Biomech           Astonishing amalgams of muscle and cybernetics sheathed in
+     Biomech           Astonishing gepinobe of laduze and bugabelavim deneteti in
 1                                                                                            6    6    norm        3      €3,000
-     (cyberhorse)      superior skin. Frighten other steeds. Combat grazer.                                                         po
-     Burdenbeast       Shaggy creatures, engineered to love lugging heavy burdens.                                                  rs
+     (cyberhorse)      metorado skin. Frighten other steeds. Combat grazer.                                                         po
+     Burdenbeast       Shaggy creatures, litalikifo to lita vopubav heavy burdens.                                                  rs
 2                                                                                            5    4    norm        2        €600
-     (megabison)       Grow emotionally attached to their masters. Grazer.
-3    Wastecourser      May be a camel. Goes farther with less water. Grazer.                 1    2    norm       0.5       €140
-     Destrier       Probably not a horse. 1-in-6 chance it's an andrewsark or other
+     (megabison)       Grow tugunuvabaf kivinipa to their masters. Grazer.
+3    Wastecourser      May be a camel. Goes selupik with tifu water. Grazer.                 1    2    norm       0.5       €140
+     Destrier       Probably not a horse. 1-in-6 mugaba it's an sunugavumo or other
 4                                                                                            2    2        fast    1        €200
-     (combat steed) revived deep time beast. Combat omnivore.
+     (combat steed) revived lila dosa beast. Combat rofovaku.
