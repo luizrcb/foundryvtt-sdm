@@ -538,6 +538,35 @@ export function buildGear(row, type) {
     if (boost) system.boost = boost;
   }
 
+  if (!isRide) {
+    const feature = key => { if (!system.features.includes(key)) system.features.push(key); };
+    // "Illegal.", "Restricted in public", "Not strictly legal for private use": restricted
+    if (/\b(?:illegal|restricted|contraband|banned|not (?:strictly |quite )?legal)\b/i.test(text)) feature('restricted');
+    // "everything in a small area", "small area": its area (a weapon's is read with its attack)
+    if (!system.area) {
+      const area = text.match(/\b(small|medium|large)\s+(?:area|radius|blast|cloud)\b/i);
+      if (area) { system.area = { value: area[1].toLowerCase() }; feature('area'); }
+    }
+    // "Glows with the gentle light…", "bioluminescent": a glowing item (its light preset)
+    if (/\b(?:glows?|glowing|bioluminescent|luminous|sheds? light|gives? off light)\b/i.test(text)) feature('glowing');
+    // Gear that costs life to use ("Spend 1 life and 5 minutes to…", "a drop of blood (1 life)",
+    // "1 life per cloud"): a Use that pays it, and the item is kept (like the Field Glove)
+    if (type !== 'consumable' && system.type !== 'weapon') {
+      // …not life it gives ("regenerates 1 life per day", "enriches air with oxygen (1 life per hour)")
+      const gives = /\b(?:regenerat|restor|heal|enrich|gain|grant|recover|absorb|bonus|holds?|stores?)/i;
+      const sentences = text.split(/(?<=[.!?])\s+/).filter(sentence => !gives.test(sentence));
+      const said = sentences.join(' ');
+      const cost = said.match(/\b(?:spend|pay|sacrifice|use|feed(?:\s+it)?|water(?:\s+it)?\s+with|costs?|consumes?)\b[^.;!?]{0,40}?\b(\d*d\d+|\d+)\s+life\b/i)
+        ?? said.match(/\b(\d*d\d+|\d+)\s+life\s+per\s+(?!level\b)\w+/i);
+      if (cost) {
+        feature('consumable');
+        system.use = { ...(system.use ?? {}), harm: toFormula(cost[1]), keep: true, self: !system.area };
+        const duration = numericDuration(durationFromText(text));
+        if (duration) system.use.duration = duration;
+      }
+    }
+  }
+
   // Consumables: what Use does
   if (type === 'consumable') {
     if (!system.features.includes('consumable')) system.features.push('consumable');

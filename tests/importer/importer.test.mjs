@@ -341,6 +341,10 @@ check('OGA armor (one row per line, golems, abbreviations, resistances)', () => 
   assert.equal(sys('Cad Robes').pocket.value, 4);
   assert.deepEqual([...sys('Vulcanized Suit').resistances.immune], ['electric']);
   assert.deepEqual([...sys("Steppe 'breaker").resistances.half], ['energy']);
+  assert.equal(sys('Spore Mask').use, undefined);
+  assert.equal(sys('Géant Bark Skin').use, undefined);
+  assert.equal(sys('Phylake Feathers').use.harm, '1d4');
+  assert.ok(sys('Fairy Fur Boots').features.includes('restricted'));
 });
 
 check('OGA food (tables glued on one line, local prices, penalties)', () => {
@@ -373,6 +377,17 @@ check('OGA souvenirs (a row with no number, wards among gear, rules verbs)', () 
   assert.deepEqual([skull.system.type, skull.system.ward.value], ['ward', 2]);
   assert.deepEqual(byName(r, 'Voting Parasite').system.size, { value: 5, unit: 'soaps' });
   assert.ok(byName(r, 'Amusebox'));
+  // restricted, area, glowing; gear that costs life to use (kept, like the Field Glove)
+  for (const name of ['Undead Cheese', 'Hydrated Fleshbag', 'Precad Pamphlets', 'Shipsilk']) assert.ok(byName(r, name).system.features.includes('restricted'), name);
+  assert.deepEqual(byName(r, 'Ectoplasmifactor').system.area, { value: 'small' });
+  assert.ok(byName(r, 'Crystal Heart').system.features.includes('glowing'));
+  assert.deepEqual(byName(r, 'Humanhead Steer').system.use, { harm: '1', keep: true, self: true, duration: { value: 1, units: 'hours' } });
+  const fog = byName(r, 'Fogwhistle').system;
+  assert.deepEqual([fog.area.value, fog.use.harm, fog.use.self], ['small', '1', false]);
+  assert.equal(byName(r, 'Hollow Compass').system.use.harm, '1');
+  // life it holds or gives is not a cost
+  assert.equal(byName(r, "Miller's Mud").system.use, undefined);
+  assert.equal(byName(r, 'Artificial Watertick').system.use, undefined);
 });
 
 check('OGA rides: mounts and vehicles in one table', () => {
