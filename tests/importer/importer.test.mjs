@@ -363,6 +363,11 @@ check('OGA rides: mounts and vehicles in one table', () => {
   assert.equal(byName(r, 'Solar Steed').system.speed, 1);
   assert.deepEqual(byName(r, 'Flapper Mantoid').system.features, ['flying', 'sentient']);
   assert.equal(byName(r, 'Golem Bus').system.automatic, true);
+  // pedalled or self-propelled carts are not pulled
+  assert.ok(!byName(r, 'Autorickshaw').system.features.includes('cart'));
+  assert.ok(!byName(r, 'Bone Tregger').system.features.includes('cart'));
+  const pulled = parseImport('1 Hay Wagon Four wheels and a canvas top. L1, carry 6. €40\n2 Ice Sledge Bone runners for the salt flats. L1, carry 3. €25', 'ride');
+  assert.deepEqual(pulled.map(x => [x.type, x.data.system.features]), [['vehicle', ['cart']], ['vehicle', ['sled']]]);
 });
 
 check('Creature shorthand', () => {
