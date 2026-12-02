@@ -167,7 +167,8 @@ export default class WorldTriggersConfig extends HandlebarsApplicationMixin(Appl
   }
 
   static #onBrowseSound(event, target) {
-    const input = target.closest('.sdm-world-trigger-sound').querySelector('input[type="text"]');
+    const input = target.closest('[data-action-index]')?.querySelector('input[name$=".src"]');
+    if (!input) return;
     const FilePicker = foundry.applications.apps.FilePicker.implementation;
     new FilePicker({
       type: 'audio',
