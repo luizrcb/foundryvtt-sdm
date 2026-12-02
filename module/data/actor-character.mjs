@@ -201,6 +201,10 @@ export default class SdmCharacter extends SdmActorBase {
       initial: 0
     });
 
+    // Rest gives back no life (a ba-zombie: only necromancy, embalming oils, stitches and repairs do);
+    // set by an effect (system.rest_no_life, override true)
+    schema.rest_no_life = new fields.BooleanField({ required: true, initial: false });
+
     // bonus to all saving throw rolls
     schema.all_save_bonus = new fields.NumberField({
       ...requiredInteger,

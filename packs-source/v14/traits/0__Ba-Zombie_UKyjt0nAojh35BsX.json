@@ -74,7 +74,52 @@
       "poison"
     ]
   },
-  "effects": [],
+  "effects": [
+    {
+      "name": "Dead flesh",
+      "origin": null,
+      "img": "icons/magic/death/undead-zombie-grave-green.webp",
+      "_id": "i01tt1cA7tqdTNYO",
+      "type": "base",
+      "system": {
+        "changes": [
+          {
+            "key": "system.rest_no_life",
+            "type": "override",
+            "value": true,
+            "priority": null,
+            "phase": "initial"
+          }
+        ]
+      },
+      "disabled": false,
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "<p>Resting gives back no life: only necromancy, embalming oils, stitches and repairs do.</p>",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "showIcon": 1,
+      "folder": null,
+      "start": null,
+      "_key": "!items.effects!UKyjt0nAojh35BsX.i01tt1cA7tqdTNYO"
+    }
+  ],
   "sort": 0,
   "ownership": {
     "default": 0,
