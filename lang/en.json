@@ -4347,6 +4347,7 @@
   "SDM.WorldTriggerKind": "Roll",
   "SDM.WorldTriggerKindAny": "Any roll",
   "SDM.WorldTriggerKindAttack": "Attacks",
+  "SDM.WorldTriggerKindSave": "Saves",
   "SDM.WorldTriggerKindCheck": "Checks and saves",
   "SDM.WorldTriggerKindDamage": "Damage",
   "SDM.WorldTriggerCondition": "Condition",

@@ -4347,6 +4347,7 @@
   "SDM.WorldTriggerKind": "Rolagem",
   "SDM.WorldTriggerKindAny": "Qualquer rolagem",
   "SDM.WorldTriggerKindAttack": "Ataques",
+  "SDM.WorldTriggerKindSave": "Salvaguardas",
   "SDM.WorldTriggerKindCheck": "Testes e salvaguardas",
   "SDM.WorldTriggerKindDamage": "Dano",
   "SDM.WorldTriggerCondition": "Condição",
