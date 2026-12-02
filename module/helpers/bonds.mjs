@@ -3,7 +3,7 @@
  * abilities it lacks — the ones an effect marks faded (0. Weapon: strength, endurance, agility;
  * 0. Bearer: charisma, aura, thought) — from the other, live: shown, rolled, used for defenses and
  * spent on the one that has them. The weapon's weapon items (its form) are mirrored on the bearer, so
- * the bearer attacks with them; a mirror follows its source and goes with the pairing.
+ * the bearer attacks with them, carrying their weight; a mirror follows its source and goes with the pairing.
  *
  * Pairing: drop the bearer's actor on the weapon's sheet. The weapon gets a pet item for the bearer
  * (its free pet slot); deleting that item ends the pairing. Flags: flags.sdm.bond = { partner, role }
@@ -78,12 +78,16 @@ export function redirectBorrowed(actor, changes) {
 const isWeaponItem = item =>
   item?.type === ItemType.GEAR && (item.system?.type === GearType.WEAPON || !!item.system?.features?.has?.('weapon')) && !isBondMirror(item);
 
-/** A mirror of a weapon item, for the bearer: readied, flagged with its source. */
+/**
+ * A mirror of a weapon item, for the bearer: readied, flagged with its source. On the weapon the form
+ * is the weapon itself (no slots); in the bearer's hands it weighs what it weighs.
+ */
 function mirrorData(item) {
   const data = item.toObject();
   delete data._id;
   delete data.folder;
   delete data.sort;
+  delete data.system.slots_override;
   data.system.readied = true;
   data.system.container = '';
   foundry.utils.setProperty(data, `flags.sdm.${MIRROR}`, item.uuid);
@@ -168,7 +172,7 @@ async function onItemUpdated(item, changes, options, userId) {
   const fresh = mirrorData(item);
   const updates = bearer.items
     .filter(mirror => mirror.getFlag('sdm', MIRROR) === item.uuid)
-    .map(mirror => ({ _id: mirror.id, name: fresh.name, img: fresh.img, system: { ...fresh.system, readied: mirror.system.readied } }));
+    .map(mirror => ({ _id: mirror.id, name: fresh.name, img: fresh.img, system: { ...fresh.system, readied: mirror.system.readied }, 'system.-=slots_override': null }));
   if (updates.length) await bearer.updateEmbeddedDocuments('Item', updates, { sdmBond: true });
 }
 
