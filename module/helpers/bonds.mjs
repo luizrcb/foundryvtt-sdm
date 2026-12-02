@@ -10,7 +10,7 @@
  * on both actors, flags.sdm.bondPet on the pet item, flags.sdm.bondMirror = source item uuid on mirrors.
  */
 import { ActorType, GearType, ItemType } from './constants.mjs';
-import { $fmt } from './globalUtils.mjs';
+import { $fmt, $l10n } from './globalUtils.mjs';
 
 const BOND = 'bond';
 const PET = 'bondPet';
@@ -207,7 +207,48 @@ async function onDeleteActor(actor, options, userId) {
   }
 }
 
+/**
+ * A paired actor's sheet: a bar under the header naming the partner ("Bears Ur Gun", "Borne by Kesh")
+ * that opens its sheet, and a link mark on the mirrored form's row (opens the weapon).
+ */
+function onRenderActorSheet(app, html) {
+  const actor = app.document ?? app.actor;
+  const root = html instanceof HTMLElement ? html : html?.[0];
+  if (!root || !(actor instanceof Actor)) return;
+  root.querySelector('.sdm-bond-banner')?.remove();
+  const partner = bondPartner(actor);
+  if (!partner) return;
+  const esc = foundry.utils.escapeHTML;
+  const label = bondRole(actor) === 'weapon' ? 'SDM.Bond.BorneBy' : 'SDM.Bond.Bears';
+  const banner = document.createElement('div');
+  banner.className = 'sdm-form-banner sdm-bond-banner';
+  banner.innerHTML =
+    `${partner.img ? `<img src="${esc(partner.img)}" alt="" />` : '<i class="fa-solid fa-link"></i>'}` +
+    `<span class="sdm-form-name">${esc($fmt(label, { name: partner.name }))}</span>` +
+    `<button type="button" class="sdm-bond-open"><i class="fa-solid fa-up-right-from-square" inert></i> ${esc($l10n('SDM.Bond.Open'))}</button>`;
+  banner.querySelector('.sdm-bond-open')?.addEventListener('click', event => {
+    event.preventDefault();
+    partner.sheet?.render(true);
+  });
+  (root.querySelector('.window-content') ?? root).prepend(banner);
+  for (const row of root.querySelectorAll('[data-item-id]')) {
+    const item = actor.items.get(row.dataset.itemId);
+    if (!isBondMirror(item) || row.querySelector('.sdm-bond-source')) continue;
+    const mark = document.createElement('a');
+    mark.className = 'sdm-bond-source';
+    mark.dataset.tooltip = $fmt('SDM.Bond.From', { name: partner.name });
+    mark.innerHTML = '<i class="fa-solid fa-link" inert></i>';
+    mark.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      partner.sheet?.render(true);
+    });
+    (row.querySelector('.item-name') ?? row).append(mark);
+  }
+}
+
 export function setupBonds() {
+  Hooks.on('renderActorSheetV2', onRenderActorSheet);
   Hooks.on('deleteActor', onDeleteActor);
   Hooks.on('updateActor', onUpdateActor);
   Hooks.on('createActiveEffect', onEffectChanged);

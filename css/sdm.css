@@ -3436,6 +3436,11 @@ a.sdm-proto-link.warn {
   color: rgb(122, 79, 181);
 }
 
+.sdm-bond-source {
+  margin-left: 4px;
+  cursor: pointer;
+}
+
 .sdm-form-tab .sdm-form-grants {
   display: flex;
   flex-wrap: wrap;
