@@ -3,7 +3,7 @@
   "name": "Skill Lemma",
   "type": "gear",
   "_id": "pADtduA7ri27XHrr",
-  "img": "icons/sundries/scrolls/scroll-runed-brown-purple.webp",
+  "img": "icons/svg/book.svg",
   "system": {
     "readied": false,
     "cost": 0,

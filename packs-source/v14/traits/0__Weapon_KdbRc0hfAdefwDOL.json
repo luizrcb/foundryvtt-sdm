@@ -70,7 +70,7 @@
     {
       "name": "Weapon body",
       "origin": null,
-      "img": "icons/weapons/swords/sword-guard-purple.webp",
+      "img": "icons/weapons/swords/sword-guard-flanged-purple.webp",
       "_id": "EaPcXfqriAgCs8BV",
       "type": "base",
       "system": {
