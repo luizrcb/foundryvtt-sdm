@@ -4465,5 +4465,8 @@
   "SDM.PowerCostPay.LifeFrom": "Life from",
   "SDM.PowerCostPay.LifeFromHint": "Whose life pays the rest of the cost: yours or your bond partner's (an item shared in the bond).",
   "SDM.PowerCostPay.LifeFromSelf": "mine ({life})",
-  "SDM.PowerCostPay.LifeFromPartner": "{name} ({life})"
+  "SDM.PowerCostPay.LifeFromPartner": "{name} ({life})",
+  "SDM.Card.BurdenChip": "burden",
+  "SDM.Card.BurdenChipHint": "The burden penalty (too much carried, or burdens)",
+  "SDM.Card.TypedChipHint": "Typed in the roll dialog"
 }
