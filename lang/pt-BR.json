@@ -4772,5 +4772,9 @@
   "SDM.MapEditor.ResizeSceneHint": "Tokens, tiles e desenhos mantêm suas coordenadas e podem ficar fora dos novos limites. Isto não pode ser desfeito.",
   "SDM.MapEditor.ResizeSceneDone": "Cena redimensionada para coincidir com o mapa.",
   "SDM.MapEditor.ResizeSceneFailed": "Não foi possível redimensionar a cena: {error}",
-  "SDM.MapEditor.Field.CompassTop": "No topo"
+  "SDM.MapEditor.Field.CompassTop": "No topo",
+  "SDM.WorldTriggerWhoNpcAlly": "PNJs aliados (token amistoso)",
+  "SDM.WorldTriggerWhoNpcOther": "Outros PNJs (não amistosos)",
+  "SDM.WorldTriggerWhoNpcCrew": "PNJs na tripulação da caravana dos jogadores",
+  "SDM.WorldTriggerWhoNpcNotCrew": "PNJs fora da tripulação dos jogadores"
 }
