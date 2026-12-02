@@ -501,6 +501,12 @@ check('UVG 2E powers', () => {
   assert.deepEqual([gem.range, gem.target, gem.roll_formula], ['touch', 'gem', '2d6']);
 });
 
+check('Powers with the pt-BR markers', () => {
+  const r = parseImport('Chicote de Espinhos\nFlagelo da Sebe\nN: 2 Alc: perto Alv: uma criatura Dur: instantâneo\nAçoita o alvo: 1d6 de dano. N: nada.\nSobrecarga: 2d6 de dano.', 'power');
+  const p = byName(r, 'Chicote de Espinhos').system.power;
+  assert.deepEqual([p.level, p.range, p.target, p.duration, p.roll_formula, p.overcharge_roll_formula], [2, 'perto', 'uma criatura', 'instantâneo', '1d6', '2d6']);
+});
+
 check('Creature shorthand', () => {
   const r = parseImport('violet detectives (L2, educated, physick) with fine white cats (L3, aristocratic, vicious)', 'npcShorthand');
   assert.deepEqual(r.map(x => x.data.name), ['Violet detectives', 'Fine white cats']);
