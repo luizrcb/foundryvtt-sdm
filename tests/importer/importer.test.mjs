@@ -299,6 +299,7 @@ check('OGA weapons (one row per line, several tables, local prices)', () => {
   assert.equal(byName(r, 'Force Grenade').system.weapon.damage.base, '2d4x');
   assert.equal(byName(r, 'Instruction Stone').system.quantity, 12);
   assert.equal(byName(r, 'Thawnette').system.weapon.range, 'short');
+  assert.equal(byName(r, 'Long Ago Howler').system.weapon.damage.type, 'sonic');
   const whip = byName(r, 'Cad Whip').system.triggers[0];
   assert.deepEqual([whip.condition, whip.value, whip.status], ['naturalAtLeast', '16', 'stun']);
   const spice = byName(r, 'Spicegun').system.triggers[0];
