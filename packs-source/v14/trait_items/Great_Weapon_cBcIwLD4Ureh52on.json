@@ -5,7 +5,7 @@
   "_id": "cBcIwLD4Ureh52on",
   "img": "icons/weapons/axes/axe-battle-heavy-jagged.webp",
   "system": {
-    "readied": false,
+    "readied": true,
     "status": "",
     "resources": "",
     "cost": 0,
@@ -81,7 +81,8 @@
     "categories": [
       "weapon",
       "damage"
-    ]
+    ],
+    "slots_override": 0
   },
   "effects": [
     {

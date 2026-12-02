@@ -5,7 +5,7 @@
   "_id": "fYIUxoWgnGvdqB6o",
   "img": "icons/weapons/fist/claw-leather-black.webp",
   "system": {
-    "readied": false,
+    "readied": true,
     "status": "",
     "resources": "",
     "cost": 0,
@@ -79,7 +79,8 @@
     "categories": [
       "weapon",
       "poison"
-    ]
+    ],
+    "slots_override": 0
   },
   "effects": [],
   "sort": 0,
