@@ -81,6 +81,7 @@ import {
 } from './helpers/tableCounters.mjs';
 import { counterValue, tableCounters } from './helpers/tableCounterStore.mjs';
 import { runWorldTrigger, setupWorldTriggers, worldTriggers } from './helpers/worldTriggers.mjs';
+import { MapEditor, openMapEditor, openReferenceSample, setupMapEditor } from './app/map-editor/index.mjs';
 import { setupSummons } from './helpers/summons.mjs';
 import { setupInitiativeHeroDice } from './helpers/initiativeHeroDice.mjs';
 import { availableForms, dismissForm, formNow, setupForms, takeOneForm } from './helpers/forms.mjs';
@@ -236,10 +237,16 @@ globalThis.sdm = {
       reset: resetTableCounters,
       triggers: worldTriggers,
       runTrigger: runWorldTrigger
+    },
+    // Scene map editor (app/map-editor): open the current scene's editable map
+    mapEditor: {
+      open: openMapEditor,
+      sample: openReferenceSample
     }
   },
   apps: {
-    CompendiumBrowser
+    CompendiumBrowser,
+    MapEditor
   }
 };
 
@@ -298,6 +305,18 @@ Hooks.on('getSceneControlButtons', function (controls) {
         }
       }
     };
+    // Draw the scene's map in advance or during play (app/map-editor)
+    if (controls.tiles) {
+      controls.tiles.tools['sdm-map-editor'] = {
+        icon: 'fa-solid fa-pen-ruler',
+        name: 'sdm-map-editor',
+        title: 'SDM.MapEditor.Open',
+        button: true,
+        onChange: async () => {
+          await openMapEditor();
+        }
+      };
+    }
   }
   // Draw an area on the map (no item, roll or card): helpers/areas.mjs
   controls.tokens.tools['sdm-area'] = {
@@ -848,6 +867,7 @@ Hooks.once('init', function () {
   registerSDMGMSettingMenus();
   registerGroupCheckSettings();
   registerTableCounterSettings();
+  setupMapEditor();
 
   // What the core ActiveEffectRegistry does with expired effects ("update" marks them expired)
   CONFIG.ActiveEffect.expiryAction = game.settings.get('sdm', 'effectExpiryAction');
@@ -1093,6 +1113,10 @@ function _configureFonts() {
     'Bonheur Royale': {
       editor: true,
       fonts: [{ urls: ['systems/sdm/fonts/bonheur_royale/BonheurRoyale-Regular.ttf'] }]
+    },
+    'Patrick Hand': {
+      editor: true,
+      fonts: [{ urls: ['systems/sdm/fonts/patrick_hand/PatrickHand-Regular.ttf'] }]
     },
     'Medieval Sharp': {
       editor: true,
