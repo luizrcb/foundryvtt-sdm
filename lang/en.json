@@ -4468,5 +4468,6 @@
   "SDM.PowerCostPay.LifeFromPartner": "{name} ({life})",
   "SDM.Card.BurdenChip": "burden",
   "SDM.Card.BurdenChipHint": "The burden penalty (too much carried, or burdens)",
-  "SDM.Card.TypedChipHint": "Typed in the roll dialog"
+  "SDM.Card.TypedChipHint": "Typed in the roll dialog",
+  "SDM.Rest.NoLife": "rest gives you no life"
 }

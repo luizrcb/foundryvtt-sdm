@@ -85,8 +85,11 @@ export function getRestOptions(actor) {
     .filter(([, ability]) => (Number(ability.current) || 0) < fullOf(ability))
     .map(([key, ability]) => ({ key, current: Number(ability.current) || 0, full: fullOf(ability) }));
   const burdens = actor.items.filter(item => item.type === ItemType.BURDEN);
+  // Rest gives this one no life (a ba-zombie): it can still rest for an ability or a burden
+  const noLife = !!actor.system.rest_no_life;
   return {
-    lifeMissing: (Number(life.max) || 0) - (Number(life.value) || 0) > 0,
+    noLife,
+    lifeMissing: !noLife && (Number(life.max) || 0) - (Number(life.value) || 0) > 0,
     life,
     missingAbilities,
     burdens
@@ -228,7 +231,7 @@ async function chooseRest(actor, options) {
 
   const content = `<div class="sdm-upgrade sdm-rest">
       <p class="hint">${$l10n('SDM.Rest.Hint')}</p>
-      ${radio('life', `${$l10n('SDM.Rest.Life')} (${Number(life.value) || 0}/${Number(life.max) || 0})`, lifeMissing)}
+      ${radio('life', `${$l10n('SDM.Rest.Life')} (${Number(life.value) || 0}/${Number(life.max) || 0})${options.noLife ? ` — ${$l10n('SDM.Rest.NoLife')}` : ''}`, lifeMissing)}
       ${
         hasAbilities
           ? radio('ability', $l10n('SDM.Rest.Ability'), missingAbilities.length > 0) +

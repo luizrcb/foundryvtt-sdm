@@ -4468,5 +4468,6 @@
   "SDM.PowerCostPay.LifeFromPartner": "{name} ({life})",
   "SDM.Card.BurdenChip": "fardo",
   "SDM.Card.BurdenChipHint": "A penalidade de fardo (carga demais, ou fardos)",
-  "SDM.Card.TypedChipHint": "Digitado na janela de rolagem"
+  "SDM.Card.TypedChipHint": "Digitado na janela de rolagem",
+  "SDM.Rest.NoLife": "o descanso não lhe devolve vida"
 }
