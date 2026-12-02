@@ -527,6 +527,19 @@ export function buildGear(row, type) {
     if (wardType) system.ward.type = wardType;
   }
 
+  // Weapons the text calls oldtech or fantascience ("…doesn't look like other oldtech", "a fantascience
+  // blade"): those features, so they are used through those attacks (and their triggers follow them)
+  if (system.type === 'weapon') {
+    const said = `${name} ${text}`;
+    const tech = [
+      ['oldtech', /\boldtech\b/i, /\b(?:not|non-?)\s*(?:an?\s+)?oldtech\b/i],
+      ['fantascience', /\bfantasci(?:ence|entific)?\b/i, /\b(?:not|non-?)\s*(?:an?\s+)?fantasci/i]
+    ];
+    for (const [feature, says, denies] of tech) {
+      if (says.test(said) && !denies.test(said) && !system.features.includes(feature)) system.features.push(feature);
+    }
+  }
+
   // Weapons: roll triggers from the description ("Stuns on natural 13", "Max dmg: …")
   if (system.type === 'weapon') {
     const f = system.features;
