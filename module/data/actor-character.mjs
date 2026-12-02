@@ -536,7 +536,10 @@ export default class SdmCharacter extends SdmActorBase {
             blank: false,
             initial: RollMode.NORMAL,
             choices: CONFIG.SDM.rollMode
-          })
+          }),
+          // Shown faded on the sheet: the character doesn't really have it (a weapon's body, a
+          // bearer's mind). Set by an effect (system.abilities.<key>.faded, override true)
+          faded: new fields.BooleanField({ required: true, initial: false })
         });
         return obj;
       }, {})
