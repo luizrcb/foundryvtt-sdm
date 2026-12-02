@@ -52,6 +52,24 @@ export default class WeaponDataModel extends foundry.abstract.DataModel {
 
       versatile: new fields.BooleanField({ required: true, initial: false }),
 
+      // Melee mode (RLD Revolutionary: "works as a club (1d8) in melee"): a melee attack made with it
+      // is an ordinary melee attack, with this damage and type; nothing else of the weapon (its range,
+      // usage roll, area, splash) is used then
+      melee: new fields.SchemaField({
+        enabled: new fields.BooleanField({ required: true, initial: false }),
+        damage: new fields.StringField({
+          required: true,
+          blank: true,
+          initial: '',
+          validate: v => !v || foundry.dice.Roll.validate(v),
+          validationError: game.i18n.localize('SDM.ErrorValidationRollFormula')
+        }),
+        // Blank: no type (the target's resistances are left alone)
+        type: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', ...Object.keys(CONFIG.SDM.damageTypes ?? {})] }),
+        // What it is used as ("club"): shown on the buttons and the cards
+        label: new fields.StringField({ required: true, blank: true, initial: '' })
+      }),
+
       // Splash, once per attack: more creatures than the target, each against its own defense
       // (helpers/areas.mjs, rolls/attackFeatures.mjs). Mouth of the Void: around the target, 1d6.
       splash: new fields.StringField({ required: true, blank: true, initial: '' }),

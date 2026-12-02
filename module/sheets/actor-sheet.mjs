@@ -95,7 +95,7 @@ import {
 import { DEFAULT_SAVE_VALUE, SAVING_THROW_BASE_FORMULA } from '../settings.mjs';
 import { bindNumberInputs, unformatNumberInputs, reformatNumberInputs } from '../helpers/numberFormat.mjs';
 import { actorTagChips, bindTagInputs, setTag, tagAxes, tagLabel, tagsOf } from '../helpers/tags.mjs';
-import { damageKindOfItem, damageTypeLabel } from '../helpers/damage.mjs';
+import { damageKindOfItem, damageTypeLabel, meleeMode } from '../helpers/damage.mjs';
 import { resolveSaveAgainst, saveAgainstHtml, saveDifficultyLabel, saveOutcome, saveTargetFor } from '../app/save-against.mjs';
 
 
@@ -273,6 +273,10 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       attack = '',
       versatile = false,
       versatileFormula = '',
+      // A weapon with a melee mode: its melee damage (a button of its own), or the roll is that damage
+      // (from a melee attack's card)
+      meleeFormula = '',
+      meleeRoll = false,
       bonusDamage = '',
       powerOptions = [],
       powerIndex = 0,
@@ -298,6 +302,9 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     isCtrl = false
   ) {
     let rollTitlePrefix = '';
+    // Its melee mode's button ("Melee (club)") and what the card calls it ("club")
+    const meleeName = meleeFormula ? meleeMode(item)?.label ?? '' : '';
+    const meleeLabel = meleeFormula ? game.i18n.format('SDM.WeaponMeleeModeButton', { label: meleeName }) : '';
     const isDamage = type === RollType.DAMAGE;
     const isAttack = type === RollType.ATTACK;
     const isAbility = type === RollType.ABILITY;
@@ -487,7 +494,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     // the item's, or the NPC's own for its natural damage
     const damageType =
       isDamage || isPower
-        ? damageKindOfItem(item, { power: isPower }).type ||
+        ? damageKindOfItem(item, { power: isPower, melee: meleeRoll }).type ||
           (isDamage && this.actor.type === ActorType.NPC ? `${this.actor.system?.damage_type ?? ''}` : '')
         : '';
 
@@ -565,6 +572,20 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         label: $l10n('SDM.TwoHanded'),
         callback: (event, button) => ({
           versatile,
+          overcharge: false,
+          ...new foundry.applications.ux.FormDataExtended(button.form).object
+        })
+      });
+    }
+
+    if (meleeFormula) {
+      buttons.push({
+        action: 'melee',
+        icon: 'fa-solid fa-hand-fist',
+        label: meleeLabel,
+        callback: (event, button) => ({
+          versatile: false,
+          melee: true,
           overcharge: false,
           ...new foundry.applications.ux.FormDataExtended(button.form).object
         })
@@ -658,8 +679,10 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       return plan;
     };
 
-    const buildRollData = (plan, { versatile: twoHanded = false, overcharge = false } = {}) => {
+    const buildRollData = (plan, { versatile: twoHanded = false, overcharge = false, melee = false } = {}) => {
+      const inMelee = meleeRoll || (melee && !!meleeFormula);
       const data = {
+        meleeMode: inMelee,
         type,
         actor: this.actor,
         from: plan.title,
@@ -680,11 +703,15 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         attack: isAttack ? attack : '',
         // The real item (an album-feature entry is "<id>:album"), what it rolls next and its name
         attackItem: plan.attackItem
-          ? { id: plan.attackItem.itemId ?? plan.attackItem.id, name: plan.attackItem.name, kind: plan.attackItem.kind, castOnAttack: !!plan.castOnAttack, overcharged: !!plan.castsOvercharged, unpaid: !!plan.castUnpaid }
+          ? { id: plan.attackItem.itemId ?? plan.attackItem.id, name: plan.attackItem.name, kind: plan.attackItem.kind, melee: !!plan.attackItem.melee, castOnAttack: !!plan.castOnAttack, overcharged: !!plan.castsOvercharged, unpaid: !!plan.castUnpaid }
           : null
       };
       if (plan.formula) data.formula = plan.formula;
       if (plan.versatileFormula && twoHanded) data.formula = plan.versatileFormula;
+      if (melee && meleeFormula) {
+        data.formula = meleeFormula;
+        data.from = `${plan.title} (${meleeName})`;
+      }
       if (overcharge) data.formula = powerOptions[plan.powerIndex].overchargeFormula;
       return data;
     };
@@ -714,6 +741,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       } else {
         add($l10n('SDM.RollPreview.Rolls'));
       }
+      if (meleeFormula) add(meleeLabel, { melee: true });
       if (isPowerRoll && (power?.canOvercharge ?? canOvercharge) && power?.overchargeFormula) {
         add($l10n('SDM.PowerOvercharge'), { overcharge: true });
       }
@@ -763,7 +791,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
           })
         );
         // The chosen item's features: clumsy, armor piercing against a heavily armored target
-        const featureNotes = isAttack ? featureRollAdvice(this.actor, chosen, targetActor).notes : [];
+        const featureNotes = isAttack && !chosen?.melee ? featureRollAdvice(this.actor, chosen, targetActor).notes : [];
         // Close combat with an adversary that has reach and hasn't acted yet this round: it strikes first
         if (isAttack) {
           const chosenItem = chosen ? this.actor.items.get(chosen.itemId ?? chosen.id) : null;
@@ -854,8 +882,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     // (not for a power rolled from an area attack's card: its area is placed already)
     // A damage roll places the item's area too (its attack does); an area resolved by a save keeps
     // that on its attack / Use card, which knows who passed, so a bare damage roll doesn't place it.
-    const damageAreaRoll = isDamage && !!item && !itemArea(item)?.save;
-    if (canvas?.ready && canvas.scene && !`${areaTargets ?? ''}` && (isAttack || isPower || isPowerAlbum || damageAreaRoll)) {
+    const damageAreaRoll = isDamage && !!item && !itemArea(item)?.save && !meleeRoll && !rollOptions.melee;
+    if (canvas?.ready && !(isAttack && plan.attackItem?.melee) && canvas.scene && !`${areaTargets ?? ''}` && (isAttack || isPower || isPowerAlbum || damageAreaRoll)) {
       const areaItem = isAttack ? this.actor.items.get(plan.attackItem?.itemId ?? plan.attackItem?.id ?? '') : item;
       const areaKind = isAttack ? plan.attackItem?.kind ?? '' : isPowerAlbum ? 'album' : isPower ? 'power' : '';
       if (areaItem && itemArea(areaItem, areaKind)) {
@@ -912,7 +940,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       plan.castsOvercharged = true;
       plan.title = title = `${title} (${$l10n('SDM.PowerOvercharge').toLowerCase()})`;
     }
-    const rollData = buildRollData(plan, { versatile: !!rollOptions.versatile });
+    const rollData = buildRollData(plan, { versatile: !!rollOptions.versatile, melee: !!rollOptions.melee });
     // The Referee's next-roll modifiers this roll used are gone
     if (nextRoll.used.length) await consumeNextRoll(nextRoll);
 
@@ -1812,6 +1840,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     let formula = dataset.roll || '';
     let versatile = false;
     let versatileFormula = '';
+    let meleeFormula = '';
+    let meleeRoll = false;
     let overchargeFormula = '';
     let bonusDamage = '';
     let powerOptions;
@@ -1833,6 +1863,18 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
 
         if (versatile) {
           versatileFormula = weaponDamage.versatile;
+        }
+        // Its melee mode: rolled that way from a melee attack's card, else a button of its own
+        const melee = meleeMode(item);
+        if (melee && dataset.melee === 'true') {
+          formula = melee.damage;
+          bonusDamage = '';
+          versatile = false;
+          versatileFormula = '';
+          meleeRoll = true;
+          label = `${label || item.name} (${melee.label})`;
+        } else if (melee) {
+          meleeFormula = melee.damage;
         }
 
         break;
@@ -1937,6 +1979,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       attack,
       versatile,
       versatileFormula,
+      meleeFormula,
+      meleeRoll,
       overchargeFormula,
       canOvercharge,
       bonusDamage,
