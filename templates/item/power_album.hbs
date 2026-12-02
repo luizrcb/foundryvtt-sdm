@@ -67,6 +67,14 @@
           <select name="{{concat 'system.powers.' @index '.default_ability'}}">
             {{selectOptions @root.config.abilities localize=true selected=power.default_ability blank=''}}
           </select></label>
+        <label data-tooltip="{{localize 'SDM.WeaponDamageTypeHint'}}"><span>{{localize 'SDM.WeaponDamageType'}}</span>
+          <select name="{{concat 'system.powers.' @index '.damage_type'}}">{{selectOptions @root.config.damageTypes localize=true sort=true selected=power.damage_type blank=''}}</select></label>
+        {{#if power.damage_type}}
+        <label data-tooltip="{{localize 'SDM.DamageIgnoresHint'}}"><span>{{localize 'SDM.DamageIgnoresLabel'}}</span>
+          <select name="{{concat 'system.powers.' @index '.ignores'}}">{{selectOptions @root.config.damageIgnores localize=true selected=power.ignores}}</select></label>
+        {{else}}
+        <input type="hidden" name="{{concat 'system.powers.' @index '.ignores'}}" value="{{power.ignores}}" />
+        {{/if}}
         <label class="sdm-album-check"><input type="checkbox" name="{{concat 'system.powers.' @index '.is_dangerous'}}" {{checked power.is_dangerous}} />
           <span>{{localize 'SDM.PowerIsDangerous'}}</span></label>
         <label class="sdm-album-check" data-tooltip="{{localize 'SDM.SingleUse.Hint'}}"><input type="checkbox" name="{{concat 'system.powers.' @index '.single_use'}}" {{checked power.single_use}} />
