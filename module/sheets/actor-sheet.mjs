@@ -116,6 +116,19 @@ function damageMultiplierFor(actor) {
   return CONFIG.SDM.getDamageMultiplier(actor?.system?.base_damage_multiplier || 2);
 }
 
+/** Abilities an active effect overrides to 0 ({ str: true, … }): the actor has none of them (a weapon). */
+function absentAbilities(actor) {
+  const absent = {};
+  const effects = actor?.appliedEffects ?? [...(actor?.allApplicableEffects?.() ?? [])].filter(effect => effect.active);
+  for (const effect of effects) {
+    for (const change of effect.system?.changes ?? effect.changes ?? []) {
+      const m = `${change.key ?? ''}`.match(/^system\.abilities\.(\w+)\.base$/);
+      if (m && change.type === 'override' && Number(change.value) === 0) absent[m[1]] = true;
+    }
+  }
+  return absent;
+}
+
 export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSheetV2) {
   constructor(options = {}) {
     super(options);
@@ -1205,6 +1218,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     context.isToken = this.document.isToken;
     // The mind's rules are on (H14): the sheet fades the body's ability scores
     context.inNoosphere = inNoosphere(this.actor);
+    // Abilities an effect sets to 0 (a weapon has no body): faded like the body's in the Noösphere
+    context.absentAbilities = absentAbilities(this.actor);
     // Speed in zones per round (shown on character and NPC sheets)
     context.speed = [ActorType.CHARACTER, ActorType.NPC].includes(this.actor.type) ? speedContext(this.actor) : null;
     // A summoned creature's sheet says so, next to its name

@@ -10,7 +10,7 @@
     "resources": "",
     "cost": 0,
     "cost_frequency": "",
-    "description": "<p>Most precious thing, gift to humanity! Wield rhetoric, persuasion, manipulation, and true psychic powers. Use humans and tools like yourself. Also, spend a hero die to seem worthless.</p>",
+    "description": "<p>Most precious thing, gift to humanity! Wield rhetoric, persuasion, manipulation, and true psychic powers. Use humans and tools like yourself. Also, spend a hero die to seem worthless.</p><p><span style=\"text-decoration:underline\">An object: 1 stone, no strength, endurance or agility, and no items—your bearer has them.</span></p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -66,7 +66,129 @@
       "social"
     ]
   },
-  "effects": [],
+  "effects": [
+    {
+      "name": "Weapon body",
+      "origin": null,
+      "img": "icons/weapons/swords/sword-guard-purple.webp",
+      "_id": "EaPcXfqriAgCs8BV",
+      "type": "base",
+      "system": {
+        "changes": [
+          {
+            "key": "system.size.value",
+            "type": "override",
+            "value": 1,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.size.unit",
+            "type": "override",
+            "value": "stones",
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.str.base",
+            "type": "override",
+            "value": 0,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.str.current",
+            "type": "override",
+            "value": 0,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.str.bonus",
+            "type": "override",
+            "value": 0,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.end.base",
+            "type": "override",
+            "value": 0,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.end.current",
+            "type": "override",
+            "value": 0,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.end.bonus",
+            "type": "override",
+            "value": 0,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.agi.base",
+            "type": "override",
+            "value": 0,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.agi.current",
+            "type": "override",
+            "value": 0,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.abilities.agi.bonus",
+            "type": "override",
+            "value": 0,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.item_slots_bonus",
+            "type": "override",
+            "value": -99,
+            "priority": null,
+            "phase": "initial"
+          }
+        ]
+      },
+      "disabled": false,
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "<p>An object: 1 stone (Tooth of the Root Worm and The Hard Ring: 1 soap; Great Weapon: 3 stones), no strength, endurance or agility, and carries no items.</p>",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "showIcon": 1,
+      "folder": null,
+      "start": null,
+      "_key": "!items.effects!KdbRc0hfAdefwDOL.EaPcXfqriAgCs8BV"
+    }
+  ],
   "sort": 0,
   "ownership": {
     "default": 0,
