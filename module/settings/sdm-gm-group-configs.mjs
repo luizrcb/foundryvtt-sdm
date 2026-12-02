@@ -147,7 +147,7 @@ const WORLD_TABS = [
     id: 'systems',
     icon: 'fa-solid fa-toggle-on',
     sections: [
-      { legend: 'SDM.Menu.CoreRules.Optional', keys: ['automatePowerCost', 'enableTriggers', 'enableCounters', 'enableDamageBoost', 'enableItemLights', 'enableAuras', 'enableVisualEffects', 'playMisses', 'enableConditionFilters'] }
+      { legend: 'SDM.Menu.CoreRules.Optional', keys: ['automatePowerCost', 'enableTriggers', 'enableCounters', 'enableDamageBoost', 'enableItemLights', 'enableAuras', 'enableVisualEffects', 'playMisses', 'enableConditionFilters', 'continueAfterDeath'] }
     ]
   },
   {
