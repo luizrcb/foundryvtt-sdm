@@ -4,6 +4,7 @@ import { getDefaultAbility } from '../helpers/globalUtils.mjs';
 import SdmItemBase from './base-item.mjs';
 import PowerDataModel from './power-data.mjs';
 import SkillDataModel from './skill-data.mjs';
+import { TagField } from './tag-field.mjs';
 
 export default class SdmTrait extends SdmItemBase {
   static LOCALIZATION_PREFIXES = ['SDM.Item.base', 'SDM.Item.Trait'];
@@ -17,7 +18,7 @@ export default class SdmTrait extends SdmItemBase {
 
     // What it makes its bearer (skeleton, vampire, machine…): a consumable can be meant for them
     // (helpers/tags.mjs). The actor's own tags and its traits' are taken together.
-    schema.tags = new fields.SetField(new fields.StringField({ required: true, blank: false }), {
+    schema.tags = new fields.SetField(new TagField({ required: true, blank: false }), {
       label: game.i18n.localize('SDM.Tag.Label'),
       hint: game.i18n.localize('SDM.Tag.AddHint')
     });
@@ -85,7 +86,7 @@ export default class SdmTrait extends SdmItemBase {
     schema.damage_vs = new fields.SchemaField({
       statuses: new fields.ArrayField(new fields.StringField({ blank: false }), { initial: [] }),
       // … or with one of these creature tags (Stakehammer: ×2 against vampires)
-      tags: new fields.SetField(new fields.StringField({ blank: false })),
+      tags: new fields.SetField(new TagField({ blank: false })),
       multiplier: new fields.NumberField({ required: true, nullable: false, integer: true, initial: 2, min: 1 })
     });
     // A trait can light its bearer's token (lit and put out by the player, free); none by default
@@ -105,8 +106,8 @@ export default class SdmTrait extends SdmItemBase {
       cost_either: new fields.BooleanField({ required: true, initial: false }),
       // On its bearer only; otherwise its targets (the targeted tokens)
       self: new fields.BooleanField({ required: true, initial: true }),
-      tags: new fields.SetField(new fields.StringField({ required: true, blank: false })),
-      except_tags: new fields.SetField(new fields.StringField({ required: true, blank: false })),
+      tags: new fields.SetField(new TagField({ required: true, blank: false })),
+      except_tags: new fields.SetField(new TagField({ required: true, blank: false })),
       // What it does: the trigger actions, and its effects that are not passive (not transferred)
       actions: defineTriggerSchema(),
       duration: new fields.SchemaField({

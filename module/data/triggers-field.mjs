@@ -1,3 +1,4 @@
+import { TagField } from './tag-field.mjs';
 /**
  * Roll triggers (gear, traits and burdens): what happens on a roll result, shown on the chat card,
  * with optional actions. Rolls not tied to an item (attacks, saves, ability checks, defeat) check the
@@ -38,7 +39,7 @@ export function defineTriggerSchema() {
       // Saves and ability checks: which ability ('' any)
       ability: new fields.StringField({ required: true, blank: true, initial: '' }),
       // Only when a target has one of these creature tags (a hit against the undead, say); none: any
-      target_tags: new fields.SetField(new fields.StringField({ blank: false })),
+      target_tags: new fields.SetField(new TagField({ blank: false })),
       // Only on targets of a lower level than the one who rolled ('below_self') or than its bond partner
       // ('below_partner': a bearer's weapon, Doombringer); the others are left out
       target_level: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'below_self', 'below_partner'] }),

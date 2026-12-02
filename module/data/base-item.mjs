@@ -7,6 +7,7 @@ import HallmarkBaseDataModel from './hallmark-base-data.mjs';
 import ItemSizeDataModel from './item-size.mjs';
 import NPCBaseDataModel from './npc-base-data.mjs';
 import { defineResistancesField } from './resistance-field.mjs';
+import { TagField } from './tag-field.mjs';
 
 export default class SdmItemBase extends foundry.abstract.TypeDataModel {
   /** @inheritDoc */
@@ -115,7 +116,7 @@ export default class SdmItemBase extends foundry.abstract.TypeDataModel {
       // Who the area hits: everyone inside, or only enemies / allies of the one placing it
       affects: new fields.StringField({ required: true, blank: false, initial: 'everyone', choices: ['everyone', 'enemies', 'allies'] }),
       // Only targets with one of these creature tags are in it (a blast against the undead); none: all
-      tags: new fields.SetField(new fields.StringField({ blank: false })),
+      tags: new fields.SetField(new TagField({ blank: false })),
       // Lingers on the map: whoever stands in it has the item's effects (rounds: 0 = until removed)
       linger: new fields.BooleanField({ required: true, initial: false }),
       rounds: new fields.NumberField({ required: true, nullable: false, integer: true, min: 0, initial: 0 }),
