@@ -566,7 +566,8 @@ export default class SdmCharacter extends SdmActorBase {
 
   get item_slots() {
     const baseItemSlots = game.settings.get('sdm', 'baseItemSlots') || 7;
-    return  baseItemSlots + this.abilities['str'].current + this.item_slots_bonus;
+    // Never below 0 (a weapon carries no items: its effect takes them all away)
+    return Math.max(0, baseItemSlots + this.abilities['str'].current + this.item_slots_bonus);
   }
 
   get trait_slots() {
