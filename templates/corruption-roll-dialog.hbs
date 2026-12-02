@@ -13,6 +13,11 @@
         {{selectOptions rollModes localize=true selected=selectedRollMode}}
       </select>
     </div>
+    {{#if channelTo}}
+    <div class="form-group mt-10">
+      <label class="checkbox"><input type="checkbox" name="channel" /> {{localize 'SDM.Bond.Channel' name=channelTo}}</label>
+    </div>
+    {{/if}}
   </form>
   <br />
 </div>

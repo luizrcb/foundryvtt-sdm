@@ -35,7 +35,7 @@ import {
 } from '../helpers/constants.mjs';
 import { prepareActiveEffectCategories } from '../helpers/effects.mjs';
 import { inNoosphere, planeAbility, planeAbilityKey, PLANE_ABILITIES, samePlane } from '../helpers/noosphere.mjs';
-import { dropBearer } from '../helpers/bonds.mjs';
+import { bondPartner, bondRole, dropBearer } from '../helpers/bonds.mjs';
 import {
   $fmt,
   $l10n,
@@ -2155,7 +2155,9 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         content: await renderTemplate(templatePath('corruption-roll-dialog'), {
           rollModes: CONFIG.SDM.rollMode,
           selectedRollMode,
-          blindGMRoll: isCtrl
+          blindGMRoll: isCtrl,
+          // A weapon can channel the corruption onto its bearer
+          channelTo: bondRole(this.actor) === 'weapon' ? bondPartner(this.actor)?.name ?? '' : ''
         }),
         buttons: [
           {
@@ -2180,7 +2182,10 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     let roll = new Roll(sanitizedFormula);
     roll = await roll.evaluate();
 
-    const speaker = ChatMessage.getSpeaker({ actor: this.actor });
+    let speaker = ChatMessage.getSpeaker({ actor: this.actor });
+    // Channelled onto the bearer: the corruption is theirs
+    const bearer = data.channel && bondRole(this.actor) === 'weapon' ? bondPartner(this.actor) : null;
+    if (bearer) speaker = { ...ChatMessage.getSpeaker({ actor: bearer }), alias: $fmt('SDM.Bond.Channelled', { bearer: bearer.name, weapon: this.actor.name }) };
 
     await renderCorruptionResult({ roll }, { fromHeroDice: false, speaker, isCtrl });
   }

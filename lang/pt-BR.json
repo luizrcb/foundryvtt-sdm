@@ -3236,6 +3236,8 @@
   "SDM.WeaponDamageTypeHint": "Opcional: o que é o dano. Vazio: as resistências do alvo não entram.",
   "SDM.WeaponRange": "Alcance",
   "SDM.WeaponVersatile": "Versátil",
+  "SDM.Bond.Channel": "Canalizar para {name}",
+  "SDM.Bond.Channelled": "{bearer} (de {weapon})",
   "SDM.Bond.Confirm": "Fazer de <strong>{bearer}</strong> o portador de <strong>{weapon}</strong>? Cada um usa os atributos que o outro tem, e {bearer} ataca com a forma de {weapon}.",
   "SDM.Bond.From": "De {name}",
   "SDM.Bond.NotOwner": "Você não é dono de {name}.",
