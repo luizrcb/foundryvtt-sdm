@@ -72,7 +72,16 @@
     <div class="sdm-trigger-tags" data-tooltip="{{localize 'SDM.Trigger.TargetTagsHint'}}">
       <span class="sdm-trigger-tags-label">{{localize 'SDM.Trigger.TargetTags'}}</span>
       {{> ($$ "parts/tag-chips") tags=(lookup @root.triggerTargetTags index) path=(concat "system.triggers." index ".target_tags") edit=@root.editable}}
+      <select name="system.triggers.{{index}}.target_level" data-tooltip="{{localize 'SDM.Trigger.TargetLevelHint'}}">{{selectOptions @root.triggerTargetLevels selected=trigger.target_level localize=true}}</select>
+      {{#if (eq trigger.roll 'power')}}
+      <select name="system.triggers.{{index}}.overcharged" data-tooltip="{{localize 'SDM.Trigger.OverchargedHint'}}">{{selectOptions @root.triggerOverchargedModes selected=trigger.overcharged localize=true}}</select>
+      {{else}}
+      <input type="hidden" name="system.triggers.{{index}}.overcharged" value="{{trigger.overcharged}}" />
+      {{/if}}
     </div>
+    {{else}}
+    <input type="hidden" name="system.triggers.{{index}}.target_level" value="{{trigger.target_level}}" />
+    <input type="hidden" name="system.triggers.{{index}}.overcharged" value="{{trigger.overcharged}}" />
     {{/if}}
     {{> ($$ "item/trigger-actions") trigger=trigger index=index prefix=(concat "system.triggers." index ".")}}
     </div>

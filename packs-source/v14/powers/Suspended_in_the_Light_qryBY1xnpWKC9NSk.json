@@ -87,6 +87,17 @@
       "attack",
       "light",
       "imobilization"
+    ],
+    "triggers": [
+      {
+        "roll": "power",
+        "condition": "always",
+        "status": "stun",
+        "status_target": "targets",
+        "status_duration": "1",
+        "status_duration_units": "rounds",
+        "text": "Lifted and throttled: loses their next action"
+      }
     ]
   },
   "effects": [],

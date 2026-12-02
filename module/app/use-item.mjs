@@ -291,6 +291,26 @@ async function applyToActor({ actorUuid, restores = [], restore, effects }) {
     if (restore?.kind === 'abilityDamage' && restore.ability && restore.amount > 0) {
       const current = Number(actor.system?.abilities?.[restore.ability]?.current);
       if (!Number.isFinite(current)) continue;
+      // For good: the score itself goes down (base), and its current points with it
+      if (restore.permanent) {
+        const base = Number(actor.system.abilities[restore.ability].base) || 0;
+        const lowered = Math.max(base - restore.amount, 0);
+        if (lowered === base) continue;
+        await actor.update({
+          [`system.abilities.${restore.ability}.base`]: lowered,
+          [`system.abilities.${restore.ability}.current`]: Math.max(current - (base - lowered), 0)
+        });
+        await ChatMessage.create({
+          speaker: ChatMessage.getSpeaker({ actor }),
+          content: `<p><i class="fa-solid fa-heart-crack"></i> ${$fmt('SDM.Trigger.AbilityLossChat', {
+            actor: esc(actor.name),
+            amount: base - lowered,
+            ability: esc($l10n(CONFIG.SDM.abilities[restore.ability])),
+            source: esc(restore.reason ?? '')
+          })}</p>`
+        });
+        continue;
+      }
       const next = Math.max(current - restore.amount, 0);
       if (next === current) continue;
       await actor.update({ [`system.abilities.${restore.ability}.current`]: next });
@@ -636,7 +656,8 @@ export function describeUse(item) {
   // Always happen (not options)
   const always = [];
   const cost = costParts(item, { formulas: true });
-  if (cost.length) always.push($fmt('SDM.Use.ChatCost', { cost: cost.join(', ') }));
+  const either = isTraitUse(item) && (use.cost_either || !!use.cost_ability_or);
+  if (cost.length) always.push($fmt('SDM.Use.ChatCost', { cost: cost.join(either ? ` ${$l10n('SDM.Use.CostOr')} ` : ', ') }));
   if (use.harm?.trim()) {
     const type = use.harm_type ? ` (${damageTypeLabel(use.harm_type)})` : '';
     always.push($fmt('SDM.Use.Tip.Harm', { formula: esc(use.harm) }) + type);
@@ -1002,9 +1023,9 @@ export async function putEffectsOnItemOf(item, effects, { source = '' } = {}) {
 }
 
 /** Lower an actor's ability score (a trigger action): here, or by the Referee's game. */
-export async function damageAbilityOf(actor, ability, amount, reason = '') {
+export async function damageAbilityOf(actor, ability, amount, reason = '', { permanent = false } = {}) {
   if (!actor || !ability || !(amount > 0)) return;
-  const payload = { actorUuid: actor.uuid, restores: [{ kind: 'abilityDamage', ability, amount, reason }], effects: [] };
+  const payload = { actorUuid: actor.uuid, restores: [{ kind: 'abilityDamage', ability, amount, reason, permanent }], effects: [] };
   if (actor.isOwner) await applyToActor(payload);
   else if (game.users.activeGM) game.socket.emit(CHANNEL, { action: APPLY_ACTION, payload });
   else ui.notifications.warn($l10n('SDM.ErrorNoActiveGM'));
@@ -1022,7 +1043,7 @@ export async function purgeConsumables(actor, except = '') {
 /** A Use's own actions (the trigger action list): any of them set. */
 export function hasUseActions(actions) {
   if (!actions) return false;
-  return ['status', 'effect', 'wear', 'counter', 'cast', 'use', 'light', 'charges_mode', 'life_mode', 'ability_damage', 'purge', 'roll_formula', 'hero_dice', 'animate', 'noosphere', 'table', 'summon', 'summon_raise', 'create_item']
+  return ['status', 'effect', 'wear', 'counter', 'cast', 'use', 'light', 'charges_mode', 'life_mode', 'ability_damage', 'purge', 'dispel', 'revive', 'roll_formula', 'hero_dice', 'animate', 'noosphere', 'table', 'summon', 'summon_raise', 'create_item']
     .some(key => !!`${actions[key] ?? ''}`.trim());
 }
 
@@ -1116,7 +1137,39 @@ function costParts(item, { formulas = false, amounts = {} } = {}) {
   if (hero) parts.push($fmt('SDM.Use.CostHeroDice', { amount: hero }));
   const ability = use.cost_ability ? value('ability', use.cost_ability_amount) : 0;
   if (ability) parts.push(`${ability} ${$l10n(CONFIG.SDM.abilities[use.cost_ability])}`);
+  const other = use.cost_ability_or ? value('abilityOr', use.cost_ability_amount) : 0;
+  if (other) parts.push(`${other} ${$l10n(CONFIG.SDM.abilities[use.cost_ability_or])}`);
   return parts;
+}
+
+/** The costs of a trait Use that pays only one of them (asked): 'life', 'hero', 'ability', 'abilityOr'. */
+function costOptions(use) {
+  const filled = value => !!`${value ?? ''}`.trim();
+  const options = [];
+  if (filled(use.cost_life)) options.push('life');
+  if (filled(use.cost_hero_dice)) options.push('hero');
+  if (use.cost_ability && filled(use.cost_ability_amount)) options.push('ability');
+  if (use.cost_ability_or && filled(use.cost_ability_amount)) options.push('abilityOr');
+  return options;
+}
+
+/** One of them (a Use that costs this or that): the bearer picks; null when closed. */
+async function pickCost(item, use) {
+  const options = costOptions(use);
+  if (options.length <= 1) return options[0] ?? '';
+  const label = key =>
+    key === 'life'
+      ? $fmt('SDM.Use.CostLife', { amount: use.cost_life })
+      : key === 'hero'
+        ? $fmt('SDM.Use.CostHeroDice', { amount: use.cost_hero_dice })
+        : `${use.cost_ability_amount} ${$l10n(CONFIG.SDM.abilities[key === 'ability' ? use.cost_ability : use.cost_ability_or])}`;
+  const buttons = options.map((key, index) => ({ action: key, label: label(key), default: index === 0 }));
+  return foundry.applications.api.DialogV2.wait({
+    window: { title: item.name },
+    content: `<p>${esc($l10n('SDM.Use.CostPick'))}</p>`,
+    buttons,
+    rejectClose: false
+  });
 }
 
 /**
@@ -1131,25 +1184,34 @@ async function payUseCost(item, actor) {
     const result = await new Roll(resolveFormula(formula, { item, actor }), actor.getRollData()).evaluate();
     return Math.max(Math.round(Number(result.total) || 0), 0);
   };
+  // Pays one of its costs (this or that): the bearer picks which
+  const either = use.cost_either || !!use.cost_ability_or;
+  const only = either ? await pickCost(item, use) : null;
+  if (either && only === null) return null;
+  const pays = key => !either || only === key;
+  const abilityKey = either && only === 'abilityOr' ? use.cost_ability_or : use.cost_ability;
   const amounts = {
-    life: await roll(use.cost_life),
-    hero: await roll(use.cost_hero_dice),
-    ability: use.cost_ability ? await roll(use.cost_ability_amount) : 0
+    life: pays('life') ? await roll(use.cost_life) : 0,
+    hero: pays('hero') ? await roll(use.cost_hero_dice) : 0,
+    ability: abilityKey && (pays('ability') || pays('abilityOr')) ? await roll(use.cost_ability_amount) : 0
   };
   const lifeNow = Number(actor.system?.life?.value) || 0;
   const heroNow = Number(actor.system?.hero_dice?.value) || 0;
-  const abilityNow = Number(actor.system?.abilities?.[use.cost_ability]?.current) || 0;
+  const abilityNow = Number(actor.system?.abilities?.[abilityKey]?.current) || 0;
   const short =
     (amounts.life && lifeNow <= amounts.life) ||
     (amounts.hero && (actor.type !== ActorType.CHARACTER || heroNow < amounts.hero)) ||
-    (amounts.ability && (!actor.system?.abilities?.[use.cost_ability] || abilityNow < amounts.ability));
-  const parts = costParts(item, { amounts });
+    (amounts.ability && (!actor.system?.abilities?.[abilityKey] || abilityNow < amounts.ability));
+  const parts = [];
+  if (amounts.life) parts.push($fmt('SDM.Use.CostLife', { amount: amounts.life }));
+  if (amounts.hero) parts.push($fmt('SDM.Use.CostHeroDice', { amount: amounts.hero }));
+  if (amounts.ability) parts.push(`${amounts.ability} ${$l10n(CONFIG.SDM.abilities[abilityKey])}`);
   if (short) {
     ui.notifications.warn($fmt('SDM.Use.CostShort', { item: item.name, cost: parts.join(', ') }));
     return null;
   }
   if (amounts.life) await changeLifeOf(actor, amounts.life, { reason: item.name });
   if (amounts.hero) await actor.update({ 'system.hero_dice.value': heroNow - amounts.hero });
-  if (amounts.ability) await damageAbilityOf(actor, use.cost_ability, amounts.ability, item.name);
+  if (amounts.ability) await damageAbilityOf(actor, abilityKey, amounts.ability, item.name);
   return parts;
 }

@@ -1,5 +1,5 @@
 {{! A trigger's actions (or a consumable's Use actions). Params: trigger, index, prefix ("system.triggers.N." / "system.use.actions.") }}
-<details class="sdm-trigger-actions" data-index="{{index}}" {{#if (or trigger.cost_resource trigger.table trigger.effect trigger.wear trigger.counter_scope trigger.counter trigger.cast trigger.use trigger.light trigger.charges_mode trigger.status trigger.life_mode trigger.ability_damage trigger.purge trigger.roll_formula trigger.hero_dice trigger.animate trigger.noosphere trigger.create_item)}}open{{/if}}>
+<details class="sdm-trigger-actions" data-index="{{index}}" {{#if (or trigger.cost_resource trigger.table trigger.effect trigger.wear trigger.counter_scope trigger.counter trigger.cast trigger.use trigger.light trigger.charges_mode trigger.status trigger.life_mode trigger.ability_damage trigger.purge trigger.dispel trigger.revive trigger.roll_formula trigger.hero_dice trigger.animate trigger.noosphere trigger.create_item)}}open{{/if}}>
   <summary>{{localize 'SDM.Trigger.Actions'}}</summary>
   <div class="sdm-counter-row">
     <label class="{{#if trigger.cost_resource}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.CostHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.Cost'}}</span>
@@ -9,7 +9,7 @@
       <span class="sdm-trigger-check" data-tooltip="{{localize 'SDM.Trigger.CostAskHint'}}"><input type="checkbox" name="{{prefix}}cost_ask" {{checked trigger.cost_ask}} /> {{localize 'SDM.Trigger.CostAsk'}}</span>
       {{else}}
       <input type="hidden" name="{{prefix}}cost" value="{{trigger.cost}}" />
-      <input type="hidden" name="{{prefix}}cost_ask" value="{{trigger.cost_ask}}" data-dtype="Boolean" />
+      <span class="sdm-trigger-check" data-tooltip="{{localize 'SDM.Trigger.AskHint'}}"><input type="checkbox" name="{{prefix}}cost_ask" {{checked trigger.cost_ask}} /> {{localize 'SDM.Trigger.Ask'}}</span>
       {{/if}}</label>
     <label class="{{#if trigger.table}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.TableHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.Table'}}</span>
       <input class="sdm-trigger-table" type="text" name="{{prefix}}table" value="{{trigger.table}}" placeholder="{{localize 'SDM.Trigger.TablePlaceholder'}}" /></label>
@@ -165,12 +165,18 @@
       {{#if trigger.ability_damage}}
       <input class="sdm-trigger-amount" type="text" name="{{prefix}}ability_damage_amount" value="{{trigger.ability_damage_amount}}" placeholder="1" data-tooltip="{{localize 'SDM.Trigger.AmountHint'}}" />
       <select name="{{prefix}}ability_damage_target">{{selectOptions @root.triggerEffectTargets selected=trigger.ability_damage_target localize=true}}</select>
+      <span class="sdm-trigger-check" data-tooltip="{{localize 'SDM.Trigger.AbilityDamagePermanentHint'}}"><input type="checkbox" name="{{prefix}}ability_damage_permanent" {{checked trigger.ability_damage_permanent}} /> {{localize 'SDM.Trigger.AbilityDamagePermanent'}}</span>
       {{else}}
       <input type="hidden" name="{{prefix}}ability_damage_amount" value="{{trigger.ability_damage_amount}}" />
       <input type="hidden" name="{{prefix}}ability_damage_target" value="{{trigger.ability_damage_target}}" />
+      <input type="hidden" name="{{prefix}}ability_damage_permanent" value="{{trigger.ability_damage_permanent}}" data-dtype="Boolean" />
       {{/if}}</label>
     <label class="{{#if trigger.purge}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.PurgeHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.Purge'}}</span>
       <select name="{{prefix}}purge">{{selectOptions @root.triggerPurgeModes selected=trigger.purge localize=true}}</select></label>
+    <label class="{{#if trigger.dispel}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.DispelHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.Dispel'}}</span>
+      <select name="{{prefix}}dispel">{{selectOptions @root.triggerPurgeModes selected=trigger.dispel localize=true}}</select></label>
+    <label class="{{#if trigger.revive}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.ReviveHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.Revive'}}</span>
+      <input type="checkbox" name="{{prefix}}revive" {{checked trigger.revive}} /></label>
     <label class="{{#if trigger.roll_formula}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.RollHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.RollFormula'}}</span>
       <input class="sdm-trigger-amount" type="text" name="{{prefix}}roll_formula" value="{{trigger.roll_formula}}" /></label>
     <label class="{{#if trigger.hero_dice}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.HeroDiceHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.HeroDice'}}</span>

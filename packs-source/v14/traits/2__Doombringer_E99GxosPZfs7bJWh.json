@@ -62,6 +62,16 @@
       "bearer",
       "attack",
       "defeat"
+    ],
+    "triggers": [
+      {
+        "roll": "attack",
+        "condition": "success",
+        "target_level": "below_partner",
+        "status": "dead",
+        "status_target": "targets",
+        "text": "Defeated outright: lower level than your weapon"
+      }
     ]
   },
   "effects": [],

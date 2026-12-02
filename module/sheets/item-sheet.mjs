@@ -315,6 +315,16 @@ export function triggerEditorContext(item, triggers = []) {
         ...Object.fromEntries(['str', 'end', 'agi', 'cha', 'aur', 'tho'].map(key => [key, CONFIG.SDM.abilities[key]]))
       },
       triggerPurgeModes: { '': 'SDM.Trigger.WearNone', targets: 'SDM.Trigger.EffectTargets', self: 'SDM.Trigger.EffectSelf' },
+      triggerTargetLevels: {
+        '': 'SDM.Trigger.TargetLevel.any',
+        below_self: 'SDM.Trigger.TargetLevel.below_self',
+        below_partner: 'SDM.Trigger.TargetLevel.below_partner'
+      },
+      triggerOverchargedModes: {
+        '': 'SDM.Trigger.Overcharged.any',
+        only: 'SDM.Trigger.Overcharged.only',
+        not: 'SDM.Trigger.Overcharged.not'
+      },
       triggerAnimateModes: {
         '': 'SDM.Trigger.WearNone',
         animate: 'SDM.Trigger.AnimateMode.animate',
@@ -601,6 +611,7 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       // How many it has set (conditions it can't get, damage against, resistances): the folded section's count
       traitsCount:
         (this.item.system.immunities?.length ?? 0) +
+        (this.item.system.save_advantage?.length ?? 0) +
         (this.item.system.damage_vs?.statuses?.length ? 1 : 0) +
         (this.item.system.damage_vs?.tags?.size ? 1 : 0) +
         ['immune', 'minimum', 'half', 'double'].reduce(

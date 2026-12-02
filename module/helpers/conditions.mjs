@@ -238,6 +238,20 @@ export function immunitySources(actor, { hazard = false } = {}) {
   return sources;
 }
 
+/**
+ * The item that gives an actor advantage on saves against a condition ("Saves with advantage": its
+ * traits and readied gear), or null.
+ */
+export function saveAdvantageSource(actor, statusId) {
+  if (!statusId) return null;
+  for (const item of actor?.items ?? []) {
+    if (item.type !== 'gear' && item.type !== 'trait') continue;
+    if (item.type === 'gear' && !item.system?.readied) continue;
+    if ((item.system?.save_advantage ?? []).includes(statusId)) return item;
+  }
+  return null;
+}
+
 /** Immunities (a rule of the items, not of the automation): the condition isn't put on, with a note. */
 function onPreCreateImmune(effect, data, options, userId) {
   const actor = effect.parent;

@@ -2,7 +2,7 @@ import { listedEffects } from '../helpers/auras.mjs';
 import { raiseBlockedReason, summonedLabel } from '../helpers/summons.mjs';
 import { describeNpcProfile, getNpcProfile } from '../helpers/npcVariability.mjs';
 import { areaLabel, itemArea, placeArea } from '../helpers/areas.mjs';
-import { applyDefeatCondition, combineRollModes, conditionRollMode, isWeakened, tacticalRollAdvice } from '../helpers/conditions.mjs';
+import { applyDefeatCondition, combineRollModes, conditionRollMode, isWeakened, saveAdvantageSource, tacticalRollAdvice } from '../helpers/conditions.mjs';
 import { consumeNextRoll, nextRollAdvice } from '../app/next-roll.mjs';
 import { actorTriggers, renderTriggers, runTriggerActions } from '../rolls/triggers.mjs';
 import { bindCollapsibleSections } from '../helpers/collapsibleSections.mjs';
@@ -2884,6 +2884,12 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       }
     }
 
+    // A save against a condition its traits or readied gear resist (Hardened): rolled with advantage
+    const advantageFrom = saveAgainstInfo?.status ? saveAdvantageSource(this.actor, saveAgainstInfo.status) : null;
+    if (advantageFrom) {
+      rollOptions = { ...rollOptions, rollMode: RollMode.ADVANTAGE };
+      cardChips.push(`${$l10n('SDM.SaveAdvantage.Chip')} (${advantageFrom.name})`);
+    }
     // A save against a condition: its difficulty moves the target (±2 / ±4) or sets it
     const targetNumber = saveTargetFor(rollTarget || this.actor.system?.save_target || DEFAULT_SAVE_VALUE, saveAgainstInfo?.difficulty);
     const formula = formulaFor(rollOptions);

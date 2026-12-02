@@ -208,7 +208,12 @@
         <div class='resource-content'>
           <select name="system.use.cost_ability">{{selectOptions @root.config.abilities localize=true blank='' selected=system.use.cost_ability}}</select>
           <input type='text' name="system.use.cost_ability_amount" value="{{system.use.cost_ability_amount}}" />
+          <select name="system.use.cost_ability_or" data-tooltip="{{localize 'SDM.Use.CostAbilityOrHint'}}">{{selectOptions @root.config.abilities localize=true blank='' selected=system.use.cost_ability_or}}</select>
         </div>
+      </div>
+      <div class='resource' data-tooltip="{{localize 'SDM.Use.CostEitherHint'}}">
+        <label class='resource-label'>{{localize 'SDM.Use.CostEither'}}</label>
+        <div class='resource-content'><input type='checkbox' name="system.use.cost_either" {{checked system.use.cost_either}} /></div>
       </div>
       <div class='resource' data-tooltip="{{localize 'SDM.Use.SelfHint'}}">
         <label class='resource-label'>{{localize 'SDM.Use.SelfLabel'}}</label>

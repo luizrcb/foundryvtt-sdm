@@ -48,6 +48,10 @@
         <strong>{{localize 'SDM.Immunity.Title'}}</strong>
         <multi-select name="system.immunities">{{selectOptions @root.useCureChoices selected=system.immunities}}</multi-select>
       </label>
+      <label class="sdm-counters sdm-immunities sdm-wide" data-tooltip="{{localize 'SDM.SaveAdvantage.Hint'}}">
+        <strong>{{localize 'SDM.SaveAdvantage.Title'}}</strong>
+        <multi-select name="system.save_advantage">{{selectOptions @root.useCureChoices selected=system.save_advantage}}</multi-select>
+      </label>
       <label class="sdm-counters sdm-immunities sdm-wide" data-tooltip="{{localize 'SDM.DamageVs.Hint'}}">
         <strong>{{localize 'SDM.DamageVs.Title'}}</strong>
         <span class="flexrow">×<input type="number" min="1" step="1" name="system.damage_vs.multiplier" value="{{system.damage_vs.multiplier}}" data-dtype="Number" style="flex: 0 0 40px" />

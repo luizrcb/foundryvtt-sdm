@@ -22,7 +22,8 @@ async function rollHealing(effect, actor) {
   try {
     const roll = await new Roll(formula, actor.getRollData()).evaluate();
     await showSideDice(roll);
-    return Math.max(Number(roll.total) || 0, 0);
+    // Negative: it loses that much life each turn instead (Lay In Wires)
+    return Math.round(Number(roll.total) || 0);
   } catch (error) {
     console.warn(`SDM | ${effect.name}: heal each turn "${formula}" could not be rolled`, error);
     return 0;
@@ -47,6 +48,7 @@ async function onTurnStart(combat, changed, options) {
     }
     const amount = await rollHealing(effect, actor);
     if (amount > 0) await actor.applyDamage(amount, -1, false, true, { reason: effect.name });
+    else if (amount < 0) await actor.applyDamage(-amount, 1, false, true, { reason: effect.name });
   }
 }
 

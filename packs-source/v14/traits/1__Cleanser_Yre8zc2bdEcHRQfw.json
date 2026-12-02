@@ -62,7 +62,27 @@
       "weapon",
       "healing",
       "protection"
-    ]
+    ],
+    "use": {
+      "enabled": true,
+      "cost_life": "1d6",
+      "cost_hero_dice": "",
+      "cost_ability": "cha",
+      "cost_ability_amount": "1",
+      "cost_ability_or": "",
+      "cost_either": true,
+      "self": false,
+      "tags": [],
+      "except_tags": [],
+      "actions": {
+        "dispel": "targets",
+        "text": "End another power or enchantment"
+      },
+      "duration": {
+        "value": null,
+        "units": ""
+      }
+    }
   },
   "effects": [],
   "sort": 0,
