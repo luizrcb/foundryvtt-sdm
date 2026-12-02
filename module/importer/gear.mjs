@@ -8,7 +8,7 @@ import {
   parseCost, parseFeatures, parseRange, parseSize, parseSpeed, toFormula
 } from './tokens.mjs';
 import { escapeHtml, flow } from './normalize.mjs';
-import { changesFromText, durationFromText, effectData, resistancesFromText, statusFromText } from './effects.mjs';
+import { changesFromText, durationFromText, effectData, immunitiesFromText, resistancesFromText, statusFromText } from './effects.mjs';
 import { boostFromText, triggersFromText } from './triggers.mjs';
 import { splitGluedName, splitRows } from './rows.mjs';
 
@@ -546,6 +546,12 @@ export function buildGear(row, type) {
     if (!system.area) {
       const area = text.match(/\b(small|medium|large)\s+(?:area|radius|blast|cloud)\b/i);
       if (area) { system.area = { value: area[1].toLowerCase() }; feature('area'); }
+    }
+    // Conditions it keeps off its bearer while readied ("Protects from … contact poisons", "can't be
+    // stunned"): not a weapon's (its text is about the target) nor a consumable's (it cures them)
+    if (type !== 'consumable' && system.type !== 'weapon') {
+      const immunities = immunitiesFromText(text);
+      if (immunities.length) system.immunities = immunities;
     }
     // "Glows with the gentle light…", "bioluminescent": a glowing item (its light preset)
     if (/\b(?:glows?|glowing|bioluminescent|luminous|sheds? light|gives? off light)\b/i.test(text)) feature('glowing');
