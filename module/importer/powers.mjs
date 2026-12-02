@@ -22,7 +22,7 @@ const AREA_WORDS = [
 /** P value: "2", "1–8 (variable)", "variable" → { level, variable }. */
 function parseP(text = '') {
   const m = String(text).match(/(\d+)(?:\s*[–-]\s*(\d+))?/);
-  return { level: m ? Number(m[1]) : 1, variable: /variable/i.test(text) || !!m?.[2] };
+  return { level: m ? Number(m[1]) : 1, variable: /variable|variável/i.test(text) || !!m?.[2] };
 }
 
 /** Area from the target text ("a 9 meter cube", "10m diameter") → { area, across }. */
@@ -148,9 +148,34 @@ function build1E(block) {
   return { documentName: 'Item', data, warnings: ['tieredPower'], summary: `P${power.level} · ${tiers.length} tiers` };
 }
 
+/**
+ * The pt-BR markers (the system's own abbreviations: N: Alc: Alv: Dur:, and Sobrecarga, Nota,
+ * Perigoso, Limite) read as the English ones. Only a line with two or more head markers is a head, so
+ * an "N:" in prose stays as it is.
+ */
+const PT_HEAD = [
+  [/(^|\s)N:(?=\s)/g, '$1P:'],
+  [/(^|\s)Alc:(?=\s)/gi, '$1R:'],
+  [/(^|\s)Alv:(?=\s)/gi, '$1T:'],
+  [/(^|\s)Dur:(?=\s)/gi, '$1D:']
+];
+const PT_SUB = [
+  [/^(\s*)Sobrecarga(\s+de\s+novo)?(\s*\(x\d+\))?\s*:/i, (m, a, again, mult) => `${a}Overcharge${again ? ' Again' : ''}${mult ?? ''}:`],
+  [/^(\s*)Nota\s*:/i, '$1Note:'],
+  [/^(\s*)Perigos[oa]\s*:/i, '$1Dangerous:'],
+  [/^(\s*)Limite\s*:/i, '$1Limit:']
+];
+function fromPortuguese(line) {
+  const markers = (line.match(/(?:^|\s)(?:N|Alc|Alv|Dur):\s/gi) ?? []).length;
+  let out = line;
+  if (markers >= 2) for (const [re, to] of PT_HEAD) out = out.replace(re, to);
+  for (const [re, to] of PT_SUB) out = out.replace(re, to);
+  return out;
+}
+
 /** Split pasted text into power blocks. */
 export function parsePowers(text, { multiple = true } = {}) {
-  const lines = String(text).split('\n').map(l => l.trim());
+  const lines = String(text).split('\n').map(l => fromPortuguese(l.trim()));
   const nonEmpty = lines.filter(Boolean);
   const results = [];
 
