@@ -105,9 +105,12 @@ export default class SDMRoll {
     attack = '',
     triggerItem = null,
     powerName = '',
-    attackItem = null
+    attackItem = null,
+    // A weapon's damage in its melee mode (a gun used as a club): its type, no usage roll, no area
+    meleeMode = false
   }) {
     this.actor = actor;
+    this.meleeMode = !!meleeMode || !!attackItem?.melee;
     // Attacks: the weapon / power the attack is made with ({ id, name, kind }), from the attack dialog
     this.attackItem = attackItem;
     // Which attack (melee, ranged, fantascience, oldtech): attack triggers can be limited to one
@@ -439,7 +442,7 @@ export default class SDMRoll {
       flags.sdm = { ...(flags.sdm ?? {}), attackItem };
     }
     // An item with an area: place it, and the attack is compared with every defense inside (helpers/areas.mjs)
-    if (isAttack && this.attackItem?.id && this.actor && !areaPlacedBlock) {
+    if (isAttack && this.attackItem?.id && this.actor && !areaPlacedBlock && !this.meleeMode) {
       const areaItem = this.actor.items?.get(this.attackItem.id);
       if (areaItem) {
         actions += areaAttackButton({
@@ -457,8 +460,9 @@ export default class SDMRoll {
         });
       }
     }
-    // The item's features: backfiring, vorpal, blinding, burdening; spiked armor against unarmed
-    if (isAttack && this.attackItem?.id) {
+    // The item's features: backfiring, vorpal, blinding, burdening; spiked armor against unarmed (not
+    // in its melee mode: a gun swung as a club neither backfires nor splashes)
+    if (isAttack && this.attackItem?.id && !this.meleeMode) {
       const usedItem = this.actor?.items?.get(this.attackItem.id);
       actions += attackFeatureHtml({
         actor: this.actor,
@@ -599,11 +603,11 @@ export default class SDMRoll {
       const used = this.actor?.items?.get(this.attackItem.id);
       // Effects lasting until the next attack (Empower) serve this one; a missed earlier one's end
       if (used) await attackWithItem(used);
-      if (used?.system?.replenish?.on_attack !== false && (await spendItemUse(used, { attack: true })) && used.actor?.items?.has(used.id)) {
+      if (!this.meleeMode && used?.system?.replenish?.on_attack !== false && (await spendItemUse(used, { attack: true })) && used.actor?.items?.has(used.id)) {
         await used.setFlag('sdm', USE_PAID_FLAG, Date.now());
       }
     }
-    if (isDamage && this.item?.system?.replenish?.on_attack !== false) await spendItemUse(this.item);
+    if (isDamage && !this.meleeMode && this.item?.system?.replenish?.on_attack !== false) await spendItemUse(this.item);
     // An Empower boost that lasts until the next attack is spent by this damage roll
     if (isDamage && this.item?.actor?.items?.has(this.item.id)) await endEffectsOnItem(this.item, 'attack');
     // Casting a power from an item with replenish uses it too (running low: last use, no roll)

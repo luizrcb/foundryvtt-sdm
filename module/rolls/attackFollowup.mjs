@@ -3,7 +3,7 @@
  * roll that item's damage (or the power) next. The attack's card carries the item in its flags
  * (`flags.sdm.attackItem`), so a hero dice result for that attack gets the same button.
  */
-import { damageKindOfItem, damageTypeLabel } from '../helpers/damage.mjs';
+import { damageKindOfItem, damageTypeLabel, meleeMode } from '../helpers/damage.mjs';
 
 /** Which roll the button makes: a weapon's damage, a power, an album's power, an NPC's own damage. */
 const ROLL_KIND = { weapon: 'damage', power: 'power', album: 'power_album', npc: 'rollNPCDamage' };
@@ -17,7 +17,7 @@ export function attackItemFlag(actor, attackItem) {
   if (attackItem?.id) {
     // A power the attack was made with was cast by it (its cost paid then)
     // ...and when it was cast overcharged, the power rolled from the card is the overcharged one
-    return { id: attackItem.id, name: attackItem.name, kind: attackItem.kind, actor: actor.uuid, ...(attackItem.castOnAttack ? { castOnAttack: true } : {}), ...(attackItem.overcharged ? { overcharged: true } : {}), ...(attackItem.unpaid ? { unpaid: true } : {}) };
+    return { id: attackItem.id, name: attackItem.name, kind: attackItem.kind, actor: actor.uuid, ...(attackItem.melee ? { melee: true } : {}), ...(attackItem.castOnAttack ? { castOnAttack: true } : {}), ...(attackItem.overcharged ? { overcharged: true } : {}), ...(attackItem.unpaid ? { unpaid: true } : {}) };
   }
   if (actor.type === 'npc') return { id: '', name: `${actor.system?.damage || '1d4'}`, kind: 'npc', actor: actor.uuid };
   return null;
@@ -32,6 +32,9 @@ function followupFormula(flag, actor) {
   const item = actor.items?.get(flag.id);
   if (!item) return '';
   if (flag.kind === 'weapon') {
+    // Attacked with in its melee mode (a club): that damage
+    const melee = flag.melee ? meleeMode(item) : null;
+    if (melee) return melee.damage;
     const damage = item.system?.weapon?.damage ?? {};
     const bonus = Number(damage.bonus) || 0;
     const withBonus = formula => (formula && bonus ? `${formula}${bonus > 0 ? '+' : ''}${bonus}` : formula);
@@ -82,7 +85,7 @@ export function attackFollowupHtml(flag) {
   const type =
     flag.kind === 'npc'
       ? `${actor.system?.damage_type ?? ''}`
-      : damageKindOfItem(actor.items?.get(flag.id), { power: !isDamage }).type;
+      : damageKindOfItem(actor.items?.get(flag.id), { power: !isDamage, melee: !!flag.melee }).type;
   const formula = [followupFormula(flag, actor), type ? damageTypeLabel(type) : '', multiplier]
     .filter(Boolean)
     .join(' · ');
@@ -90,7 +93,7 @@ export function attackFollowupHtml(flag) {
   const esc = foundry.utils.escapeHTML;
   return (
     `<div class="sdm-attack-followup"><button type="button" class="sdm-primary" data-action="sdmAttackFollowup" data-kind="${kind}"` +
-    ` data-item-id="${esc(flag.id)}" data-actor-uuid="${esc(flag.actor)}" data-multiplier="${esc(flag.multiplier ?? '')}" data-target-uuid="${esc(flag.target ?? '')}" data-area-targets="${esc((flag.areaTargets ?? []).join(','))}" data-area-saved="${esc((flag.areaSaved ?? []).join(','))}" data-area-pass="${esc(flag.areaPass ?? '')}" data-cast-on-attack="${flag.castOnAttack ? 'true' : ''}" data-overcharged-on-attack="${flag.overcharged ? 'true' : ''}" data-unpaid-on-attack="${flag.unpaid ? 'true' : ''}"><i class="${icon}"></i><span>${esc(label)}</span>` +
+    ` data-item-id="${esc(flag.id)}" data-actor-uuid="${esc(flag.actor)}" data-multiplier="${esc(flag.multiplier ?? '')}" data-target-uuid="${esc(flag.target ?? '')}" data-area-targets="${esc((flag.areaTargets ?? []).join(','))}" data-area-saved="${esc((flag.areaSaved ?? []).join(','))}" data-area-pass="${esc(flag.areaPass ?? '')}" data-cast-on-attack="${flag.castOnAttack ? 'true' : ''}" data-overcharged-on-attack="${flag.overcharged ? 'true' : ''}" data-unpaid-on-attack="${flag.unpaid ? 'true' : ''}" data-melee="${flag.melee ? 'true' : ''}"><i class="${icon}"></i><span>${esc(label)}</span>` +
     `${formula ? `<span class="sdm-followup-formula">${esc(formula)}</span>` : ''}</button></div>`
   );
 }
@@ -124,7 +127,7 @@ export function bindAttackFollowup(html) {
       await actor.performHudAction(
         button.dataset.kind,
         item.id,
-        { label: item.name, multiplier: button.dataset.multiplier, targetUuid: button.dataset.targetUuid, areaTargets: button.dataset.areaTargets ?? '', areaSaved: button.dataset.areaSaved ?? '', areaPass: button.dataset.areaPass ?? '', castOnAttack: button.dataset.castOnAttack ?? '', overchargedOnAttack: button.dataset.overchargedOnAttack ?? '', unpaidOnAttack: button.dataset.unpaidOnAttack ?? '' },
+        { label: item.name, multiplier: button.dataset.multiplier, targetUuid: button.dataset.targetUuid, areaTargets: button.dataset.areaTargets ?? '', areaSaved: button.dataset.areaSaved ?? '', areaPass: button.dataset.areaPass ?? '', castOnAttack: button.dataset.castOnAttack ?? '', overchargedOnAttack: button.dataset.overchargedOnAttack ?? '', unpaidOnAttack: button.dataset.unpaidOnAttack ?? '', melee: button.dataset.melee ?? '' },
         !!event.shiftKey,
         !!event.ctrlKey
       );
