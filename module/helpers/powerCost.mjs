@@ -35,7 +35,9 @@ function availableLife(actor) {
  * (nothing is spent then): an ability without those points, more ability points than the cost, or
  * not enough life for the rest.
  */
-export async function payPowerCost(actor, cost, { fromAbilities = {} } = {}) {
+export async function payPowerCost(actor, cost, { fromAbilities = {}, lifeFrom = null } = {}) {
+  // Whose life pays the rest: the caster's, or its bond partner's (an item shared in the bond)
+  const payer = lifeFrom ?? actor;
   cost = Math.max(Number(cost) || 0, 0);
   if (!cost) return { life: 0, abilities: {}, defeated: false };
 
@@ -57,7 +59,7 @@ export async function payPowerCost(actor, cost, { fromAbilities = {} } = {}) {
     return null;
   }
   const lifePart = cost - abilityTotal;
-  const lifeLeft = availableLife(actor);
+  const lifeLeft = availableLife(payer);
   if (lifePart > lifeLeft) {
     ui.notifications.warn($fmt('SDM.PowerCostPay.NotEnoughLife', { cost, life: lifeLeft, missing: lifePart - lifeLeft }));
     return null;
@@ -70,10 +72,10 @@ export async function payPowerCost(actor, cost, { fromAbilities = {} } = {}) {
     }
     await actor.update(update);
   }
-  if (lifePart > 0) await actor.applyDamage(lifePart, 1, false, true);
+  if (lifePart > 0) await payer.applyDamage(lifePart, 1, false, true);
 
   const parts = [];
-  if (lifePart > 0) parts.push(`${lifePart} ${$l10n('SDM.Boost.Life')}`);
+  if (lifePart > 0) parts.push(`${lifePart} ${$l10n('SDM.Boost.Life')}${payer !== actor ? ` (${payer.name})` : ''}`);
   for (const [key, points] of Object.entries(spend)) parts.push(`${points} ${abilityLabel(key)}`);
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
@@ -83,7 +85,7 @@ export async function payPowerCost(actor, cost, { fromAbilities = {} } = {}) {
     })}</p>`
   });
 
-  const defeated = lifePart > 0 && (Number(actor.system.life?.value) || 0) <= 0;
+  const defeated = lifePart > 0 && payer === actor && (Number(actor.system.life?.value) || 0) <= 0;
   return { life: lifePart, abilities: spend, defeated };
 }
 

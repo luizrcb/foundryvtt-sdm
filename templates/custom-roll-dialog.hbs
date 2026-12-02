@@ -80,6 +80,15 @@
         <span class="sdm-power-cost-life">{{localize 'SDM.PowerCostPay.LifeNow' life=powerCost.life}}</span>
       </div>
       {{/if}}
+      {{#if powerCost.partner}}
+      <div class="sdm-power-cost-row" data-tooltip="{{localize 'SDM.PowerCostPay.LifeFromHint'}}">
+        <span class="sdm-power-cost-label">{{localize 'SDM.PowerCostPay.LifeFrom'}}</span>
+        <select name="lifeFrom">
+          <option value="">{{localize 'SDM.PowerCostPay.LifeFromSelf' life=powerCost.life}}</option>
+          <option value="partner">{{localize 'SDM.PowerCostPay.LifeFromPartner' name=powerCost.partner.name life=powerCost.partner.life}}</option>
+        </select>
+      </div>
+      {{/if}}
       <div class="sdm-power-danger"{{#unless powerDanger}} hidden{{/unless}}>{{{powerDanger}}}</div>
       <div class="sdm-power-cost-ability" data-tooltip="{{localize 'SDM.PowerCostPay.FromAbilityHint'}}">
         <span class="sdm-power-cost-label">{{localize 'SDM.PowerCostPay.FromAbility'}}</span>

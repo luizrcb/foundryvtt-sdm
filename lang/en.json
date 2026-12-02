@@ -4459,5 +4459,11 @@
   "SDM.Use.CostEitherHint": "It costs one of the costs above, not all of them: the bearer picks which (1 charisma or 1d6 life).",
   "SDM.SaveAdvantage.Title": "Saves with advantage against",
   "SDM.SaveAdvantage.Hint": "Conditions its bearer saves against with advantage (gear only while readied).",
-  "SDM.SaveAdvantage.Chip": "advantage"
+  "SDM.SaveAdvantage.Chip": "advantage",
+  "SDM.BondShared.Label": "Shared in a bond",
+  "SDM.BondShared.Hint": "On a weapon character: its bearer carries a copy too, and its powers can be paid with either one's life (The Hard Ring).",
+  "SDM.PowerCostPay.LifeFrom": "Life from",
+  "SDM.PowerCostPay.LifeFromHint": "Whose life pays the rest of the cost: yours or your bond partner's (an item shared in the bond).",
+  "SDM.PowerCostPay.LifeFromSelf": "mine ({life})",
+  "SDM.PowerCostPay.LifeFromPartner": "{name} ({life})"
 }

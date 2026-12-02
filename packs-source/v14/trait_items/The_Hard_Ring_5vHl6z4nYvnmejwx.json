@@ -114,7 +114,8 @@
         "text": "Lifted and throttled: loses their next action",
         "power": "Suspended in the Light"
       }
-    ]
+    ],
+    "bond_shared": true
   },
   "effects": [
     {
