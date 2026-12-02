@@ -626,8 +626,8 @@
         <div class='resource-content flexrow'>
           <input type='checkbox' name='system.weapon.melee.enabled' {{checked system.weapon.melee.enabled}} />
           {{#if system.weapon.melee.enabled}}
-          <input type='text' name='system.weapon.melee.label' value='{{system.weapon.melee.label}}' placeholder="{{localize 'SDM.WeaponMeleeModeDefault'}}" />
-          <input type='text' name='system.weapon.melee.damage' value='{{system.weapon.melee.damage}}' placeholder="1d8" />
+          <input type='text' name='system.weapon.melee.label' value='{{system.weapon.melee.label}}' />
+          <input type='text' name='system.weapon.melee.damage' value='{{system.weapon.melee.damage}}' />
           <select name='system.weapon.melee.type'>{{selectOptions config.damageTypes localize=true sort=true selected=system.weapon.melee.type blank=''}}</select>
           {{/if}}
         </div>

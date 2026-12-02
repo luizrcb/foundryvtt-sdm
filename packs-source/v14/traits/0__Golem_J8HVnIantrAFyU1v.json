@@ -68,7 +68,15 @@
       "golem",
       "construct",
       "machine"
-    ]
+    ],
+    "use": {
+      "enabled": true,
+      "self": true,
+      "actions": {
+        "create_item": "Compendium.sdm.trait_items.Item.pADtduA7ri27XHrr",
+        "create_name": "Lemma: {name}"
+      }
+    }
   },
   "effects": [
     {
@@ -137,7 +145,7 @@
     "systemId": "sdm",
     "systemVersion": "0.4.5",
     "createdTime": 1760199872522,
-    "modifiedTime": 1760199999890,
+    "modifiedTime": 1796225051991,
     "lastModifiedBy": "XnQAppzUXfkn5LcX"
   },
   "_key": "!items!J8HVnIantrAFyU1v"

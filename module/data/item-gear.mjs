@@ -83,6 +83,22 @@ export default class SdmGear extends SdmItemBase {
       mandatory: new fields.BooleanField({ initial: false })
     });
 
+    // A skill its bearer has while carrying it (or readying it): a golem's skill lemma, a skill chip, a
+    // manual (helpers/skillGrants.mjs). Rank: 1 skilled (+3), 2 expert, 3 master; bonus: added to it
+    schema.skill_grant = new fields.SchemaField({
+      enabled: new fields.BooleanField({ required: true, initial: false }),
+      // Blank: the item's name
+      name: new fields.StringField({ required: true, blank: true, initial: '' }),
+      rank: new fields.NumberField({ required: true, nullable: false, integer: true, initial: 1, min: 0, max: 5 }),
+      bonus: new fields.NumberField({ required: true, nullable: false, integer: true, initial: 0 }),
+      // A level-up can raise its rank (a manual you study); a lemma or a chip can't be improved
+      improvable: new fields.BooleanField({ required: true, initial: false }),
+      // Carried (anywhere on the actor) or only while readied (held, worn)
+      when: new fields.StringField({ required: true, blank: false, initial: 'carried', choices: ['carried', 'readied'] })
+    });
+    // What removing it takes ("Removing it takes 10 minutes"): said in the chat when it is deleted
+    schema.removal_note = new fields.StringField({ required: true, blank: true, initial: '' });
+
     // Conditions its bearer can't get while it is readied (nasal filters: nausea)
     schema.immunities = new fields.ArrayField(new fields.StringField({ blank: false }), { initial: [] });
     // Damage multiplied against a target with these conditions (Stabber: ×2 against surprised)

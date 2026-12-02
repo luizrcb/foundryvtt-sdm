@@ -377,6 +377,7 @@ async function runActions(fired, { actor, targets = null } = {}) {
       if (trigger.animate) await animateAction(item, roller, trigger);
       if (trigger.noosphere) await noosphereAction(roller, trigger.noosphere);
       if (trigger.summon || trigger.summon_raise) await summonAction(item, roller, trigger);
+      if (`${trigger.create_item ?? ''}`.trim()) await createItemAction(item, roller, trigger, times);
     } catch (error) {
       console.error('SDM | Trigger action failed', error);
     }
@@ -547,6 +548,40 @@ async function heroDiceAction(holder, actor, trigger, times = 1) {
   const max = Number(actor.system.hero_dice?.max) || 0;
   const next = Math.min(Math.max(value + change, 0), max);
   if (next !== value) await actor.update({ 'system.hero_dice.value': next });
+}
+
+/**
+ * Create an item on the one who rolled: a copy of the one the action names (a skill lemma, a seed).
+ * Its name follows the action's pattern: "{name}" asks for it ("Lemma: {name}" → "Lemma: Lock-picking");
+ * an item that grants a skill takes the asked name as the skill's.
+ */
+async function createItemAction(holder, actor, trigger, times = 1) {
+  if (!actor?.isOwner) return;
+  const source = await fromUuid(`${trigger.create_item}`.trim());
+  if (!(source instanceof Item)) return ui.notifications.warn($l10n('SDM.Trigger.CreateItemMissing'));
+  const pattern = `${trigger.create_name ?? ''}`.trim();
+  let asked = '';
+  if (pattern.includes('{name}')) {
+    const esc = foundry.utils.escapeHTML;
+    asked = await foundry.applications.api.DialogV2.prompt({
+      window: { title: holder?.name ?? source.name },
+      content: `<label class="sdm-create-item-name">${esc($fmt('SDM.Trigger.CreateItemAsk', { pattern }))}<input type="text" name="name" autofocus /></label>`,
+      ok: { label: $l10n('SDM.Trigger.CreateItemOk'), callback: (event, button) => `${button.form.elements.name.value ?? ''}`.trim() },
+      rejectClose: false
+    });
+    if (!asked) return;
+  }
+  const data = source.toObject();
+  delete data._id;
+  delete data.folder;
+  delete data.sort;
+  delete data.ownership;
+  if (data._stats) data._stats = { compendiumSource: source.uuid };
+  if (pattern) data.name = pattern.replace(/\{name\}/g, asked);
+  if (asked && data.system?.skill_grant?.enabled) data.system.skill_grant.name = asked;
+  const count = Math.max(1, Math.min(Number(times) || 1, 20));
+  await actor.createEmbeddedDocuments('Item', Array.from({ length: count }, () => foundry.utils.deepClone(data)));
+  ui.notifications.info($fmt('SDM.Trigger.CreateItemDone', { item: data.name, actor: actor.name }));
 }
 
 /** Animate or deanimate an animated item: the Referee does it, a player asks (or animates, with token rights). */

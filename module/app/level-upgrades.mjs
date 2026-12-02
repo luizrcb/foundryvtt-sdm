@@ -4,6 +4,7 @@ import { addRandomTrait } from '../macros/gm/characterGenerator.mjs';
 import { removeCashFromActor } from '../macros/gm/giveCash.mjs';
 import { syncAnimationLevel } from '../helpers/animatedItems.mjs';
 import { logProgress } from './progress-log.mjs';
+import { improvableGrants } from '../helpers/skillGrants.mjs';
 import PowerDataModel from '../data/power-data.mjs';
 
 /**
@@ -55,7 +56,7 @@ function isTraitUpgradeSource(item) {
 
 /** Traits that can be improved: skills below master, and plain traits (worth a skilled skill). */
 function improvableTraits(actor) {
-  return actor.items
+  const traits = actor.items
     .filter(item => item.type === ItemType.TRAIT)
     .map(item => {
       const type = item.system.type ?? '';
@@ -65,6 +66,8 @@ function improvableTraits(actor) {
       return null;
     })
     .filter(Boolean);
+  // …and gear whose granted skill can be improved (a manual; never a lemma or a chip)
+  return [...traits, ...improvableGrants(actor, maxSkillRank())];
 }
 
 export async function openCharacterUpgradeDialog(actor) {
@@ -331,7 +334,8 @@ async function applyCharacterUpgrade(actor, data) {
     const item = actor.items.get(data.improveId);
     const entry = improvableTraits(actor).find(e => e.item.id === data.improveId);
     if (!item || !entry) return null;
-    await item.update({ 'system.type': 'skill', 'system.skill.rank': entry.to });
+    if (entry.grant) await item.update({ 'system.skill_grant.rank': entry.to });
+    else await item.update({ 'system.type': 'skill', 'system.skill.rank': entry.to });
     return $fmt('SDM.Upgrade.ChatImprove', { trait: item.name, rank: rankLabel(entry.to) });
   }
 
