@@ -16,6 +16,8 @@ An unoffical, community-supported system for playing Ultraviolet Grasslands (UVG
 
 When Time Fades (WTF), Ultraviolet Grasslands (UVG), Our Golden Age (OGA), and the [Vastlands Guidebook (VLG)](https://www.wizardthieffighter.com/products/vlg-vastlands-guidebook) are copyright [Luka Rejec](https://patreon.com/wizardthieffighter).
 
+The endpapers rules reference sheet (`assets/endpapers.pdf`) is © Luka Rejec, used with permission.
+
 ## Acknowledgements
 
 This project uses names of creatures, items, traits, powers, locations, and rule sections from the [Vastlands Guidebook](https://www.wizardthieffighter.com/products/vlg-vastlands-guidebook) ([Luka Rejec](https://patreon.com/wizardthieffighter), VLG 2025)
