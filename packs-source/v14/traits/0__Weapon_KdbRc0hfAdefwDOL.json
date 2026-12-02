@@ -10,7 +10,7 @@
     "resources": "",
     "cost": 0,
     "cost_frequency": "",
-    "description": "<p>Most precious thing, gift to humanity! Wield rhetoric, persuasion, manipulation, and true psychic powers. Use humans and tools like yourself. Also, spend a hero die to seem worthless.</p><p><span style=\"text-decoration:underline\">An object: 1 stone, no strength, endurance or agility, and no items—your bearer has them.</span></p>",
+    "description": "<p>Most precious thing, gift to humanity! Wield rhetoric, persuasion, manipulation, and true psychic powers. Use humans and tools like yourself. Also, spend a hero die to seem worthless.</p><p><span style=\"text-decoration:underline\">An object: 1 stone, no strength, endurance or agility, and no items—your bearer has them. One more pet slot, for your bearer.</span></p>",
     "quantity": 1,
     "size": {
       "value": 1,
@@ -177,6 +177,13 @@
             "key": "system.abilities.agi.faded",
             "type": "override",
             "value": true,
+            "priority": null,
+            "phase": "initial"
+          },
+          {
+            "key": "system.pet_slots_bonus",
+            "type": "add",
+            "value": 1,
             "priority": null,
             "phase": "initial"
           }
