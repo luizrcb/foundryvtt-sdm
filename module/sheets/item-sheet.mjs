@@ -1352,39 +1352,9 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
     const basePower = new PowerDataModel().toObject();
     basePower.name = $fmt('SDM.DOCUMENT.New', { type: $l10n('SDM.Power') });
     if (!data) return basePower;
-
-    const {
-      img,
-      name,
-      level,
-      range,
-      target,
-      duration,
-      overcharge,
-      overcharge_roll_formula,
-      roll_formula,
-      default_ability,
-      description,
-      is_dangerous,
-      single_use
-    } = data;
-
-    return {
-      ...basePower,
-      img,
-      name,
-      description,
-      level,
-      range,
-      target,
-      duration,
-      overcharge,
-      overcharge_roll_formula,
-      roll_formula,
-      is_dangerous,
-      single_use: !!single_use,
-      default_ability
-    };
+    // Everything the power has (damage type, area, light…), on the album's defaults
+    const known = Object.fromEntries(Object.entries(data).filter(([key, value]) => key in basePower && value !== undefined));
+    return { ...basePower, ...foundry.utils.deepClone(known), single_use: !!data.single_use };
   }
 
   static async _onCreatePower(event, target, data) {
@@ -1981,35 +1951,17 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       return false;
     }
 
-    const {
-      level,
-      range,
-      target,
-      duration,
-      overcharge,
-      overcharge_roll_formula,
-      roll_formula,
-      is_dangerous,
-      single_use,
-      default_ability
-    } = droppedItem.system.power;
+    // All of the power (damage type, area, light…), with the item's name, image and description
+    const power = droppedItem.system.power?.toObject?.() ?? foundry.utils.deepClone(droppedItem.system.power ?? {});
     const { description } = droppedItem.system;
     const { img, name } = droppedItem;
 
     await SdmItemSheet._onCreatePower.call(this, null, null, {
-      level,
-      range,
-      target,
-      duration,
-      overcharge,
-      overcharge_roll_formula,
-      roll_formula,
-      default_ability,
+      ...power,
       img,
       name,
-      is_dangerous,
       // A power caught from the chat is single use
-      single_use: !!single_use || !!data.sdmCaught,
+      single_use: !!power.single_use || !!data.sdmCaught,
       description
     });
   }
