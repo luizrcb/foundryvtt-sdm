@@ -126,15 +126,19 @@ async function onChatMessage(message) {
   if (!triggers.length) return;
   const actor = message.speakerActor ?? null;
   const scene = game.scenes.get(message.speaker?.scene) ?? null;
+  const fired = [];
   for (const trigger of triggers) {
     if (!rollerMatches(trigger.who, actor)) continue;
     const roll = rolls.find(r => {
       if (!kindMatches(trigger.kind, rollKindOf(message, r))) return false;
       return rollMatches({ condition: trigger.condition, value: trigger.value }, r, { success: successOf(message, r) }, null);
     });
-    if (!roll) continue;
-    await runWorldTrigger(trigger, { actor, message, roll, scene, depth: 0 });
+    if (roll) fired.push({ trigger, roll });
   }
+  if (!fired.length) return;
+  // Let the 3D dice (Dice So Nice) land first: what the trigger does comes after the roll is seen
+  await game.dice3d?.waitFor3DAnimationByMessageID?.(message.id);
+  for (const { trigger, roll } of fired) await runWorldTrigger(trigger, { actor, message, roll, scene, depth: 0 });
 }
 
 /* ---------- Counters ---------- */
