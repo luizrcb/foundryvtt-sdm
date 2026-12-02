@@ -8,6 +8,7 @@ import { parsePowers } from './powers.mjs';
 import { parseTraits } from './traits.mjs';
 import { parseNpcs, parseShorthand } from './npcs.mjs';
 import { tableHint } from './rows.mjs';
+import { fromEnglish, toEnglish } from './portuguese.mjs';
 
 /** Content types the importer offers: key → document name and the folder type. */
 export const IMPORT_TYPES = {
@@ -39,8 +40,10 @@ export const RIDE_TYPES = ['vehicle', 'mount'];
  * Item.create / Actor.create (plus a folder).
  */
 export function parseImport(text, type, { multiple = true } = {}) {
-  const clean = normalizeText(text);
-  if (!clean) return [];
+  const normalized = normalizeText(text);
+  if (!normalized) return [];
+  // Portuguese is read as the English the parsers know; the written words come back afterwards
+  const { text: clean, pairs } = toEnglish(normalized);
   let results;
   switch (type) {
     case 'weapon':
@@ -71,6 +74,7 @@ export function parseImport(text, type, { multiple = true } = {}) {
     default:
       results = [];
   }
+  results = fromEnglish(results, pairs);
   return results.map(r => {
     // The preview's kind is what will actually be created: an armor row that the book prints as only
     // a ward becomes a ward item

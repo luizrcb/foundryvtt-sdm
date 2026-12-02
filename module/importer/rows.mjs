@@ -30,14 +30,14 @@ export function splitGluedName(line) {
   // a name runs over capital words and the small words between them ("Cloak of Scales")
   while (run < words.length) {
     if (capital(words[run], run)) { run++; continue; }
-    if (run && /^(?:of|the|and|de|du|la|le|a|an|in|on)$/i.test(words[run]) && capital(words[run + 1] ?? '', run + 1)) { run++; continue; }
+    if (run && /^(?:of|the|and|de|du|la|le|a|an|in|on|da|do|das|dos|e)$/i.test(words[run]) && capital(words[run + 1] ?? '', run + 1)) { run++; continue; }
     break;
   }
   // a capital word ending a sentence ("Spider Collar Decapitated? This…") starts the description
   const end = words.slice(0, run).findIndex((w, i) => i > 0 && /[.?!]$/.test(w));
   if (end > 0) return { name: words.slice(0, end).join(' '), rest: words.slice(end).join(' ') };
   // a description that opens with a rules verb ("Hollow Compass Spend 1 life…")
-  const verb = words.slice(1, run).findIndex(w => /^(?:Spend|Use|Pay|Gain|Roll|Take|Deal|Add|Grants?|Lose|Costs?|Heals?|Restores?)$/.test(w));
+  const verb = words.slice(1, run).findIndex(w => /^(?:Spend|Use|Pay|Gain|Roll|Take|Deal|Add|Grants?|Lose|Costs?|Heals?|Restores?|Contains|Holds|Gaste|Use|Pague|Ganha|Role|Causa|Concede|Perde|Custa|Cura|Recupera|Restaura)$/.test(w));
   if (verb >= 0) return { name: words.slice(0, verb + 1).join(' '), rest: words.slice(verb + 1).join(' ') };
   // a description that starts with a number ("Humanhead Steer 8-inch miniature…"): the whole run is the name
   if (run >= 2 && run < words.length && /^\d/.test(words[run])) return { name: words.slice(0, run).join(' '), rest: words.slice(run).join(' ') };

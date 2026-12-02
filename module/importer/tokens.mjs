@@ -2,6 +2,7 @@
  * Book notation → system values: dice, money, sizes, ranges, features, damage types, speeds and the
  * creature level table. Pure functions (no Foundry globals).
  */
+import { PT_FEATURES } from './pt-features.mjs';
 
 /** One die expression as written in the books (1d6, 2d6*, 1d20+1d6+12, 1d6 x4). */
 export const DICE_RE = /\b\d*d\d+\*?(?:\s*[+-]\s*(?:\d*d\d+\*?|\d+)(?![\d]*\s*(?:st|sp|sk)\b))*(?:\s*x\s*\d+)?/iu;
@@ -124,7 +125,8 @@ export function parseFeatures(text = '') {
     if (/^ignores (?:damage )?resist/.test(word)) { values.ignores = 'resistances'; continue; }
     if (/^stores? up to/.test(word)) { unknown.push(raw.trim()); continue; }
     word = word.replace(/^(?:usually |optional )/, '');
-    const key = FEATURE_ALIASES[word] ?? FEATURE_ALIASES[word.replace(/\s*\(.*\)$/, '')];
+    const bare = word.replace(/\s*\(.*\)$/, '');
+    const key = FEATURE_ALIASES[word] ?? FEATURE_ALIASES[bare] ?? PT_FEATURES[word] ?? PT_FEATURES[bare];
     if (key) features.add(key);
     else unknown.push(raw.trim());
   }
