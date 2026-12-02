@@ -1,70 +1,77 @@
 <div class="sdm-table-config-root flexcol">
-<div class="sdm-table-config-body flexcol">
-  <p class="hint">{{localize "SDM.WorldTriggersHint"}}</p>
-  {{#each triggers as |trigger|}}
-  <fieldset class="sdm-world-trigger flexcol" data-trigger="{{trigger.index}}">
-    <div class="sdm-world-trigger-line">
-      <input type="checkbox" name="{{trigger.path}}.enabled" {{checked trigger.enabled}} data-tooltip="SDM.WorldTriggerEnabled" aria-label="{{localize 'SDM.WorldTriggerEnabled'}}">
-      <input type="text" class="sdm-world-trigger-name" name="{{trigger.path}}.name" value="{{trigger.name}}" aria-label="{{localize 'Name'}}">
-      <select name="{{trigger.path}}.on" data-rerender aria-label="{{localize 'SDM.WorldTriggerOn'}}">{{selectOptions @root.on selected=trigger.on}}</select>
-      <button type="button" class="icon" data-action="testTrigger" data-tooltip="SDM.WorldTriggerTest" aria-label="{{localize 'SDM.WorldTriggerTest'}}"><i class="fa-solid fa-play" inert></i></button>
-      <button type="button" class="icon" data-action="removeTrigger" data-tooltip="SDM.WorldTriggerRemove" aria-label="{{localize 'SDM.WorldTriggerRemove'}}"><i class="fa-solid fa-trash" inert></i></button>
-    </div>
-    <div class="sdm-world-trigger-line">
-      {{#if trigger.onCounter}}
-      <select name="{{trigger.path}}.counter" aria-label="{{localize 'SDM.WorldTriggerCounter'}}">{{selectOptions trigger.counterRefs selected=trigger.counter}}</select>
-      {{else}}
-      <select name="{{trigger.path}}.who" aria-label="{{localize 'SDM.WorldTriggerWho'}}">{{selectOptions @root.rollers selected=trigger.who}}</select>
-      <select name="{{trigger.path}}.kind" aria-label="{{localize 'SDM.WorldTriggerKind'}}">{{selectOptions @root.kinds selected=trigger.kind}}</select>
-      {{/if}}
-      <select name="{{trigger.path}}.condition" data-rerender aria-label="{{localize 'SDM.WorldTriggerCondition'}}">{{selectOptions trigger.conditions selected=trigger.condition}}</select>
-      {{#if trigger.needsValue}}
-      <input type="text" class="sdm-world-trigger-value" name="{{trigger.path}}.value" value="{{trigger.value}}" data-tooltip="SDM.WorldTriggerValueHint" aria-label="N">
-      {{/if}}
-      {{#if trigger.canOnce}}
-      <label class="checkbox" data-tooltip="SDM.WorldTriggerOnceHint"><input type="checkbox" name="{{trigger.path}}.once" {{checked trigger.once}}> {{localize "SDM.WorldTriggerOnce"}}</label>
-      {{/if}}
-    </div>
-    <ol class="sdm-world-trigger-actions plain">
-      {{#each trigger.actions as |action|}}
-      <li class="sdm-world-trigger-line" data-action-index="{{action.index}}">
-        <select name="{{action.path}}.type" data-rerender aria-label="{{localize 'SDM.WorldTriggerActionType'}}">{{selectOptions @root.actionTypes selected=action.type}}</select>
-        {{#if action.isSound}}
-        <span class="sdm-world-trigger-sound flexrow">
-          <input type="text" name="{{action.path}}.src" value="{{action.src}}" aria-label="{{localize 'SDM.WorldTriggerSound'}}">
-          <button type="button" class="icon" data-action="browseSound" data-tooltip="SDM.WorldTriggerBrowse" aria-label="{{localize 'SDM.WorldTriggerBrowse'}}"><i class="fa-solid fa-file-audio" inert></i></button>
-        </span>
-        <input type="number" class="sdm-world-trigger-small" name="{{action.path}}.volume" value="{{action.volume}}" min="0" max="1" step="0.1" data-tooltip="SDM.WorldTriggerVolume" aria-label="{{localize 'SDM.WorldTriggerVolume'}}">
-        {{/if}}
-        {{#if action.isCounter}}
-        <select name="{{action.path}}.counter" aria-label="{{localize 'SDM.WorldTriggerCounter'}}">{{selectOptions action.counterRefs selected=action.counter}}</select>
-        <select name="{{action.path}}.mode" aria-label="{{localize 'SDM.WorldTriggerMode'}}">{{selectOptions @root.modes selected=action.mode}}</select>
-        <input type="text" class="sdm-world-trigger-small" name="{{action.path}}.amount" value="{{action.amount}}" data-tooltip="SDM.WorldTriggerAmountHint" aria-label="{{localize 'SDM.WorldTriggerAmount'}}">
-        {{/if}}
-        {{#if action.isChat}}
-        <textarea name="{{action.path}}.text" rows="2" aria-label="{{localize 'SDM.WorldTriggerChatText'}}">{{action.text}}</textarea>
-        <label class="checkbox"><input type="checkbox" name="{{action.path}}.whisper" {{checked action.whisper}}> {{localize "SDM.WorldTriggerWhisper"}}</label>
-        {{/if}}
-        {{#if action.isTable}}
-        <input type="text" name="{{action.path}}.uuid" value="{{action.uuid}}" data-drop="RollTable" data-tooltip="SDM.WorldTriggerDropTable" aria-label="{{localize 'SDM.WorldTriggerActionTable'}}">
-        {{/if}}
-        {{#if action.isHeroDice}}
-        <select name="{{action.path}}.to" aria-label="{{localize 'SDM.WorldTriggerHeroTo'}}">{{selectOptions @root.heroTo selected=action.to}}</select>
-        <input type="text" class="sdm-world-trigger-small" name="{{action.path}}.amount" value="{{action.amount}}" data-tooltip="SDM.WorldTriggerAmountHint" aria-label="{{localize 'SDM.WorldTriggerAmount'}}">
-        {{/if}}
-        {{#if action.isMacro}}
-        <input type="text" name="{{action.path}}.uuid" value="{{action.uuid}}" data-drop="Macro" data-tooltip="SDM.WorldTriggerDropMacro" aria-label="{{localize 'SDM.WorldTriggerActionMacro'}}">
-        {{/if}}
-        <button type="button" class="icon" data-action="removeAction" data-tooltip="SDM.WorldTriggerRemoveAction" aria-label="{{localize 'SDM.WorldTriggerRemoveAction'}}"><i class="fa-solid fa-xmark" inert></i></button>
-      </li>
-      {{/each}}
-    </ol>
-    <button type="button" class="sdm-table-config-add" data-action="addAction"><i class="fa-solid fa-plus" inert></i> {{localize "SDM.WorldTriggerAddAction"}}</button>
-  </fieldset>
-  {{/each}}
-</div>
-<footer class="form-footer">
-  <button type="button" data-action="addTrigger"><i class="fa-solid fa-plus" inert></i> {{localize "SDM.WorldTriggerAdd"}}</button>
-  <button type="button" data-action="save"><i class="fa-solid fa-floppy-disk" inert></i> {{localize "Save"}}</button>
-</footer>
+  <div class="sdm-table-config-body flexcol">
+    {{#each triggers as |trigger|}}
+    <section class="sdm-world-trigger{{#unless trigger.enabled}} disabled{{/unless}}" data-trigger="{{trigger.index}}">
+      <header class="sdm-world-trigger-line sdm-world-trigger-header">
+        <input type="checkbox" name="{{trigger.path}}.enabled" {{checked trigger.enabled}} data-rerender data-tooltip="SDM.WorldTriggerEnabled" aria-label="{{localize 'SDM.WorldTriggerEnabled'}}">
+        <input type="text" class="sdm-world-trigger-name" name="{{trigger.path}}.name" value="{{trigger.name}}" aria-label="{{localize 'Name'}}">
+        <button type="button" class="sdm-icon-button" data-action="testTrigger" data-tooltip="SDM.WorldTriggerTest" aria-label="{{localize 'SDM.WorldTriggerTest'}}"><i class="fa-solid fa-play" inert></i></button>
+        <button type="button" class="sdm-icon-button" data-action="removeTrigger" data-tooltip="SDM.WorldTriggerRemove" aria-label="{{localize 'SDM.WorldTriggerRemove'}}"><i class="fa-solid fa-trash" inert></i></button>
+      </header>
+
+      <div class="sdm-world-trigger-block">
+        <span class="sdm-world-trigger-label">{{localize "SDM.WorldTriggerOn"}}</span>
+        <div class="sdm-world-trigger-line">
+          <select name="{{trigger.path}}.on" data-rerender aria-label="{{localize 'SDM.WorldTriggerOn'}}">{{selectOptions @root.on selected=trigger.on}}</select>
+          {{#if trigger.onCounter}}
+          <select name="{{trigger.path}}.counter" aria-label="{{localize 'SDM.WorldTriggerCounter'}}">{{selectOptions trigger.counterRefs selected=trigger.counter}}</select>
+          {{else}}
+          <select name="{{trigger.path}}.who" aria-label="{{localize 'SDM.WorldTriggerWho'}}">{{selectOptions @root.rollers selected=trigger.who}}</select>
+          <select name="{{trigger.path}}.kind" aria-label="{{localize 'SDM.WorldTriggerKind'}}">{{selectOptions @root.kinds selected=trigger.kind}}</select>
+          {{/if}}
+          <select name="{{trigger.path}}.condition" data-rerender aria-label="{{localize 'SDM.WorldTriggerCondition'}}">{{selectOptions trigger.conditions selected=trigger.condition}}</select>
+          {{#if trigger.needsValue}}
+          <input type="text" class="sdm-world-trigger-small" name="{{trigger.path}}.value" value="{{trigger.value}}" data-tooltip="SDM.WorldTriggerValueHint" aria-label="N">
+          {{/if}}
+          {{#if trigger.canOnce}}
+          <label class="sdm-world-trigger-check" data-tooltip="SDM.WorldTriggerOnceHint"><input type="checkbox" name="{{trigger.path}}.once" {{checked trigger.once}}> {{localize "SDM.WorldTriggerOnce"}}</label>
+          {{/if}}
+        </div>
+      </div>
+
+      <div class="sdm-world-trigger-block">
+        <span class="sdm-world-trigger-label">{{localize "SDM.WorldTriggerDo"}}</span>
+        <ol class="sdm-world-trigger-actions plain">
+          {{#each trigger.actions as |action|}}
+          <li class="sdm-world-trigger-line" data-action-index="{{action.index}}">
+            <select class="sdm-world-trigger-type" name="{{action.path}}.type" data-rerender aria-label="{{localize 'SDM.WorldTriggerActionType'}}">{{selectOptions @root.actionTypes selected=action.type}}</select>
+            {{#if action.isSound}}
+            <input type="text" name="{{action.path}}.src" value="{{action.src}}" aria-label="{{localize 'SDM.WorldTriggerSound'}}">
+            <button type="button" class="sdm-icon-button" data-action="browseSound" data-tooltip="SDM.WorldTriggerBrowse" aria-label="{{localize 'SDM.WorldTriggerBrowse'}}"><i class="fa-solid fa-file-audio" inert></i></button>
+            <input type="number" class="sdm-world-trigger-small" name="{{action.path}}.volume" value="{{action.volume}}" min="0" max="1" step="0.1" data-tooltip="SDM.WorldTriggerVolume" aria-label="{{localize 'SDM.WorldTriggerVolume'}}">
+            {{/if}}
+            {{#if action.isCounter}}
+            <select name="{{action.path}}.counter" aria-label="{{localize 'SDM.WorldTriggerCounter'}}">{{selectOptions action.counterRefs selected=action.counter}}</select>
+            <select class="sdm-world-trigger-mode" name="{{action.path}}.mode" aria-label="{{localize 'SDM.WorldTriggerMode'}}">{{selectOptions @root.modes selected=action.mode}}</select>
+            <input type="text" class="sdm-world-trigger-small" name="{{action.path}}.amount" value="{{action.amount}}" data-tooltip="SDM.WorldTriggerAmountHint" aria-label="{{localize 'SDM.WorldTriggerAmount'}}">
+            {{/if}}
+            {{#if action.isChat}}
+            <input type="text" name="{{action.path}}.text" value="{{action.text}}" aria-label="{{localize 'SDM.WorldTriggerChatText'}}">
+            <label class="sdm-world-trigger-check"><input type="checkbox" name="{{action.path}}.whisper" {{checked action.whisper}}> {{localize "SDM.WorldTriggerWhisper"}}</label>
+            {{/if}}
+            {{#if action.isTable}}
+            <input type="text" name="{{action.path}}.uuid" value="{{action.uuid}}" data-drop="RollTable" data-tooltip="SDM.WorldTriggerDropTable" aria-label="{{localize 'SDM.WorldTriggerActionTable'}}">
+            {{/if}}
+            {{#if action.isHeroDice}}
+            <select name="{{action.path}}.to" aria-label="{{localize 'SDM.WorldTriggerHeroTo'}}">{{selectOptions @root.heroTo selected=action.to}}</select>
+            <input type="text" class="sdm-world-trigger-small" name="{{action.path}}.amount" value="{{action.amount}}" data-tooltip="SDM.WorldTriggerAmountHint" aria-label="{{localize 'SDM.WorldTriggerAmount'}}">
+            {{/if}}
+            {{#if action.isMacro}}
+            <input type="text" name="{{action.path}}.uuid" value="{{action.uuid}}" data-drop="Macro" data-tooltip="SDM.WorldTriggerDropMacro" aria-label="{{localize 'SDM.WorldTriggerActionMacro'}}">
+            {{/if}}
+            <button type="button" class="sdm-icon-button" data-action="removeAction" data-tooltip="SDM.WorldTriggerRemoveAction" aria-label="{{localize 'SDM.WorldTriggerRemoveAction'}}"><i class="fa-solid fa-xmark" inert></i></button>
+          </li>
+          {{/each}}
+        </ol>
+        <button type="button" class="sdm-table-config-add" data-action="addAction"><i class="fa-solid fa-plus" inert></i> {{localize "SDM.WorldTriggerAddAction"}}</button>
+      </div>
+    </section>
+    {{else}}
+    <p class="sdm-table-config-empty">{{localize "SDM.WorldTriggersEmpty"}}</p>
+    {{/each}}
+  </div>
+  <footer class="sdm-table-config-footer">
+    <button type="button" data-action="addTrigger"><i class="fa-solid fa-plus" inert></i> {{localize "SDM.WorldTriggerAdd"}}</button>
+    <button type="button" data-action="save"><i class="fa-solid fa-floppy-disk" inert></i> {{localize "Save"}}</button>
+  </footer>
 </div>

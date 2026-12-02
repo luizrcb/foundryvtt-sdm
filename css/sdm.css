@@ -8940,77 +8940,212 @@ a.sdm-proto-link.warn {
   flex: 1 1 auto;
   gap: 0.5rem;
   overflow-y: auto;
+  padding-right: 2px;
 }
 
-.sdm-table-config .sdm-table-config-section {
-  gap: 0.25rem;
+.sdm-table-config input,
+.sdm-table-config select {
+  height: 1.75rem;
 }
 
-.sdm-table-config .sdm-table-counter-row {
-  display: grid;
-  grid-template-columns: 2fr 1.4fr repeat(4, 3.5rem) 1.3fr 1.1fr 2.5rem 2rem;
-  gap: 4px;
-  align-items: center;
+.sdm-table-config .sdm-table-config-empty {
+  margin: 1rem 0;
+  text-align: center;
+  font-style: italic;
+  opacity: 0.7;
 }
 
-.sdm-table-config .sdm-table-counter-row.sdm-table-counter-head {
-  font-size: var(--font-size-11, 11px);
-  font-weight: bold;
+.sdm-table-config .sdm-icon-button {
+  flex: 0 0 1.75rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  min-height: 0;
+  padding: 0;
+  line-height: 1;
+}
+
+.sdm-table-config .sdm-icon-button i {
+  margin: 0;
 }
 
 .sdm-table-config .sdm-table-config-add {
   align-self: flex-start;
   width: auto;
+  height: 1.75rem;
+  min-height: 0;
+  padding: 0 0.6rem;
+  font-size: var(--font-size-12, 12px);
 }
 
-.sdm-table-config button.icon {
-  flex: 0 0 auto;
-  width: 2rem;
-}
-
-.sdm-world-triggers .sdm-world-trigger {
-  gap: 4px;
-}
-
-.sdm-world-triggers .sdm-world-trigger-line {
+.sdm-table-config .sdm-table-config-footer {
   display: flex;
-  gap: 4px;
-  align-items: center;
+  flex: 0 0 auto;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border-light-2, rgba(0, 0, 0, 0.2));
 }
 
-.sdm-world-triggers .sdm-world-trigger-line select,
-.sdm-world-triggers .sdm-world-trigger-line input[type=text],
-.sdm-world-triggers .sdm-world-trigger-line textarea {
+.sdm-table-config .sdm-table-config-footer button {
+  flex: 1 1 0;
+}
+
+.sdm-table-config .sdm-table-counter-card,
+.sdm-table-config .sdm-world-trigger {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 0 0 auto;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border-light-2, rgba(0, 0, 0, 0.2));
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.sdm-table-counters-editor .sdm-table-counter-line {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-end;
+}
+
+.sdm-table-counters-editor .sdm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   flex: 1 1 0;
   min-width: 0;
 }
 
-.sdm-world-triggers .sdm-world-trigger-line label.checkbox {
-  flex: 0 0 auto;
+.sdm-table-counters-editor .sdm-field > span {
+  font-size: var(--font-size-11, 11px);
+  font-weight: bold;
+  opacity: 0.75;
   white-space: nowrap;
 }
 
-.sdm-world-triggers .sdm-world-trigger-name {
-  flex: 2 1 0 !important;
-}
-
-.sdm-world-triggers .sdm-world-trigger-value,
-.sdm-world-triggers .sdm-world-trigger-small {
-  flex: 0 0 4.5rem !important;
-  width: 4.5rem;
-}
-
-.sdm-world-triggers .sdm-world-trigger-sound {
+.sdm-table-counters-editor .sdm-field-name {
   flex: 2 1 0;
-  gap: 4px;
+}
+
+.sdm-table-counters-editor .sdm-field-key {
+  flex: 2 1 0;
+}
+
+.sdm-table-counters-editor .sdm-field-number {
+  flex: 0 0 3.75rem;
+}
+
+.sdm-table-counters-editor .sdm-field-scenes {
+  flex: 3 1 0;
+}
+
+.sdm-table-counters-editor .sdm-field-color {
+  flex: 0 0 7.5rem;
+}
+
+.sdm-table-counters-editor .sdm-table-counter-key {
+  display: flex;
+  align-items: center;
+  height: 1.75rem;
+  border: 1px solid var(--color-border-light-1, #999);
+  border-radius: 3px;
+  background: var(--input-background-color, rgba(0, 0, 0, 0.05));
+}
+
+.sdm-table-counters-editor .sdm-table-counter-key input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  background: none;
+  padding-left: 0;
+}
+
+.sdm-table-counters-editor .sdm-table-counter-prefix {
+  padding: 0 0 0 0.35rem;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--font-size-12, 12px);
+  opacity: 0.6;
+}
+
+.sdm-table-counters-editor multi-select {
+  min-height: 1.75rem;
+}
+
+.sdm-world-triggers .sdm-world-trigger.disabled {
+  opacity: 0.55;
+}
+
+.sdm-world-triggers .sdm-world-trigger-line {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.sdm-world-triggers .sdm-world-trigger-line select,
+.sdm-world-triggers .sdm-world-trigger-line input[type=text] {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.sdm-world-triggers .sdm-world-trigger-header input[type=checkbox] {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.sdm-world-triggers .sdm-world-trigger-header .sdm-world-trigger-name {
+  font-weight: bold;
+}
+
+.sdm-world-triggers .sdm-world-trigger-block {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  gap: 0.4rem;
+  align-items: start;
+}
+
+.sdm-world-triggers .sdm-world-trigger-label {
+  padding-top: 0.35rem;
+  font-size: var(--font-size-11, 11px);
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.7;
 }
 
 .sdm-world-triggers .sdm-world-trigger-actions {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 0.3rem;
+  margin: 0 0 0.3rem;
+  padding: 0;
+}
+
+.sdm-world-triggers .sdm-world-trigger-type {
+  flex: 0 0 10rem !important;
+}
+
+.sdm-world-triggers .sdm-world-trigger-mode {
+  flex: 0 0 7rem !important;
+}
+
+.sdm-world-triggers .sdm-world-trigger-small {
+  flex: 0 0 4rem !important;
+  width: 4rem;
+}
+
+.sdm-world-triggers .sdm-world-trigger-check {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.25rem;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.sdm-world-triggers .sdm-world-trigger-check input {
   margin: 0;
-  padding: 0 0 0 1rem;
+}
+
+.sdm-world-triggers .sdm-world-trigger-block .sdm-table-config-add {
+  grid-column: 2;
 }
 
 .sdm :root {

@@ -2,7 +2,7 @@
  * World triggers (Referee, WTF tab): rules of the table, not of an item.
  *  - On a roll: any roll posted to chat (by characters, NPCs or anyone; attacks, checks and saves,
  *    saves, damage, or any), with the item triggers' conditions (natural 13, total 20+, all dice max…).
- *  - On a counter: a table counter (world or scene) reaching a value, going up or down, full, empty.
+ *  - On a counter: a table counter reaching a value, going up or down, full, empty.
  * Actions: play a sound for everyone, change a table counter, a chat line, draw from a roll table,
  * hero dice for the roller or every character, run a macro.
  *
@@ -10,7 +10,7 @@
  * result cards don't fire them: only the roll's own dice count. A trigger that changes a counter can
  * fire counter triggers, at most MAX_DEPTH steps deep (no endless loops).
  */
-import { CounterScope, TRIGGERS_SETTING, defaultScene, parseCounterRef } from './tableCounterStore.mjs';
+import { TRIGGERS_SETTING, parseCounterRef } from './tableCounterStore.mjs';
 import { setTableCounter, stepTableCounter } from './tableCounters.mjs';
 import { $fmt, $l10n } from './globalUtils.mjs';
 import { numberValue } from './formulas.mjs';
@@ -36,7 +36,7 @@ export function cleanAction(raw = {}) {
     type,
     src: `${raw.src ?? ''}`.trim(),
     volume: Number.isFinite(volume) ? Math.min(Math.max(volume, 0), 1) : 0.8,
-    counter: `${raw.counter ?? ''}`.trim(),
+    counter: parseCounterRef(raw.counter) ?? '',
     mode: raw.mode === 'set' ? 'set' : 'step',
     amount: `${raw.amount ?? ''}`.trim(),
     text: `${raw.text ?? ''}`,
@@ -58,7 +58,7 @@ export function cleanTrigger(raw = {}) {
     kind: ROLL_KINDS.includes(raw.kind) ? raw.kind : 'any',
     condition: conditions.includes(raw.condition) ? raw.condition : conditions[0],
     value: `${raw.value ?? ''}`.trim(),
-    counter: `${raw.counter ?? ''}`.trim(),
+    counter: parseCounterRef(raw.counter) ?? '',
     once: !!raw.once,
     actions: (Array.isArray(raw.actions) ? raw.actions : Object.values(raw.actions ?? {})).map(cleanAction)
   };
@@ -125,7 +125,7 @@ async function onChatMessage(message) {
   const triggers = worldTriggers().filter(t => t.enabled && t.on === WorldTriggerOn.ROLL);
   if (!triggers.length) return;
   const actor = message.speakerActor ?? null;
-  const scene = game.scenes.get(message.speaker?.scene) ?? defaultScene();
+  const scene = game.scenes.get(message.speaker?.scene) ?? null;
   for (const trigger of triggers) {
     if (!rollerMatches(trigger.who, actor)) continue;
     const roll = rolls.find(r => {
@@ -140,13 +140,9 @@ async function onChatMessage(message) {
 /* ---------- Counters ---------- */
 
 /** After a table counter changed (setTableCounter / resets): the counter triggers watching it. */
-export async function onTableCounterChanged({ scope, counter, before, now, scene = null, depth = 0 }) {
+export async function onTableCounterChanged({ counter, before, now, depth = 0 }) {
   if (!game.user.isGM) return;
-  const triggers = worldTriggers().filter(t => {
-    if (!t.enabled || t.on !== WorldTriggerOn.COUNTER) return false;
-    const ref = parseCounterRef(t.counter);
-    return ref && ref.scope === scope && ref.key === counter.key;
-  });
+  const triggers = worldTriggers().filter(t => t.enabled && t.on === WorldTriggerOn.COUNTER && t.counter === counter.key);
   if (!triggers.length) return;
   if (depth >= MAX_DEPTH) {
     console.warn(`SDM | World triggers stopped: counters changed each other ${MAX_DEPTH} times in a row.`);
@@ -155,7 +151,7 @@ export async function onTableCounterChanged({ scope, counter, before, now, scene
   for (const trigger of triggers) {
     const max = counter.max ?? null;
     if (!changeMatches({ condition: trigger.condition, value: trigger.value, once: trigger.once }, before, now, max, null)) continue;
-    await runWorldTrigger(trigger, { scene, depth: depth + 1, counter: { scope, ...counter, before } });
+    await runWorldTrigger(trigger, { depth: depth + 1, counter: { ...counter, before } });
   }
 }
 
@@ -178,13 +174,11 @@ async function runAction(action, trigger, { actor = null, message = null, roll =
       if (action.src) await foundry.audio.AudioHelper.play({ src: action.src, volume: action.volume, autoplay: true, loop: false }, true);
       return;
     case 'counter': {
-      const ref = parseCounterRef(action.counter);
-      if (!ref) return;
-      const counterScene = ref.scope === CounterScope.SCENE ? scene ?? defaultScene() : null;
+      if (!action.counter) return;
       const amount = numberValue(action.amount || (action.mode === 'set' ? '0' : '1'), { actor });
       if (amount === null) return;
-      if (action.mode === 'set') await setTableCounter(ref.scope, ref.key, amount, { scene: counterScene, depth });
-      else await stepTableCounter(ref.scope, ref.key, amount, { scene: counterScene, depth });
+      if (action.mode === 'set') await setTableCounter(action.counter, amount, { depth });
+      else await stepTableCounter(action.counter, amount, { depth });
       return;
     }
     case 'chat': {
@@ -222,7 +216,7 @@ async function runAction(action, trigger, { actor = null, message = null, roll =
 /** A short line for the editor and the API: "natural 13", "world.hours reaches 13". */
 export function describeWorldTrigger(trigger) {
   const condition = $fmt(`SDM.Trigger.Condition.${trigger.condition}`, { value: trigger.value });
-  if (trigger.on === WorldTriggerOn.COUNTER) return `@${trigger.counter || '?'}: ${condition}`;
+  if (trigger.on === WorldTriggerOn.COUNTER) return `@world.${trigger.counter || '?'}: ${condition}`;
   return condition;
 }
 
