@@ -1,4 +1,5 @@
 import { ItemType } from './constants.mjs';
+import { resolveCounterReferences } from './tableCounterStore.mjs';
 
 /**
  * References in active effect change values, for item effects and actor effects alike:
@@ -129,7 +130,10 @@ export function resolveEffectReferences(value, context) {
  * @param {object} context  { actor, item }
  */
 export function resolveFormulaReferences(formula, context) {
-  const text = `${formula ?? ''}`;
+  let text = `${formula ?? ''}`;
+  if (!text.includes('@')) return text;
+  // Table counters: @world.<key> and @scene.<key>
+  text = resolveCounterReferences(text);
   if (!text.includes('@')) return text;
   return text.replace(ANY, (full, itemsKey, itemsPath, scope, path) => {
     const resolved =

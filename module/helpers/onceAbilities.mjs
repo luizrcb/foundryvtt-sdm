@@ -163,6 +163,8 @@ export async function newSession() {
     for (const item of actor.items) if (has(item)) count += await resetCounters(item, { each: 'session' });
   }
   for (const item of game.items) if (has(item)) count += await resetCounters(item, { each: 'session' });
+  const { resetTableCounters } = await import('./tableCounters.mjs');
+  count += await resetTableCounters('session');
   ui.notifications.info($fmt('SDM.Once.NewSessionDone', { count }));
   const characters = game.actors.filter(actor => actor.type === ActorType.CHARACTER);
   if (characters.length) await game.sdm.api.gm.giveHeroDice({ resourceName: 'hero_dice', actor: characters, delta: 1 });

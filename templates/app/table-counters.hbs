@@ -1,0 +1,44 @@
+<div class="sdm-table-config-body flexcol">
+  <p class="hint">{{localize "SDM.TableCountersHint"}}</p>
+  {{#each sections as |section|}}
+  <section class="sdm-table-config-section flexcol">
+    <h3 class="divider">{{section.title}}</h3>
+    {{#if section.enabled}}
+    {{#if section.counters.length}}
+    <div class="sdm-table-counter-row sdm-table-counter-head">
+      <span>{{localize "Name"}}</span>
+      <span>{{localize "SDM.TableCounterKey"}}</span>
+      <span>{{localize "SDM.TableCounterValue"}}</span>
+      <span>{{localize "SDM.TableCounterMin"}}</span>
+      <span>{{localize "SDM.TableCounterMax"}}</span>
+      <span data-tooltip="SDM.TableCounterStartHint">{{localize "SDM.TableCounterStart"}}</span>
+      <span>{{localize "SDM.TableCounterReset"}}</span>
+      <span>{{localize "SDM.TableCounterVisible"}}</span>
+      <span>{{localize "SDM.TableCounterColor"}}</span>
+      <span></span>
+    </div>
+    {{/if}}
+    {{#each section.counters as |counter|}}
+    <div class="sdm-table-counter-row">
+      <input type="text" name="{{counter.path}}.name" value="{{counter.name}}" aria-label="{{localize 'Name'}}">
+      <input type="text" name="{{counter.path}}.key" value="{{counter.key}}" aria-label="{{localize 'SDM.TableCounterKey'}}" data-tooltip="@{{counter.scope}}.{{counter.key}}">
+      <input type="number" name="{{counter.path}}.value" value="{{counter.value}}" aria-label="{{localize 'SDM.TableCounterValue'}}">
+      <input type="number" name="{{counter.path}}.min" value="{{counter.min}}" aria-label="{{localize 'SDM.TableCounterMin'}}">
+      <input type="number" name="{{counter.path}}.max" value="{{counter.max}}" aria-label="{{localize 'SDM.TableCounterMax'}}">
+      <input type="number" name="{{counter.path}}.start" value="{{counter.start}}" aria-label="{{localize 'SDM.TableCounterStart'}}">
+      <select name="{{counter.path}}.reset" aria-label="{{localize 'SDM.TableCounterReset'}}">{{selectOptions @root.resets selected=counter.reset}}</select>
+      <select name="{{counter.path}}.visible" aria-label="{{localize 'SDM.TableCounterVisible'}}">{{selectOptions @root.visibility selected=counter.visible}}</select>
+      <input type="color" name="{{counter.path}}.color" value="{{#if counter.color}}{{counter.color}}{{else}}#ffffff{{/if}}" aria-label="{{localize 'SDM.TableCounterColor'}}">
+      <button type="button" class="icon" data-action="remove" data-scope="{{counter.scope}}" data-index="{{counter.index}}" data-tooltip="SDM.TableCounterRemove" aria-label="{{localize 'SDM.TableCounterRemove'}}"><i class="fa-solid fa-trash" inert></i></button>
+    </div>
+    {{/each}}
+    <button type="button" class="sdm-table-config-add" data-action="add" data-scope="{{section.scope}}"><i class="fa-solid fa-plus" inert></i> {{localize "SDM.TableCounterAdd"}}</button>
+    {{else}}
+    <p class="hint">{{section.empty}}</p>
+    {{/if}}
+  </section>
+  {{/each}}
+</div>
+<footer class="form-footer">
+  <button type="button" data-action="save"><i class="fa-solid fa-floppy-disk" inert></i> {{localize "Save"}}</button>
+</footer>
