@@ -298,6 +298,30 @@ export function damageVsFromText(text = '') {
   return tags.length ? { tags, multiplier } : null;
 }
 
+/**
+ * A ranged weapon used another way in close combat: "Works as a club (1d8) in melee", "can be swung as
+ * a hammer (1d6)", "bayonet (1d6) in melee", "1d6 as a club" → { enabled, damage, type, label }.
+ */
+export function meleeModeFromText(text = '') {
+  const s = String(text);
+  const dice = '(\\d*d\\d+\\*?(?:\\s*[+-]\\s*\\d+)?)';
+  const patterns = [
+    // "works as a club (1d8)", "can be swung as a hammer (1d6)", "doubles as a spear (1d6) in melee"
+    [new RegExp(`\\b(?:works|serves|doubles|counts|can be (?:used|swung|wielded))\\s+as\\s+(?:a|an)\\s+([a-z -]+?)\\s*\\(${dice}[^)]*\\)`, 'i'), 1, 2],
+    // "its bayonet (1d6) in melee", "a club (1d8) in melee"
+    [new RegExp(`\\b([a-z-]+)\\s*\\(${dice}[^)]*\\)\\s+in (?:melee|close combat|close quarters)\\b`, 'i'), 1, 2],
+    // "1d6 in melee as a club"
+    [new RegExp(`\\b${dice}\\s+(?:damage\\s+)?in (?:melee|close combat)(?:\\s+as\\s+(?:a|an)\\s+([a-z-]+))?`, 'i'), 2, 1]
+  ];
+  for (const [re, labelAt, diceAt] of patterns) {
+    const m = s.match(re);
+    if (!m) continue;
+    const label = `${m[labelAt] ?? ''}`.trim().toLowerCase().replace(/^(?:its|the|a|an)\s+/, '');
+    return { enabled: true, damage: toFormula(m[diceAt].replace(/\s+/g, '')), type: guessWeaponPhysical(label), label };
+  }
+  return null;
+}
+
 /** The kind a weapon is said to be ("Sonic blaster", "laser rifle", "acid sprayer"): its damage type. */
 function elementalWeaponType(text = '') {
   const m = String(text).match(/\b([a-z]+)(?:[- ]powered)?[- ](?:blasters?|guns?|rifles?|pistols?|cannons?|throwers?|projectors?|beams?|rays?|emitters?|sprayers?|whips?|blades?|swords?|knives|knife|grenades?|bombs?|launchers?|wands?|staffs?|staves|rods?|lances?|spears?|maces?|gauntlets?|weapons?)\b/i);
@@ -436,6 +460,8 @@ export function buildGear(row, type) {
         || guessDamageType([...system.features, ...words, name].join(' '))
         || elementalWeaponType(text)
         || guessWeaponPhysical(name)
+        // what its first sentence says it is ("Novel SMG.", "A blade on a stick.")
+        || guessWeaponPhysical(text.split(/[.!?]/)[0])
         || physicalTypeInText(text)
         || damageTypeSaidIn(text);
       if (damageType) system.weapon.damage.type = damageType;
@@ -454,6 +480,11 @@ export function buildGear(row, type) {
     if (ability) system.default_ability = ability;
     // thrown weapons have a short range (Vastlands p71); others without one are melee
     if (system.weapon && !system.weapon.range) system.weapon.range = system.features.includes('throwing') ? 'short' : 'close';
+    // "Works as a club (1d8) in melee": a ranged weapon's melee mode
+    if (system.weapon && system.weapon.range !== 'close') {
+      const melee = meleeModeFromText(text);
+      if (melee) system.weapon.melee = melee;
+    }
     // "deals double damage to fairies and cats", "double dmg vs. metal targets": x2 against those tags
     const damageVs = damageVsFromText(text);
     if (damageVs) system.damage_vs = damageVs;

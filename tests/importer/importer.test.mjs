@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { parseImport } from '../../module/importer/index.mjs';
 import { parseCost, parseSize, toFormula } from '../../module/importer/tokens.mjs';
-import { damageVsFromText } from '../../module/importer/gear.mjs';
+import { damageVsFromText, meleeModeFromText } from '../../module/importer/gear.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixture = name => readFileSync(join(here, 'fixtures', `${name}.txt`), 'utf8');
@@ -300,6 +300,11 @@ check('OGA weapons (one row per line, several tables, local prices)', () => {
   assert.equal(byName(r, 'Instruction Stone').system.quantity, 12);
   assert.equal(byName(r, 'Thawnette').system.weapon.range, 'short');
   assert.equal(byName(r, 'Long Ago Howler').system.weapon.damage.type, 'sonic');
+  // a ranged weapon that works as a club in melee: its melee mode
+  const rld = byName(r, 'RLD Revolutionary Novel').system.weapon;
+  assert.deepEqual([rld.range, rld.damage.base, rld.damage.type], ['short', '2d4+2', 'piercing']);
+  assert.deepEqual(rld.melee, { enabled: true, damage: '1d8', type: 'blunt', label: 'club' });
+  assert.equal(byName(r, 'Long Ago Howler').system.weapon.melee, undefined);
   const whip = byName(r, 'Cad Whip').system.triggers[0];
   assert.deepEqual([whip.condition, whip.value, whip.status], ['naturalAtLeast', '16', 'stun']);
   const spice = byName(r, 'Spicegun').system.triggers[0];
@@ -389,6 +394,15 @@ check('OGA rides: mounts and vehicles in one table', () => {
   assert.ok(!byName(r, 'Bone Tregger').system.features.includes('cart'));
   const pulled = parseImport('1 Hay Wagon Four wheels and a canvas top. L1, carry 6. €40\n2 Ice Sledge Bone runners for the salt flats. L1, carry 3. €25', 'ride');
   assert.deepEqual(pulled.map(x => [x.type, x.data.system.features]), [['vehicle', ['cart']], ['vehicle', ['sled']]]);
+});
+
+check('Melee mode phrases', () => {
+  assert.deepEqual(meleeModeFromText('Can be swung as a hammer (1d6).'), { enabled: true, damage: '1d6', type: 'blunt', label: 'hammer' });
+  assert.deepEqual(meleeModeFromText('Rifle with its bayonet (1d6) in melee.'), { enabled: true, damage: '1d6', type: 'piercing', label: 'bayonet' });
+  assert.equal(meleeModeFromText('Stuns on natural 20.'), null);
+  // a melee weapon has no melee mode
+  const knife = parseImport('Knife Works as a club (1d4) in melee. 1d6, 1 sp. €2', 'weapon', { multiple: false })[0].data.system.weapon;
+  assert.equal(knife.melee, undefined);
 });
 
 check('Creature shorthand', () => {
