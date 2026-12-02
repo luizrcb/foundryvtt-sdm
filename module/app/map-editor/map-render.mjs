@@ -9,7 +9,7 @@
 import { isBlob, isPath } from './map-data.mjs';
 import { getTheme } from './map-themes.mjs';
 import { appendClosedPath, bounds, clamp, cubicSample, pointInBlobShape, syncLinked, traceBlobPath } from './map-geometry.mjs';
-import { compassLabels } from './map-compass.mjs';
+import { compassLabels, compassPlacement } from './map-compass.mjs';
 
 export function drawPaper(ctx, doc, theme) {
   ctx.save();
@@ -513,10 +513,14 @@ function drawLabel(ctx, element, theme) {
   ctx.restore();
 }
 
-/** The reference compass rose: east at the top, west at the bottom, north left and south right. */
+/**
+ * The compass rose: the drawing stays upright and the directions go around it (east at the top by
+ * default, then south right, west at the bottom and north left; element.top picks the top one).
+ */
 function drawCompass(ctx, element, theme) {
   const scale = element.scale || 1;
   const labels = compassLabels(element);
+  const place = compassPlacement(element);
   const x = element.x;
   const y = element.y;
   const top = y - 72 * scale;
@@ -570,12 +574,12 @@ function drawCompass(ctx, element, theme) {
   ctx.font = `800 ${size}px Arial, sans-serif`;
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'center';
-  ctx.fillText(labels.east, x, y - 98 * scale);
-  ctx.fillText(labels.west, x, y + 100 * scale);
+  ctx.fillText(labels[place.top], x, y - 98 * scale);
+  ctx.fillText(labels[place.bottom], x, y + 100 * scale);
   ctx.textAlign = 'right';
-  ctx.fillText(labels.north, x - halfBar - 10 * scale, barY);
+  ctx.fillText(labels[place.left], x - halfBar - 10 * scale, barY);
   ctx.textAlign = 'left';
-  ctx.fillText(labels.south, x + halfBar + 10 * scale, barY);
+  ctx.fillText(labels[place.right], x + halfBar + 10 * scale, barY);
   ctx.restore();
 }
 

@@ -5,6 +5,17 @@
 
 export const COMPASS_DIRECTIONS = ['north', 'east', 'south', 'west'];
 
+/**
+ * Which direction is at each end of the compass, with the drawing kept upright: the one on top
+ * (the arrow), then clockwise the right end of the bar, the bottom and the left end. East on top is
+ * the default (the book's orientation).
+ */
+export function compassPlacement(element) {
+  const top = COMPASS_DIRECTIONS.includes(element?.top) ? element.top : 'east';
+  const at = offset => COMPASS_DIRECTIONS[(COMPASS_DIRECTIONS.indexOf(top) + offset) % 4];
+  return { top: at(0), right: at(1), bottom: at(2), left: at(3) };
+}
+
 const LABEL_KEYS = {
   north: 'SDM.MapEditor.Compass.North',
   east: 'SDM.MapEditor.Compass.East',

@@ -1990,6 +1990,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       }
       const style = field('sdm-map-compass-style');
       if (style) style.value = element.style === 'ring' ? 'ring' : 'arrow';
+      const top = field('sdm-map-compass-top');
+      if (top) top.value = COMPASS_DIRECTIONS.includes(element.top) ? element.top : 'east';
     }
     const width = field('sdm-map-edit-width');
     if (width) width.value = element.width ?? 3.5;
@@ -2123,6 +2125,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         item.rotation = Math.max(-360, Math.min(360, number(this.element.querySelector('#sdm-map-rotation-number')?.value, 0)));
         const style = this.element.querySelector('#sdm-map-compass-style')?.value;
         item.style = style === 'ring' ? 'ring' : 'arrow';
+        const top = this.element.querySelector('#sdm-map-compass-top')?.value;
+        item.top = COMPASS_DIRECTIONS.includes(top) ? top : 'east';
         const labels = {};
         for (const direction of COMPASS_DIRECTIONS) {
           labels[direction] = cleanLabel(
@@ -3164,6 +3168,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         if (type === 'time') element.fill = element.fill ?? 0.25;
         if (type === 'compass') {
           element.style = element.style === 'ring' ? 'ring' : 'arrow';
+          element.top = COMPASS_DIRECTIONS.includes(element.top) ? element.top : 'east';
           element.labels ??= { north: '', east: '', south: '', west: '' };
         }
         if (type === 'site') {
@@ -3203,6 +3208,12 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       });
       on(field(id), 'change', () => this._finishInspectorEdit());
     }
+    on(field('sdm-map-compass-top'), 'change', event => {
+      this._modifySelected(element => {
+        if (element.type === 'compass') element.top = COMPASS_DIRECTIONS.includes(event.target.value) ? event.target.value : 'east';
+      });
+      this._finishInspectorEdit();
+    });
     on(field('sdm-map-compass-style'), 'change', event => {
       this._modifySelected(element => {
         if (element.type === 'compass') element.style = event.target.value === 'ring' ? 'ring' : 'arrow';

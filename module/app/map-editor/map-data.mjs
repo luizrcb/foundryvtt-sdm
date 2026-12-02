@@ -371,6 +371,7 @@ function normalizeSymbol(raw, type) {
   if (type === 'time') element.fill = clamp(number(raw.fill, 0.25), 0, 1);
   if (type === 'compass') {
     element.style = raw.style === 'ring' ? 'ring' : 'arrow';
+    element.top = ['north', 'east', 'south', 'west'].includes(raw.top) ? raw.top : 'east';
     element.labels = {
       north: cleanLabel(raw.labels?.north, ''),
       east: cleanLabel(raw.labels?.east, ''),
@@ -422,6 +423,7 @@ export function newElement(type, variant, x, y, options = {}) {
       scale,
       rotation: 0,
       style: 'arrow',
+      top: 'east',
       labels: { north: '', east: '', south: '', west: '' }
     };
   }
