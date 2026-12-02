@@ -4263,6 +4263,8 @@
   "SDM.ImporterTypeWard": "Ward",
   "SDM.ImporterTypeGear": "Gear",
   "SDM.ImporterTypeConsumable": "Consumable",
+  "SDM.ImporterTypeAugment": "Implant (augment)",
+  "SDM.ImporterTypeKit": "Starting kit",
   "SDM.ImporterTypePower": "Power",
   "SDM.ImporterTypeTrait": "Trait",
   "SDM.ImporterTypeBurden": "Burden",

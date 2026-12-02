@@ -1,0 +1,33 @@
+1 Shield (there is only one) +2 Shield 1 st A basic shield. Sunder to negate one attack. €5
+2 Nomad Robes +1 Light 1 st Cool, with padded bits. €10
+3 Boiled Leather +1 Light 1 st Hot. But cheap. And shiny when oiled. Goes well with sandals. €10
+4 Ballistic Linen Suit +2 Light 1 st Cool, perfect for the gentleman adventurer. Secret pocket for a nip. €100
+5 Spiked Leather +2 Light 1 st Hot, with space for mounting skulls, furs, and masks. €50
+6 Synthskin Light Environment Suit +1 Light 1 st Environmental, hot, dedicated to the goddess Hazmaat. Rare. €150
+7 Cat Armor +1 Light 5 sp A tiny helmet and little silken cuirass. Ever so cute. Cat-sized. €200
+8 Skinchanger Suit +3 Light 1 st Symbiotic biomechanical suit grafted with wearer’s skin. Adapts to
+different environment in a week. Requires regular feeding. Takes a few
+hours to fully remove. Versions without face cover possible.
+€2,000
+9 Dryland Weave +3 Medium 2 st Cool. Woven from the cilia of special dryland coral hybrids, surprisingly
+breathable, cumbersome.
+€100
+10 Scale Shirt +3 Medium 2 st Hot and cumbersome. Made from extinct iron pangolin scales. €50
+11 Chitin Cuirass +4 Medium 2 st Cool, cumbersome. Also called lobster armor. €600
+12 Iron Breastplate +4 Medium 2 st Hot, cumbersome. A classic. €400
+13 Watersuit +4 Medium 2 st Cool-suit of synthskin over woven bone mesh, with uncanny vascular
+cooling and filtration system. Cumbersome, environmental.
+€1,200
+14 Spectral Combat Suit +5 Medium 2 st Satrapy steel-glass scales with an environment maintenance parasite.
+Cool, powered 6, environmental, cumbersome.
+€2,400
+15 Bone Mesh Armor +6 Heavy 3 st Horrible product of the bone wizards. Pretty cool, cumbersome. €500
+16 Chain Mail +6 Heavy 3 st Hot and cumbersome, but a classic heavy armor design. €200
+17 Porcelain Walker Suit +7 Heavy 3 st Cool, powered 6, cumbersome, intravenous. The best in Princely
+technology, with shiny polychrome ceramic plates.
+€600
+18 Splint +7 Heavy 3 st Hot, cumbersome, primitive, and cheap. €400
+19 Plate and Ballistic Weave +8 Heavy 4 st Hot, cumbersome, combines modern smithing with old tailoring. €1,500
+20 Full Archaic Armor +8 Heavy 3 st Cool and rare. A suit that’s also a golem. May develop personality,
+powered 8, environmental, intravenous, cumbersome.
+€5,000

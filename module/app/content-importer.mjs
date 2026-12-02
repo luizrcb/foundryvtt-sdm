@@ -16,6 +16,8 @@ const TYPE_LABELS = {
   ward: 'SDM.ImporterTypeWard',
   gear: 'SDM.ImporterTypeGear',
   consumable: 'SDM.ImporterTypeConsumable',
+  augment: 'SDM.ImporterTypeAugment',
+  kit: 'SDM.ImporterTypeKit',
   power: 'SDM.ImporterTypePower',
   trait: 'SDM.ImporterTypeTrait',
   burden: 'SDM.ImporterTypeBurden',

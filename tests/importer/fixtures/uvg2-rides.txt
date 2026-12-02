@@ -1,0 +1,38 @@
+1 Human, Common-ass 0 Random laborer hired to carry some stuff. Cowardly. 1 sack normal 1 supply €7/week
+2 Disposable Slave 0 Perfect for evil caravans. 1 sack normal 1 supply €200
+3 Porter 1 Tough-ass professionals. 2 sacks normal 1 supply €20/week
+4 Slave Porter 1 Enslaved tough-ass professional. May be resentful. 2 sacks normal 1 supply €600
+5 Skeleton Porter 1 Slow but ‘ethical,’ smell-free alternative to slavery. Though … 1 sack slow necromancy €200
+6 Zombie Porter 2 Very slow and a bit smelly … this necromancy stuff might bother folks. 2 sacks v slow necromancy €200
+7 Pony, Mule or Camel 1 The classic solution. 2 sacks normal grazing €70
+8 Combat Steed 2 A noble steed, heroic horse or charger camel. Can be ridden in combat. 2 sacks normal grazing €200
+9 Metal Steed 2 Fast and flash, it roars like thunder when pushed. Might be a golem. 2 sacks fast 0.5 supply €1,200
+10 Adventuring Handcart 2 A glorified wheelbarrow. Requires a human (not included). Slow. 3 sacks slow a human €10
+11 Wicker Autowagon 3 Fast, self-propelled golem of synthetic ivory, iron-reed, and rubber. 3 sacks fast 0.5 supply €2,000
+12 Magnificent Velblod 4 A true galleon of the trackless steppes. May cause motion-sickness. 3 sacks normal grazing €300
+13 Wagon, Coach, or Cart 4 Slow and vulnerable, but trivial to maintain. Require a draft animal. 6 sacks slow an animal €200
+14 Burdenbeast 5 Biomantically enhanced small-headed rhinobuffalo. Pretty rare. 4 sacks normal grazing €600
+15 Biomechanical Beast 6 Terrifying amalgam of twitching muscle and cybernetic endoskeleton
+sheathed in synthetic skin. Very rare. Can be ridden in combat.
+6 sacks normal grazing €3,000
+16 Road Yacht 7 The queen of the Road of the World, the Celestial Autobahn. 6 sacks normal 1 supply €4,000
+17 Solid Coach or Wagon 7 Slow and heavy. Require 2 draft animals (not included). 12 sacks slow 2 animals €600
+18 Generic Vech, Porcelain
+or Prismatic Walker
+9 Slow, enormous biomechanical beast. Among the most stylish biomech
+travel systems money can buy. Golem versions also exist.
+12 sacks slow 1 supply €6,000
+19 Massive Hauling Wagon 8 Very slow. Requires 4 draft animals (not included). 24 sacks v slow 4 animals €1,500
+20 Autogolem 10 Slow, self-propelled golem wagon. Armored, tough, and impressive
+as heck. It drives itself safely—but beware crossing marshes or rough
+terrain. Carries 2d3 passengers in ridiculous bolted-on cabins.
+24 sacks slow 1 supply €10,000
+21 Meat Crawler 8 A gruesome centipede of meat and bone. Very, very slow and smelly. 24 sacks v v slow necromancy €4,000
+22 Epic Floating Barge or
+Hover Wagon
+4 Magical float from Long Ago, it can be pulled by a single creature (not
+included). Very fragile and may be disabled by a single well-placed shot.
+20 sacks normal a human or
+animal
+€7,500
+23 War Engine 11 It’s a tank? To eleven? Ninety tons of thunder, lighting up the night. 36 sacks v slow 2 supply €20,000

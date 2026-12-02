@@ -1,0 +1,70 @@
+Burdenbeast Modification
+Art of Carriage, Usha’s Useful Mutation
+R: touch T: creature D: permanent
+The wizard modifies a human-sized or larger creature to carry an
+additional sack of goods. The ritual requires 6 hours and a sack of
+beast egg masses (€500). Unwilling targets get a save.
+Cerebral Purge
+Harsh Awakening, Reality’s Cold Knife
+R: 10m T: creature D: 0
+The wizard uses a telechronic wave to purify the target’s brain of
+any impurities—drugs or mind-altering spells. The target loses 1d6
+Life and their recent memories become fuzzy. Unwilling targets get
+a save.
+Overcharge: The target loses 2d6 Life and forgets what happened in
+the last hour. Unwilling targets still save.
+Dissolution and Resolution of the Spirit
+Fey Slumber, Hard Reboot
+R: touch T: a willing creature D: 1 day
+The wizard dissolves a creature’s spirit, leaving an inert shell or
+pseudocorpse. After 1 day, the spirit ‘reboots’, wiped clean of spiritual parasites, daemons, code-worms, or mind-affecting spells.
+Overcharge: The target is inert for a week. The reboot also repairs
+physical injuries and ailments.
+Dryland Sculpture
+Utilitarian Livingstone Bungalow, Rite of Coral Form
+R: touch T: 5m diameter area D: permanent
+Over 6 hours the wizard coaxes a livingstone brick (1 stone) to grow
+into a dryland coral form of any shape they want within the target
+area. Hemispheres are popular. Don’t forget a door.
+Entropic Reversal
+The Untiming Charm, Zundan’s Awakening of Aways
+R: 3m T: object (tool or machine) D: 0
+The wizard draws a 1 meter diameter chronomantic circle around
+the target object. When the drawing is complete, a flash of para-entropy restores the object to perfect function and decays everything
+else within the circle. The ritual takes 15 minutes.
+Overcharge: allows a 10 meter diameter circle.
+Floating Disc
+Shield of the Righteous, Mage’s Mule
+R: 30m T: point D: 1 hour
+The wizard creates a concave disc of stuckforce 1m in diameter. The
+disc hovers, can be pushed at a walking pace, and can be tilted to
+create an almost impenetrable barrier. The disc vanishes if it is more
+than 30m from the wizard.
+Overcharge: the disc can be up to 5m in diameter and moves at the
+wizard’s spoken command.
+Gem Bomb
+Jeweler’s Fireball, Uzud’s Exploding Flower of Stone
+R: touch T: gem D: 0
+The wizard carves an explosive forcefield into a gem worth at least
+€20. It explodes on impact, dealing 2d6 damage to all nearby.
+Overcharge: it explodes like a Fireball.
+Alter Self
+Inner Beauty Manifest, Mind Over Body
+R: touch T: self D: 1 hour
+The wizard’s mind resculpts their features. They can resemble a
+specific person, provided the wizard has studied them up close, or
+a general type. No abilities are altered.
+Alternatively, the wizard can choose to gain gills, low-light vision, or
+another minor natural ability at the GM’s discretion.
+Overcharge: the effects are permanent.
+Animate Corpse
+Artificial Post-Mortality, Wake the Shell
+R: touch T: corpse D: permanent
+In 1 hour, a target reasonably intact human-sized corpse rises as
+a post-mortal zombie (p.209). The corpse is animated by a soul
+fragment and shreds of residual personality. It obeys simple orders
+given by the wizard, but must be reminded every 6 hours (or more
+frequently in a chaotic environment). A wizard can control a number
+of post-mortals equal to their Level without risk of rebellion.
+Overcharge: the corpse awakens instantly. Alternate: awakens as a
+higher-level or specialized post-mortal.

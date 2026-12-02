@@ -16,6 +16,8 @@ export const IMPORT_TYPES = {
   ward: 'Item',
   gear: 'Item',
   consumable: 'Item',
+  augment: 'Item',
+  kit: 'Item',
   power: 'Item',
   trait: 'Item',
   burden: 'Item',
@@ -27,7 +29,7 @@ export const IMPORT_TYPES = {
 };
 
 /** Gear types a row can be switched between in the preview. */
-export const GEAR_TYPES = ['weapon', 'armor', 'ward', 'gear', 'consumable'];
+export const GEAR_TYPES = ['weapon', 'armor', 'ward', 'gear', 'consumable', 'augment'];
 
 /** Ride types a row can be switched between (a ride table holds mounts and vehicles). */
 export const RIDE_TYPES = ['vehicle', 'mount'];
@@ -46,6 +48,8 @@ export function parseImport(text, type, { multiple = true } = {}) {
     case 'ward':
     case 'gear':
     case 'consumable':
+    case 'augment':
+    case 'kit':
     case 'ride':
     case 'vehicle':
     case 'mount':
@@ -72,7 +76,8 @@ export function parseImport(text, type, { multiple = true } = {}) {
     // a ward becomes a ward item
     if (RIDE_TYPES.includes(r.data?.type)) return { ...r, type: r.data.type };
     const gearType = r.documentName === 'Item' ? r.data?.system?.type : '';
-    return { ...r, type: GEAR_TYPES.includes(gearType) ? gearType : type };
+    if (GEAR_TYPES.includes(gearType)) return { ...r, type: gearType };
+    return { ...r, type: GEAR_TYPES.includes(r.kind) ? r.kind : type };
   });
 }
 

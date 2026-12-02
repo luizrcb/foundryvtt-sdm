@@ -4263,6 +4263,8 @@
   "SDM.ImporterTypeWard": "Égide",
   "SDM.ImporterTypeGear": "Equipamento",
   "SDM.ImporterTypeConsumable": "Consumível",
+  "SDM.ImporterTypeAugment": "Implante (aumento)",
+  "SDM.ImporterTypeKit": "Kit inicial",
   "SDM.ImporterTypePower": "Poder",
   "SDM.ImporterTypeTrait": "Traço",
   "SDM.ImporterTypeBurden": "Fardo",

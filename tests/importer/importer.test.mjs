@@ -434,6 +434,71 @@ check('Melee mode phrases', () => {
   assert.equal(knife.melee, undefined);
 });
 
+check('UVG 2E tables: stats after the name', () => {
+  const weapons = parseImport(fixture('uvg2-weapons'), 'weapon');
+  assert.equal(weapons.length, 18);
+  const w = name => byName(weapons, name).system;
+  assert.deepEqual([w('Spear').weapon.damage.base, w('Spear').weapon.damage.versatile, w('Spear').weapon.range], ['1d6', '1d8', 'close']);
+  assert.ok(w('Spear').features.includes('throwing'));
+  assert.ok(w('Great Rod').features.includes('two_handed'));
+  assert.equal(w('Ceramic Mace').weapon.damage.ignores, 'resistances');
+  assert.equal(w('Sabre Tooth').weapon.damage.type, 'necrotic');
+  assert.ok(byName(weapons, 'Dagger').system.description.startsWith('<p>A cult classic.'));
+  assert.equal(w('Neural Whip').triggers[0].status, 'stun');
+
+  const armor = parseImport(fixture('uvg2-armor'), 'armor');
+  assert.equal(armor.length, 20);
+  const a = name => byName(armor, name).system;
+  assert.deepEqual([a('Shield').armor.value, a('Shield').armor.type], [2, 'light']);
+  assert.deepEqual([a('Chain Mail').armor.value, a('Chain Mail').armor.type, a('Chain Mail').armor.cumbersome, a('Chain Mail').size.value], [6, 'heavy', true, 3]);
+  assert.ok(a('Chain Mail').features.includes('hot'));
+  assert.deepEqual(a('Spectral Combat Suit').armor.powered, { max_charges: 6, remaining_charges: 6 });
+  assert.ok(a('Watersuit').armor.cumbersome);
+  assert.ok(!a('Full Archaic Armor').features.includes('restricted'));
+
+  const gear = parseImport(fixture('uvg2-gear'), 'gear');
+  assert.equal(gear.length, 30);
+  const g = name => byName(gear, name).system;
+  assert.deepEqual(g('Chronometer').size, { value: 1, unit: 'soaps' });
+  assert.equal(byName(gear, 'Multi-Auto-Tool').system.size.value, 2);
+  assert.deepEqual(g('Nasal Filters').immunities, ['nauseated', 'poison']);
+  assert.deepEqual(g('Oldtech Bubble Helmet').immunities, ['blind']);
+  assert.deepEqual([...g('UV Lotion').resistances.half], ['radiant']);
+  assert.equal(g('Water Purification Pills').quantity, 10);
+  assert.ok(!g('Supplies, Premium Basic').features.includes('water'));
+  // healing in a gear table: consumables
+  assert.equal(gear.find(x => x.data.name === 'Healmachine').type, 'consumable');
+  assert.deepEqual([...g('Healmachine').use.tags], ['machine']);
+
+  const rides = parseImport(fixture('uvg2-rides'), 'ride');
+  assert.equal(rides.length, 23);
+  const r = name => rides.find(x => x.data.name === name);
+  assert.deepEqual([r('Porter').type, r('Porter').data.system.level, r('Porter').data.system.capacity, r('Porter').data.system.cost_frequency], ['mount', 1, 2, 'week']);
+  assert.deepEqual([r('Zombie Porter').data.system.speed, r('Zombie Porter').data.system.features], [-2, ['undead']]);
+  assert.ok(r('Pony, Mule or Camel').data.system.features.includes('grazer'));
+  assert.equal(r('Meat Crawler').data.system.speed, -3);
+  assert.deepEqual([r('Massive Hauling Wagon').type, r('Massive Hauling Wagon').data.system.supply], ['vehicle', '4 animals']);
+  assert.ok(r('Generic Vech, Porcelain or Prismatic Walker'));
+  assert.ok(!r('Metal Steed').data.system.features.includes('golem'));
+  assert.equal(r('Autogolem').data.system.automatic, true);
+});
+
+check('Starting kits and implants', () => {
+  const kits = parseImport('1 Traveler Kit 1 sk Bedroll, cookware, rope. €75\n2 Big Kit 2 sk Everything. €150', 'kit');
+  assert.deepEqual(kits.map(k => [k.data.system.starting_kit, k.data.system.packed_remaining_items, k.data.system.size.value, k.data.system.size.unit]), [[true, 10, 1, 'stones'], [true, 20, 1, 'stones']]);
+  const claws = parseImport('1 Cat Claws (Gauntlet) 1d4 Close 5 sp Counts as an unarmed attack. €50', 'augment')[0];
+  assert.deepEqual([claws.type, claws.data.system.type, claws.data.system.weapon.damage.base], ['augment', 'augment', '1d4']);
+  assert.ok(claws.data.system.features.includes('weapon'));
+});
+
+check('UVG 2E powers', () => {
+  const a = parseImport(fixture('uvg2-powers-a'), 'power');
+  const b = parseImport(fixture('uvg2-powers-b'), 'power');
+  assert.deepEqual([a.length, b.length], [12, 9]);
+  const gem = byName(b, 'Gem Bomb').system.power;
+  assert.deepEqual([gem.range, gem.target, gem.roll_formula], ['touch', 'gem', '2d6']);
+});
+
 check('Creature shorthand', () => {
   const r = parseImport('violet detectives (L2, educated, physick) with fine white cats (L3, aristocratic, vicious)', 'npcShorthand');
   assert.deepEqual(r.map(x => x.data.name), ['Violet detectives', 'Fine white cats']);

@@ -1,0 +1,18 @@
+1 Rock 1d3 Close 1 st Throwing (Short). Can usually roll. —
+2 Dagger: a cult classic 1d4 Close 5 sp Strength or Agility, throwing (Short). €2
+3 Battle Stick 1d4 Close 1 st Strength or Agility. €1
+4 Axe 1d6 Close 1 st Combine with a shield for best effect. €5
+5 Club 1d6 Close 1 st A cheap, blunt axe. €1
+6 Spear 1d6/1d8 Close 1 st Versatile, throwing (Short). €2
+7 Staff 1d6/1d8 Close 1 st Versatile. A long stick. €1
+8 Great Rod 1d10 Close 2 st Two-handed (2H), a bigger badder stick. €1
+1 Cat Claws (Gauntlet) 1d4 Close 5 sp Counts as an unarmed attack. €50
+2 Neural Whip 1d8 Close 1 st Strength or Agility, reach, stuns on natural 20. Beloved of slavers. €50
+3 Sabre Tooth 1d8 Close 1 st Str or Agi, necrotic, intravenous. The tooth of a grim predator. €200
+4 Ceramic Mace 1d10 Close 1 st Ignores damage resistances. Favored by the Porcelain Princes. €300
+5 Black City Blade 1d10 Close 1 st Ignores damage resistances. Whispers to you. €300
+6 Chain Sword 1d10/2d8 Close 2 st Versatile. Decapitates on natural 20. €600
+7 Crystal Swordspear 1d12 Close 2 st 2H, stores up to 2 direct damage radiant or fire spells. €450
+8 Vomish Centaur Flail 2d8 Close 2 st Mounted, double damage on charge, stuns on natural 20. €300
+9 Ghost Bone Axe 2d8 Close 2 st 2H, deals full damage to ghosts, ignores undead immunities. €600
+10 Forty Pound Rare Metal Rod 2d10 Close 4 st 2H, always loses initiative, stuns on matching damage dice. €900
