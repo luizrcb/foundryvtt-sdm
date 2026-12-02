@@ -76,7 +76,7 @@ import {
   setupTableCounters,
   stepTableCounter
 } from './helpers/tableCounters.mjs';
-import { counterValue, sceneCounters, worldCounters } from './helpers/tableCounterStore.mjs';
+import { counterValue, tableCounters } from './helpers/tableCounterStore.mjs';
 import { runWorldTrigger, setupWorldTriggers, worldTriggers } from './helpers/worldTriggers.mjs';
 import { setupSummons } from './helpers/summons.mjs';
 import { setupInitiativeHeroDice } from './helpers/initiativeHeroDice.mjs';
@@ -224,10 +224,9 @@ globalThis.sdm = {
       add: promptNewCounter,
       remove: removeCounter
     },
-    // Table counters (world and scene; the Referee changes them) and world triggers
+    // Table counters (one list, each shown everywhere or on some scenes; the Referee changes them) and world triggers
     table: {
-      world: worldCounters,
-      scene: sceneCounters,
+      counters: tableCounters,
       value: counterValue,
       set: setTableCounter,
       step: stepTableCounter,

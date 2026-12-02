@@ -16,7 +16,7 @@ import {
   saveWorldTriggers,
   worldTriggers
 } from '../helpers/worldTriggers.mjs';
-import { sceneCounters, worldCounters } from '../helpers/tableCounterStore.mjs';
+import { tableCounters } from '../helpers/tableCounterStore.mjs';
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 
@@ -24,6 +24,7 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 /** The value of a form input as the state keeps it (checkbox: boolean, number: number or blank). */
 export function readInput(input) {
+  if (input.tagName === 'MULTI-SELECT') return Array.from(input.value ?? []);
   if (input.type === 'checkbox') return input.checked;
   if (input.type === 'number') return input.value === '' ? '' : Number(input.value);
   return input.value;
@@ -40,7 +41,7 @@ export default class WorldTriggersConfig extends HandlebarsApplicationMixin(Appl
     classes: ['sdm', 'sdm-table-config', 'sdm-world-triggers'],
     tag: 'form',
     window: { title: 'SDM.WorldTriggers', icon: 'fa-solid fa-bolt', resizable: true },
-    position: { width: 720, height: 680 },
+    position: { width: 720, height: 'auto' },
     form: { submitOnChange: false, closeOnSubmit: false },
     actions: {
       addTrigger: WorldTriggersConfig.#onAddTrigger,
@@ -69,12 +70,7 @@ export default class WorldTriggersConfig extends HandlebarsApplicationMixin(Appl
 
   async _prepareContext(options_) {
     const context = await super._prepareContext(options_);
-    const scene = canvas?.scene ?? null;
-    const counterRefs = {
-      '': '',
-      ...Object.fromEntries(worldCounters().map(c => [`world.${c.key}`, `${c.name || c.key} (@world.${c.key})`])),
-      ...Object.fromEntries((scene ? sceneCounters(scene) : []).map(c => [`scene.${c.key}`, `${c.name || c.key} (@scene.${c.key})`]))
-    };
+    const counterRefs = { '': '', ...Object.fromEntries(tableCounters().map(c => [c.key, c.name || c.key])) };
     context.on = options(Object.values(WorldTriggerOn), key => `SDM.WorldTriggerOn${key.capitalize()}`);
     context.rollers = options(ROLLERS, key => `SDM.WorldTriggerWho${key.capitalize()}`);
     context.kinds = options(ROLL_KINDS, key => `SDM.WorldTriggerKind${key.capitalize()}`);
@@ -95,13 +91,13 @@ export default class WorldTriggersConfig extends HandlebarsApplicationMixin(Appl
         conditions: onCounter ? counterConditions : rollConditions,
         needsValue: VALUE_CONDITIONS.includes(trigger.condition),
         canOnce: onCounter && ['totalAtLeast', 'totalAtMost'].includes(trigger.condition),
-        counterRefs: trigger.counter && !(trigger.counter in counterRefs) ? { ...counterRefs, [trigger.counter]: `@${trigger.counter}` } : counterRefs,
+        counterRefs: trigger.counter && !(trigger.counter in counterRefs) ? { ...counterRefs, [trigger.counter]: `@world.${trigger.counter}` } : counterRefs,
         actions: trigger.actions.map((action, actionIndex) => ({
           ...action,
           index: actionIndex,
           path: `triggers.${index}.actions.${actionIndex}`,
           [`is${action.type.capitalize()}`]: true,
-          counterRefs: action.counter && !(action.counter in counterRefs) ? { ...counterRefs, [action.counter]: `@${action.counter}` } : counterRefs
+          counterRefs: action.counter && !(action.counter in counterRefs) ? { ...counterRefs, [action.counter]: `@world.${action.counter}` } : counterRefs
         }))
       };
     });

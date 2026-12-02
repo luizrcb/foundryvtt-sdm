@@ -1,8 +1,8 @@
 /**
- * Table counters: numbers the whole table sees, kept by the Referee — a world counter (a world
- * setting) or a scene counter (a flag on its scene, shown while that scene is viewed). They only
- * count: no roll adds them. Formulas can read them as @world.<key> and @scene.<key> (trigger values,
- * amounts), and world triggers can watch and change them (helpers/worldTriggers.mjs).
+ * Table counters: numbers the whole table sees, kept by the Referee in one list (a world setting).
+ * Each counter is shown on every scene, or only on the scenes it names. They only count: no roll
+ * adds them. Formulas read them as @world.<key> (trigger values, amounts), and world triggers can
+ * watch and change them (helpers/worldTriggers.mjs).
  *
  * This module only stores and reads them (no imports from the rest of the system, so formulas can
  * use it without import cycles).
@@ -11,13 +11,14 @@
 export const COUNTERS_SETTING = 'tableCounters';
 export const TRIGGERS_SETTING = 'worldTriggers';
 export const POSITION_SETTING = 'tableCountersPosition';
-export const SCENE_FLAG = 'tableCounters';
 
-export const CounterScope = Object.freeze({ WORLD: 'world', SCENE: 'scene' });
-
-/** A counter as stored: { id, key, name, value, min, max, visible: 'all' | 'gm', reset: '' | 'session' | 'combat', color }. */
+/**
+ * A counter as stored: { id, key, name, value, min, max, start, visible: 'all' | 'gm',
+ * reset: '' | 'session' | 'combat', color, scenes: [scene ids] (empty: every scene) }.
+ */
 export function cleanCounter(raw = {}) {
   const number = value => (value === '' || value === null || value === undefined || !Number.isFinite(Number(value)) ? null : Math.trunc(Number(value)));
+  const scenes = Array.isArray(raw.scenes) ? raw.scenes : raw.scenes ? [raw.scenes] : [];
   const counter = {
     id: raw.id || foundry.utils.randomID(),
     key: counterKey(raw.key || raw.name || 'counter'),
@@ -25,10 +26,11 @@ export function cleanCounter(raw = {}) {
     value: number(raw.value) ?? 0,
     min: number(raw.min),
     max: number(raw.max),
+    start: number(raw.start),
     visible: raw.visible === 'gm' ? 'gm' : 'all',
     reset: ['session', 'combat'].includes(raw.reset) ? raw.reset : '',
-    start: number(raw.start),
-    color: /^#[0-9a-f]{6}$/i.test(raw.color ?? '') ? raw.color : ''
+    color: /^#[0-9a-f]{6}$/i.test(raw.color ?? '') ? raw.color : '',
+    scenes: [...new Set(scenes.filter(id => typeof id === 'string' && id))]
   };
   counter.value = clampCounter(counter, counter.value);
   return counter;
@@ -45,7 +47,7 @@ export function counterKey(text) {
   return key || 'counter';
 }
 
-/** Keys unique within a list (a repeated key gets -2, -3…). */
+/** Keys unique within the list (a repeated key gets -2, -3…). */
 export function uniqueKeys(counters) {
   const seen = new Set();
   for (const counter of counters) {
@@ -70,12 +72,13 @@ export function resetValue(counter) {
   return clampCounter(counter, counter.start ?? counter.min ?? 0);
 }
 
-/** The scene whose counters are meant when none is named: the one viewed, else the active one. */
-export function defaultScene() {
-  return game.scenes?.viewed ?? game.scenes?.active ?? null;
+/** Is the counter shown on this scene? (No scenes named: on all of them.) */
+export function shownOn(counter, scene) {
+  if (!counter.scenes?.length) return true;
+  return !!scene && counter.scenes.includes(scene.id);
 }
 
-export function worldCounters() {
+export function tableCounters() {
   try {
     const list = game.settings.get('sdm', COUNTERS_SETTING);
     return Array.isArray(list) ? list.map(cleanCounter) : [];
@@ -84,51 +87,35 @@ export function worldCounters() {
   }
 }
 
-export function sceneCounters(scene = defaultScene()) {
-  const list = scene?.getFlag?.('sdm', SCENE_FLAG);
-  return Array.isArray(list) ? list.map(cleanCounter) : [];
+/** A counter by key (or id). */
+export function findCounter(keyOrId) {
+  return tableCounters().find(c => c.key === keyOrId || c.id === keyOrId) ?? null;
 }
 
-export function countersOf(scope, scene = defaultScene()) {
-  return scope === CounterScope.SCENE ? sceneCounters(scene) : worldCounters();
-}
-
-/** A counter by key (or id) in a scope. */
-export function findCounter(scope, keyOrId, scene = defaultScene()) {
-  return countersOf(scope, scene).find(c => c.key === keyOrId || c.id === keyOrId) ?? null;
-}
-
-/** "world.hours" / "scene.alarm" → { scope, key }; a bare key is a world counter. */
+/** "world.hours", "@world.hours" or "hours" → "hours". */
 export function parseCounterRef(ref) {
-  const text = `${ref ?? ''}`.trim().replace(/^@/, '');
-  const match = /^(world|scene)\.([\w-]+)/.exec(text);
-  if (match) return { scope: match[1], key: match[2] };
-  return text ? { scope: CounterScope.WORLD, key: text } : null;
+  const text = `${ref ?? ''}`.trim().replace(/^@/, '').replace(/^world\./, '');
+  return /^[\w-]+$/.test(text) ? text : null;
 }
 
-/** The value of @world.<key> / @scene.<key> (null when there is no such counter). */
-export function counterValue(scope, key, scene = defaultScene()) {
-  const counter = findCounter(scope, key, scene);
-  return counter ? counter.value : null;
+/** The value of @world.<key> (null when there is no such counter). */
+export function counterValue(key) {
+  return findCounter(key)?.value ?? null;
 }
 
-/** Store a whole list (Referee). */
-export async function saveCounters(scope, counters, scene = defaultScene()) {
-  const list = uniqueKeys(counters.map(cleanCounter));
-  if (scope === CounterScope.SCENE) {
-    if (!scene) return null;
-    return scene.setFlag('sdm', SCENE_FLAG, list);
-  }
-  return game.settings.set('sdm', COUNTERS_SETTING, list);
+/** Store the whole list (Referee). */
+export async function saveCounters(counters) {
+  return game.settings.set('sdm', COUNTERS_SETTING, uniqueKeys(counters.map(cleanCounter)));
 }
 
-/** Replace @world.<key> and @scene.<key> (an optional .value after them) by their numbers. */
-export function resolveCounterReferences(text, scene = defaultScene()) {
-  if (!`${text ?? ''}`.includes('@world.') && !`${text ?? ''}`.includes('@scene.')) return `${text ?? ''}`;
-  return `${text}`.replace(/@(world|scene)\.([\w-]+?)(?:\.value)?(?![\w-])/g, (full, scope, key) => {
-    const value = counterValue(scope, key, scene);
+/** Replace @world.<key> (an optional .value after it) by its number. */
+export function resolveCounterReferences(text) {
+  const raw = `${text ?? ''}`;
+  if (!raw.includes('@world.')) return raw;
+  return raw.replace(/@world\.([\w-]+?)(?:\.value)?(?![\w-])/g, (full, key) => {
+    const value = counterValue(key);
     if (value === null) {
-      console.warn(`SDM | No ${scope} counter "${key}" for "${full}" (counted as 0).`);
+      console.warn(`SDM | No counter "${key}" for "${full}" (counted as 0).`);
       return '0';
     }
     return value < 0 ? `(${value})` : String(value);
