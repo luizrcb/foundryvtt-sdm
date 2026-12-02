@@ -337,6 +337,34 @@ check('OGA armor (one row per line, golems, abbreviations, resistances)', () => 
   assert.deepEqual([...sys("Steppe 'breaker").resistances.half], ['energy']);
 });
 
+check('OGA food (tables glued on one line, local prices, penalties)', () => {
+  const r = parseImport(fixture('oga-food-inline'), 'consumable', { multiple: true });
+  assert.equal(r.length, 36);
+  assert.equal(byName(r, 'Goldrhyme Pasta').system.cost, 15);
+  assert.ok(byName(r, 'Woodoola'));
+  assert.equal(byName(r, 'Warm Nutrislurry').system.cost, 0);
+  assert.ok(!byName(r, 'Human Kibble').system.description.includes('mlbs'));
+  const slurry = byName(r, 'Pet Slurry');
+  assert.equal(slurry.system.use.life, '1d6');
+  assert.deepEqual(slurry.effects[0].system.changes.map(c => `${c.key}=${c.value}`), ['system.abilities.tho.bonus=-1']);
+});
+
+check('OGA rides: mounts and vehicles in one table', () => {
+  const r = parseImport(fixture('oga-rides-inline'), 'ride', { multiple: true });
+  assert.equal(r.length, 24);
+  const kind = name => r.find(x => x.data.name === name)?.type;
+  for (const name of ['Arbreapart Spider', 'Goalsie', 'Solar Steed', 'Skitterloose', 'Automule', 'Wall Crab', 'Flapper Mantoid']) assert.equal(kind(name), 'mount', name);
+  for (const name of ['Bamboo Bike', 'Corpsedrinker', 'Autorickshaw', 'Dieseler Discus', 'Envoy Pod', 'Golem Bus', 'Pea Felucca', 'Vortex Kite']) assert.equal(kind(name), 'vehicle', name);
+  const discus = byName(r, 'Dieseler Discus');
+  assert.deepEqual([discus.system.level, discus.system.capacity, discus.system.cost], [3, 4, 400]);
+  assert.ok(discus.system.description.includes('€300'));
+  assert.deepEqual([byName(r, 'Bloodweb Balloon').system.level, byName(r, 'Dust Rover').system.level], [1, 3]);
+  assert.equal(byName(r, 'Golem Bus').system.cost, 1200);
+  assert.equal(byName(r, 'Solar Steed').system.speed, 1);
+  assert.deepEqual(byName(r, 'Flapper Mantoid').system.features, ['flying', 'sentient']);
+  assert.equal(byName(r, 'Golem Bus').system.automatic, true);
+});
+
 check('Creature shorthand', () => {
   const r = parseImport('violet detectives (L2, educated, physick) with fine white cats (L3, aristocratic, vicious)', 'npcShorthand');
   assert.deepEqual(r.map(x => x.data.name), ['Violet detectives', 'Fine white cats']);

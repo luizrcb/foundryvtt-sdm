@@ -43,7 +43,9 @@ function statToken(raw) {
   if (SIZE_CELL_RE.test(t)) return { kind: 'size', value: parseSize(t) };
   if ((m = t.match(/^L(\d+)$/))) return { kind: 'level', value: Number(m[1]) };
   if ((m = t.match(/^(?:carry|cap|capacity)\s*(\d+)$/i))) return { kind: 'capacity', value: Number(m[1]) };
-  if (/^(?:v(?:ery)?\s*)?(?:v(?:ery)?\s*)?(?:slow|fast)$/i.test(t)) return { kind: 'speed', value: parseSpeed(t) };
+  // "fast (day)": the first speed the row gives
+  const speed = t.replace(/\s*\([^)]*\)$/, '');
+  if (/^(?:v(?:ery)?\s*)?(?:v(?:ery)?\s*)?(?:slow|fast)$/i.test(speed)) return { kind: 'speed', value: parseSpeed(speed), raw: t };
   if ((m = t.match(/^(str|end|agi|cha|aur|tho)\s*([+-]\d+)$/i))) return { kind: 'ability', value: m[0] };
   // "+3 strength" (the books put the number first, the ability word after it)
   if ((m = t.match(new RegExp(`^([+-]\\d+)\\s+(${ABILITY_WORDS})$`, 'i')))) return { kind: 'ability', value: m[0] };
@@ -64,7 +66,7 @@ const STRONG = new Set(['range', 'dice', 're', 'armor', 'ward', 'size', 'level',
 export function takeStatTail(text = '') {
   // a price at the end ("2,995 albs", "(€159.95)") is neither description nor a stat
   const s = String(text)
-    .replace(/\s+(?:\(?€\s?[\d.,]+k?\)?|[\d.,]+\s*(?:₧|albs)(?:\s*\(€(?:[\d.,]+k?|NA)\))?|NA\s*\(€[\d.,]+k?\))$/u, '')
+    .replace(/\s+(?:\(?€\s?[\d.,]+k?\)?|[\d.,]+k?\s*(?:₧|m?albs|mlbs)(?:\s*\(€(?:[\d.,]+k?|NA)\))?|NA\s*\(€[\d.,]+k?\))$/u, '')
     .trim();
   // a book reference after the stats ("7 st. (→ VLG p77)") stays with the description
   const ref = s.match(/\s*(\((?:→|->|see)\s*[^)]*\))$/u);
@@ -73,7 +75,7 @@ export function takeStatTail(text = '') {
     return { description: `${out.description} ${ref[1]}`.trim(), stats: out.stats };
   }
   // the last sentence (a "." followed by a space and a capital, or the start)
-  const cut = [...s.matchAll(/\.\s+(?=["'(\p{Lu}\d])/gu)].map(m => m.index + 1);
+  const cut = [...s.matchAll(/[.!?]\s+(?=["'(\p{Lu}\d])/gu)].map(m => m.index + 1);
   const start = cut.length ? cut.at(-1) : 0;
   const last = s.slice(start).trim();
   const tokens = last.replace(/[.,;]$/, '').split(/\s*,\s*/);
@@ -125,7 +127,7 @@ function readCells(cells, type) {
   if (rest.length && COST_CELL_RE.test(rest.at(-1))) out.cost = rest.pop();
   const tail = [];
   // Rides: Lvl Cap Spd Sup columns
-  if (type === 'vehicle' || type === 'mount') {
+  if (type === 'vehicle' || type === 'mount' || type === 'ride') {
     const nums = [];
     while (rest.length > 2 && /^(?:\d+(?:\.\d+)?|-|—|necr|grazing|v{0,2}\s?(?:slow|fast|norm(?:al)?)|v\s*v\s*slow|v fast)$/i.test(rest.at(-1))) nums.unshift(rest.pop());
     // a speed cell can be split ("vv" / "slow"): merged back by the pattern above when on one line
@@ -178,12 +180,12 @@ function applyCost(system, costText, warnings) {
   if (!costText || /^[—-]$/.test(costText.trim())) return;
   const cost = parseCost(costText);
   // "225₧ (€NA)": a local price with no euro one
-  if (!cost && /₧|albs/.test(costText)) warnings.push('localCurrency', 'noCost');
+  if (!cost && /₧|albs|mlbs/.test(costText)) warnings.push('localCurrency', 'noCost');
   if (!cost) return;
   system.cost = cost.value;
   if (cost.frequency) system.cost_frequency = cost.frequency;
   if (cost.note) warnings.push('costNote');
-  if (/₧|albs|NA/.test(costText)) warnings.push('localCurrency');
+  if (/₧|albs|mlbs|NA/.test(costText)) warnings.push('localCurrency');
 }
 
 /**
@@ -308,9 +310,22 @@ export function buildGear(row, type) {
     stats = read.stats;
     if (read.guessed) warnings.push('nameGuessed');
   }
-  const tail = takeStatTail(text);
-  text = tail.description;
-  stats = [...tail.stats, ...stats];
+  // A ride table can hold both: a living one is a mount, a machine a vehicle
+  if (type === 'ride') type = rideKind(name, text);
+  // A ride's stats are their own sentence, even before a last remark ("L3, carry 4, levitating.
+  // Propeller fans cost an extra €300.")
+  const rideStats = (type === 'vehicle' || type === 'mount') && !stats.some(s => s.kind === 'level')
+    ? text.match(/(?:^|[.!?]\s+)(L\d+,\s*(?:carry|cap(?:acity)?)\s*\d+[^.]*)\.?/i)
+    : null;
+  if (rideStats) {
+    stats = [...rideStats[1].split(/\s*,\s*/).map(statToken), ...stats];
+    const before = text.slice(0, rideStats.index) + (/^[.!?]/.test(rideStats[0]) ? rideStats[0][0] : '');
+    text = `${before} ${text.slice(rideStats.index + rideStats[0].length)}`.replace(/\s+/g, ' ').trim();
+  } else {
+    const tail = takeStatTail(text);
+    text = tail.description;
+    stats = [...tail.stats, ...stats];
+  }
 
   const isRide = type === 'vehicle' || type === 'mount';
   const systemType = { weapon: 'weapon', armor: 'armor', ward: 'ward', gear: '', consumable: '' }[type] ?? '';
@@ -324,6 +339,7 @@ export function buildGear(row, type) {
   const abilityStats = [];
   let lifeBonus = 0;
   const lifePools = [];
+  const speedNotes = [];
   let dice = null;
   let diceAbility = '';
   let saidDamageType = '';
@@ -338,7 +354,11 @@ export function buildGear(row, type) {
       case 'size': if (token.value) system.size = token.value; break;
       case 'level': system.level = token.value; break;
       case 'capacity': system.capacity = token.value; break;
-      case 'speed': if (token.value !== null) system.speed = token.value; break;
+      case 'speed':
+        // "fast (day), slow (night)": the first is the speed, the text keeps both
+        if (token.value !== null && system.speed === undefined) system.speed = token.value;
+        if (token.raw && /\(/.test(token.raw)) speedNotes.push(token.raw);
+        break;
       case 'supply': system.supply = token.value === '-' || token.value === '—' ? '' : token.value; break;
       case 'ability': abilityStats.push(token.value); break;
       case 'life': lifeBonus += token.value; break;
@@ -368,7 +388,7 @@ export function buildGear(row, type) {
     else { system.charges = { value: parsed.values.charges, max: parsed.values.charges }; system.features.push('charges'); }
   }
   if (parsed.values.area) system.area = { value: parsed.values.area };
-  const extra = [...lifePools.map(p => p.raw), ...parsed.unknown];
+  const extra = [...lifePools.map(p => p.raw), ...speedNotes, ...parsed.unknown];
   // "Hidden inventory (+4 sp)", "pockets (+2 sp)": room for small items
   const pocket = text.match(/\b(?:inventory|pockets?|storage)\s*\(\+(\d+)\s*(?:sp|soaps?)\)/i);
   if (pocket && !system.pocket) {
@@ -495,7 +515,18 @@ export function buildGear(row, type) {
   if (isRide) {
     if (system.level === undefined) warnings.push('noLevel');
     if (system.capacity === undefined) warnings.push('noCapacity');
-    if (type === 'vehicle' && /\b(?:golem|self-propelled|engine|motor|autogolem|propeller|drives itself)\b/i.test(`${name} ${text}`)) system.automatic = true;
+    const all = `${name} ${text} ${words.join(', ')}`;
+    if (type === 'vehicle' && /\b(?:golem|self-propelled|engines?|motors?|autogolem|propellers?|autopilot|drives itself)\b/i.test(all)) system.automatic = true;
+    // what the ride is, as the transport features name it
+    const said = [
+      ['golem', /\b(?:auto|bio-?)?golems?\b/i],
+      ['solar', /\bsolar\b|\bphotosynthetic\b/i],
+      ['sentient', /(?<!semi-)\bsentient\b/i],
+      ['flying', /\b(?:flying|flies|gliding|glider|balloon|blimp|airship)\b/i],
+      ['water', /\b(?:boats?|ships?|feluccas?|catamarans?|gondolas?|(?:water|sail)crafts?|rafts?|canoes?|watercraft|navettes?|swimming|aquatic)\b/i],
+      ['all_terrain', /\ball[- ]terrain\b/i]
+    ];
+    for (const [feature, re] of said) if (re.test(all) && !system.features.includes(feature)) system.features.push(feature);
   }
 
   if (!system.size && !isRide) system.size = { value: 1, unit: 'stones' };
@@ -515,7 +546,7 @@ function numericDuration(duration) {
 
 /** The text a consumable's effect reads: its bonuses, not its healing ("restores 1d6 life"). */
 function consumableEffectText(type, text) {
-  return type === 'consumable' ? text.replace(/\b(?:restores?|regain|heals?)\b[^.]*\./gi, '') : text;
+  return type === 'consumable' ? text.replace(/\b(?:restores?|regain|heals?)\b[^.,;]*[.,;]?/gi, '') : text;
 }
 
 /** A consumable's Use, by phrase: healing, temporary life, abilities, harm, cures, rest, overdose, duration. */
@@ -590,6 +621,18 @@ export function gearSummary(data) {
   if (s.cost !== undefined) bits.push(`€${s.cost}${s.cost_frequency ? `/${s.cost_frequency}` : ''}`);
   if (s.features?.length) bits.push(s.features.join(', '));
   return bits.join(' · ');
+}
+
+// What a ride is, by its words: machines and craft are vehicles, beasts and grown creatures mounts
+const VEHICLE_WORDS = /\b(?:bikes?|bicycles?|cycles?|carts?|cars?|carriages?|wagons?|coach|boats?|ships?|vessels?|rafts?|(?:water|hover|air)?crafts?|canoes?|feluccas?|gondolas?|catamarans?|navettes?|balloons?|blimps?|airships?|kites?|gliders?|bus|buses|trains?|trams?|rail|rovers?|pods?|discs?|discus|palanquins?|sleds?|sledges?|rickshaws?|wheels?|propellers?|engines?|motors?|hulls?|sails?|vehicles?|autopilot|outboard|machines?)\b/gi;
+const MOUNT_WORDS = /\b(?:beasts?|servantbeasts?|animals?|creatures?|steeds?|horses?|mules?|camels?|ox|oxen|mounts?|arthropods?|insects?|spiders?|arachnids?|crabs?|birds?|lizards?|equines?|felines?|canines?|symbiotes?|flesh|bred|breed|sentient|brain|legs|flippers|wings|saddle)\b/gi;
+
+/** "vehicle" or "mount" for a ride row: the name counts double; a tie is a vehicle. */
+export function rideKind(name = '', text = '') {
+  const count = (re, s) => new Set((String(s).match(re) ?? []).map(w => w.toLowerCase())).size;
+  const machine = count(VEHICLE_WORDS, name) * 2 + count(VEHICLE_WORDS, text);
+  const beast = count(MOUNT_WORDS, name) * 2 + count(MOUNT_WORDS, text);
+  return beast > machine ? 'mount' : 'vehicle';
 }
 
 /** Parse pasted gear text: one item (single) or a table of them (multiple). */

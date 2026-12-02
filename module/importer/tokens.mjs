@@ -30,6 +30,7 @@ export function findFormula(text = '') {
 /** Money: "€1,500", "€1.5k", "€11k", "€7/week", "(€249.95)", "11.2₧ (€60)", "NA (€200)", "+20€". */
 export function parseCost(text = '') {
   const s = String(text);
+  if (/^\s*"?free"?\s*$/i.test(s)) return { value: 0, frequency: '', note: '' };
   const euro = s.match(/€\s?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(k)?(?:\s*(?:\/|per)\s*(week|wk|day|dose|sack|cap|month))?/iu)
     ?? s.match(/(\d+(?:\.\d+)?)\s*€/u);
   if (!euro) return null;
@@ -42,7 +43,7 @@ export function parseCost(text = '') {
 }
 
 /** A string that is only a price (a table's cost cell). */
-export const COST_CELL_RE = /^(?:\(?€\s?[\d.,]+k?(?:\s*\/\s*\w+)?\)?|—|-|[\d.,]+\s*(?:₧|albs)(?:\s*\(€(?:[\d.,]+k?|NA)\))?|NA\s*\(€[\d.,]+k?\))$/iu;
+export const COST_CELL_RE = /^(?:\(?€\s?[\d.,]+k?(?:\s*\/\s*\w+)?\)?|—|-|[\d.,]+k?\s*(?:₧|m?albs|mlbs)(?:\s*\(€(?:[\d.,]+k?|NA)\))?|NA\s*\(€[\d.,]+k?\))$/iu;
 
 const SIZE_UNITS = { sk: 'sacks', sack: 'sacks', sacks: 'sacks', st: 'stones', stone: 'stones', stones: 'stones', sp: 'soaps', soap: 'soaps', soaps: 'soaps' };
 

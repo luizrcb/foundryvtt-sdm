@@ -3,7 +3,7 @@
  * armors, a creature…), read it, check the preview and create the documents in a world folder.
  * The parsing lives in module/importer (pure, testable); this window only shows and creates.
  */
-import { GEAR_TYPES, IMPORT_TYPES, parseImport, suggestedType } from '../importer/index.mjs';
+import { GEAR_TYPES, IMPORT_TYPES, RIDE_TYPES, parseImport, suggestedType } from '../importer/index.mjs';
 import { buildGear } from '../importer/gear.mjs';
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
 import { templatePath } from '../helpers/templates.mjs';
@@ -19,6 +19,7 @@ const TYPE_LABELS = {
   power: 'SDM.ImporterTypePower',
   trait: 'SDM.ImporterTypeTrait',
   burden: 'SDM.ImporterTypeBurden',
+  ride: 'SDM.ImporterTypeRide',
   vehicle: 'SDM.ImporterTypeVehicle',
   mount: 'SDM.ImporterTypeMount',
   npc: 'SDM.ImporterTypeNpc',
@@ -60,14 +61,15 @@ export default class ContentImporter extends HandlebarsApplicationMixin(Applicat
     const folders = game.folders.filter(f => f.type === documentName).map(f => f.name);
     context.state = this.state;
     context.types = Object.fromEntries(Object.entries(TYPE_LABELS).map(([k, v]) => [k, $l10n(v)]));
-    context.gearTypes = Object.fromEntries(GEAR_TYPES.map(k => [k, $l10n(TYPE_LABELS[k])]));
+    const typeOptions = keys => Object.fromEntries(keys.map(k => [k, $l10n(TYPE_LABELS[k])]));
     context.folders = [...new Set(folders)].sort((a, b) => a.localeCompare(b));
     context.results = this.state.results.map((r, i) => ({
       index: i,
       name: r.data.name,
       selected: r.selected,
       summary: r.summary,
-      gearType: GEAR_TYPES.includes(r.type) && r.source ? r.type : '',
+      gearType: (GEAR_TYPES.includes(r.type) || RIDE_TYPES.includes(r.type)) && r.source ? r.type : '',
+      typeOptions: typeOptions(RIDE_TYPES.includes(r.type) ? RIDE_TYPES : GEAR_TYPES),
       warnings: r.warnings.map(w => $l10n(`SDM.ImporterWarn${w.charAt(0).toUpperCase()}${w.slice(1)}`)).join('\n'),
       icon: r.documentName === 'Actor' ? 'fa-solid fa-dragon' : 'fa-solid fa-suitcase'
     }));
@@ -116,7 +118,7 @@ export default class ContentImporter extends HandlebarsApplicationMixin(Applicat
         result.data.name = event.currentTarget.value.trim() || result.data.name;
       });
       row.querySelector('[data-field="gearType"]')?.addEventListener('change', event => {
-        // the row read again as another kind of gear (a ward in an armor table)
+        // the row read again as another kind of gear (a ward in an armor table, a mount in a ride table)
         const rebuilt = buildGear(result.source, event.currentTarget.value);
         rebuilt.data.name = result.data.name;
         Object.assign(result, rebuilt, { type: event.currentTarget.value });

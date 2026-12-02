@@ -4258,6 +4258,7 @@
   "SDM.ImporterTypePower": "Power",
   "SDM.ImporterTypeTrait": "Trait",
   "SDM.ImporterTypeBurden": "Burden",
+  "SDM.ImporterTypeRide": "Ride (mount or vehicle)",
   "SDM.ImporterTypeVehicle": "Vehicle",
   "SDM.ImporterTypeMount": "Mount",
   "SDM.ImporterTypeNpc": "Creature",

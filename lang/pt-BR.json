@@ -4258,6 +4258,7 @@
   "SDM.ImporterTypePower": "Poder",
   "SDM.ImporterTypeTrait": "Traço",
   "SDM.ImporterTypeBurden": "Fardo",
+  "SDM.ImporterTypeRide": "Montaria ou veículo",
   "SDM.ImporterTypeVehicle": "Veículo",
   "SDM.ImporterTypeMount": "Montaria",
   "SDM.ImporterTypeNpc": "Criatura",
