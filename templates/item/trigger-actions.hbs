@@ -1,5 +1,5 @@
 {{! A trigger's actions (or a consumable's Use actions). Params: trigger, index, prefix ("system.triggers.N." / "system.use.actions.") }}
-<details class="sdm-trigger-actions" data-index="{{index}}" {{#if (or trigger.cost_resource trigger.table trigger.effect trigger.wear trigger.counter_scope trigger.counter trigger.cast trigger.use trigger.light trigger.charges_mode trigger.status trigger.life_mode trigger.ability_damage trigger.purge trigger.dispel trigger.revive trigger.roll_formula trigger.hero_dice trigger.animate trigger.noosphere trigger.create_item)}}open{{/if}}>
+<details class="sdm-trigger-actions" data-index="{{index}}" {{#if (or trigger.cost_resource trigger.table trigger.effect trigger.wear trigger.counter_scope trigger.counter trigger.cast trigger.use trigger.light trigger.charges_mode trigger.boost_item trigger.status trigger.life_mode trigger.ability_damage trigger.purge trigger.dispel trigger.revive trigger.roll_formula trigger.hero_dice trigger.animate trigger.noosphere trigger.create_item)}}open{{/if}}>
   <summary>{{localize 'SDM.Trigger.Actions'}}</summary>
   <div class="sdm-counter-row">
     <label class="{{#if trigger.cost_resource}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.CostHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.Cost'}}</span>
@@ -130,6 +130,29 @@
       {{/if}}</label>
     <label class="{{#if trigger.use}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.UseHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.Use'}}</span>
       <select name="{{prefix}}use">{{selectOptions @root.triggerUseItems selected=trigger.use}}</select></label>
+    <label class="{{#if trigger.boost_item}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.BoostHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.Boost'}}</span>
+      <select name="{{prefix}}boost_item">{{selectOptions @root.triggerBoostItems selected=trigger.boost_item}}</select>
+      {{#if trigger.boost_item}}
+      <input class="sdm-trigger-amount" type="number" min="0" step="1" name="{{prefix}}boost_multiplier" value="{{trigger.boost_multiplier}}" data-tooltip="{{localize 'SDM.Boost.MultiplierHint'}}" />
+      <input type="text" name="{{prefix}}boost_extra" value="{{trigger.boost_extra}}" placeholder="{{localize 'SDM.Boost.Extra'}}" data-tooltip="{{localize 'SDM.Boost.ExtraHint'}}" />
+      <input class="sdm-trigger-amount" type="number" min="0" step="1" name="{{prefix}}boost_steps" value="{{trigger.boost_steps}}" data-tooltip="{{localize 'SDM.Boost.StepsHint'}}" />
+      <select name="{{prefix}}boost_step_max" data-tooltip="{{localize 'SDM.Boost.StepsHint'}}">{{selectOptions @root.triggerBoostStepMax selected=trigger.boost_step_max localize=true}}</select>
+      <input type="text" name="{{prefix}}boost_note" value="{{trigger.boost_note}}" placeholder="{{localize 'SDM.Boost.Note'}}" />
+      <select name="{{prefix}}boost_lasts">{{selectOptions @root.triggerBoostLasts selected=trigger.boost_lasts localize=true}}</select>
+      {{#if (eq trigger.boost_lasts 'rounds')}}
+      <input class="sdm-trigger-amount" type="number" min="1" step="1" name="{{prefix}}boost_rounds" value="{{trigger.boost_rounds}}" data-tooltip="{{localize 'SDM.Boost.LastsHint'}}" />
+      {{else}}
+      <input type="hidden" name="{{prefix}}boost_rounds" value="{{trigger.boost_rounds}}" data-dtype="Number" />
+      {{/if}}
+      {{else}}
+      <input type="hidden" name="{{prefix}}boost_multiplier" value="{{trigger.boost_multiplier}}" data-dtype="Number" />
+      <input type="hidden" name="{{prefix}}boost_extra" value="{{trigger.boost_extra}}" />
+      <input type="hidden" name="{{prefix}}boost_steps" value="{{trigger.boost_steps}}" data-dtype="Number" />
+      <input type="hidden" name="{{prefix}}boost_step_max" value="{{trigger.boost_step_max}}" />
+      <input type="hidden" name="{{prefix}}boost_note" value="{{trigger.boost_note}}" />
+      <input type="hidden" name="{{prefix}}boost_lasts" value="{{trigger.boost_lasts}}" />
+      <input type="hidden" name="{{prefix}}boost_rounds" value="{{trigger.boost_rounds}}" data-dtype="Number" />
+      {{/if}}</label>
     {{#if (sdmFeature 'lights')}}
     <label class="{{#if trigger.light}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.LightHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.Light'}}</span>
       <select name="{{prefix}}light">{{selectOptions @root.triggerLightModes selected=trigger.light localize=true}}</select>

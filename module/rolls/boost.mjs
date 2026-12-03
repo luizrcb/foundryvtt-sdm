@@ -36,10 +36,16 @@ export function isEmpowered(item) {
 }
 
 /**
- * The boost a damage roll gets: as configured; a temporary one (Empower) only while empowered, then
- * free and always on (it was paid when empowered). null: none.
+ * The boost a damage roll gets: a temporary boost a trigger put on the item (mandatory, until used);
+ * else as configured; a temporary one (Empower) only while empowered, then free and always on (it was
+ * paid when empowered). null: none.
  */
 export function damageBoost(item) {
+  const granted = effectsOnItem(item).find(effect => !effect.disabled && effect.getFlag('sdm', 'boost'));
+  if (granted) {
+    const boost = granted.getFlag('sdm', 'boost');
+    return { ...boost, cost: '0', mandatory: true, empowered: true, note: boost.note || $l10n('SDM.Boost.Empowered') };
+  }
   const boost = getBoost(item);
   if (!boost?.lasts) return boost;
   return isEmpowered(item) ? { ...boost, cost: '0', mandatory: true, empowered: true, note: boost.note || $l10n('SDM.Boost.Empowered') } : null;
