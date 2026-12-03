@@ -19,8 +19,8 @@
     "modCost": 200,
     "triggers": [
       {
-        "roll": "attack",
-        "condition": "success",
+        "roll": "damage",
+        "condition": "always",
         "text": "Second strike: immobilized for 1d6 rounds (save)",
         "status": "restrain",
         "status_target": "targets",
@@ -28,15 +28,17 @@
         "status_mode": "apply",
         "status_save": true,
         "status_duration": "1d6",
-        "status_duration_units": "rounds"
+        "status_duration_units": "rounds",
+        "from": ""
       },
       {
-        "roll": "attack",
-        "condition": "success",
+        "roll": "damage",
+        "condition": "always",
         "status": "slowed",
         "status_target": "targets",
         "status_save": true,
-        "text": "Slowed (save)"
+        "text": "Slowed (save)",
+        "from": ""
       }
     ]
   },

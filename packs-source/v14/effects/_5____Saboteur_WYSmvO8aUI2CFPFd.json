@@ -19,13 +19,14 @@
     "modCost": 250,
     "triggers": [
       {
-        "roll": "attack",
-        "condition": "success",
+        "roll": "damage",
+        "condition": "always",
         "status": "prone",
         "status_target": "targets",
         "status_save": true,
         "status_save_difficulty": "hard",
-        "text": "Instead of damage: tripped, slowed, shoved or blocked (hard save); prone by default"
+        "text": "Instead of damage: tripped, slowed, shoved or blocked (hard save); prone by default",
+        "from": ""
       }
     ]
   },

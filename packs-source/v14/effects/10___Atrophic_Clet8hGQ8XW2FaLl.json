@@ -19,12 +19,13 @@
     "modCost": 600,
     "triggers": [
       {
-        "roll": "attack",
-        "condition": "success",
+        "roll": "damage",
+        "condition": "always",
         "ability_damage": "choose",
         "ability_damage_amount": "1",
         "ability_damage_target": "targets",
-        "text": "1 ability damage"
+        "text": "1 ability damage",
+        "from": ""
       }
     ]
   },
