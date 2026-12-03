@@ -4712,8 +4712,6 @@
   "SDM.MapEditor.Tool.marsh": "Pântano",
   "SDM.MapEditor.Tool.island": "Ilha",
   "SDM.MapEditor.Tool.node": "Nó de local",
-  "SDM.MapEditor.Tool.nodeOchre": "Círculo ocre",
-  "SDM.MapEditor.Tool.diamondOchre": "Losango ocre",
   "SDM.MapEditor.MarkerColor.default": "Padrão",
   "SDM.MapEditor.MarkerColor.pale": "Pálido",
   "SDM.MapEditor.MarkerColor.ochre": "Ocre",

@@ -892,9 +892,6 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     for (const element of [...elements].reverse()) {
       const tool =
-        TOOLS.find(
-          item => item.kind === element.type && (item.color ?? '') === (element.color ?? '')
-        ) ??
         TOOLS.find(item => item.variant && item.variant === element.variant) ??
         TOOLS.find(item => item.shape && item.shape === element.shape) ??
         TOOLS.find(item => item.kind === element.type);
@@ -1187,8 +1184,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       width: this._currentWidth(),
       labelPos: this._currentLabelPos(),
       fill: this._currentFill(),
-      shape: tool.shape,
-      color: tool.color
+      shape: tool.shape
     });
     this._commitAction(() => {
       this.doc.elements.push(element);

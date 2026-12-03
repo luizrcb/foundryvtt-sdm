@@ -138,14 +138,6 @@ export const TOOLS = [
     svg: svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>')
   },
   {
-    id: 'nodeOchre',
-    kind: 'node',
-    color: 'ochre',
-    label: 'SDM.MapEditor.Tool.nodeOchre',
-    icon: 'fa-regular fa-circle',
-    svg: svg('<circle cx="12" cy="12" r="8" fill="currentColor" fill-opacity=".38"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>')
-  },
-  {
     id: 'badge',
     kind: 'badge',
     label: 'SDM.MapEditor.Tool.badge',
@@ -158,14 +150,6 @@ export const TOOLS = [
     label: 'SDM.MapEditor.Tool.diamond',
     icon: 'fa-regular fa-gem',
     svg: svg('<path d="M12 3l9 9-9 9-9-9z"/>')
-  },
-  {
-    id: 'diamondOchre',
-    kind: 'diamond',
-    color: 'ochre',
-    label: 'SDM.MapEditor.Tool.diamondOchre',
-    icon: 'fa-regular fa-gem',
-    svg: svg('<path d="M12 3l9 9-9 9-9-9z" fill="currentColor" fill-opacity=".38"/>')
   },
   {
     id: 'time',
