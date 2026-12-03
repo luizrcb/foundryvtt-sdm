@@ -183,6 +183,9 @@ export class HeroDiceUI {
         else delete attackItem.target;
       }
     }
+    // The attack's natural d20 after the hero dice (a hero die can make it 20, or lower): the vorpal
+    // note and backfiring follow it, as the damage is still the attacker's
+    const naturalD20 = keptDice.find(die => die?.faces === 20)?.modifiedValue ?? null;
     // Triggers that match the improved result but didn't match the original roll fire now
     const recheck = recheckTriggersAfterHeroDice(flags?.sdm?.triggerCheck, originalRoll, result);
     // The card: title and chips, the dice (the template), an attack's outcome before → after, the
@@ -234,7 +237,9 @@ export class HeroDiceUI {
         item: attacker?.items?.get(check.withItem),
         targetActor: target,
         success: hits,
-        isNat20: heroTwenties(keptDice) > 0
+        isNat1: naturalD20 === 1,
+        isNat20: naturalD20 === 20,
+        natural: naturalD20
       });
     }
     // A damage roll (its card had the apply buttons): this card gets them for the new total, and damage
