@@ -172,7 +172,10 @@ export class HeroDiceUI {
     // can bump d20s to natural 20s (which explode again): the multiplier follows the result's 20s
     const attackItem = flags?.sdm?.attackItem ? { ...flags.sdm.attackItem } : null;
     if (attackItem) {
-      attackItem.multiplier = criticalMultiplier(fromUuidSync(attackItem.actor), heroTwenties(keptDice));
+      // The multiplier is the attacker's item's (a mirrored weapon's own ×4 stays on the damage button)
+      const attacker = fromUuidSync(attackItem.actor);
+      const usedItem = attackItem.id ? attacker?.items?.get(attackItem.id) ?? null : null;
+      attackItem.multiplier = criticalMultiplier(attacker, heroTwenties(keptDice), usedItem);
       // The target goes with the damage button only if the attack now hits it
       const checkHit = flags?.sdm?.triggerCheck;
       if (checkHit?.kind === 'attack' && Number.isFinite(checkHit.defense) && checkHit.defense !== null) {
