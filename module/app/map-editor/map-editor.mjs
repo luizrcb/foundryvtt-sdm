@@ -1096,6 +1096,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         if (!query) return true;
         return `${this._typeLabel(element)} ${element.text ?? ''}`.toLowerCase().includes(query);
       });
+    // Selection is deliberately left out of the signature: choosing a row must not rebuild the
+    // list, or a double-click loses its row and the sidebar jumps back to the tools.
     const signature =
       `${query}#` +
       elements
@@ -1104,20 +1106,27 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
             `${element.id}:${element.type}:${element.variant ?? ''}:${element.color ?? ''}:${element.text ?? ''}:${element.hidden}:${element.locked}`
         )
         .join('|') +
-      `#${[...this.selectedIds].sort().join(',')}` +
       `#${this.doc.layers.map(layer => `${layer.id}:${layer.name}`).join(',')}`;
-    if (signature === this.objectListSignature) return;
-    this.objectListSignature = signature;
-    host.replaceChildren();
-    if (!elements.length) {
-      const empty = document.createElement('p');
-      empty.className = 'sdm-map-note';
-      empty.textContent = game.i18n.localize(
-        query ? 'SDM.MapEditor.NoMatches' : 'SDM.MapEditor.NoObjects'
-      );
-      host.append(empty);
-      return;
+    if (signature !== this.objectListSignature) {
+      const scrollTop = host.scrollTop;
+      this.objectListSignature = signature;
+      host.replaceChildren();
+      if (!elements.length) {
+        const empty = document.createElement('p');
+        empty.className = 'sdm-map-note';
+        empty.textContent = game.i18n.localize(
+          query ? 'SDM.MapEditor.NoMatches' : 'SDM.MapEditor.NoObjects'
+        );
+        host.append(empty);
+      } else {
+        this._fillObjectList(host, elements);
+      }
+      host.scrollTop = scrollTop;
     }
+    this._syncObjectSelection();
+  }
+
+  _fillObjectList(host, elements) {
     const layers = [
       ...this.doc.layers,
       { id: null, name: game.i18n.localize('SDM.MapEditor.NoLayer') }
@@ -1167,6 +1176,14 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         row.append(icon, name, eye, lock);
         host.append(row);
       }
+    }
+  }
+
+  _syncObjectSelection() {
+    const host = this.element?.querySelector('#sdm-map-object-list');
+    if (!host) return;
+    for (const row of host.querySelectorAll('[data-object-id]')) {
+      row.classList.toggle('selected', this.selectedIds.has(row.dataset.objectId));
     }
   }
 
@@ -2190,8 +2207,18 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const element = this._selected();
     const panel = this.element.querySelector('#sdm-map-selection-editor');
     if (!panel) return;
+    // Showing or hiding the inspector changes the height of the scroll pane below it. Keep the
+    // pane where it was so selecting something never throws the sidebar back to the tools.
+    const scroller = this.element.querySelector('.sdm-map-scroller');
+    const scrollerTop = scroller?.scrollTop ?? 0;
+    const restoreScroll = () => {
+      if (scroller && scroller.scrollTop !== scrollerTop) scroller.scrollTop = scrollerTop;
+    };
     panel.classList.toggle('hidden', !elements.length);
-    if (!elements.length) return;
+    if (!elements.length) {
+      restoreScroll();
+      return;
+    }
 
     const show = (id, visible) => {
       const row = this.element.querySelector(`#${id}`);
@@ -2244,6 +2271,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         button.disabled = elements.length < 3;
       }
       if (editing) editing.textContent = game.i18n.format('SDM.MapEditor.SelectedCount', { count: elements.length });
+      restoreScroll();
       return;
     }
 
@@ -2340,6 +2368,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const rotation = field('sdm-map-rotation-number');
     if (slider) slider.value = Math.max(-180, Math.min(180, element.rotation || 0));
     if (rotation) rotation.value = element.rotation || 0;
+    restoreScroll();
   }
 
   _syncIslandList(element) {
@@ -3355,11 +3384,13 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       }
       if (event.shiftKey) this._toggleSelection(row.dataset.objectId);
       else this._setSelection([row.dataset.objectId]);
+      row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
     on(this.element.querySelector('#sdm-map-object-list'), 'dblclick', event => {
       const row = event.target.closest('[data-object-id]');
       if (!row) return;
       this._setSelection([row.dataset.objectId]);
+      row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       this._centerOnElement(row.dataset.objectId);
     });
     on(field('sdm-map-object-search'), 'input', event => {
