@@ -313,9 +313,16 @@ async function lightChat(actor, key, item) {
   });
 }
 
-/** Can this lit item be left on the map (gear in hand, not a trait or a power's light)? */
+/** Can this lit item be left on the map (gear in hand, not a trait or a power's light)? A copy
+ * mirrored from the weapon is not the bearer's to leave behind either. */
 export function canLeaveLight(item) {
-  return !!item?.actor && isLit(item) && item.type === ItemType.GEAR && !isLightTrait(item);
+  return (
+    !!item?.actor &&
+    isLit(item) &&
+    item.type === ItemType.GEAR &&
+    !isLightTrait(item) &&
+    !item.getFlag?.('sdm', 'bondMirror')
+  );
 }
 
 /** An Item Piles pile actor (the module active). */
