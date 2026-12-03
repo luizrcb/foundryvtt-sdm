@@ -7,7 +7,7 @@ import { HeroDiceUI } from './ui/HeroDiceUi.mjs';
 import { cardHeader, cardWrap, rollBox } from '../ui/cardParts.mjs';
 import { applyDamageHtml } from '../ui/applyDamage.mjs';
 import { applyInitiativeHeroDice, canSpendOnInitiative, initiativeData } from '../../helpers/initiativeHeroDice.mjs';
-import { bondPartner, bondRole } from '../../helpers/bonds.mjs';
+import { bondPartner } from '../../helpers/bonds.mjs';
 
 export async function _promptHeroOptions(actor, bonusHeroDice = 0, extraDice = 0) {
   const defaultHeroDiceType = game.settings.get('sdm', 'defaultHeroDiceType');
@@ -42,9 +42,9 @@ export async function handleHeroDice(event, message, flags) {
     return;
   }
   const touristDice = actor.system.tourist_dice?.enabled ? actor.system.tourist_dice.value : 0;
-  // A weapon may spend its bearer's hero dice: the sheets keep their own pools, only the use
-  // dialog offers the extra dice
-  const partner = bondRole(actor) === 'weapon' ? bondPartner(actor) : null;
+  // A weapon and its bearer share their hero dice for a card's use: the sheets keep their own
+  // pools, only the use dialog offers the partner's dice
+  const partner = bondPartner(actor);
   const partnerDice = Math.max(0, Number(partner?.system?.hero_dice?.value) || 0);
   const maxDice = actor.system.hero_dice.value + touristDice + partnerDice;
   const bonusHDPool = game.settings.get('sdm', 'bonusHeroDicePool');
@@ -87,7 +87,7 @@ export async function handleHeroDice(event, message, flags) {
     mode: heroMode
   });
 
-  // The part above the weapon's own pool was paid with the bearer's dice
+  // The part above the spender's own pool was paid with the partner's dice
   if (fromPartner > 0 && partner?.isOwner) await partner.updateHeroDice(Math.min(fromPartner, partnerDice));
 
   if (bonusHDPool > 0) {
