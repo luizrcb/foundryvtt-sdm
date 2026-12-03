@@ -6,7 +6,7 @@ import { getItemIdentifier } from '../helpers/effectReferences.mjs';
 import { getUsesCounter, refillUsesUpdate, setUsesLeftUpdate, usesLeft } from '../helpers/itemUses.mjs';
 import { featureEnabled } from '../helpers/features.mjs';
 import { hasAnyTag } from '../helpers/tags.mjs';
-import { bondPartner } from '../helpers/bonds.mjs';
+import { bondPartner, isBondMirror, isMirroredOn } from '../helpers/bonds.mjs';
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
 import { pickItemOfKind } from '../helpers/itemEffects.mjs';
 import { hasPowerAlbum, UnarmedDamageItem } from '../helpers/itemUtils.mjs';
@@ -24,6 +24,8 @@ import { itemEffectSource } from '../helpers/visualThemes.mjs';
  *    attacker are checked),
  *  - damage (that item's damage roll): total N, any die showing N, all dice at their maximum,
  *    all dice at 1, or two dice matching.
+ * A weapon and its bearer are one for this: an attack or kill by one is the other's, and damage with
+ * a mirrored copy of the weapon's gear is the weapon character's own (see helpers/bonds.mjs).
  */
 
 const esc = text => foundry.utils.escapeHTML?.(String(text ?? '')) ?? String(text ?? '');
@@ -103,14 +105,22 @@ function watchingItems(actor) {
 }
 
 /**
- * Triggers of a roll not tied to an item (attack, save, ability check, defeat): the actor's readied
- * gear, traits and burdens. Filters: the kind of attack, the ability ('' = any).
+ * The partner's items whose triggers also watch this actor's rolls: traits, burdens and gear that is
+ * not mirrored here (a mirrored copy carries those triggers already), and no mirrors of its own.
  */
-export function actorTriggers(actor, rollKind, roll, { attack = '', ability = '', success = null, withItem = '' } = {}) {
+function partnerWatchItems(actor, partner) {
+  return watchingItems(partner).filter(item => !isBondMirror(item) && !isMirroredOn(actor, item));
+}
+
+/** Triggers among these items for a roll not tied to an item (no actor check: a pair's items are one). */
+function holdersTriggers(
+  items,
+  rollKind,
+  roll,
+  { attack = '', ability = '', success = null, chosen = null } = {}
+) {
   const fired = [];
-  if (!featureEnabled('triggers')) return fired;
-  const chosen = rollKind === 'attack' && withItem ? actor.items.get(withItem) ?? null : null;
-  for (const item of watchingItems(actor)) {
+  for (const item of items) {
     for (const trigger of itemTriggers(item)) {
       if (trigger.roll !== rollKind) continue;
       // Attacks: whose attack fires it ("From" — the item it is made with, chosen in the attack dialog)
@@ -127,13 +137,27 @@ export function actorTriggers(actor, rollKind, roll, { attack = '', ability = ''
 }
 
 /**
+ * Triggers of a roll not tied to an item (attack, save, ability check, defeat): the actor's readied
+ * gear, traits and burdens. Filters: the kind of attack, the ability ('' = any).
+ */
+export function actorTriggers(actor, rollKind, roll, { attack = '', ability = '', success = null, withItem = '' } = {}) {
+  if (!featureEnabled('triggers')) return [];
+  const chosen = rollKind === 'attack' && withItem ? actor.items.get(withItem) ?? null : null;
+  return holdersTriggers(watchingItems(actor), rollKind, roll, { attack, ability, success, chosen });
+}
+
+/**
  * Event triggers (helpers/life-events.mjs) of an actor's readied gear, traits and burdens: on a kill,
- * on its death, when an attack hits it (filtered by the attack's kind: melee, ranged…).
+ * on its death, when an attack hits it (filtered by the attack's kind: melee, ranged…). A kill by one
+ * of a weapon and its bearer is a kill by the other: its traits and burdens count too.
  */
 export function eventTriggers(actor, kind, { attack = '' } = {}) {
   const fired = [];
   if (!actor || !featureEnabled('triggers')) return fired;
-  for (const item of watchingItems(actor)) {
+  const holders = [...watchingItems(actor)];
+  const partner = kind === 'kill' ? bondPartner(actor) : null;
+  if (partner) holders.push(...partnerWatchItems(actor, partner));
+  for (const item of holders) {
     for (const trigger of itemTriggers(item)) {
       if (trigger.roll !== kind) continue;
       if (kind === 'hit' && trigger.attack && attack && attack !== 'attack' && trigger.attack !== attack) continue;
@@ -190,10 +214,21 @@ function isAttackGear(item) {
 /**
  * Triggers of an attack, for that kind of attack (melee, ranged, fantascience, oldtech). Made with a
  * chosen item (`withItem`), the other weapons and powers are left out; other gear, traits and burdens
- * still watch it.
+ * still watch it. A weapon and its bearer attack as one: the partner's traits, burdens and gear that
+ * is not mirrored here count too.
  */
 export function attackTriggers(actor, roll, attack = '', success = null, { withItem = '' } = {}) {
-  return actorTriggers(actor, 'attack', roll, { attack, success, withItem });
+  const fired = actorTriggers(actor, 'attack', roll, { attack, success, withItem });
+  if (!featureEnabled('triggers')) return fired;
+  const partner = bondPartner(actor);
+  if (!partner) return fired;
+  const chosen = withItem ? actor.items.get(withItem) ?? null : null;
+  const theirs = holdersTriggers(partnerWatchItems(actor, partner), 'attack', roll, {
+    attack,
+    success,
+    chosen
+  });
+  return fired.concat(theirs);
 }
 
 /** Does this trigger (held by `holder`) watch the rolls of `item`? ("From": this item, any item, one item) */
@@ -207,12 +242,15 @@ function watchesItem(trigger, holder, item) {
 /**
  * Triggers of one item's roll: damage, power (an album's power: `power` is its name) or usage
  * (`usageTarget` is the replenish score). The item's own triggers, and those of the actor's readied
- * gear, traits and burdens that watch this item (or any item).
+ * gear, traits and burdens that watch this item (or any item). A mirrored copy of the weapon's gear
+ * is the weapon character's own: its traits, burdens and gear that is not mirrored here count too.
  */
 export function itemRollTriggers(item, rollKind, roll, { power = '', ...options } = {}) {
   if (!featureEnabled('triggers') || !item) return [];
   const name = `${power ?? ''}`.trim().toLowerCase();
   const holders = [item, ...watchingItems(item.actor).filter(other => other.id !== item.id)];
+  const partner = isBondMirror(item) ? bondPartner(item.actor) : null;
+  if (partner) holders.push(...partnerWatchItems(item.actor, partner));
   const fired = [];
   for (const holder of holders) {
     for (const trigger of itemTriggers(holder)) {
