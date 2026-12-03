@@ -7,6 +7,7 @@ import { featureEnabled } from './helpers/features.mjs';
 import { describeUse, showsUse } from './app/use-item.mjs';
 import { isAnimatable, isAnimationBlocked } from './helpers/animatedItems.mjs';
 import { auraSourceName, isAura } from './helpers/auras.mjs';
+import { isWeaponForm } from './helpers/bonds.mjs';
 
 export function registerHandlebarsHelpers() {
   const $$ = (name, fn) => Handlebars.registerHelper(name, fn);
@@ -19,6 +20,9 @@ export function registerHandlebarsHelpers() {
   $$('sdmHasAlbum', function (item) {
     return hasPowerAlbum(item);
   });
+
+  // The weapon character's form (its upgrades are chosen in the character's level-up)
+  $$('sdmIsWeaponForm', item => isWeaponForm(item));
 
   // Gear that lights its bearer's token (light category or glowing feature)
   $$('sdmIsLight', item => isLightSource(item));

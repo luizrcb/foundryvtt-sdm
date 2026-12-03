@@ -117,7 +117,7 @@
 
       {{#if (eq item.system.size.unit 'cash')}}{{localeNumber item.system.quantity}}{{/if}}
       {{#if item.system.is_hallmark}}<i class="fa-regular fa-star hallmark" data-tooltip="{{sdmHallmarkTooltip item}}"></i>{{/if}}
-      {{#if (and item.system.is_hallmark (gt item.system.hallmark.pending_upgrades 0))}}<a class="sdm-pending-upgrade ml-3" {{#if @root.editable}}data-action="chooseHallmarkUpgrade"{{/if}} data-tooltip="{{localize 'SDM.Upgrade.ChooseTooltip'}}"><i class="fa-solid fa-angles-up"></i> {{item.system.hallmark.pending_upgrades}}</a>{{/if}}
+      {{#if (and item.system.is_hallmark (gt item.system.hallmark.pending_upgrades 0) (not (sdmIsWeaponForm item)))}}<a class="sdm-pending-upgrade ml-3" {{#if @root.editable}}data-action="chooseHallmarkUpgrade"{{/if}} data-tooltip="{{localize 'SDM.Upgrade.ChooseTooltip'}}"><i class="fa-solid fa-angles-up"></i> {{item.system.hallmark.pending_upgrades}}</a>{{/if}}
 
       {{!-- Counters: click +1, right-click −1 --}}
       {{#if (and (ne actorType 'caravan') (sdmFeature 'counters'))}}
