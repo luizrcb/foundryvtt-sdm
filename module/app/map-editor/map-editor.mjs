@@ -467,7 +467,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _commitBefore(before, label = null) {
     if (!before) return;
-    this.history.push({ snapshot: before, label: label ?? this.pendingLabel ?? 'SDM.MapEditor.History.edit' });
+    this.history.push({ snapshot: before, label: label ?? 'SDM.MapEditor.History.edit' });
     if (this.history.length > MAX_HISTORY) this.history.shift();
     this.future = [];
     this._updateStatus();
@@ -1116,8 +1116,12 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       ...this.doc.layers,
       { id: null, name: game.i18n.localize('SDM.MapEditor.NoLayer') }
     ];
+    const knownLayers = new Set(this.doc.layers.map(layer => layer.id));
     for (const layer of layers) {
-      const group = elements.filter(element => (element.layerId ?? null) === layer.id);
+      const group =
+        layer.id === null
+          ? elements.filter(element => !knownLayers.has(element.layerId ?? null))
+          : elements.filter(element => element.layerId === layer.id);
       if (!group.length) continue;
       const head = document.createElement('div');
       head.className = 'sdm-map-object-group';
