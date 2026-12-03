@@ -217,6 +217,9 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   async close(options = {}) {
+    // Escape (Foundry's dismiss key) must never close the editor: only the window's X, or a flow
+    // that closes it on purpose, may do that.
+    if (options.closeKey) return this;
     this.abortController?.abort();
     this.abortController = null;
     if (this.renderFrame) {
@@ -2008,10 +2011,14 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   _onKeyDown(event) {
+    const active = document.activeElement;
     const inside =
       this.element?.contains(event.target) ||
-      this.element?.contains(document.activeElement);
-    if (!inside) return;
+      this.element?.contains(active);
+    // Escape must never close the editor (only the window's X does). Keep capturing it when the
+    // focus fell back to the page itself; other windows and dialogs keep their own Escape.
+    const lostFocus = !active || active === document.body || active === document.documentElement;
+    if (!inside && !lostFocus) return;
     if (this._ownsKey(event)) event.stopImmediatePropagation();
     const isField =
       ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName) ||
