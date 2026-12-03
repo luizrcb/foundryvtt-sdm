@@ -7,8 +7,9 @@ import { HeroDiceUI } from './ui/HeroDiceUi.mjs';
 import { cardHeader, cardWrap, rollBox } from '../ui/cardParts.mjs';
 import { applyDamageHtml } from '../ui/applyDamage.mjs';
 import { applyInitiativeHeroDice, canSpendOnInitiative, initiativeData } from '../../helpers/initiativeHeroDice.mjs';
+import { bondPartner, bondRole } from '../../helpers/bonds.mjs';
 
-export async function _promptHeroOptions(actor, bonusHeroDice = 0) {
+export async function _promptHeroOptions(actor, bonusHeroDice = 0, extraDice = 0) {
   const defaultHeroDiceType = game.settings.get('sdm', 'defaultHeroDiceType');
   const heroDiceType = actor?.system?.hero_dice?.dice_type || defaultHeroDiceType;
 
@@ -18,7 +19,7 @@ export async function _promptHeroOptions(actor, bonusHeroDice = 0) {
     window: {
       title: `${actor.name} ${$l10n('SDM.RollUseHeroDice')}`
     },
-    content: HeroDiceUI.getHeroDiceSelect(actor, false, shouldPrompHealingHouseRule, bonusHeroDice, true, 'hero_dice', true),
+    content: HeroDiceUI.getHeroDiceSelect(actor, false, shouldPrompHealingHouseRule, bonusHeroDice, true, 'hero_dice', true, extraDice),
     ok: {
       icon: `fa-solid fa-dice-${heroDiceType}`,
       label: $l10n('SDM.ButtonRoll'),
@@ -41,7 +42,11 @@ export async function handleHeroDice(event, message, flags) {
     return;
   }
   const touristDice = actor.system.tourist_dice?.enabled ? actor.system.tourist_dice.value : 0;
-  const maxDice = actor.system.hero_dice.value + touristDice;
+  // A weapon may spend its bearer's hero dice: the sheets keep their own pools, only the use
+  // dialog offers the extra dice
+  const partner = bondRole(actor) === 'weapon' ? bondPartner(actor) : null;
+  const partnerDice = Math.max(0, Number(partner?.system?.hero_dice?.value) || 0);
+  const maxDice = actor.system.hero_dice.value + touristDice + partnerDice;
   const bonusHDPool = game.settings.get('sdm', 'bonusHeroDicePool');
 
   if (maxDice < 1 && bonusHDPool < 1) {
@@ -64,7 +69,7 @@ export async function handleHeroDice(event, message, flags) {
   if (!originalRoll) return;
   if (heroRoll) flags = message.getFlag('sdm', 'heroFlags') ?? {};
 
-  const options = await _promptHeroOptions(actor, bonusHDPool);
+  const options = await _promptHeroOptions(actor, bonusHDPool, partnerDice);
   if (!options) return;
 
   const { heroicQty = 0, heroMode = 'increase' } = options;
@@ -72,9 +77,18 @@ export async function handleHeroDice(event, message, flags) {
 
   if (heroicDiceQty > maxDice) return;
 
+  // The weapon spends its own dice first; the rest comes from the bearer's pool
+  const ownAvailable =
+    Math.max(0, Number(actor.system.hero_dice.value) || 0) +
+    (actor.system.tourist_dice?.enabled ? Math.max(0, Number(actor.system.tourist_dice.value) || 0) : 0);
+  const fromPartner = Math.max(heroicDiceQty - ownAvailable, 0);
+
   const result = await HeroDiceEngine.process(originalRoll, heroicDiceQty, bonusHDPool, actor, {
     mode: heroMode
   });
+
+  // The part above the weapon's own pool was paid with the bearer's dice
+  if (fromPartner > 0 && partner?.isOwner) await partner.updateHeroDice(Math.min(fromPartner, partnerDice));
 
   if (bonusHDPool > 0) {
     await requestSettingUpdate('bonusHeroDicePool', 0);
