@@ -19,14 +19,15 @@
     "modCost": 850,
     "triggers": [
       {
-        "roll": "attack",
-        "condition": "success",
+        "roll": "damage",
+        "condition": "always",
         "status": "stun",
         "status_target": "targets",
         "status_save": true,
         "status_duration": 1,
         "status_duration_units": "rounds",
-        "text": "Loses 1 action (save)"
+        "text": "Loses 1 action (save)",
+        "from": ""
       }
     ]
   },
