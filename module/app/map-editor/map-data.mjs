@@ -373,6 +373,11 @@ function normalizeSymbol(raw, type) {
   if (['node', 'diamond'].includes(type)) {
     element.color = MARKER_COLORS.includes(raw.color) ? raw.color : '';
   }
+  if (LABEL_TYPES.includes(type)) {
+    element.letterSpacing = clamp(number(raw.letterSpacing, 0), 0, 30);
+    element.uppercase = !!raw.uppercase;
+    element.halo = raw.halo !== undefined ? !!raw.halo : type !== 'label';
+  }
   if (type === 'time') element.fill = clamp(number(raw.fill, 0.25), 0, 1);
   if (type === 'compass') {
     element.style = raw.style === 'ring' ? 'ring' : 'arrow';
@@ -451,6 +456,11 @@ export function newElement(type, variant, x, y, options = {}) {
   }
   if (['node', 'diamond'].includes(type)) {
     element.color = MARKER_COLORS.includes(options.color) ? options.color : '';
+  }
+  if (LABEL_TYPES.includes(type)) {
+    element.letterSpacing = 0;
+    element.uppercase = false;
+    element.halo = type !== 'label';
   }
   if (type === 'time') element.fill = clamp(number(options.fill, 0.25), 0, 1);
   if (type === 'site') element.shape = options.shape === 'square' ? 'square' : 'triangle';

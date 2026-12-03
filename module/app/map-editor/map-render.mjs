@@ -480,12 +480,25 @@ function drawTime(ctx, element, theme) {
   ctx.restore();
 }
 
+function labelText(element, fallback) {
+  const raw = element.text || fallback;
+  const upper = element.uppercase ? raw.toUpperCase() : raw;
+  return upper.split('\n');
+}
+
+function applyLabelSpacing(ctx, element, scale) {
+  if (typeof ctx.letterSpacing === 'string') {
+    ctx.letterSpacing = `${Math.max(0, element.letterSpacing || 0) * scale}px`;
+  }
+}
+
 function drawSiteLabel(ctx, element, theme) {
-  const lines = (element.text || '').split('\n');
+  const lines = labelText(element, '');
   const scale = element.scale || 1;
   const size = 32 * scale;
   const lineHeight = size * 1.05;
   ctx.save();
+  applyLabelSpacing(ctx, element, size / 32);
   ctx.fillStyle = theme.siteLabel ?? theme.siteText;
   ctx.strokeStyle = theme.regionHalo;
   ctx.lineWidth = Math.max(2, 2 * scale);
@@ -496,7 +509,7 @@ function drawSiteLabel(ctx, element, theme) {
   ctx.translate(element.x, element.y);
   lines.forEach((line, index) => {
     const y = (index - (lines.length - 1) / 2) * lineHeight;
-    ctx.strokeText(line, 0, y);
+    if (element.halo) ctx.strokeText(line, 0, y);
     ctx.fillText(line, 0, y);
   });
   ctx.restore();
@@ -508,19 +521,20 @@ function drawLabel(ctx, element, theme) {
     drawSiteLabel(ctx, element, theme);
     return;
   }
-  const lines = (element.text || 'LABEL').split('\n');
+  const lines = labelText(element, 'LABEL');
   const scale = element.scale || 1;
   ctx.save();
   ctx.fillStyle =
     kind === 'riverLabel' ? theme.riverLabel : kind === 'region' ? theme.region : theme.label;
   const size = kind === 'region' ? 22 * scale : kind === 'riverLabel' ? 19 * scale : 26 * scale;
+  applyLabelSpacing(ctx, element, scale);
   ctx.font = `${kind === 'region' ? 600 : 800} ${size}px Arial, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.translate(element.x, element.y);
   lines.forEach((line, index) => {
     const y = (index - (lines.length - 1) / 2) * size * 1.15;
-    if (kind === 'region' || kind === 'riverLabel') {
+    if (element.halo) {
       ctx.strokeStyle = theme.regionHalo;
       ctx.lineWidth = kind === 'riverLabel' ? Math.max(3, 3.4 * scale) : 3;
       ctx.lineJoin = 'round';
