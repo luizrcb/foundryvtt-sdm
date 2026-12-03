@@ -37,6 +37,15 @@ export const isMirroredOn = (actor, item) =>
   !!item && (actor?.items ?? []).some(mirror => mirror.getFlag?.('sdm', MIRROR) === item.uuid);
 
 /**
+ * A pair's bonus that a mirrored copy of the weapon's gear carries: the weapon character's own
+ * (`attack_bonus`, `damage_bonus`), read live at roll time so both sides always match.
+ */
+export function bondItemBonus(actor, item, field) {
+  if (!isBondMirror(item)) return 0;
+  return Number(bondPartner(actor)?.system?.[field]) || 0;
+}
+
+/**
  * Data preparation: the faded abilities take the partner's values (base, current, bonus) and say
  * whose they are (ability.borrowed: the partner's name).
  */

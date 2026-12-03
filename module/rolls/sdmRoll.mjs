@@ -10,6 +10,7 @@ import { itemEffectSource } from '../helpers/visualThemes.mjs';
 import { planeAbility } from '../helpers/noosphere.mjs';
 import { hidesFoeDefense } from '../helpers/attackVisibility.mjs';
 import { damageKindOfRoll, damageTypeLabel, minimumOf, resolveDamage } from '../helpers/damage.mjs';
+import { bondItemBonus } from '../helpers/bonds.mjs';
 import { actorTriggers, attackTriggers, damageTriggers, itemRollTriggers, renderTriggers, runTriggerActions } from './triggers.mjs';
 import { createChatMessage } from '../helpers/chatUtils.mjs';
 import { getUsesCounter } from '../helpers/itemUses.mjs';
@@ -162,7 +163,9 @@ export default class SDMRoll {
     const escalatorDie = game.settings.get('sdm', 'escalatorDie') ?? 0;
     if (escalatorDie > 0) formulaComponents.push(escalatorDie);
     const isDamageRoll = [RollType.DAMAGE, RollType.POWER, RollType.POWER_ALBUM].includes(this.type);
-    const damageBonus = this.actor.system?.damage_bonus || 0;
+    // The actor's bonus damage, plus the weapon character's own when the item is a mirrored copy
+    const damageBonus =
+      (Number(this.actor?.system?.damage_bonus) || 0) + bondItemBonus(this.actor, this.item, 'damage_bonus');
     if (isDamageRoll && damageBonus > 0) formulaComponents.push(damageBonus);
 
     const formula = sanitizeExpression(formulaComponents.join('+'));

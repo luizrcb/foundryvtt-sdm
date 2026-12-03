@@ -35,7 +35,7 @@ import {
 } from '../helpers/constants.mjs';
 import { prepareActiveEffectCategories } from '../helpers/effects.mjs';
 import { inNoosphere, planeAbility, planeAbilityKey, PLANE_ABILITIES, samePlane } from '../helpers/noosphere.mjs';
-import { bondPartner, bondRole, dropBearer } from '../helpers/bonds.mjs';
+import { bondItemBonus, bondPartner, bondRole, dropBearer } from '../helpers/bonds.mjs';
 import {
   $fmt,
   $l10n,
@@ -346,11 +346,16 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     const actorAttackBonus = isAttack && isCharacter ? actorAttack.bonus || 0 : 0;
     const allAttackBonus = isAttack && isCharacter ? this.actor.system?.attack_bonus || 0 : 0;
     const dmgOrAttackBonus = bonusDamage || actorAttackBonus + allAttackBonus;
-    // Attack made with a chosen item: the item's own attack bonus (its effects and mods) is added
+    // Attack made with a chosen item: the item's own attack bonus (its effects and mods) is added;
+    // a mirrored copy of the weapon's gear also carries the weapon character's attack bonus
     const attackBonusFor = plan => {
       if (!isAttack || bonusDamage || !plan?.attackItem) return dmgOrAttackBonus;
       const chosenItem = this.actor.items.get(plan.attackItem.itemId ?? plan.attackItem.id);
-      return dmgOrAttackBonus + (Number(chosenItem?.system?.attack_bonus) || 0);
+      return (
+        dmgOrAttackBonus +
+        (Number(chosenItem?.system?.attack_bonus) || 0) +
+        bondItemBonus(this.actor, chosenItem, 'attack_bonus')
+      );
     };
     const availableSkills = this.actor.getAvailableSkills();
     const isCharacterActor = this.actor.type === ActorType.CHARACTER;
@@ -730,7 +735,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       const add = (label, options = {}) => {
         const data = buildRollData(plan, options);
         if (isPowerRoll && !data.formula) return;
-        let shown = new SDMRoll(data).buildFormula().formula;
+        let shown = new SDMRoll({ ...data, item }).buildFormula().formula;
         try {
           shown = new Roll(shown, this.actor.system).formula;
         } catch {
