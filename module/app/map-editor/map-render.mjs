@@ -339,10 +339,24 @@ function drawNodeLabel(ctx, element, radius, theme) {
   ctx.restore();
 }
 
-/** The colours of a round or diamond marker: its theme variant, else the theme's default. */
-function markerStyle(theme, type, color) {
+/** The colours of a marker: its theme variant, else the theme's own defaults for that symbol. */
+export function markerStyle(theme, type, color) {
   const variant = color ? theme.markers?.[type]?.[color] : null;
   if (variant) return variant;
+  if (type === 'badge') {
+    return { fill: theme.badgeFill, stroke: theme.badgeStroke, text: theme.badgeText };
+  }
+  if (type === 'time') {
+    return {
+      fill: theme.timeCircle,
+      stroke: theme.timeStroke,
+      text: theme.timeText,
+      accent: theme.timeFill
+    };
+  }
+  if (type === 'site') {
+    return { fill: theme.site, stroke: theme.siteStroke, text: theme.siteText };
+  }
   return {
     fill: theme[`${type}Fill`],
     stroke: theme[`${type}Stroke`] ?? theme[`${type}Fill`],
@@ -374,15 +388,16 @@ function drawNode(ctx, element, theme) {
 
 function drawBadge(ctx, element, theme) {
   const radius = 15 * (element.scale || 1);
+  const style = markerStyle(theme, 'badge', element.color);
   ctx.save();
-  ctx.fillStyle = theme.badgeFill;
-  ctx.strokeStyle = theme.badgeStroke;
+  ctx.fillStyle = style.fill;
+  ctx.strokeStyle = style.stroke;
   ctx.lineWidth = 1.8;
   ctx.beginPath();
   ctx.arc(element.x, element.y, radius, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = theme.badgeText;
+  ctx.fillStyle = style.text;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = `800 ${Math.max(11, 17 * (element.scale || 1))}px Arial`;
@@ -419,9 +434,10 @@ function drawSite(ctx, element, theme) {
   const scale = element.scale || 1;
   const radius = 16 * scale;
   const square = element.shape === 'square';
+  const style = markerStyle(theme, 'site', element.color);
   ctx.save();
-  ctx.fillStyle = theme.site;
-  ctx.strokeStyle = theme.siteStroke;
+  ctx.fillStyle = style.fill;
+  ctx.strokeStyle = style.stroke;
   ctx.lineWidth = Math.max(1, 1.4 * scale);
   ctx.lineJoin = 'round';
   ctx.beginPath();
@@ -438,7 +454,7 @@ function drawSite(ctx, element, theme) {
   ctx.stroke();
   const lines = (element.text || '').split('\n').filter(Boolean);
   if (lines.length) {
-    ctx.fillStyle = theme.siteText;
+    ctx.fillStyle = style.text;
     ctx.font = `700 ${Math.max(9, 12 * scale)}px Arial, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
@@ -452,20 +468,21 @@ function drawSite(ctx, element, theme) {
 function drawTime(ctx, element, theme) {
   const scale = element.scale || 1;
   const radius = 15 * scale;
+  const style = markerStyle(theme, 'time', element.color);
   ctx.save();
   ctx.fillStyle = theme.timeText;
   ctx.font = `800 ${20 * scale}px Arial`;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   ctx.fillText(element.text || '09:30', element.x - 24 * scale, element.y);
-  ctx.fillStyle = theme.timeCircle;
-  ctx.strokeStyle = theme.timeStroke;
+  ctx.fillStyle = style.fill;
+  ctx.strokeStyle = style.stroke;
   ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.arc(element.x, element.y, radius, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = theme.timeFill;
+  ctx.fillStyle = style.accent ?? style.fill;
   ctx.beginPath();
   ctx.moveTo(element.x, element.y);
   ctx.arc(
