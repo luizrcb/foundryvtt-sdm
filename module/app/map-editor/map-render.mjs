@@ -669,6 +669,7 @@ function pathShape(ctx, element) {
 export function drawDocument(ctx, doc, themeId, options = {}) {
   const theme = getTheme(themeId).map;
   const visible = element => {
+    if (element.hidden) return false;
     if (!doc.layers?.length) return true;
     const layer = doc.layers.find(item => item.id === element.layerId);
     return !layer || layer.visible !== false;
