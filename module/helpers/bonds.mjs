@@ -103,6 +103,7 @@ export async function syncFormHallmark(weapon, form = formItemOf(weapon)) {
   const update = {};
   if (`${hallmark.experience ?? '0'}` !== xp) update['system.hallmark.experience'] = xp;
   if (Number(hallmark.level) !== level) update['system.hallmark.level'] = level;
+  // The form never keeps upgrades of its own: the character's level-up dialog offers them
   if (Number(hallmark.pending_upgrades) !== 0) update['system.hallmark.pending_upgrades'] = 0;
   if (Number(hallmark.upgrades_level) !== level) update['system.hallmark.upgrades_level'] = level;
   if (!form.system?.is_hallmark) update['system.is_hallmark'] = true;

@@ -197,8 +197,9 @@ export class SdmItem extends Item {
       foundry.utils.setProperty(changes, 'system.animation.filled', true);
     }
 
-    // Hallmark levels gained grant upgrades to choose (each level only once)
-    if (changes.system?.hallmark?.experience !== undefined && this.system.hallmark && !options.sdmFormSync) {
+    // Hallmark levels gained grant upgrades to choose (each level only once). The weapon
+    // character's form never keeps upgrades of its own: the character's level-up dialog offers them.
+    if (changes.system?.hallmark?.experience !== undefined && this.system.hallmark && !options.sdmFormSync && !isWeaponForm(this)) {
       const xp = parseInt(safeEvaluate(`${changes.system.hallmark.experience}`.trim()), 10) || 0;
       const newLevel = getLevel(xp);
       const hallmark = this.system.hallmark;

@@ -15,6 +15,12 @@ import { isLit } from './lights.mjs';
 import { empowerItem, getBoost, isEmpowered } from '../rolls/boost.mjs';
 import { dismissForm, itemFormOn, itemForms, takeItemForm } from './forms.mjs';
 
+/** The weapon character's form item (its body), whose upgrades come from the character's level-up. */
+const isWeaponFormItem = item => {
+  const actor = item?.parent;
+  return !!actor && actor.flags?.sdm?.formItem === item.id;
+};
+
 /**
  * Item actions besides rolling and Use, as the inventory's right-click menu offers them, for
  * modules (Token Action HUD WTF): `game.sdm.api.items.actions(item)` → [{ id, label, icon, run }].
@@ -73,8 +79,9 @@ export function itemActions(item) {
     if (itemForms(item).some(effect => effect.disabled)) add('takeForm', 'SDM.Form.Take', 'fa-solid fa-paw', takeItemForm);
     if (itemFormOn(item)) add('endForm', 'SDM.Form.End', 'fa-solid fa-person-walking-arrow-loop-left', i => dismissForm(i.actor));
   }
-  // A hallmark's level-up upgrade waiting to be chosen
-  if (system.is_hallmark && (Number(system.hallmark?.pending_upgrades) || 0) > 0) {
+  // A hallmark's level-up upgrade waiting to be chosen (never on the weapon character's form: its
+  // upgrades are chosen in the character's level-up dialog)
+  if (system.is_hallmark && (Number(system.hallmark?.pending_upgrades) || 0) > 0 && !isWeaponFormItem(item)) {
     add('upgrade', 'SDM.Upgrade.Confirm', 'fa-solid fa-star', async i => {
       const { openHallmarkUpgradeDialog } = await import('../app/level-upgrades.mjs');
       return openHallmarkUpgradeDialog(i);
@@ -89,7 +96,10 @@ export function itemMarkers(item) {
   return {
     singleUse: !!system.power?.single_use || (system.powers ?? []).some(power => power?.single_use),
     lit: isLit(item),
-    upgrade: !!system.is_hallmark && (Number(system.hallmark?.pending_upgrades) || 0) > 0,
+    upgrade:
+      !!system.is_hallmark &&
+      (Number(system.hallmark?.pending_upgrades) || 0) > 0 &&
+      !isWeaponFormItem(item),
     form: itemFormOn(item)
   };
 }
