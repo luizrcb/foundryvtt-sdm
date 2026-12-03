@@ -81,7 +81,7 @@
       </div>
       {{/if}}
       {{#if powerCost.partner}}
-      <div class="sdm-power-cost-row" data-tooltip="{{localize 'SDM.PowerCostPay.LifeFromHint'}}">
+      <div class="sdm-power-cost-row sdm-power-cost-partner" data-tooltip="{{localize 'SDM.PowerCostPay.LifeFromHint'}}">
         <span class="sdm-power-cost-label">{{localize 'SDM.PowerCostPay.LifeFrom'}}</span>
         <select name="lifeFrom">
           <option value="">{{localize 'SDM.PowerCostPay.LifeFromSelf' life=powerCost.life}}</option>
