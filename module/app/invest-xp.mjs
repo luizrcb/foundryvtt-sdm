@@ -165,7 +165,7 @@ export async function openInvestXpDialog(actor) {
     </div>
     <div class="form-group">
       <label>${$l10n('SDM.InvestXP.Amount')}</label>
-      <div class="form-fields"><input type="number" name="amount" min="1" max="${available}" step="1" value="${available}" /></div>
+      <div class="form-fields"><input type="number" name="amount" min="1" max="${available}" step="1" value="" /></div>
     </div>`;
 
   const data = await DialogV2.prompt({
