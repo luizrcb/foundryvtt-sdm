@@ -1,4 +1,5 @@
 import { ActorType } from '../../helpers/constants.mjs';
+import { bondPartner, bondRole } from '../../helpers/bonds.mjs';
 import { $l10n } from '../../helpers/globalUtils.mjs';
 import { templatePath } from '../../helpers/templates.mjs';
 
@@ -9,7 +10,13 @@ const { renderTemplate } = foundry.applications.handlebars;
 export async function giveExperience(params) {
   // --- DIRECT MODE: called with { actor, amount } ---------------------------------------
   if (params && typeof params === 'object' && params.actor && params.amount !== undefined) {
-    const { actor, amount, displayChatSummary = true } = params;
+    // A pair has one Player XP pool: a bearer's XP goes to its weapon
+    const sourceActor = params.actor;
+    const actor =
+      sourceActor?.type === ActorType.CHARACTER && bondRole(sourceActor) === 'bearer'
+        ? (bondPartner(sourceActor) ?? sourceActor)
+        : sourceActor;
+    const { amount, displayChatSummary = true } = params;
     const numericAmount = Number(amount);
     if (isNaN(numericAmount) || numericAmount <= 0) {
       console.error('Invalid XP amount');
@@ -69,8 +76,8 @@ export async function giveExperience(params) {
   // --- ORIGINAL DIALOG MODE (multi‑target) ---------------------------------------------
   if (!game.user.isGM) return;
 
-  // Get all character actors
-  const characters = game.actors.filter(e => e.type === 'character');
+  // Get all character actors (a bearer shares its weapon's pool: the weapon stands for the pair)
+  const characters = game.actors.filter(e => e.type === 'character' && bondRole(e) !== 'bearer');
 
   // Build actor grid with checkboxes (two columns)
   const actorEntries = characters

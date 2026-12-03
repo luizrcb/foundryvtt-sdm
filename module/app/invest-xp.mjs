@@ -1,11 +1,12 @@
 import { getXpForLevel, getXpToNextLevel } from '../helpers/actorUtils.mjs';
 import { getProgressLog, logProgress, npcSnapshot, removeProgressEntries } from './progress-log.mjs';
 import { ActorType } from '../helpers/constants.mjs';
+import { bondPartner, bondRole } from '../helpers/bonds.mjs';
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
 
 /**
  * Investing player XP: a character's owner spends their Player XP on
- * - the character itself,
+ * - the character itself (in a weapon/bearer pair, either of them: the weapon comes first),
  * - one of its hallmark items,
  * - one of their pets (NPC linked by a pet item, or an NPC they own),
  * - or donates it to another player's Player XP pool.
@@ -21,6 +22,9 @@ const { DialogV2 } = foundry.applications.api;
 const pendingRequests = new Map();
 
 const toInt = value => parseInt(value, 10) || 0;
+
+/** The actor holding the Player XP pool: in a pair it is the weapon (the bearer shows it too). */
+const xpPoolOwner = actor => (bondRole(actor) === 'bearer' ? (bondPartner(actor) ?? actor) : actor);
 
 /** NPC XP, never below the minimum for its level (older NPCs were created with 0 XP). */
 const npcXp = npc => Math.max(toInt(npc.system.experience), getXpForLevel(npc.system.level));
@@ -60,14 +64,29 @@ function getPets(actor) {
 
 /** Other players' characters that can receive a donation. */
 function getDonationTargets(actor) {
+  const partner = bondPartner(actor);
   return game.actors.filter(
-    other => other.type === ActorType.CHARACTER && other.id !== actor.id && playerOwners(other).length
+    other =>
+      other.type === ActorType.CHARACTER &&
+      other.id !== actor.id &&
+      other !== partner &&
+      // A bearer shares its weapon's pool (the weapon is the pair's character here)
+      bondRole(other) !== 'bearer' &&
+      playerOwners(other).length
   );
+}
+
+/** The characters of the same player, the weapon first: a pair shares one Player XP pool. */
+function getCharacters(actor) {
+  const partner = bondPartner(actor);
+  if (!partner) return [actor];
+  return bondRole(actor) === 'bearer' ? [partner, actor] : [actor, partner];
 }
 
 function buildTargets(actor) {
   return {
     self: actor,
+    characters: getCharacters(actor),
     hallmarks: actor.items.filter(item => item.system?.is_hallmark),
     pets: getPets(actor),
     donations: getDonationTargets(actor)
@@ -81,7 +100,7 @@ function buildTargets(actor) {
 export async function openInvestXpDialog(actor) {
   if (!actor || actor.type !== ActorType.CHARACTER || !actor.isOwner) return;
 
-  const available = toInt(actor.system.player_experience);
+  const available = toInt(xpPoolOwner(actor).system.player_experience);
   if (available <= 0) {
     ui.notifications.warn($l10n('SDM.InvestXP.NothingToInvest'));
     return;
@@ -99,11 +118,15 @@ export async function openInvestXpDialog(actor) {
     `<option value="${value}"${selected ? ' selected' : ''}>${esc(label)}</option>`;
 
   const groups = [
-    `<optgroup label="${esc($l10n('SDM.InvestXP.GroupCharacter'))}">${option(
-      `self:${actor.uuid}`,
-      `${actor.name} (${status(actor.system.level, actor.system.experience)})`,
-      true
-    )}</optgroup>`
+    `<optgroup label="${esc($l10n('SDM.InvestXP.GroupCharacter'))}">${targets.characters
+      .map((character, index) =>
+        option(
+          `self:${character.uuid}`,
+          `${character.name} (${status(character.system.level, character.system.experience)})`,
+          index === 0
+        )
+      )
+      .join('')}</optgroup>`
   ];
   if (targets.hallmarks.length) {
     groups.push(
@@ -270,14 +293,14 @@ function validate(user, source, kind, targetDoc, amount) {
   if (source.type !== ActorType.CHARACTER || !source.testUserPermission(user, 'OWNER')) {
     return { key: 'SDM.InvestXP.Failed' };
   }
-  const available = toInt(source.system.player_experience);
+  const available = toInt(xpPoolOwner(source).system.player_experience);
   if (amount < 1 || amount > available) {
     return { key: 'SDM.InvestXP.InvalidAmount', data: { max: available } };
   }
 
   const targets = buildTargets(source);
   const allowed =
-    (kind === 'self' && targetDoc === source) ||
+    (kind === 'self' && targets.characters.includes(targetDoc)) ||
     (kind === 'hallmark' && targets.hallmarks.includes(targetDoc)) ||
     (kind === 'pet' && targets.pets.includes(targetDoc)) ||
     (kind === 'donate' && targets.donations.includes(targetDoc));
@@ -287,8 +310,10 @@ function validate(user, source, kind, targetDoc, amount) {
 async function applyInvestment(source, kind, targetDoc, amount, user) {
   // A pet's stats before it levels up, to undo the investment
   const snapshot = kind === 'pet' ? npcSnapshot(targetDoc) : undefined;
-  const pool = toInt(source.system.player_experience);
-  await source.update({ 'system.player_experience': `${pool - amount}` }, { sdmInvestXp: true });
+  // A pair's Player XP pool lives on the weapon (the bearer's field shows it)
+  const poolActor = xpPoolOwner(source);
+  const pool = toInt(poolActor.system.player_experience);
+  await poolActor.update({ 'system.player_experience': `${pool - amount}` }, { sdmInvestXp: true });
 
   if (kind === 'self' || kind === 'pet') {
     const current = kind === 'pet' ? npcXp(targetDoc) : toInt(targetDoc.system.experience);
