@@ -2663,9 +2663,10 @@ $v2-wide: 1100px;
 }
 
 // A weapon and its bearer (helpers/bonds.mjs): an ability that is the partner's, shown and rolled
-// here, changed on the partner's sheet
+// here, changed on the partner's sheet. The mark goes on the code, not the numbers: italic digits
+// were clipped by the input's edge.
 .is-borrowed {
-  input[disabled] {
+  .v2-ability-code {
     font-style: italic;
   }
 }
