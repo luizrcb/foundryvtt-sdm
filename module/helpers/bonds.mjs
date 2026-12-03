@@ -32,6 +32,10 @@ export const bondRole = actor => `${actor?.flags?.sdm?.[BOND]?.role ?? ''}`;
 /** A mirrored weapon item (the weapon's form, on its bearer). */
 export const isBondMirror = item => !!item?.getFlag?.('sdm', MIRROR);
 
+/** Is this item's mirrored copy on `actor` (the bearer)? */
+export const isMirroredOn = (actor, item) =>
+  !!item && (actor?.items ?? []).some(mirror => mirror.getFlag?.('sdm', MIRROR) === item.uuid);
+
 /**
  * Data preparation: the faded abilities take the partner's values (base, current, bonus) and say
  * whose they are (ability.borrowed: the partner's name).
