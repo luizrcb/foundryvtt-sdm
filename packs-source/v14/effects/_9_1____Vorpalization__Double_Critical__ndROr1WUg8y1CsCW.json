@@ -9,7 +9,7 @@
       {
         "key": "system.base_damage_multiplier",
         "type": "add",
-        "value": 1,
+        "value": 2,
         "priority": null,
         "phase": "initial"
       }
