@@ -545,6 +545,16 @@ Hooks.on('renderDialogV2', (dialog, html) => {
       if (casts && costValue) costValue.textContent = attackPowerCosts[withSelect.value];
     });
   }
+  // The "Life from" row follows the chosen power (only a power shared in the bond offers it)
+  const attackPowerShared = dialog.options?.attackPowerShared;
+  const partnerRow = html.querySelector('.sdm-power-cost-partner');
+  if (attackPowerShared && withSelect && partnerRow) {
+    const showPartner = () => {
+      partnerRow.hidden = !attackPowerShared[withSelect.value];
+    };
+    withSelect.addEventListener('change', showPartner);
+    showPartner();
+  }
   // Attack dialog: Overcharge shows only for a power chosen in With that can be overcharged
   const attackOvercharge = dialog.options?.attackOvercharge;
   if (attackOvercharge && withSelect && overChargeButton) {

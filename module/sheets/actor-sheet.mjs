@@ -445,13 +445,18 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     // An attack made with a power casts it: its cost is paid on the attack (each power the attack can
     // be made with, by its entry), and the power rolled from the attack's card costs nothing more
     const attackPowerCosts = {};
+    // Which of those powers are shared in the bond (their cost can be paid with the partner's life)
+    const attackPowerShared = {};
     if (isAttack && paysPowerCost(this.actor)) {
       for (const entry of attackEntries) {
         if (entry.kind !== 'power' && entry.kind !== 'album') continue;
         const powerItem = this.actor.items.get(entry.itemId ?? entry.id);
         const powers = powerItem?.system?.powers ?? [];
         const data = entry.kind === 'power' ? powerItem?.system?.power : powers[powerItem?.system?.powers_current_index] ?? powers[0];
-        if (data) attackPowerCosts[entry.id] = getPowerCost(this.actor.system, data);
+        if (data) {
+          attackPowerCosts[entry.id] = getPowerCost(this.actor.system, data);
+          attackPowerShared[entry.id] = !!powerItem?.system?.bond_shared;
+        }
       }
     }
     const attackCasts = isAttack && Object.keys(attackPowerCosts).length > 0;
@@ -468,8 +473,11 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       }
     }
     // Power cost: paid with life and/or ability points when casting
-    // A power of an item shared in a bond can be paid with the partner's life
-    const lifePartner = item?.system?.bond_shared ? bondPartner(this.actor) : null;
+    // A power of an item shared in a bond can be paid with the partner's life (the power chosen in
+    // the attack, not the item the attack dialog was opened from)
+    const bondPartnerActor = bondPartner(this.actor);
+    const sharesLife = attackCasts ? Object.values(attackPowerShared).some(Boolean) : !!item?.system?.bond_shared;
+    const lifePartner = sharesLife ? bondPartnerActor : null;
     const powerCost =
       ((isPower || isPowerAlbum) && paysPowerCost(this.actor)) || attackCasts
         ? {
@@ -841,6 +849,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         attackItemImage: isAttack ? attackItemImage : null,
         // The power cost of each power the attack can be made with (the cost box follows the choice)
         attackPowerCosts: attackCasts ? attackPowerCosts : null,
+        // Which of them are shared in the bond (the "Life from" row follows the choice too)
+        attackPowerShared: attackCasts ? attackPowerShared : null,
         // Which of them can be cast overcharged (the Overcharge button follows the choice)
         attackOvercharge: isAttack ? attackOvercharge : null,
         content: template,
@@ -924,8 +934,16 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     const wantsToPay = (isShift && !unpaidOnAttack) || rollOptions?.payPowerCost;
     // The form gives flat keys ("costFrom.agi"): expand them
     const fromAbilities = () => foundry.utils.expandObject(rollOptions ?? {}).costFrom ?? {};
-    // Life from the bond partner instead (an item shared in the bond: The Hard Ring)
-    const lifeFrom = () => (rollOptions?.lifeFrom === 'partner' && item?.system?.bond_shared ? bondPartner(this.actor) : null);
+    // Life from the bond partner instead (an item shared in the bond: The Hard Ring). On an attack
+    // that casts a power, the power chosen in With is the one whose life-sharing counts.
+    const lifeFrom = () => {
+      if (rollOptions?.lifeFrom !== 'partner') return null;
+      const chosen = attackCasts && plan.attackItem
+        ? attackEntries.find(entry => entry.id === plan.attackItem.id)
+        : null;
+      const sourceItem = chosen ? this.actor.items.get(chosen.itemId ?? chosen.id) : item;
+      return sourceItem?.system?.bond_shared ? bondPartner(this.actor) : null;
+    };
     if (powerCost && item && !freeCast && !attackCasts && wantsToPay) {
       const castData = isPowerAlbum ? item.system.powers?.[powerIndex] : item.system.power;
       let cost = getPowerCost(this.actor.system, castData, !!rollOptions?.overcharge);
