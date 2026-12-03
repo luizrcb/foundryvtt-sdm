@@ -65,7 +65,9 @@ export default class SdmActiveEffectConfig14 extends ActiveEffectConfig {
 
   /** A mod on an item (with roll triggers on): its triggers can be edited here. */
   get showsTriggers() {
-    return this.document.parent?.documentName === 'Item' && !!this.document.system?.isItemMod && featureEnabled('triggers');
+    const parent = this.document.parent;
+    // In a compendium a mod effect has no parent item yet: its triggers are edited there too
+    return (parent?.documentName === 'Item' || !parent) && !!this.document.system?.isItemMod && featureEnabled('triggers');
   }
 
   /** Vision: on any effect that can reach an actor (not item mods, not aura copies). */
