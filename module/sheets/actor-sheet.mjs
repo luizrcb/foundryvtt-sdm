@@ -948,6 +948,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       plan.title = title = `${title} (${$l10n('SDM.PowerOvercharge').toLowerCase()})`;
     }
     const rollData = buildRollData(plan, { versatile: !!rollOptions.versatile, melee: !!rollOptions.melee });
+    // Ability points paid with no life: the card itself says it (life has its own damage card)
+    if (costPaid?.paid && !costPaid.life) rollData.costPaid = costPaid.paid;
     // The Referee's next-roll modifiers this roll used are gone
     if (nextRoll.used.length) await consumeNextRoll(nextRoll);
 
