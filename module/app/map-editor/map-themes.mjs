@@ -83,6 +83,21 @@ export const THEMES = {
           pale: { fill: '#ead9ee', stroke: '#b98ec6', text: '#5a2a66' },
           ochre: { fill: '#d7a63a', stroke: '#8a5e12', text: '#2b1d00' },
           black: { fill: '#241b2c', stroke: '#241b2c', text: '#ffffff' }
+        },
+        badge: {
+          pale: { fill: '#f4eaf7', stroke: '#c9a7d4', text: '#6b2f7a' },
+          ochre: { fill: '#efcf6f', stroke: '#9c6f14', text: '#3a2700' },
+          black: { fill: '#241b2c', stroke: '#241b2c', text: '#ffffff' }
+        },
+        time: {
+          pale: { fill: '#f4eaf7', stroke: '#c9a7d4', accent: '#d9bfe4' },
+          ochre: { fill: '#f6e2ae', stroke: '#9c6f14', accent: '#efcf6f' },
+          black: { fill: '#241b2c', stroke: '#241b2c', accent: '#6c4a7a' }
+        },
+        site: {
+          pale: { fill: '#efe7f4', stroke: '#c9a7d4', text: '#6b2f7a' },
+          ochre: { fill: '#e8cf8f', stroke: '#9c6f14', text: '#3a2700' },
+          black: { fill: '#241b2c', stroke: '#241b2c', text: '#ffffff' }
         }
       }
     },
@@ -164,6 +179,21 @@ export const THEMES = {
         diamond: {
           pale: { fill: '#e9d7b9', stroke: '#b99a6b', text: '#5a3a24' },
           ochre: { fill: '#c8942e', stroke: '#7a5510', text: '#2b1d0e' },
+          black: { fill: '#2b211a', stroke: '#2b211a', text: '#f7ecd7' }
+        },
+        badge: {
+          pale: { fill: '#f7ecd7', stroke: '#c3a276', text: '#6b4a2a' },
+          ochre: { fill: '#d7b269', stroke: '#8f6a2a', text: '#3b2a14' },
+          black: { fill: '#2b211a', stroke: '#2b211a', text: '#f7ecd7' }
+        },
+        time: {
+          pale: { fill: '#f7ecd7', stroke: '#c3a276', accent: '#e3c99b' },
+          ochre: { fill: '#efd9a4', stroke: '#8f6a2a', accent: '#d7b269' },
+          black: { fill: '#2b211a', stroke: '#2b211a', accent: '#7a5a3a' }
+        },
+        site: {
+          pale: { fill: '#e9d7b9', stroke: '#b99a6b', text: '#5a3a24' },
+          ochre: { fill: '#d7b269', stroke: '#8f6a2a', text: '#3b2a14' },
           black: { fill: '#2b211a', stroke: '#2b211a', text: '#f7ecd7' }
         }
       }
@@ -247,6 +277,21 @@ export const THEMES = {
           pale: { fill: '#d9c6ee', stroke: '#b9a0d0', text: '#2a1f36' },
           ochre: { fill: '#e0b878', stroke: '#a87830', text: '#2a1f0e' },
           black: { fill: '#0b0810', stroke: '#9a89ab', text: '#ffffff' }
+        },
+        badge: {
+          pale: { fill: '#332a40', stroke: '#b9a0d0', text: '#f0e9fa' },
+          ochre: { fill: '#e0b878', stroke: '#a87830', text: '#2a1f0e' },
+          black: { fill: '#0b0810', stroke: '#9a89ab', text: '#ffffff' }
+        },
+        time: {
+          pale: { fill: '#332a40', stroke: '#b9a0d0', accent: '#6c4a7a' },
+          ochre: { fill: '#e0b878', stroke: '#a87830', accent: '#a87830' },
+          black: { fill: '#0b0810', stroke: '#9a89ab', accent: '#4a3560' }
+        },
+        site: {
+          pale: { fill: '#2f2739', stroke: '#b9a0d0', text: '#e9e0f5' },
+          ochre: { fill: '#e0b878', stroke: '#a87830', text: '#2a1f0e' },
+          black: { fill: '#0b0810', stroke: '#9a89ab', text: '#ffffff' }
         }
       }
     },
@@ -328,6 +373,21 @@ export const THEMES = {
         diamond: {
           pale: { fill: '#d8d8d8', stroke: '#8a8a8a', text: '#303030' },
           ochre: { fill: '#8a8a8a', stroke: '#333333', text: '#ffffff' },
+          black: { fill: '#141414', stroke: '#141414', text: '#ffffff' }
+        },
+        badge: {
+          pale: { fill: '#f0f0f0', stroke: '#b0b0b0', text: '#303030' },
+          ochre: { fill: '#a8a8a8', stroke: '#4d4d4d', text: '#ffffff' },
+          black: { fill: '#141414', stroke: '#141414', text: '#ffffff' }
+        },
+        time: {
+          pale: { fill: '#f0f0f0', stroke: '#b0b0b0', accent: '#d0d0d0' },
+          ochre: { fill: '#a8a8a8', stroke: '#4d4d4d', accent: '#7a7a7a' },
+          black: { fill: '#141414', stroke: '#141414', accent: '#4a4a4a' }
+        },
+        site: {
+          pale: { fill: '#d8d8d8', stroke: '#8a8a8a', text: '#303030' },
+          ochre: { fill: '#a8a8a8', stroke: '#4d4d4d', text: '#ffffff' },
           black: { fill: '#141414', stroke: '#141414', text: '#ffffff' }
         }
       }

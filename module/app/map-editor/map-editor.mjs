@@ -51,7 +51,7 @@ import {
 import { applyThemeCss, getTheme, isTheme, THEME_OPTIONS } from './map-themes.mjs';
 import { COMPASS_DIRECTIONS, compassPlaceholders } from './map-compass.mjs';
 import { TOOLS, DEFAULT_TOOL, groupedTools, isDrawingTool, toolFor } from './map-tools.mjs';
-import { renderMap, createBakeCanvas } from './map-render.mjs';
+import { renderMap, createBakeCanvas, markerStyle } from './map-render.mjs';
 import { renderOverlay } from './map-overlay.mjs';
 import { bakeMap, applyBakeTarget, mapDirectory, loadVersionState, uploadVersionState } from './map-bake.mjs';
 import { createDemoMap } from './map-demo.mjs';
@@ -2149,7 +2149,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
           : '';
       return `${game.i18n.localize(label)}${color}`;
     }
-    if (['node', 'diamond'].includes(element.type)) {
+    if (['node', 'diamond', 'badge', 'time', 'site'].includes(element.type)) {
       const base = game.i18n.localize(`SDM.MapEditor.Type.${element.type}`);
       const color = element.color
         ? ` · ${game.i18n.localize(`SDM.MapEditor.MarkerColor.${element.color}`)}`
@@ -2166,12 +2166,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const type = element.type;
     for (const button of this.element.querySelectorAll('[data-marker-color]')) {
       const color = button.dataset.markerColor;
-      const style = color
-        ? theme.markers?.[type]?.[color]
-        : {
-            fill: theme[`${type}Fill`],
-            stroke: theme[`${type}Stroke`] ?? theme[`${type}Fill`]
-          };
+      const style = markerStyle(theme, type, color);
       button.style.setProperty('--sdm-swatch-fill', style?.fill ?? 'transparent');
       button.style.setProperty('--sdm-swatch-stroke', style?.stroke ?? style?.fill ?? 'currentColor');
       button.classList.toggle('active', (element.color ?? '') === color);
@@ -2270,7 +2265,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     show('sdm-map-inspector-fill-row', element.type === 'time');
     show('sdm-map-inspector-compass-row', compass);
     show('sdm-map-inspector-site-row', site);
-    show('sdm-map-inspector-marker-color-row', ['node', 'diamond'].includes(element.type));
+    show(
+      'sdm-map-inspector-marker-color-row',
+      ['node', 'diamond', 'badge', 'time', 'site'].includes(element.type)
+    );
     show('sdm-map-inspector-label-design-row', LABEL_TYPES.includes(element.type));
     show('sdm-map-inspector-blob-style-row', blob);
     show('sdm-map-inspector-blob-color-row', blob || river);
@@ -2333,7 +2331,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (endWidth) endWidth.value = element.widths?.[element.widths.length - 1] ?? element.width ?? 3.5;
     const labelPos = field('sdm-map-edit-label-pos');
     if (labelPos) labelPos.value = element.labelPos ?? 'right';
-    if (['node', 'diamond'].includes(element.type)) {
+    if (['node', 'diamond', 'badge', 'time', 'site'].includes(element.type)) {
       this._syncSwatches(element);
     }
     const fill = field('sdm-map-edit-fill');
@@ -3606,7 +3604,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       if (!button) return;
       const color = MARKER_COLORS.includes(button.dataset.markerColor) ? button.dataset.markerColor : '';
       this._modifySelected(element => {
-        if (element.type === 'node' || element.type === 'diamond') element.color = color;
+        if (['node', 'diamond', 'badge', 'time', 'site'].includes(element.type)) element.color = color;
       });
       this._finishInspectorEdit();
       this._syncInspector();

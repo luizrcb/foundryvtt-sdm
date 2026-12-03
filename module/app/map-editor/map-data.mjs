@@ -30,7 +30,7 @@ export const LABEL_TYPES = ['label', 'region', 'riverLabel', 'siteLabel'];
 export const LABEL_POSITIONS = ['right', 'below', 'above', 'left'];
 export const WATER_STYLES = ['lake', 'sea', 'marsh', 'pool'];
 export const WATER_COLORS = ['natural', 'wine', 'radioactive', 'lava', 'frozen', 'oil'];
-/** Colour variants of the round and diamond markers (the theme supplies the actual colours). */
+/** Colour variants of the map symbols (the theme supplies the actual colours). */
 export const MARKER_COLORS = ['pale', 'ochre', 'black'];
 
 const DEFAULT_TEXT = {
@@ -374,7 +374,7 @@ function normalizeSymbol(raw, type) {
     element.roman = String(raw.roman ?? '').slice(0, 12);
     element.labelPos = LABEL_POSITIONS.includes(raw.labelPos) ? raw.labelPos : 'right';
   }
-  if (['node', 'diamond'].includes(type)) {
+  if (['node', 'diamond', 'badge', 'time', 'site'].includes(type)) {
     element.color = MARKER_COLORS.includes(raw.color) ? raw.color : '';
   }
   if (LABEL_TYPES.includes(type)) {
@@ -458,7 +458,7 @@ export function newElement(type, variant, x, y, options = {}) {
     element.roman = '';
     element.labelPos = LABEL_POSITIONS.includes(options.labelPos) ? options.labelPos : 'right';
   }
-  if (['node', 'diamond'].includes(type)) {
+  if (['node', 'diamond', 'badge', 'time', 'site'].includes(type)) {
     element.color = MARKER_COLORS.includes(options.color) ? options.color : '';
   }
   if (LABEL_TYPES.includes(type)) {
