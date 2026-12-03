@@ -2,7 +2,9 @@
  * A weapon and its bearer (Eternal Weapon and Mortal Bearer): two characters paired. Each borrows the
  * abilities it lacks — the ones an effect marks faded (0. Weapon: strength, endurance, agility;
  * 0. Bearer: charisma, aura, thought) — from the other, live: shown, rolled, used for defenses and
- * spent on the one that has them. The weapon's weapon items (its form) are mirrored on the bearer, so
+ * spent on the one that has them. They also share one Player XP pool, kept on the weapon (the bearer
+ * shows it and invests it too; its own stored value waits, untouched, for the end of the pairing).
+ * The weapon's weapon items (its form) are mirrored on the bearer, so
  * the bearer attacks with them, carrying their weight; a mirror follows its source and goes with the pairing.
  *
  * Pairing: drop the bearer's actor on the weapon's sheet. The weapon gets a pet item for the bearer
@@ -52,6 +54,32 @@ function borrowedKeys(actor) {
   return Object.entries(actor?.system?.abilities ?? {})
     .filter(([, ability]) => ability?.borrowed)
     .map(([key]) => key);
+}
+
+/**
+ * Data preparation: a pair has one Player XP pool, kept on the weapon. The bearer shows it too
+ * (its own stored value waits, untouched, for the end of the pairing).
+ */
+export function applyBondPlayerXp(actor) {
+  if (bondRole(actor) !== 'bearer') return;
+  const weapon = bondPartner(actor);
+  if (!weapon) return;
+  actor.system.player_experience = `${weapon.system?.player_experience ?? '0'}`;
+}
+
+/**
+ * Actor._preUpdate: a Player XP change on the bearer goes to the weapon (the single pool).
+ * Returns the weapon's update (or null); the change is taken out of this one.
+ */
+export function redirectPlayerXp(actor, changes, { reset = false } = {}) {
+  const xp = changes?.system?.player_experience;
+  if (xp === undefined || bondRole(actor) !== 'bearer') return null;
+  const weapon = bondPartner(actor);
+  if (!weapon) return null;
+  delete changes.system.player_experience;
+  // Rerolling the bearer is not a share: the pool stays as it is
+  if (reset) return null;
+  return { partner: weapon, update: { 'system.player_experience': `${xp}` } };
 }
 
 /**
@@ -142,9 +170,16 @@ export async function dropBearer(weapon, dropped) {
   return pairBearer(weapon, dropped);
 }
 
-/** The partner's sheets and data follow this actor's changes (its abilities, its name). */
+/** The partner's sheets and data follow this actor's changes (its abilities, its name, the shared XP). */
 function onUpdateActor(actor, changes) {
-  if (!changes.system?.abilities && changes.name === undefined && !changes.effects) return;
+  if (
+    !changes.system?.abilities &&
+    changes.system?.player_experience === undefined &&
+    changes.name === undefined &&
+    !changes.effects &&
+    !changes.flags?.sdm?.bond
+  )
+    return;
   const partner = bondPartner(actor);
   if (!partner) return;
   partner.reset();

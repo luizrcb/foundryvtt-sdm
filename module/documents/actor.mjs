@@ -1,6 +1,6 @@
 import { applyNpcProfile, getNpcProfile } from '../helpers/npcVariability.mjs';
 import { applyFormAbilities, applyFormNumbers, dismissForm, itemFormOn, itemForms, takeItemForm } from '../helpers/forms.mjs';
-import { applyBondAbilities, redirectBorrowed } from '../helpers/bonds.mjs';
+import { applyBondAbilities, applyBondPlayerXp, redirectBorrowed, redirectPlayerXp } from '../helpers/bonds.mjs';
 import { featureEnabled } from '../helpers/features.mjs';
 import { canLeaveLight, isLightSource, isLit, leaveLight, lightBlockedReason, lightItem, putOutLight } from '../helpers/lights.mjs';
 import { blockedReason, isDormantEffect, showsUse, useItem } from '../app/use-item.mjs';
@@ -134,6 +134,19 @@ export class SdmActor extends Actor {
       if (redirected) {
         if (redirected.partner.isOwner) redirected.partner.update(redirected.update);
         else ui.notifications.warn(game.i18n.format('SDM.Bond.NotOwner', { name: redirected.partner.name }));
+      }
+    }
+
+    // A weapon and its bearer: one Player XP pool, kept on the weapon (a change on the bearer goes to it)
+    if (
+      this.type === ActorType.CHARACTER &&
+      user.id === game.user.id &&
+      (user.isGM || options.sdmInvestXp || options.sdmReroll)
+    ) {
+      const xpRedirect = redirectPlayerXp(this, changes, { reset: !!options.sdmReroll });
+      if (xpRedirect) {
+        if (xpRedirect.partner.isOwner) xpRedirect.partner.update(xpRedirect.update, { sdmInvestXp: true });
+        else ui.notifications.warn(game.i18n.format('SDM.Bond.NotOwner', { name: xpRedirect.partner.name }));
       }
     }
 
@@ -2104,8 +2117,9 @@ export class SdmActor extends Actor {
     super.prepareDerivedData();
     // In a form: its ability scores replace the character's own
     if (this.type === ActorType.CHARACTER) applyFormAbilities(this);
-    // A weapon and its bearer: the abilities each lacks are the other's
+    // A weapon and its bearer: the abilities each lacks are the other's, and one Player XP pool
     if (this.type === ActorType.CHARACTER) applyBondAbilities(this);
+    if (this.type === ActorType.CHARACTER) applyBondPlayerXp(this);
     if (this.type === ActorType.CHARACTER) this._prepareCharacterData();
     if (this.type === ActorType.NPC) this._prepareNpcData();
     if (this.type === ActorType.CARAVAN) this._prepareCaravanData();
