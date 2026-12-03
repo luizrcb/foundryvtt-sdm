@@ -39,6 +39,7 @@
             (eq system.type 'augment')
             (eq system.type 'pet')
             (eq system.type 'container')
+            @root.isWeaponForm
           )}}
           <div class="flex flex-group-center flexcol rollable" data-action="toggleIsHallmark" style="cursor:pointer;">
             <label class='resource-label'>{{localize 'SDM.HallmarkItem'}}</label>
@@ -154,7 +155,7 @@
           {{#if item.system.is_hallmark}}
           <div class='resource'{{#if @root.hallmarkXpToNextLevel}} data-tooltip="{{@root.hallmarkXpToNextLevel}} {{localize 'SDM.XPToLevelUP'}}"{{/if}}>
             <label class='resource-label' for='system.hallmark.experience'>{{localize 'SDM.FieldExperience'}}</label>
-            <input type='text' name='system.hallmark.experience' value='{{system.hallmark.experience}}'{{#unless @root.isGM}} disabled{{/unless}} />
+            <input type='text' name='system.hallmark.experience' value='{{system.hallmark.experience}}'{{#if @root.isWeaponForm}} disabled{{else}}{{#unless @root.isGM}} disabled{{/unless}}{{/if}} />
             {{> "systems/sdm/templates/item/hallmark-upgrades.hbs"}}
           </div>
           {{/if}}
@@ -249,6 +250,15 @@
             <label class='resource-label' for="system.flare.value">{{localize 'SDM.ItemFeature.flare'}}</label>
             <div class='resource-content'>
               <input type='text' name="system.flare.value" value="{{system.flare.value}}" data-dtype='Number' data-tooltip="{{localize 'SDM.ItemFeature.flareDescription'}}"/>
+            </div>
+          </div>
+          {{/if}}
+
+          {{#if (has system.features 'vorpal')}}
+          <div class='resource'>
+            <label class='resource-label' for="system.vorpal_natural">{{localize 'SDM.ItemFeature.vorpalNatural'}}</label>
+            <div class='resource-content'>
+              <input type='number' min='1' max='20' step='1' name="system.vorpal_natural" value="{{system.vorpal_natural}}" data-dtype='Number' data-tooltip="{{localize 'SDM.ItemFeature.vorpalNaturalHint'}}"/>
             </div>
           </div>
           {{/if}}

@@ -477,6 +477,7 @@ export default class SDMRoll {
         success: attackSuccess,
         isNat1,
         isNat20,
+        natural: nat.natural,
         total: this.roll.total,
         attackTarget: this.attackTarget
       });
@@ -1085,19 +1086,20 @@ export function detectNat1OrNat20(roll) {
   }
 
   results = results.sort((a, b) => b - a);
+  const natural = results[0] ?? null;
 
   if (results[0] === 13) {
-    return { isNat1: false, is13: true, is7: false, isNat20: false };
+    return { isNat1: false, is13: true, is7: false, isNat20: false, natural };
   }
 
   if (results[0] === 7) {
-    return { isNat1: false, is13: false, is7: true, isNat20: false };
+    return { isNat1: false, is13: false, is7: true, isNat20: false, natural };
   }
 
   for (const r of results.sort((a, b) => b - a)) {
-    if (r === 1) return { isNat1: true, is13: false, is7: false, isNat20: false };
-    if (r === 20) return { isNat1: false, is13: false, is7: false, isNat20: true };
+    if (r === 1) return { isNat1: true, is13: false, is7: false, isNat20: false, natural };
+    if (r === 20) return { isNat1: false, is13: false, is7: false, isNat20: true, natural };
   }
 
-  return { isNat1: false, is13: false, is7: false, isNat20: false };
+  return { isNat1: false, is13: false, is7: false, isNat20: false, natural };
 }

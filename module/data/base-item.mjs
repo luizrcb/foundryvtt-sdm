@@ -164,6 +164,8 @@ export default class SdmItemBase extends foundry.abstract.TypeDataModel {
     schema.feature_save = new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'veryEasy', 'easy', 'hard', 'veryHard', 'target'] });
     // "Target…": the exact save target
     schema.feature_save_target = new fields.NumberField({ required: true, nullable: false, integer: true, initial: 13, min: 1 });
+    // Vorpal: the natural attack roll that decapitates (default 20)
+    schema.vorpal_natural = new fields.NumberField({ required: true, nullable: false, integer: true, initial: 20, min: 1, max: 20 });
 
     schema.flare = new fields.SchemaField({
       value: new fields.NumberField({

@@ -83,7 +83,7 @@ export function featureRollAdvice(actor, entry, targetActor = null) {
 
 
 /** Card notes and buttons for the features of the item an attack was made with. */
-export function attackFeatureHtml({ actor, item, targetActor = null, success = null, isNat1 = false, isNat20 = false, total = null, attackTarget = 'physical' }) {
+export function attackFeatureHtml({ actor, item, targetActor = null, success = null, isNat1 = false, isNat20 = false, natural = null, total = null, attackTarget = 'physical' }) {
   if (!actor || !item) return '';
   const parts = [];
   const note = (icon, text) => `<div class="sdm-attack-feature"><i class="${icon}"></i> ${esc(text)}</div>`;
@@ -93,7 +93,11 @@ export function attackFeatureHtml({ actor, item, targetActor = null, success = n
       .join(' ')}><i class="${icon}"></i><span>${esc(text)}</span></button>`;
 
   if (isNat1 && has(item, 'backfiring')) parts.push(note('fa-solid fa-burst', game.i18n.format('SDM.AttackFeature.Backfiring', { item: item.name })));
-  if (isNat20 && has(item, 'vorpal')) parts.push(note('fa-solid fa-skull-crossbones', game.i18n.format('SDM.AttackFeature.Vorpal', { item: item.name })));
+  // Vorpal: the natural roll configured on the item (default 20)
+  const vorpalOn = Math.min(Math.max(Number(item.system?.vorpal_natural) || 20, 1), 20);
+  if (has(item, 'vorpal') && Number(natural) === vorpalOn) {
+    parts.push(note('fa-solid fa-skull-crossbones', game.i18n.format('SDM.AttackFeature.Vorpal', { item: item.name, natural: vorpalOn })));
+  }
 
   if (targetActor && success) {
     for (const [feature, status, rounds, label, icon, save] of CONDITION_FEATURES) {

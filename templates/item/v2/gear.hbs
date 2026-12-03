@@ -445,6 +445,12 @@
       <input type="text" name="system.flare.value" value="{{system.flare.value}}" data-dtype="Number" data-tooltip="{{localize 'SDM.ItemFeature.flareDescription'}}" />
     </label>
     {{/if}}
+    {{#if (has system.features 'vorpal')}}
+    <label class="v2-field" data-tooltip="{{localize 'SDM.ItemFeature.vorpalNaturalHint'}}">
+      <span class="v2-label">{{localize 'SDM.ItemFeature.vorpalNatural'}}</span>
+      <input type="number" name="system.vorpal_natural" value="{{system.vorpal_natural}}" min="1" max="20" step="1" data-dtype="Number" />
+    </label>
+    {{/if}}
     {{#if (has system.features 'pocket')}}
     <label class="v2-field">
       <span class="v2-label">{{localize 'SDM.ItemFeature.pocket'}}</span>
