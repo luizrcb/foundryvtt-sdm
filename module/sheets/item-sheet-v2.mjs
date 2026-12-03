@@ -68,7 +68,8 @@ export class SdmItemSheetV2 extends SdmItemSheet {
     context.v2 = {
       showReadied: isGear && !nonEquipment && !isCash,
       showHallmarkToggle:
-        (isGear && !nonEquipment && !isCash) || (item.type === ItemType.TRAIT && type === 'power'),
+        ((isGear && !nonEquipment && !isCash) || (item.type === ItemType.TRAIT && type === 'power')) &&
+        !item.getFlag('sdm', 'bondMirror'),
       isWeapon: isGear && (type === GearType.WEAPON || has('weapon')),
       isArmor: isGear && (type === GearType.ARMOR || has('armor')),
       isWard: isGear && (type === GearType.WARD || has('ward')),

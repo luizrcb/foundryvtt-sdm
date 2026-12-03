@@ -11,7 +11,7 @@
  * (its free pet slot); deleting that item ends the pairing. Flags: flags.sdm.bond = { partner, role }
  * on both actors, flags.sdm.bondPet on the pet item, flags.sdm.bondMirror = source item uuid on mirrors.
  */
-import { ActorType, GearType, ItemType } from './constants.mjs';
+import { ActorType, GearType, ItemType, TraitType } from './constants.mjs';
 import { $fmt, $l10n } from './globalUtils.mjs';
 
 const BOND = 'bond';
@@ -121,9 +121,17 @@ const isWeaponItem = item =>
   (item.system?.type === GearType.WEAPON || !!item.system?.features?.has?.('weapon') || !!item.system?.bond_shared) &&
   !isBondMirror(item);
 
+/** A power trait of the weapon character: its powers can be cast from the bearer too. */
+const isPowerTrait = item =>
+  item?.type === ItemType.TRAIT && item.system?.type === TraitType.POWER && !isBondMirror(item);
+
+/** Items of the weapon mirrored on its bearer: its form (weapons, shared gear) and its power traits. */
+const isMirrorSource = item => isWeaponItem(item) || isPowerTrait(item);
+
 /**
  * A mirror of a weapon item, for the bearer: readied, flagged with its source. On the weapon the form
- * is the weapon itself (no slots); in the bearer's hands it weighs what it weighs.
+ * is the weapon itself (no slots); in the bearer's hands it weighs what it weighs. A mirror is never a
+ * hallmark: the weapon character keeps that (its level still sets the mod slots).
  */
 function mirrorData(item) {
   const data = item.toObject();
@@ -131,6 +139,7 @@ function mirrorData(item) {
   delete data.folder;
   delete data.sort;
   delete data.system.slots_override;
+  delete data.system.is_hallmark;
   data.system.readied = true;
   data.system.container = '';
   foundry.utils.setProperty(data, `flags.sdm.${MIRROR}`, item.uuid);
@@ -151,7 +160,7 @@ export async function pairBearer(weapon, bearer) {
     [{ name: bearer.name, type: ItemType.GEAR, img: bearer.img, system: { type: GearType.PET, pet: bearer.uuid, size: { value: 1, unit: 'soaps' } }, flags: { sdm: { [PET]: true } } }],
     { sdmBond: true }
   );
-  const mirrors = weapon.items.filter(isWeaponItem).map(mirrorData);
+  const mirrors = weapon.items.filter(isMirrorSource).map(mirrorData);
   if (mirrors.length) await bearer.createEmbeddedDocuments('Item', mirrors, { sdmBond: true });
   ui.notifications.info($fmt('SDM.Bond.Paired', { bearer: bearer.name, weapon: weapon.name }));
   return true;
@@ -208,9 +217,9 @@ function onEffectChanged(effect) {
   partner.sheet?.rendered && partner.sheet.render(false);
 }
 
-/** The weapon's weapon items: mirrored on the bearer (created, changed, deleted with them). */
+/** The weapon's form and power traits: mirrored on the bearer (created, changed, deleted with them). */
 async function onItemCreated(item, options, userId) {
-  if (userId !== game.user.id || options?.sdmBond || !isWeaponItem(item) || bondRole(item.parent) !== 'weapon') return;
+  if (userId !== game.user.id || options?.sdmBond || !isMirrorSource(item) || bondRole(item.parent) !== 'weapon') return;
   const bearer = bondPartner(item.parent);
   if (bearer?.isOwner) await bearer.createEmbeddedDocuments('Item', [mirrorData(item)], { sdmBond: true });
 }
@@ -220,15 +229,15 @@ async function onItemUpdated(item, changes, options, userId) {
   const bearer = bondPartner(item.parent);
   if (!bearer?.isOwner) return;
   const mirrors = bearer.items.filter(mirror => mirror.getFlag('sdm', MIRROR) === item.uuid);
-  // No longer a weapon nor shared: its copy goes
-  if (!isWeaponItem(item)) {
+  // No longer a weapon, shared gear or a power trait: its copy goes
+  if (!isMirrorSource(item)) {
     if (mirrors.length) await bearer.deleteEmbeddedDocuments('Item', mirrors.map(m => m.id), { sdmBond: true });
     return;
   }
   const fresh = mirrorData(item);
   // Just made a weapon or shared (Shared in a bond ticked): the bearer gets its copy now
   if (!mirrors.length) return bearer.createEmbeddedDocuments('Item', [fresh], { sdmBond: true });
-  const updates = mirrors.map(mirror => ({ _id: mirror.id, name: fresh.name, img: fresh.img, system: { ...fresh.system, readied: mirror.system.readied }, 'system.-=slots_override': null }));
+  const updates = mirrors.map(mirror => ({ _id: mirror.id, name: fresh.name, img: fresh.img, system: { ...fresh.system, readied: mirror.system.readied, is_hallmark: false }, 'system.-=slots_override': null }));
   await bearer.updateEmbeddedDocuments('Item', updates, { sdmBond: true });
 }
 
@@ -236,7 +245,7 @@ async function onItemDeleted(item, options, userId) {
   if (userId !== game.user.id || options?.sdmBond) return;
   // The bearer's pet item gone: the pairing ends
   if (item.getFlag('sdm', PET) && item.parent) return unpair(item.parent);
-  if (!isWeaponItem(item) || bondRole(item.parent) !== 'weapon') return;
+  if (!isMirrorSource(item) || bondRole(item.parent) !== 'weapon') return;
   const bearer = bondPartner(item.parent);
   const mirrors = bearer?.isOwner ? bearer.items.filter(mirror => mirror.getFlag('sdm', MIRROR) === item.uuid).map(m => m.id) : [];
   if (mirrors.length) await bearer.deleteEmbeddedDocuments('Item', mirrors, { sdmBond: true });
