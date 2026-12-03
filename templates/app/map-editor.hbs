@@ -164,7 +164,6 @@
         </div>
       </div>
       <div class="sdm-map-inspector-actions">
-        <button type="button" class="sdm-map-btn primary" id="sdm-map-apply-edits">{{localize 'SDM.MapEditor.Apply'}}</button>
         <button type="button" class="sdm-map-btn" id="sdm-map-simplify">{{localize 'SDM.MapEditor.Simplify'}}</button>
         <button type="button" class="sdm-map-btn" id="sdm-map-inspector-duplicate">{{localize 'SDM.MapEditor.Duplicate'}}</button>
         <button type="button" class="sdm-map-btn danger" id="sdm-map-inspector-delete">{{localize 'SDM.MapEditor.Delete'}}</button>
@@ -176,34 +175,31 @@
     <div class="sdm-map-scroller">
       <section class="sdm-map-section">
         <h2>{{localize 'SDM.MapEditor.Tools'}}</h2>
-        <div id="sdm-map-tool-grid" class="sdm-map-tool-grid">
-          {{#each tools}}
-          <button type="button" class="sdm-map-tool" data-tool="{{this.id}}">
-            <span class="sdm-map-tool-icon">{{{this.svg}}}</span>
-            <span>{{localize this.label}}</span>
-          </button>
+        <div id="sdm-map-tool-palette">
+          <div class="sdm-map-tool-grid sdm-map-tool-pointer">
+            {{#with pointerTool}}
+            <button type="button" class="sdm-map-tool" data-tool="{{this.id}}">
+              <span class="sdm-map-tool-icon">{{{this.svg}}}</span>
+              <span>{{localize this.label}}</span>
+            </button>
+            {{/with}}
+          </div>
+          {{#each toolGroups}}
+          <details class="sdm-map-tool-group" open>
+            <summary>{{localize this.label}}</summary>
+            <div class="sdm-map-tool-grid">
+              {{#each this.tools}}
+              <button type="button" class="sdm-map-tool" data-tool="{{this.id}}">
+                <span class="sdm-map-tool-icon">{{{this.svg}}}</span>
+                <span>{{localize this.label}}</span>
+              </button>
+              {{/each}}
+            </div>
+          </details>
           {{/each}}
         </div>
-      </section>
-
-      <section class="sdm-map-section">
-        <h2>{{localize 'SDM.MapEditor.Layers'}}</h2>
-        <div class="sdm-map-panel">
-          <div id="sdm-map-layer-list" class="sdm-map-layer-list"></div>
-          <button type="button" class="sdm-map-btn" id="sdm-map-layer-add">{{localize 'SDM.MapEditor.AddLayer'}}</button>
-        </div>
-      </section>
-
-      <section class="sdm-map-section">
-        <h2>{{localize 'SDM.MapEditor.Objects'}}</h2>
-        <div class="sdm-map-panel sdm-map-objects">
-          <div id="sdm-map-object-list" class="sdm-map-object-list"></div>
-        </div>
-      </section>
-
-      <section class="sdm-map-section">
-        <h2>{{localize 'SDM.MapEditor.Settings'}}</h2>
-        <div class="sdm-map-panel">
+        <details class="sdm-map-tool-defaults" open>
+          <summary>{{localize 'SDM.MapEditor.ToolDefaults'}}</summary>
           <div class="sdm-map-field">
             <label for="sdm-map-element-text">{{localize 'SDM.MapEditor.Field.LabelText'}}</label>
             <textarea id="sdm-map-element-text" rows="2" maxlength="160"></textarea>
@@ -233,6 +229,28 @@
               <input id="sdm-map-time-fill" type="range" min="0" max="1" step="0.05" value="0.25">
             </div>
           </div>
+          <p class="sdm-map-note">{{localize 'SDM.MapEditor.ShiftRepeat'}}</p>
+        </details>
+      </section>
+
+      <section class="sdm-map-section">
+        <h2>{{localize 'SDM.MapEditor.Layers'}}</h2>
+        <div class="sdm-map-panel">
+          <div id="sdm-map-layer-list" class="sdm-map-layer-list"></div>
+          <button type="button" class="sdm-map-btn" id="sdm-map-layer-add">{{localize 'SDM.MapEditor.AddLayer'}}</button>
+        </div>
+      </section>
+
+      <section class="sdm-map-section">
+        <h2>{{localize 'SDM.MapEditor.Objects'}}</h2>
+        <div class="sdm-map-panel sdm-map-objects">
+          <div id="sdm-map-object-list" class="sdm-map-object-list"></div>
+        </div>
+      </section>
+
+      <section class="sdm-map-section">
+        <h2>{{localize 'SDM.MapEditor.Settings'}}</h2>
+        <div class="sdm-map-panel">
           <label class="sdm-map-check"><input type="checkbox" id="sdm-map-snap" checked> {{localize 'SDM.MapEditor.SnapNodes'}}</label>
           <label class="sdm-map-check"><input type="checkbox" id="sdm-map-snap-grid"> {{localize 'SDM.MapEditor.SnapGrid'}}</label>
           <label class="sdm-map-check"><input type="checkbox" id="sdm-map-snap-anchors"> {{localize 'SDM.MapEditor.SnapAnchors'}}</label>

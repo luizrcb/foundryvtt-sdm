@@ -215,6 +215,34 @@ export const TOOLS = [
 
 export const DEFAULT_TOOL = 'pointer';
 
+/** The palette groups, in the order they are shown. The pointer stays above them. */
+export const TOOL_GROUPS = [
+  {
+    id: 'draw',
+    label: 'SDM.MapEditor.ToolGroup.draw',
+    ids: ['route', 'route2', 'river', 'stream', 'paleWay', 'contourOrange', 'contourPurple', 'blob', 'lake', 'sea', 'marsh', 'island']
+  },
+  {
+    id: 'symbols',
+    label: 'SDM.MapEditor.ToolGroup.symbols',
+    ids: ['node', 'badge', 'diamond', 'time', 'adventure', 'adventureSquare']
+  },
+  {
+    id: 'labels',
+    label: 'SDM.MapEditor.ToolGroup.labels',
+    ids: ['label', 'region', 'riverLabel', 'siteLabel']
+  },
+  { id: 'map', label: 'SDM.MapEditor.ToolGroup.map', ids: ['compass'] }
+];
+
+/** The groups with their tools resolved (unknown ids are left out). */
+export function groupedTools() {
+  return TOOL_GROUPS.map(group => ({
+    ...group,
+    tools: group.ids.map(id => TOOLS.find(tool => tool.id === id)).filter(Boolean)
+  }));
+}
+
 export function toolFor(id) {
   return TOOLS.find(tool => tool.id === id) ?? TOOLS[0];
 }

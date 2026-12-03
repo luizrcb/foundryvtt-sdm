@@ -13,6 +13,7 @@ import {
   clone,
   isBlob,
   isPath,
+  LABEL_TYPES,
   mapSizeProblem,
   newElement,
   newId,
@@ -49,7 +50,7 @@ import {
 } from './map-geometry.mjs';
 import { applyThemeCss, isTheme, THEME_OPTIONS } from './map-themes.mjs';
 import { COMPASS_DIRECTIONS, compassPlaceholders } from './map-compass.mjs';
-import { TOOLS, DEFAULT_TOOL, isDrawingTool, toolFor } from './map-tools.mjs';
+import { TOOLS, DEFAULT_TOOL, groupedTools, isDrawingTool, toolFor } from './map-tools.mjs';
 import { renderMap, createBakeCanvas } from './map-render.mjs';
 import { renderOverlay } from './map-overlay.mjs';
 import { bakeMap, applyBakeTarget, mapDirectory, loadVersionState, uploadVersionState } from './map-bake.mjs';
@@ -139,7 +140,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     return {
       sceneName: this.scene?.name ?? '',
       levelName: this.level?.name ?? '',
-      tools: TOOLS,
+      pointerTool: toolFor(DEFAULT_TOOL),
+      toolGroups: groupedTools(),
       themes: THEME_OPTIONS
     };
   }
@@ -214,6 +216,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       cancelAnimationFrame(this.renderFrame);
       this.renderFrame = null;
     }
+    this._finishInspectorEdit();
     clearTimeout(this.saveTimer);
     this.saveTimer = null;
     await this._saveNow();
@@ -1482,8 +1485,23 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
+    const repeat = event.shiftKey;
     this._placeElement(this.tool, p);
+    if (!repeat) {
+      this._setTool('pointer');
+      this._focusInspectorText();
+    }
     this._render();
+  }
+
+  /** After a one-off placement, put the caret in the label field so typing names it. */
+  _focusInspectorText() {
+    const element = this._selected();
+    if (!element || !LABEL_TYPES.includes(element.type)) return;
+    const field = this.element.querySelector('#sdm-map-edit-text');
+    if (!field || field.closest('.hidden')) return;
+    field.focus({ preventScroll: true });
+    field.select();
   }
 
   _onPointerMove(event) {
@@ -1762,6 +1780,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         this._render();
       } else if (this.selectedIds.size) {
         this._changeSelection(null);
+      } else if (this.tool.kind !== 'pointer') {
+        this._setTool('pointer');
       }
       event.preventDefault();
     }
@@ -1893,7 +1913,6 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     };
     const field = id => this.element.querySelector(`#${id}`);
     const editing = field('sdm-map-editing-type');
-    const apply = field('sdm-map-apply-edits');
     const layerSelect = field('sdm-map-edit-layer');
     if (layerSelect) {
       layerSelect.replaceChildren();
@@ -1932,13 +1951,11 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       ]) {
         show(id, false);
       }
-      apply?.classList.add('hidden');
       field('sdm-map-simplify')?.classList.add('hidden');
       if (editing) editing.textContent = game.i18n.format('SDM.MapEditor.SelectedCount', { count: elements.length });
       return;
     }
 
-    apply?.classList.remove('hidden');
     field('sdm-map-simplify')?.classList.toggle('hidden', !isPath(element));
     const curve = isPath(element) || isBlob(element);
     const river = isPath(element) && ['river', 'stream'].includes(element.variant);
@@ -2104,72 +2121,6 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const field = this.element.querySelector('#sdm-map-rotation-number');
     if (slider) slider.value = Math.max(-180, Math.min(180, value));
     if (field) field.value = Math.round(value);
-  }
-
-  _applyInspectorChanges() {
-    const element = this._selected();
-    if (!element) {
-      ui.notifications.warn(game.i18n.localize('SDM.MapEditor.SelectFirst'));
-      return;
-    }
-    this._modifySelected(item => {
-      if (item.type === 'blob') {
-        const style = this.element.querySelector('#sdm-map-blob-style')?.value;
-        if (WATER_STYLES.includes(style)) item.variant = style;
-        const color = this.element.querySelector('#sdm-map-blob-color')?.value;
-        if (WATER_COLORS.includes(color)) item.color = color;
-        item.shoreWidth = Math.max(
-          0,
-          Math.min(24, number(this.element.querySelector('#sdm-map-blob-shore')?.value, 0))
-        );
-        if (item.variant === 'pool' && item.color === 'natural') item.shoreWidth = 0;
-      } else if (item.type === 'path') {
-        item.width = Math.max(1, Math.min(150, number(this.element.querySelector('#sdm-map-edit-width')?.value, 3)));
-        if (['river', 'stream'].includes(item.variant)) {
-          const color = this.element.querySelector('#sdm-map-blob-color')?.value;
-          if (WATER_COLORS.includes(color)) item.color = color;
-          const start = Math.max(0.5, Math.min(150, number(this.element.querySelector('#sdm-map-edit-width-start')?.value, item.width)));
-          const end = Math.max(0.5, Math.min(150, number(this.element.querySelector('#sdm-map-edit-width-end')?.value, item.width)));
-          item.widths = taperWidths(item.points.length, start, end);
-        } else {
-          item.widths = null;
-        }
-      } else if (item.type === 'compass') {
-        item.scale = Math.max(0.5, Math.min(3, number(this.element.querySelector('#sdm-map-edit-scale')?.value, 1)));
-        item.rotation = Math.max(-360, Math.min(360, number(this.element.querySelector('#sdm-map-rotation-number')?.value, 0)));
-        const style = this.element.querySelector('#sdm-map-compass-style')?.value;
-        item.style = style === 'ring' ? 'ring' : 'arrow';
-        const top = this.element.querySelector('#sdm-map-compass-top')?.value;
-        item.top = COMPASS_DIRECTIONS.includes(top) ? top : 'east';
-        const labels = {};
-        for (const direction of COMPASS_DIRECTIONS) {
-          labels[direction] = cleanLabel(
-            this.element.querySelector(`#sdm-map-compass-${direction}`)?.value,
-            ''
-          );
-        }
-        item.labels = labels;
-      } else {
-        const text = this.element.querySelector('#sdm-map-edit-text')?.value;
-        item.text =
-          item.type === 'siteLabel' ? cleanNote(text, item.text) : cleanLabel(text, item.text);
-        item.scale = Math.max(0.5, Math.min(3, number(this.element.querySelector('#sdm-map-edit-scale')?.value, 1)));
-        item.rotation = Math.max(-360, Math.min(360, number(this.element.querySelector('#sdm-map-rotation-number')?.value, 0)));
-        if (item.type === 'node') item.labelPos = this.element.querySelector('#sdm-map-edit-label-pos')?.value ?? 'right';
-        if (item.type === 'node' || item.type === 'diamond') {
-          const color = this.element.querySelector('#sdm-map-marker-color')?.value ?? '';
-          item.color = MARKER_COLORS.includes(color) ? color : '';
-        }
-        if (item.type === 'time') item.fill = Math.max(0, Math.min(1, number(this.element.querySelector('#sdm-map-edit-fill')?.value, 0.25)));
-        if (item.type === 'site') {
-          const shape = this.element.querySelector('#sdm-map-edit-site-shape')?.value;
-          item.shape = shape === 'square' ? 'square' : 'triangle';
-        }
-      }
-    });
-    this._finishInspectorEdit();
-    this._syncInspector();
-    ui.notifications.info(game.i18n.localize('SDM.MapEditor.Updated'));
   }
 
   /* -------------------------------------------- */
@@ -3015,7 +2966,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     on(this.canvas, 'wheel', event => this._onWheel(event), { passive: false });
     on(window, 'keydown', event => this._onKeyDown(event), { capture: true });
 
-    on(this.element.querySelector('#sdm-map-tool-grid'), 'click', event => {
+    on(this.element.querySelector('#sdm-map-tool-palette'), 'click', event => {
       const button = event.target.closest('[data-tool]');
       if (button) this._setTool(button.dataset.tool);
     });
@@ -3169,7 +3120,6 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     });
 
     on(field('sdm-map-deselect'), 'click', () => this._changeSelection(null));
-    on(field('sdm-map-apply-edits'), 'click', () => this._applyInspectorChanges());
     on(field('sdm-map-inspector-duplicate'), 'click', () => this._duplicateSelected());
     on(field('sdm-map-inspector-delete'), 'click', () => this._removeSelected());
     on(field('sdm-map-simplify'), 'click', () => this._simplifyPath());
@@ -3215,6 +3165,14 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         element.labelPos = event.target.value;
       });
       this._finishInspectorEdit();
+    });
+    on(field('sdm-map-marker-color'), 'change', event => {
+      const color = MARKER_COLORS.includes(event.target.value) ? event.target.value : '';
+      this._modifySelected(element => {
+        if (element.type === 'node' || element.type === 'diamond') element.color = color;
+      });
+      this._finishInspectorEdit();
+      this._syncInspector();
     });
     for (const direction of COMPASS_DIRECTIONS) {
       const id = `sdm-map-compass-${direction}`;
