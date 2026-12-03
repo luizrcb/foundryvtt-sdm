@@ -9348,9 +9348,30 @@ a.sdm-proto-link.warn {
 }
 
 .sdm-map-object-name {
+  flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.sdm-map-object-row.muted {
+  opacity: 0.55;
+}
+
+.sdm-map-object-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  color: var(--sdm-map-muted);
+  font-size: 10px;
+}
+
+.sdm-map-object-toggle:hover {
+  background: var(--sdm-map-accent-soft);
+  color: var(--sdm-map-accent);
 }
 
 .sdm-map-layer-list {

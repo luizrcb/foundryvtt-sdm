@@ -276,7 +276,11 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _selectableElements() {
     return (this.doc?.elements ?? []).filter(
-      element => this._isElementVisible(element) && !this._isElementLocked(element)
+      element =>
+        !element.hidden &&
+        !element.locked &&
+        this._isElementVisible(element) &&
+        !this._isElementLocked(element)
     );
   }
 
@@ -1086,16 +1090,18 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const search = this.element?.querySelector('#sdm-map-object-search');
     if (search && search.value !== this.objectQuery) search.value = this.objectQuery;
     const query = (this.objectQuery ?? '').trim().toLowerCase();
-    const elements = this._selectableElements().filter(element => {
-      if (!query) return true;
-      return `${this._typeLabel(element)} ${element.text ?? ''}`.toLowerCase().includes(query);
-    });
+    const elements = (this.doc?.elements ?? [])
+      .filter(element => this._isElementVisible(element))
+      .filter(element => {
+        if (!query) return true;
+        return `${this._typeLabel(element)} ${element.text ?? ''}`.toLowerCase().includes(query);
+      });
     const signature =
       `${query}#` +
       elements
         .map(
           element =>
-            `${element.id}:${element.type}:${element.variant ?? ''}:${element.color ?? ''}:${element.text ?? ''}`
+            `${element.id}:${element.type}:${element.variant ?? ''}:${element.color ?? ''}:${element.text ?? ''}:${element.hidden}:${element.locked}`
         )
         .join('|') +
       `#${[...this.selectedIds].sort().join(',')}` +
@@ -1137,13 +1143,28 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         row.className = 'sdm-map-object-row';
         row.dataset.objectId = element.id;
         row.classList.toggle('selected', this.selectedIds.has(element.id));
+        row.classList.toggle('muted', element.hidden || element.locked);
         const icon = document.createElement('i');
         icon.className = tool?.icon ?? 'fa-solid fa-shapes';
         const name = document.createElement('span');
         name.className = 'sdm-map-object-name';
         const text = element.text ? ` · ${element.text.replace(/\n/g, ' ')}` : '';
         name.textContent = `${this._typeLabel(element)}${text}`;
-        row.append(icon, name);
+        const eye = document.createElement('span');
+        eye.className = 'sdm-map-object-toggle';
+        eye.dataset.objectAction = 'hidden';
+        eye.title = game.i18n.localize(
+          element.hidden ? 'SDM.MapEditor.ShowElement' : 'SDM.MapEditor.HideElement'
+        );
+        eye.innerHTML = `<i class="fa-regular ${element.hidden ? 'fa-eye-slash' : 'fa-eye'}"></i>`;
+        const lock = document.createElement('span');
+        lock.className = 'sdm-map-object-toggle';
+        lock.dataset.objectAction = 'locked';
+        lock.title = game.i18n.localize(
+          element.locked ? 'SDM.MapEditor.UnlockElement' : 'SDM.MapEditor.LockElement'
+        );
+        lock.innerHTML = `<i class="fa-solid ${element.locked ? 'fa-lock' : 'fa-lock-open'}"></i>`;
+        row.append(icon, name, eye, lock);
         host.append(row);
       }
     }
@@ -2608,6 +2629,19 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     });
   }
 
+  /** Hide or lock a single element from the object list. */
+  _toggleElementFlag(id, key) {
+    if (!['hidden', 'locked'].includes(key)) return;
+    const element = this.doc?.elements.find(item => item.id === id);
+    if (!element) return;
+    this._commitAction(() => {
+      element[key] = !element[key];
+      if (element[key]) this.selectedIds.delete(element.id);
+    }, 'SDM.MapEditor.History.edit');
+    this._syncInspector();
+    this._updateBezierButton();
+  }
+
   /** Show a single layer; a second click (or clicking another) restores what was visible. */
   _isolateLayer(layerId) {
     const layer = this.doc.layers.find(item => item.id === layerId);
@@ -3314,6 +3348,13 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     on(this.element.querySelector('#sdm-map-object-list'), 'click', event => {
       const row = event.target.closest('[data-object-id]');
       if (!row) return;
+      const action = event.target.closest('[data-object-action]');
+      if (action) {
+        event.preventDefault();
+        event.stopPropagation();
+        this._toggleElementFlag(row.dataset.objectId, action.dataset.objectAction);
+        return;
+      }
       if (event.shiftKey) this._toggleSelection(row.dataset.objectId);
       else this._setSelection([row.dataset.objectId]);
     });

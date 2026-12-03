@@ -276,10 +276,14 @@ function normalizeTarget(target) {
 export function normalizeElement(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const type = String(raw.type ?? '');
-  if (type === 'path') return normalizePath(raw);
-  if (type === 'blob') return normalizeBlob(raw);
-  if (SYMBOL_TYPES.includes(type) || LABEL_TYPES.includes(type)) return normalizeSymbol(raw, type);
-  return null;
+  let element = null;
+  if (type === 'path') element = normalizePath(raw);
+  else if (type === 'blob') element = normalizeBlob(raw);
+  else if (SYMBOL_TYPES.includes(type) || LABEL_TYPES.includes(type)) element = normalizeSymbol(raw, type);
+  if (!element) return null;
+  element.hidden = !!raw.hidden;
+  element.locked = !!raw.locked;
+  return element;
 }
 
 function normalizePoints(points, minimum) {
