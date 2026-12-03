@@ -3309,7 +3309,7 @@
   "SDM.Bond.NotOwner": "You don't own {name}.",
   "SDM.Bond.Paired": "{bearer} bears {weapon}.",
   "SDM.Bond.Unpaired": "{bearer} no longer bears {weapon}.",
-  "SDM.Bond.MirrorStays": "{item} is the weapon itself: it stays while they are paired.",
+  "SDM.Bond.MirrorStays": "{item} comes from the weapon: it stays while they are paired.",
   "SDM.SkillGrant.Title": "Skill",
   "SDM.SkillGrant.Enabled": "Grants a skill",
   "SDM.SkillGrant.EnabledHint": "Its bearer has this skill while carrying it (skill lemma, chip, manual).",

@@ -31,6 +31,7 @@ import { $fmt, $l10n, capitalizeFirstLetter, safeEvaluate, formatNumber } from '
 import { ALBUM_FEATURE_MAX_POWERS, getDescriptionExcerpt, itemModLimit, lastChargeUpdate, getSlotsTaken, hasPowerAlbum, UnarmedDamageItem } from '../helpers/itemUtils.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { damageTypeLabel } from '../helpers/damage.mjs';
+import { isBondMirror } from '../helpers/bonds.mjs';
 import { applyUsesResources } from '../helpers/itemUses.mjs';
 import { renderUsageResult } from '../rolls/ui/renderResults.mjs';
 import { DEFAULT_MAX_POWERS } from '../settings.mjs';
@@ -1045,6 +1046,8 @@ export class SdmItem extends Item {
   }
 
   async toggleIsHallmark() {
+    // A copy mirrored from the weapon keeps the weapon's own hallmark (it is not a hallmark here)
+    if (isBondMirror(this)) return;
     if (this.system.is_hallmark && this.system.hallmark) {
       const currentExperience = parseInt(this.system.hallmark.experience);
       if (currentExperience > 0) {

@@ -1094,6 +1094,11 @@ export class SdmActor extends Actor {
         targetList = items.slotsTaken + itemSlots <= itemSlotsLimit ? items : burdens;
       } else if (item.type === ItemType.TRAIT) {
         if (isAffliction) burdenPenaltyBonus += 1;
+        // A power trait mirrored from the weapon character shows here but takes no trait slot
+        if (item.getFlag?.('sdm', 'bondMirror')) {
+          traits.slots.push(item);
+          continue;
+        }
         targetList = traits.slotsTaken + itemSlots <= traitSlotsLimit ? traits : burdens;
       } else if (BURDEN_ITEM_TYPES.includes(item.type)) {
         targetList = burdens;

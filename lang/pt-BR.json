@@ -3260,7 +3260,7 @@
   "SDM.Bond.NotOwner": "Você não é dono de {name}.",
   "SDM.Bond.Paired": "{bearer} porta {weapon}.",
   "SDM.Bond.Unpaired": "{bearer} não porta mais {weapon}.",
-  "SDM.Bond.MirrorStays": "{item} é a própria arma: fica enquanto estiverem ligados.",
+  "SDM.Bond.MirrorStays": "{item} vem da arma: fica enquanto estiverem ligados.",
   "SDM.SkillGrant.Title": "Perícia",
   "SDM.SkillGrant.Enabled": "Concede uma perícia",
   "SDM.SkillGrant.EnabledHint": "Quem o carrega tem esta perícia (lema de perícia, chip, manual).",
