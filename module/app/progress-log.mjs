@@ -336,7 +336,12 @@ async function undoEntry(actor, entry) {
       await item.deleteEmbeddedDocuments('ActiveEffect', [entry.effectId]);
     }
     if (entry.cost) await addCashToActor(actor, entry.cost);
-    await item.update({ 'system.hallmark.pending_upgrades': (item.system.hallmark.pending_upgrades ?? 0) + 1 });
+    if (entry.pendingOnActor) {
+      // The level upgrade was the character's (its weapon form's): give it back there
+      await actor.update({ 'system.pending_upgrades': (actor.system.pending_upgrades ?? 0) + 1 });
+    } else {
+      await item.update({ 'system.hallmark.pending_upgrades': (item.system.hallmark.pending_upgrades ?? 0) + 1 });
+    }
     return true;
   }
 

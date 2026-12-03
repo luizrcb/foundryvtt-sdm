@@ -2,6 +2,7 @@ import { isLightSource } from '../helpers/lights.mjs';
 import { SdmItemSheet } from './item-sheet.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { GearType, ItemType } from '../helpers/constants.mjs';
+import { isWeaponForm } from '../helpers/bonds.mjs';
 
 // Consumables have their own card (what Use does)
 const FEATURE_VALUE_FIELDS = ['area', 'range', 'flare', 'pocket', 'replenish', 'resistant'];
@@ -69,7 +70,8 @@ export class SdmItemSheetV2 extends SdmItemSheet {
       showReadied: isGear && !nonEquipment && !isCash,
       showHallmarkToggle:
         ((isGear && !nonEquipment && !isCash) || (item.type === ItemType.TRAIT && type === 'power')) &&
-        !item.getFlag('sdm', 'bondMirror'),
+        !item.getFlag('sdm', 'bondMirror') &&
+        !isWeaponForm(item),
       isWeapon: isGear && (type === GearType.WEAPON || has('weapon')),
       isArmor: isGear && (type === GearType.ARMOR || has('armor')),
       isWard: isGear && (type === GearType.WARD || has('ward')),

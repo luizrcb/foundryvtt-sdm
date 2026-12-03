@@ -6,6 +6,7 @@ import { openProgressLog } from '../app/progress-log.mjs';
 import { getItemIdentifier, getItemReference } from '../helpers/effectReferences.mjs';
 import { getCounters, promptNewCounter, removeCounter, resetCounters, stepCounter } from '../helpers/counters.mjs';
 import { getHallmarkUpgradeSummary, openHallmarkUpgradeDialog } from '../app/level-upgrades.mjs';
+import { isWeaponForm } from '../helpers/bonds.mjs';
 import { makeNpcFriendly } from '../items/petItem.mjs';
 import { hasPowerAlbum } from '../helpers/itemUtils.mjs';
 import { isLightSource, LIGHT_PRESET_CHOICES, POWER_LIGHT_PRESET_CHOICES } from '../helpers/lights.mjs';
@@ -668,6 +669,7 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       skillModifierStep: defaultModifierStep,
       abilities: CONFIG.SDM.getOrderedAbilities(language),
       isGM: game.user.isGM,
+      isWeaponForm: isWeaponForm(this.item),
       hallmarkXpToNextLevel: getXpToNextLevel(this.item.system.hallmark?.experience ?? 0),
       // Mods gained as hallmark upgrades (outside the mod slots)
       // How other effects read this item's values once an actor has it: @items.<type>:<identifier>.<path>

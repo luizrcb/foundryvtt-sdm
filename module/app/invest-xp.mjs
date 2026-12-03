@@ -87,7 +87,10 @@ function buildTargets(actor) {
   return {
     self: actor,
     characters: getCharacters(actor),
-    hallmarks: actor.items.filter(item => item.system?.is_hallmark),
+    // The weapon character's form follows its own XP: it is not a separate investment
+    hallmarks: actor.items.filter(
+      item => item.system?.is_hallmark && item.id !== actor.flags?.sdm?.formItem
+    ),
     pets: getPets(actor),
     donations: getDonationTargets(actor)
   };

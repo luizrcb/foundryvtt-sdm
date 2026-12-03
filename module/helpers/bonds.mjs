@@ -12,11 +12,14 @@
  * on both actors, flags.sdm.bondPet on the pet item, flags.sdm.bondMirror = source item uuid on mirrors.
  */
 import { ActorType, GearType, ItemType, TraitType } from './constants.mjs';
+import { getLevel } from './actorUtils.mjs';
 import { $fmt, $l10n } from './globalUtils.mjs';
 
 const BOND = 'bond';
 const PET = 'bondPet';
 const MIRROR = 'bondMirror';
+const EFFECT_MIRROR = 'bondMirrorEffect';
+const FORM = 'formItem';
 
 /** The actor paired with this one (or null). */
 export function bondPartner(actor) {
@@ -35,6 +38,76 @@ export const isBondMirror = item => !!item?.getFlag?.('sdm', MIRROR);
 /** Is this item's mirrored copy on `actor` (the bearer)? */
 export const isMirroredOn = (actor, item) =>
   !!item && (actor?.items ?? []).some(mirror => mirror.getFlag?.('sdm', MIRROR) === item.uuid);
+
+/** The weapon character's form item (its body): the item whose level and XP follow the character. */
+export function formItemOf(actor) {
+  const id = actor?.flags?.sdm?.[FORM];
+  return id ? actor.items?.get(id) ?? null : null;
+}
+
+/** Is this item the form of the weapon character that has it? */
+export function isWeaponForm(item) {
+  const actor = item?.parent;
+  return !!actor && actor.flags?.sdm?.[FORM] === item.id;
+}
+
+/**
+ * The weapon character's form: asked when it gets a bearer (always), marked as a hallmark whose level
+ * and XP follow the character. Its mod slots and level-up upgrades are the hallmark rules.
+ */
+export async function askWeaponForm(weapon) {
+  if (!weapon?.isOwner) return null;
+  const candidates = weapon.items.filter(isWeaponItem);
+  if (!candidates.length) {
+    ui.notifications.warn($fmt('SDM.WeaponForm.None', { name: weapon.name }));
+    return null;
+  }
+  const current = formItemOf(weapon);
+  const esc = foundry.utils.escapeHTML;
+  const options = candidates
+    .map(item => `<option value="${item.id}"${item === current ? ' selected' : ''}>${esc(item.name)}</option>`)
+    .join('');
+  const data = await foundry.applications.api.DialogV2.prompt({
+    window: { title: $l10n('SDM.WeaponForm.Title'), icon: 'fa-solid fa-shield-halved' },
+    content: `<p>${$fmt('SDM.WeaponForm.Ask', { name: esc(weapon.name) })}</p>
+      <div class="form-group"><label>${$l10n('SDM.WeaponForm.Label')}</label>
+      <div class="form-fields"><select name="form">${options}</select></div></div>`,
+    modal: true,
+    rejectClose: false,
+    ok: {
+      label: $l10n('SDM.WeaponForm.Confirm'),
+      icon: 'fa-solid fa-check',
+      callback: (event, button) => ({ form: button.form.elements.form.value })
+    }
+  });
+  const form = data ? weapon.items.get(data.form) : null;
+  if (!form) return null;
+  await weapon.update({ [`flags.sdm.${FORM}`]: form.id });
+  await syncFormHallmark(weapon, form);
+  // An older pair: the form's effects (its mods) are brought to the bearer's copy now
+  const bearer = bondPartner(weapon);
+  const mirror = mirrorItemFor(bearer, form);
+  if (bearer?.isOwner && mirror) {
+    await bearer.deleteEmbeddedDocuments('Item', [mirror.id], { sdmBond: true });
+    await bearer.createEmbeddedDocuments('Item', [mirrorItemData(form)], { sdmBond: true });
+  }
+  return form;
+}
+
+/** The form's hallmark level and XP follow the weapon character's own (never its pending upgrades). */
+export async function syncFormHallmark(weapon, form = formItemOf(weapon)) {
+  if (!weapon || weapon.type !== ActorType.CHARACTER || !form) return;
+  const xp = `${parseInt(weapon.system?.experience, 10) || 0}`;
+  const level = getLevel(parseInt(xp, 10) || 0);
+  const hallmark = form.system?.hallmark ?? {};
+  const update = {};
+  if (`${hallmark.experience ?? '0'}` !== xp) update['system.hallmark.experience'] = xp;
+  if (Number(hallmark.level) !== level) update['system.hallmark.level'] = level;
+  if (Number(hallmark.pending_upgrades) !== 0) update['system.hallmark.pending_upgrades'] = 0;
+  if (Number(hallmark.upgrades_level) !== level) update['system.hallmark.upgrades_level'] = level;
+  if (!form.system?.is_hallmark) update['system.is_hallmark'] = true;
+  if (Object.keys(update).length) await form.update(update, { sdmFormSync: true });
+}
 
 /**
  * A pair's bonus that a mirrored copy of the weapon's gear carries: the weapon character's own
@@ -116,7 +189,7 @@ export function redirectBorrowed(actor, changes) {
   return Object.keys(update).length ? { partner, update } : null;
 }
 
-const isWeaponItem = item =>
+export const isWeaponItem = item =>
   item?.type === ItemType.GEAR &&
   (item.system?.type === GearType.WEAPON || !!item.system?.features?.has?.('weapon') || !!item.system?.bond_shared) &&
   !isBondMirror(item);
@@ -146,21 +219,36 @@ function mirrorData(item) {
   return data;
 }
 
+/** Mirror item data, with each effect flagged with the source effect (changes follow their own). */
+function mirrorItemData(item) {
+  const data = mirrorData(item);
+  const sourceEffects = new Map((item.effects?.contents ?? []).map(effect => [effect._id, effect.uuid]));
+  for (const effect of data.effects ?? []) {
+    const uuid = sourceEffects.get(effect._id);
+    if (uuid) foundry.utils.setProperty(effect, `flags.sdm.${EFFECT_MIRROR}`, uuid);
+  }
+  return data;
+}
+
 /** Pair a weapon character with its bearer (the dropped actor). */
 export async function pairBearer(weapon, bearer) {
   if (!weapon?.isOwner || !bearer?.isOwner) {
     ui.notifications.warn($fmt('SDM.Bond.NotOwner', { name: (!weapon?.isOwner ? weapon : bearer)?.name ?? '' }));
     return false;
   }
+  // A weapon character always has a form (its body): asked here, before anything changes
+  const form = await askWeaponForm(weapon);
+  if (!form) return false;
   for (const actor of [weapon, bearer]) if (bondPartner(actor)) await unpair(actor);
   await weapon.setFlag('sdm', BOND, { partner: bearer.uuid, role: 'weapon' });
   await bearer.setFlag('sdm', BOND, { partner: weapon.uuid, role: 'bearer' });
+  await syncFormHallmark(weapon, form);
   await weapon.createEmbeddedDocuments(
     'Item',
     [{ name: bearer.name, type: ItemType.GEAR, img: bearer.img, system: { type: GearType.PET, pet: bearer.uuid, size: { value: 1, unit: 'soaps' } }, flags: { sdm: { [PET]: true } } }],
     { sdmBond: true }
   );
-  const mirrors = weapon.items.filter(isMirrorSource).map(mirrorData);
+  const mirrors = weapon.items.filter(isMirrorSource).map(mirrorItemData);
   if (mirrors.length) await bearer.createEmbeddedDocuments('Item', mirrors, { sdmBond: true });
   ui.notifications.info($fmt('SDM.Bond.Paired', { bearer: bearer.name, weapon: weapon.name }));
   return true;
@@ -193,7 +281,11 @@ export async function dropBearer(weapon, dropped) {
 }
 
 /** The partner's sheets and data follow this actor's changes (its abilities, its name, the shared XP). */
-function onUpdateActor(actor, changes) {
+function onUpdateActor(actor, changes, options, userId) {
+  // The weapon's form follows the character's level and XP
+  if (userId === game.user.id && (changes.system?.experience !== undefined || changes.system?.level !== undefined)) {
+    syncFormHallmark(actor);
+  }
   if (
     !changes.system?.abilities &&
     changes.system?.player_experience === undefined &&
@@ -221,7 +313,7 @@ function onEffectChanged(effect) {
 async function onItemCreated(item, options, userId) {
   if (userId !== game.user.id || options?.sdmBond || !isMirrorSource(item) || bondRole(item.parent) !== 'weapon') return;
   const bearer = bondPartner(item.parent);
-  if (bearer?.isOwner) await bearer.createEmbeddedDocuments('Item', [mirrorData(item)], { sdmBond: true });
+  if (bearer?.isOwner) await bearer.createEmbeddedDocuments('Item', [mirrorItemData(item)], { sdmBond: true });
 }
 
 async function onItemUpdated(item, changes, options, userId) {
@@ -249,6 +341,55 @@ async function onItemDeleted(item, options, userId) {
   const bearer = bondPartner(item.parent);
   const mirrors = bearer?.isOwner ? bearer.items.filter(mirror => mirror.getFlag('sdm', MIRROR) === item.uuid).map(m => m.id) : [];
   if (mirrors.length) await bearer.deleteEmbeddedDocuments('Item', mirrors, { sdmBond: true });
+}
+
+/** The bearer's copy of a weapon item (where its effects are kept in step). */
+function mirrorItemFor(bearer, sourceItem) {
+  return bearer?.items?.find(mirror => mirror.getFlag('sdm', MIRROR) === sourceItem?.uuid) ?? null;
+}
+
+/** The copy of one effect on the mirror item (its source effect uuid is flagged). */
+function mirrorEffectFor(mirror, effect) {
+  return mirror?.effects?.find(copy => copy.getFlag('sdm', EFFECT_MIRROR) === effect.uuid) ?? null;
+}
+
+/** The weapon item an effect belongs to (its effects are mirrored), or null. */
+function mirroredSourceItem(effect) {
+  const item = effect.parent;
+  if (item?.documentName !== 'Item' || bondRole(item.parent) !== 'weapon') return null;
+  return item;
+}
+
+/** An effect added to a weapon item (a mod, a hallmark upgrade): the bearer gets it too. */
+async function onEffectMirrorCreated(effect, options, userId) {
+  if (userId !== game.user.id || options?.sdmBond) return;
+  const item = mirroredSourceItem(effect);
+  const bearer = item ? bondPartner(item.parent) : null;
+  const mirror = mirrorItemFor(bearer, item);
+  if (!mirror?.isOwner) return;
+  const data = effect.toObject();
+  delete data._id;
+  foundry.utils.setProperty(data, `flags.sdm.${EFFECT_MIRROR}`, effect.uuid);
+  await mirror.createEmbeddedDocuments('ActiveEffect', [data], { sdmBond: true });
+}
+
+async function onEffectMirrorUpdated(effect, changes, options, userId) {
+  if (userId !== game.user.id || options?.sdmBond) return;
+  const item = mirroredSourceItem(effect);
+  const bearer = item ? bondPartner(item.parent) : null;
+  const copy = mirrorEffectFor(mirrorItemFor(bearer, item), effect);
+  if (!copy) return;
+  const update = foundry.utils.deepClone(changes);
+  delete update._id;
+  await copy.parent.updateEmbeddedDocuments('ActiveEffect', [{ _id: copy.id, ...update }], { sdmBond: true });
+}
+
+async function onEffectMirrorDeleted(effect, options, userId) {
+  if (userId !== game.user.id || options?.sdmBond) return;
+  const item = mirroredSourceItem(effect);
+  const bearer = item ? bondPartner(item.parent) : null;
+  const copy = mirrorEffectFor(mirrorItemFor(bearer, item), effect);
+  if (copy) await copy.parent.deleteEmbeddedDocuments('ActiveEffect', [copy.id], { sdmBond: true });
 }
 
 /** A mirror stays while they are paired: it can't be deleted by hand, nor copied anywhere else. */
@@ -323,6 +464,9 @@ export function setupBonds() {
   Hooks.on('createActiveEffect', onEffectChanged);
   Hooks.on('updateActiveEffect', onEffectChanged);
   Hooks.on('deleteActiveEffect', onEffectChanged);
+  Hooks.on('createActiveEffect', onEffectMirrorCreated);
+  Hooks.on('updateActiveEffect', onEffectMirrorUpdated);
+  Hooks.on('deleteActiveEffect', onEffectMirrorDeleted);
   Hooks.on('createItem', onItemCreated);
   Hooks.on('updateItem', onItemUpdated);
   Hooks.on('deleteItem', onItemDeleted);

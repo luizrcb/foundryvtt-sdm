@@ -928,7 +928,9 @@ export class SdmActor extends Actor {
     }
 
     const itemsArray = this.items.contents;
-    const hallmarkItems = itemsArray.filter(item => item.system.is_hallmark);
+    // A weapon character's form is its body, not one of its hallmarks
+    const formId = this.flags?.sdm?.formItem;
+    const hallmarkItems = itemsArray.filter(item => item.system.is_hallmark && item.id !== formId);
 
     return hallmarkItems.length < this.system.level;
   }
