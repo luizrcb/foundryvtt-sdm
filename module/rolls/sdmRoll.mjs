@@ -353,8 +353,12 @@ export default class SDMRoll {
     // Attack made with a weapon or power: a button to roll its damage / the power next (kept in the
     // flags, so a hero dice result for this attack gets it too)
     const attackItem = isAttack ? attackItemFlag(this.actor, this.attackItem) : null;
-    // Consecutive natural 20s: the damage button suggests the critical multiplier
-    if (attackItem) attackItem.multiplier = criticalMultiplier(this.actor, countConsecutiveTwenties(this.roll));
+    // Consecutive natural 20s: the damage button suggests the critical multiplier (with the weapon's
+    // own multiplier when the attack is made with a mirrored copy)
+    if (attackItem) {
+      const used = this.attackItem?.id ? this.actor?.items?.get(this.attackItem.id) : null;
+      attackItem.multiplier = criticalMultiplier(this.actor, countConsecutiveTwenties(this.roll), used);
+    }
     // Close combat against an adversary with reach that hasn't acted yet this round: it strikes first
     if (isAttack && this.targetActor) {
       const usedItem = this.attackItem?.id ? this.actor?.items?.get(this.attackItem.id) : null;
@@ -1046,11 +1050,11 @@ export function countConsecutiveTwenties(roll) {
   return best;
 }
 
-/** The damage multiplier for consecutive natural 20s: the base (×2) for one, doubled for each more. */
-export function criticalMultiplier(actor, twenties) {
+/** The damage multiplier for consecutive natural 20s: the item's base (×2, or the weapon's ×4 for a
+ * double-critical upgrade) for one, doubled for each more. */
+export function criticalMultiplier(actor, twenties, item = null) {
   if (!twenties) return '';
-  const base = Number(actor?.system?.base_damage_multiplier) || 2;
-  const options = Object.keys(CONFIG.SDM.getDamageMultiplier(base));
+  const options = Object.keys(CONFIG.SDM.getDamageMultiplier(bondDamageMultiplier(actor, item)));
   return options[Math.min(twenties, options.length) - 1] ?? '';
 }
 
