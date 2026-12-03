@@ -7,7 +7,7 @@
     <div class='document-name'>
       <div class="flexrow flex-between">
         <input name='name' class="resource-label flexultra" type='text' value='{{item.name}}' placeholder='Name' />
-        {{#if (eq system.type 'power')}}
+        {{#if (and (eq system.type 'power') (not @root.isWeaponForm))}}
         <div class="flex flex-group-center flexcol rollable" data-action="toggleIsHallmark" style="cursor:pointer;">
           <label class='resource-label'>{{localize 'SDM.HallmarkItem'}}</label>
           <i class="fa-regular fa-star mt-5 {{#if item.system.is_hallmark}}hallmark{{/if}}"></i>
@@ -99,7 +99,7 @@
       </div>
       <div class='resource'{{#if @root.hallmarkXpToNextLevel}} data-tooltip="{{@root.hallmarkXpToNextLevel}} {{localize 'SDM.XPToLevelUP'}}"{{/if}}>
         <label class='resource-label'>{{localize 'SDM.FieldExperience'}}</label>
-        <input type='text' name='system.hallmark.experience' value='{{system.hallmark.experience}}'{{#unless @root.isGM}} disabled{{/unless}} />
+        <input type='text' name='system.hallmark.experience' value='{{system.hallmark.experience}}'{{#if @root.isWeaponForm}} disabled{{else}}{{#unless @root.isGM}} disabled{{/unless}}{{/if}} />
         {{> "systems/sdm/templates/item/hallmark-upgrades.hbs"}}
       </div>
       {{/if}}

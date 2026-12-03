@@ -31,7 +31,7 @@ import { $fmt, $l10n, capitalizeFirstLetter, safeEvaluate, formatNumber } from '
 import { ALBUM_FEATURE_MAX_POWERS, getDescriptionExcerpt, itemModLimit, lastChargeUpdate, getSlotsTaken, hasPowerAlbum, UnarmedDamageItem } from '../helpers/itemUtils.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { damageTypeLabel } from '../helpers/damage.mjs';
-import { isBondMirror } from '../helpers/bonds.mjs';
+import { isBondMirror, isWeaponForm } from '../helpers/bonds.mjs';
 import { applyUsesResources } from '../helpers/itemUses.mjs';
 import { renderUsageResult } from '../rolls/ui/renderResults.mjs';
 import { DEFAULT_MAX_POWERS } from '../settings.mjs';
@@ -198,7 +198,7 @@ export class SdmItem extends Item {
     }
 
     // Hallmark levels gained grant upgrades to choose (each level only once)
-    if (changes.system?.hallmark?.experience !== undefined && this.system.hallmark) {
+    if (changes.system?.hallmark?.experience !== undefined && this.system.hallmark && !options.sdmFormSync) {
       const xp = parseInt(safeEvaluate(`${changes.system.hallmark.experience}`.trim()), 10) || 0;
       const newLevel = getLevel(xp);
       const hallmark = this.system.hallmark;
@@ -214,8 +214,16 @@ export class SdmItem extends Item {
     }
 
     // Only the Referee edits hallmark XP directly; players invest it (sdmInvestXp option)
-    if (!user.isGM && !options.sdmInvestXp && changes.system?.hallmark?.experience !== undefined) {
+    if (!user.isGM && !options.sdmInvestXp && !options.sdmFormSync && changes.system?.hallmark?.experience !== undefined) {
       delete changes.system.hallmark.experience;
+    }
+
+    // The weapon character's form: its hallmark level/XP follow the character and it is always one
+    if (isWeaponForm(this)) {
+      if (changes.system?.is_hallmark === false) delete changes.system.is_hallmark;
+      if (changes.system?.hallmark?.experience !== undefined && !options.sdmFormSync) {
+        delete changes.system.hallmark.experience;
+      }
     }
 
     // Adding the vessel feature turns on charges with a dozen doses
@@ -1046,8 +1054,9 @@ export class SdmItem extends Item {
   }
 
   async toggleIsHallmark() {
-    // A copy mirrored from the weapon keeps the weapon's own hallmark (it is not a hallmark here)
-    if (isBondMirror(this)) return;
+    // A copy mirrored from the weapon keeps the weapon's own hallmark (it is not a hallmark here);
+    // the weapon character's form is its body and is always one
+    if (isBondMirror(this) || isWeaponForm(this)) return;
     if (this.system.is_hallmark && this.system.hallmark) {
       const currentExperience = parseInt(this.system.hallmark.experience);
       if (currentExperience > 0) {

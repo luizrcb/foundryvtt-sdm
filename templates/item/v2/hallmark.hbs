@@ -9,7 +9,7 @@
     </label>
     <label class="v2-field"{{#if @root.hallmarkXpToNextLevel}} data-tooltip="{{@root.hallmarkXpToNextLevel}} {{localize 'SDM.XPToLevelUP'}}"{{/if}}>
       <span class="v2-label">{{localize 'SDM.FieldExperience'}}</span>
-      <input type="text" name="system.hallmark.experience" value="{{system.hallmark.experience}}"{{#unless @root.isGM}} disabled{{/unless}} />
+      <input type="text" name="system.hallmark.experience" value="{{system.hallmark.experience}}"{{#if @root.isWeaponForm}} disabled{{else}}{{#unless @root.isGM}} disabled{{/unless}}{{/if}} />
     </label>
   </div>
   {{> "systems/sdm/templates/item/hallmark-upgrades.hbs"}}

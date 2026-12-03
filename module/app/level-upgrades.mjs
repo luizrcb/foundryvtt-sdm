@@ -5,6 +5,7 @@ import { removeCashFromActor } from '../macros/gm/giveCash.mjs';
 import { syncAnimationLevel } from '../helpers/animatedItems.mjs';
 import { logProgress } from './progress-log.mjs';
 import { improvableGrants } from '../helpers/skillGrants.mjs';
+import { bondRole, askWeaponForm, formItemOf } from '../helpers/bonds.mjs';
 import PowerDataModel from '../data/power-data.mjs';
 
 /**
@@ -90,6 +91,15 @@ export async function openCharacterUpgradeDialog(actor) {
         `<option value="${item.id}">${esc(item.name)} (${esc(rankLabel(from))} → ${esc(rankLabel(to))})</option>`
     )
     .join('');
+  // A weapon character's form: its level upgrade is one of the choices (its hallmark rules)
+  let form = bondRole(actor) === 'weapon' ? formItemOf(actor) : null;
+  // An older pair with no form yet: asked now (the form is part of the weapon character)
+  if (bondRole(actor) === 'weapon' && !form) form = await askWeaponForm(actor);
+  const formChoice = form?.system?.is_hallmark ? form : null;
+  const formOption = formChoice
+    ? `<label class="sdm-upgrade-choice"><input type="radio" name="choice" value="form" /> ${$l10n('SDM.Upgrade.Form')}</label>
+      <div class="sdm-upgrade-detail"><span class="hint">${esc(formChoice.name)}</span></div>`
+    : '';
 
   const content = `
     <div class="sdm-upgrade">
@@ -112,6 +122,7 @@ export async function openCharacterUpgradeDialog(actor) {
       </div>
       <label class="sdm-upgrade-choice"><input type="radio" name="choice" value="ability" ${abilityOptions ? '' : 'disabled'} /> ${$l10n('SDM.Upgrade.Ability')}</label>
       <div class="sdm-upgrade-detail"><select name="ability">${abilityOptions}</select></div>
+      ${formOption}
     </div>`;
 
   const data = await DialogV2.prompt({
@@ -142,6 +153,9 @@ export async function openCharacterUpgradeDialog(actor) {
   });
   if (!data) return;
 
+  // The weapon form's level upgrade: its hallmark choices (damage, mod, feature, power, trait)
+  if (data.choice === 'form') return useFormUpgrade(actor, formItemOf(actor));
+
   const before = new Set(actor.items.map(i => i.id));
   const undo = { choice: data.choice };
   if (data.choice === 'improve') {
@@ -161,6 +175,31 @@ export async function openCharacterUpgradeDialog(actor) {
   const text = $fmt('SDM.Upgrade.ChatCharacter', { actor: actor.name, upgrade: result });
   await logProgress(actor, { type: 'upgrade', text, ...undo });
   await chat(actor, text);
+}
+
+/**
+ * The weapon character's level upgrade: open its form's hallmark choices (damage, defense, mod,
+ * feature, power, trait). The form holds the pending upgrade only while the dialog is open; the
+ * character's own pending upgrade is consumed when one is chosen.
+ */
+async function useFormUpgrade(actor, form) {
+  if (!actor || !form?.system?.is_hallmark) return false;
+  const level = Math.max(Number(form.system.hallmark?.level) || Number(actor.system.level) || 1, 1);
+  await form.update(
+    { 'system.hallmark.pending_upgrades': 1, 'system.hallmark.upgrades_level': level },
+    { sdmFormSync: true }
+  );
+  let done = false;
+  try {
+    done = await openHallmarkUpgradeDialog(form, { pendingOnActor: true });
+  } finally {
+    if (Number(form.system.hallmark?.pending_upgrades)) {
+      await form.update({ 'system.hallmark.pending_upgrades': 0 }, { sdmFormSync: true });
+    }
+  }
+  if (!done) return false;
+  await actor.update({ 'system.pending_upgrades': Math.max((actor.system.pending_upgrades ?? 1) - 1, 0) });
+  return true;
 }
 
 /** Show the dropped document in the drop zone, with an × to clear it again. */
@@ -369,7 +408,7 @@ function hallmarkKinds(item) {
   };
 }
 
-export async function openHallmarkUpgradeDialog(item) {
+export async function openHallmarkUpgradeDialog(item, { pendingOnActor = false } = {}) {
   if (!item?.system?.is_hallmark || !item.isOwner) return;
   const hallmark = item.system.hallmark;
   const pending = hallmark.pending_upgrades ?? 0;
@@ -606,9 +645,12 @@ export async function openHallmarkUpgradeDialog(item) {
     power: powerUndo,
     effectId: modEffectId,
     cost: paid ? price : 0,
-    charged: paid
+    charged: paid,
+    // Its level upgrade was the character's (the weapon form): undo gives it back there
+    ...(pendingOnActor ? { pendingOnActor: true } : {})
   });
   await chat(owner ?? null, text);
+  return true;
 }
 
 /** The features an item can have: base + its subtype's (weapon, armor, ward); mounts and vehicles their own list. */
