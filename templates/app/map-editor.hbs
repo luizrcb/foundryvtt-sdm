@@ -33,13 +33,25 @@
         </select>
       </div>
       <div class="sdm-map-field hidden" id="sdm-map-inspector-marker-color-row">
-        <label for="sdm-map-marker-color">{{localize 'SDM.MapEditor.Field.MarkerColor'}}</label>
-        <select id="sdm-map-marker-color">
-          <option value="">{{localize 'SDM.MapEditor.MarkerColor.default'}}</option>
-          <option value="pale">{{localize 'SDM.MapEditor.MarkerColor.pale'}}</option>
-          <option value="ochre">{{localize 'SDM.MapEditor.MarkerColor.ochre'}}</option>
-          <option value="black">{{localize 'SDM.MapEditor.MarkerColor.black'}}</option>
-        </select>
+        <label>{{localize 'SDM.MapEditor.Field.MarkerColor'}}</label>
+        <div class="sdm-map-swatches" id="sdm-map-marker-swatches" role="group" aria-label="{{localize 'SDM.MapEditor.Field.MarkerColor'}}">
+          <button type="button" class="sdm-map-swatch" data-marker-color="" title="{{localize 'SDM.MapEditor.MarkerColor.default'}}" aria-label="{{localize 'SDM.MapEditor.MarkerColor.default'}}"></button>
+          <button type="button" class="sdm-map-swatch" data-marker-color="pale" title="{{localize 'SDM.MapEditor.MarkerColor.pale'}}" aria-label="{{localize 'SDM.MapEditor.MarkerColor.pale'}}"></button>
+          <button type="button" class="sdm-map-swatch" data-marker-color="ochre" title="{{localize 'SDM.MapEditor.MarkerColor.ochre'}}" aria-label="{{localize 'SDM.MapEditor.MarkerColor.ochre'}}"></button>
+          <button type="button" class="sdm-map-swatch" data-marker-color="black" title="{{localize 'SDM.MapEditor.MarkerColor.black'}}" aria-label="{{localize 'SDM.MapEditor.MarkerColor.black'}}"></button>
+        </div>
+      </div>
+      <div class="sdm-map-inline hidden" id="sdm-map-inspector-label-design-row">
+        <div class="sdm-map-field">
+          <label for="sdm-map-edit-tracking">{{localize 'SDM.MapEditor.Field.Tracking'}}</label>
+          <input id="sdm-map-edit-tracking" type="range" min="0" max="20" step="0.5" value="0">
+        </div>
+        <div class="sdm-map-field">
+          <label class="sdm-map-check"><input type="checkbox" id="sdm-map-edit-uppercase"> {{localize 'SDM.MapEditor.Field.Uppercase'}}</label>
+        </div>
+        <div class="sdm-map-field">
+          <label class="sdm-map-check"><input type="checkbox" id="sdm-map-edit-halo"> {{localize 'SDM.MapEditor.Field.Halo'}}</label>
+        </div>
       </div>
       <div class="sdm-map-field hidden" id="sdm-map-inspector-site-row">
         <label for="sdm-map-edit-site-shape">{{localize 'SDM.MapEditor.Field.SiteShape'}}</label>
@@ -89,15 +101,15 @@
         </select>
       </div>
       <div class="sdm-map-field hidden" id="sdm-map-inspector-blob-color-row">
-        <label for="sdm-map-blob-color">{{localize 'SDM.MapEditor.Field.WaterColor'}}</label>
-        <select id="sdm-map-blob-color">
-          <option value="natural">{{localize 'SDM.MapEditor.WaterColor.natural'}}</option>
-          <option value="wine">{{localize 'SDM.MapEditor.WaterColor.wine'}}</option>
-          <option value="radioactive">{{localize 'SDM.MapEditor.WaterColor.radioactive'}}</option>
-          <option value="lava">{{localize 'SDM.MapEditor.WaterColor.lava'}}</option>
-          <option value="frozen">{{localize 'SDM.MapEditor.WaterColor.frozen'}}</option>
-          <option value="oil">{{localize 'SDM.MapEditor.WaterColor.oil'}}</option>
-        </select>
+        <label>{{localize 'SDM.MapEditor.Field.WaterColor'}}</label>
+        <div class="sdm-map-swatches" id="sdm-map-water-swatches" role="group" aria-label="{{localize 'SDM.MapEditor.Field.WaterColor'}}">
+          <button type="button" class="sdm-map-swatch" data-water-color="natural" title="{{localize 'SDM.MapEditor.WaterColor.natural'}}" aria-label="{{localize 'SDM.MapEditor.WaterColor.natural'}}"></button>
+          <button type="button" class="sdm-map-swatch" data-water-color="wine" title="{{localize 'SDM.MapEditor.WaterColor.wine'}}" aria-label="{{localize 'SDM.MapEditor.WaterColor.wine'}}"></button>
+          <button type="button" class="sdm-map-swatch" data-water-color="radioactive" title="{{localize 'SDM.MapEditor.WaterColor.radioactive'}}" aria-label="{{localize 'SDM.MapEditor.WaterColor.radioactive'}}"></button>
+          <button type="button" class="sdm-map-swatch" data-water-color="lava" title="{{localize 'SDM.MapEditor.WaterColor.lava'}}" aria-label="{{localize 'SDM.MapEditor.WaterColor.lava'}}"></button>
+          <button type="button" class="sdm-map-swatch" data-water-color="frozen" title="{{localize 'SDM.MapEditor.WaterColor.frozen'}}" aria-label="{{localize 'SDM.MapEditor.WaterColor.frozen'}}"></button>
+          <button type="button" class="sdm-map-swatch" data-water-color="oil" title="{{localize 'SDM.MapEditor.WaterColor.oil'}}" aria-label="{{localize 'SDM.MapEditor.WaterColor.oil'}}"></button>
+        </div>
       </div>
       <div class="sdm-map-field hidden" id="sdm-map-inspector-blob-shore-row">
         <label for="sdm-map-blob-shore">{{localize 'SDM.MapEditor.Field.ShoreWidth'}}</label>
@@ -162,6 +174,16 @@
           <button type="button" class="sdm-map-btn tiny" id="sdm-map-rotate-reset">{{localize 'SDM.MapEditor.Reset'}}</button>
           <button type="button" class="sdm-map-btn tiny" id="sdm-map-rotate-right">↷ 15°</button>
         </div>
+      </div>
+      <div class="sdm-map-align-grid hidden" id="sdm-map-inspector-align-row">
+        <button type="button" class="sdm-map-btn tiny" data-align="left" title="{{localize 'SDM.MapEditor.Align.left'}}" aria-label="{{localize 'SDM.MapEditor.Align.left'}}"><i class="fa-solid fa-align-left"></i></button>
+        <button type="button" class="sdm-map-btn tiny" data-align="centerX" title="{{localize 'SDM.MapEditor.Align.centerX'}}" aria-label="{{localize 'SDM.MapEditor.Align.centerX'}}"><i class="fa-solid fa-align-center"></i></button>
+        <button type="button" class="sdm-map-btn tiny" data-align="right" title="{{localize 'SDM.MapEditor.Align.right'}}" aria-label="{{localize 'SDM.MapEditor.Align.right'}}"><i class="fa-solid fa-align-right"></i></button>
+        <button type="button" class="sdm-map-btn tiny" data-align="top" title="{{localize 'SDM.MapEditor.Align.top'}}" aria-label="{{localize 'SDM.MapEditor.Align.top'}}"><i class="fa-solid fa-arrow-up-long"></i></button>
+        <button type="button" class="sdm-map-btn tiny" data-align="centerY" title="{{localize 'SDM.MapEditor.Align.centerY'}}" aria-label="{{localize 'SDM.MapEditor.Align.centerY'}}"><i class="fa-solid fa-equals"></i></button>
+        <button type="button" class="sdm-map-btn tiny" data-align="bottom" title="{{localize 'SDM.MapEditor.Align.bottom'}}" aria-label="{{localize 'SDM.MapEditor.Align.bottom'}}"><i class="fa-solid fa-arrow-down-long"></i></button>
+        <button type="button" class="sdm-map-btn tiny" data-distribute="x" title="{{localize 'SDM.MapEditor.Distribute.x'}}" aria-label="{{localize 'SDM.MapEditor.Distribute.x'}}"><i class="fa-solid fa-arrows-left-right"></i></button>
+        <button type="button" class="sdm-map-btn tiny" data-distribute="y" title="{{localize 'SDM.MapEditor.Distribute.y'}}" aria-label="{{localize 'SDM.MapEditor.Distribute.y'}}"><i class="fa-solid fa-arrows-up-down"></i></button>
       </div>
       <div class="sdm-map-inspector-actions">
         <button type="button" class="sdm-map-btn" id="sdm-map-simplify">{{localize 'SDM.MapEditor.Simplify'}}</button>
@@ -244,6 +266,7 @@
       <section class="sdm-map-section">
         <h2>{{localize 'SDM.MapEditor.Objects'}}</h2>
         <div class="sdm-map-panel sdm-map-objects">
+          <input id="sdm-map-object-search" class="sdm-map-search" type="search" aria-label="{{localize 'SDM.MapEditor.SearchObjects'}}" placeholder="{{localize 'SDM.MapEditor.SearchObjects'}}">
           <div id="sdm-map-object-list" class="sdm-map-object-list"></div>
         </div>
       </section>
@@ -334,8 +357,8 @@
         <div class="sdm-map-action-grid">
           <button type="button" class="sdm-map-btn" id="sdm-map-undo">{{localize 'SDM.MapEditor.Undo'}}</button>
           <button type="button" class="sdm-map-btn" id="sdm-map-redo">{{localize 'SDM.MapEditor.Redo'}}</button>
-          <button type="button" class="sdm-map-btn" id="sdm-map-duplicate">{{localize 'SDM.MapEditor.Duplicate'}}</button>
-          <button type="button" class="sdm-map-btn danger" id="sdm-map-delete">{{localize 'SDM.MapEditor.Delete'}}</button>
+          <button type="button" class="sdm-map-btn" id="sdm-map-duplicate" title="{{localize 'SDM.MapEditor.DuplicateTitle'}}">{{localize 'SDM.MapEditor.Duplicate'}}</button>
+          <button type="button" class="sdm-map-btn danger" id="sdm-map-delete" title="{{localize 'SDM.MapEditor.DeleteTitle'}}">{{localize 'SDM.MapEditor.Delete'}}</button>
           <button type="button" class="sdm-map-btn danger" id="sdm-map-clear">{{localize 'SDM.MapEditor.Clear'}}</button>
           <button type="button" class="sdm-map-btn primary" id="sdm-map-save">{{localize 'SDM.MapEditor.SaveData'}}</button>
         </div>
@@ -366,6 +389,7 @@
         <span class="sdm-map-pill" id="sdm-map-selection-status"></span>
       </div>
       <div class="sdm-map-toolbar-right">
+        <button type="button" class="sdm-map-btn" id="sdm-map-frame-selection" title="{{localize 'SDM.MapEditor.FrameSelectionTitle'}}" aria-label="{{localize 'SDM.MapEditor.FrameSelection'}}">{{localize 'SDM.MapEditor.FrameSelection'}}</button>
         <button type="button" class="sdm-map-btn" id="sdm-map-zoom-out" aria-label="{{localize 'SDM.MapEditor.ZoomOut'}}" title="{{localize 'SDM.MapEditor.ZoomOutTitle'}}">−</button>
         <span class="sdm-map-pill" id="sdm-map-zoom-status">100%</span>
         <button type="button" class="sdm-map-btn" id="sdm-map-zoom-in" aria-label="{{localize 'SDM.MapEditor.ZoomIn'}}" title="{{localize 'SDM.MapEditor.ZoomInTitle'}}">+</button>
@@ -380,8 +404,16 @@
         </div>
       </div>
     </div>
+    <div class="sdm-map-minimap" id="sdm-map-minimap" title="{{localize 'SDM.MapEditor.Minimap'}}">
+      <div class="sdm-map-minimap-stage">
+        <canvas id="sdm-map-minimap-canvas"></canvas>
+        <div class="sdm-map-minimap-window" id="sdm-map-minimap-window"></div>
+      </div>
+    </div>
     <footer class="sdm-map-statusbar">
       <span id="sdm-map-hint">{{localize 'SDM.MapEditor.Hint'}}</span>
+      <span id="sdm-map-cursor"></span>
+      <span id="sdm-map-save-status"></span>
       <span id="sdm-map-stats"></span>
     </footer>
   </main>
