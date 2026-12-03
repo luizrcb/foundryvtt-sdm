@@ -179,7 +179,7 @@
           <i class="fa-regular fa-shield {{ifThen item.system.readied 'readied' 'not-readied'}}" data-action="toggleReadied" {{#if item.system.readied}}data-tooltip="{{localize 'SDM.ItemReadied'}}"{{else}}data-tooltip="{{localize 'SDM.ItemNotReadied'}}"{{/if}}></i>
         </a>
       {{/if}}
-      {{#if (and (ne item.system.type 'corruption') (ne item.system.type 'affliction'))}}
+      {{#if (and (ne item.system.type 'corruption') (ne item.system.type 'affliction') (not item.flags.sdm.bondMirror) (not item.flags.sdm.bondPet))}}
         <a class="item-control">
           <i class="fa-regular fa-exchange" data-action="transferItem" data-tooltip="{{localize 'DOCUMENT.Transfer' type=(localize 'TYPE.Item')}}"></i>
         </a>

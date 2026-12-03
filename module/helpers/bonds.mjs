@@ -20,6 +20,8 @@ const PET = 'bondPet';
 const MIRROR = 'bondMirror';
 const EFFECT_MIRROR = 'bondMirrorEffect';
 const FORM = 'formItem';
+// Actors being deleted: their mirrored items go with them (the copy in the bearer's hands)
+const DELETING_ACTORS = new WeakSet();
 
 /** The actor paired with this one (or null). */
 export function bondPartner(actor) {
@@ -406,15 +408,25 @@ async function onEffectMirrorDeleted(effect, options, userId) {
 /** A mirror stays while they are paired: it can't be deleted by hand, nor copied anywhere else. */
 function onPreDeleteMirror(item, options, userId) {
   if (options?.sdmBond || !isBondMirror(item)) return;
-  // The Referee can always remove it, and anyone once the pairing is gone
-  if (game.users.get(userId)?.isGM || !bondPartner(item.parent)) return;
+  const actor = item.parent;
+  // Deleting the bearer itself must not be blocked by its copies
+  if (DELETING_ACTORS.has(actor)) return;
+  // The pairing gone: a leftover copy can be removed
+  if (!bondPartner(actor)) return;
   if (userId === game.user.id) ui.notifications.warn($fmt('SDM.Bond.MirrorStays', { item: item.name }));
   return false;
 }
 
 function onPreCreateMirror(item, data, options) {
-  if (options?.sdmBond || !foundry.utils.getProperty(data, `flags.sdm.${MIRROR}`)) return;
-  return false;
+  if (options?.sdmBond) return;
+  // A copy of the weapon (or the bearer link item) only comes from the pairing
+  if (foundry.utils.getProperty(data, `flags.sdm.${MIRROR}`)) return false;
+  if (foundry.utils.getProperty(data, `flags.sdm.${PET}`)) return false;
+}
+
+/** The actor is going away: its own mirrored items are allowed to go with it. */
+function onPreDeleteActor(actor) {
+  DELETING_ACTORS.add(actor);
 }
 
 /** One of a pair deleted: the other is left on its own (no flag, no pet item, no mirrors). */
@@ -471,6 +483,7 @@ function onRenderActorSheet(app, html) {
 export function setupBonds() {
   Hooks.on('renderActorSheetV2', onRenderActorSheet);
   Hooks.on('deleteActor', onDeleteActor);
+  Hooks.on('preDeleteActor', onPreDeleteActor);
   Hooks.on('updateActor', onUpdateActor);
   Hooks.on('createActiveEffect', onEffectChanged);
   Hooks.on('updateActiveEffect', onEffectChanged);

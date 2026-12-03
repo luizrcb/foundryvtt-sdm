@@ -3320,6 +3320,7 @@
   "SDM.WeaponForm.Confirm": "Set the form",
   "SDM.WeaponForm.None": "{name} has no weapon item to be its form.",
   "SDM.Bond.MirrorStays": "{item} comes from the weapon: it stays while they are paired.",
+  "SDM.Bond.NotTransferable": "This item comes from the bond: it can't be transferred.",
   "SDM.SkillGrant.Title": "Skill",
   "SDM.SkillGrant.Enabled": "Grants a skill",
   "SDM.SkillGrant.EnabledHint": "Its bearer has this skill while carrying it (skill lemma, chip, manual).",

@@ -481,6 +481,11 @@ async function performItemTransfer(
 }
 
 export async function openItemTransferDialog(item, sourceActor) {
+  // A mirror of the weapon, and the bearer link item, belong to the pairing: not traded
+  if (item?.getFlag?.('sdm', 'bondMirror') || item?.getFlag?.('sdm', 'bondPet')) {
+    ui.notifications.warn($l10n('SDM.Bond.NotTransferable'));
+    return;
+  }
   const isNPCSource = sourceActor.type === ActorType.NPC;
   const transferKey = `transfer-${item.id}-${Date.now()}-${foundry.utils.randomID(4)}`;
 
