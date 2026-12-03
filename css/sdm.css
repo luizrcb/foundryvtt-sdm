@@ -7929,7 +7929,7 @@ a.sdm-proto-link.warn {
   opacity: 0.45;
 }
 
-.is-borrowed input[disabled] {
+.is-borrowed .v2-ability-code {
   font-style: italic;
 }
 
