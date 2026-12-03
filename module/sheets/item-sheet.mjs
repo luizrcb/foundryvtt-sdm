@@ -143,6 +143,8 @@ function triggerItemChoices(item, triggers = item?.system?.triggers ?? []) {
     triggerLightItems: keep(pick(isLightSource, { none: false }), triggers.map(t => t.light_item)),
     // Charges / uses, or the quantity of any gear
     triggerChargeItems: keep(pick(other => triggerHasCharges(other) || other.type === ItemType.GEAR, { none: false }), triggers.map(t => t.charges_item)),
+    // A boost goes on a weapon (or any gear with a damage roll)
+    triggerBoostItems: keep(pick(other => other.type === ItemType.GEAR), triggers.map(t => t.boost_item)),
     triggerEffectItems: {
       '@pickWeapon': game.i18n.localize('SDM.Trigger.EffectItemPickWeapon'),
       '@pick': game.i18n.localize('SDM.Trigger.EffectItemPick'),
@@ -303,6 +305,9 @@ export function triggerEditorContext(item, triggers = []) {
         add: 'SDM.Trigger.ChargesMode.add',
         set: 'SDM.Trigger.ChargesMode.set'
       },
+      // A boost on a weapon: how long it lasts, and the cap of the die steps
+      triggerBoostLasts: { attack: 'SDM.Boost.Lasts.attack', rounds: 'SDM.Boost.Lasts.rounds' },
+      triggerBoostStepMax: { '': 'SDM.Boost.StepMaxNone', d4: 'd4', d6: 'd6', d8: 'd8', d10: 'd10', d12: 'd12', d20: 'd20' },
       triggerChargeOf: {
         '': 'SDM.Trigger.ChargesOf.charges',
         quantity: 'SDM.Trigger.ChargesOf.quantity'

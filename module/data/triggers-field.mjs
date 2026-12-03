@@ -170,6 +170,15 @@ export function defineTriggerSchema() {
       life_mode: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'heal', 'damage'] }),
       life_amount: new fields.StringField({ required: true, blank: true, initial: '1d6' }),
       life_target: new fields.StringField({ required: true, blank: false, initial: 'targets', choices: ['targets', 'self'] }),
+      // A temporary boost on an item (its next damage roll): multiplier, extra damage, die steps
+      boost_item: new fields.StringField({ required: true, blank: true, initial: '' }),
+      boost_multiplier: new fields.NumberField({ required: true, nullable: false, integer: true, initial: 2, min: 0 }),
+      boost_extra: new fields.StringField({ required: true, blank: true, initial: '' }),
+      boost_steps: new fields.NumberField({ required: true, nullable: false, integer: true, initial: 0, min: 0 }),
+      boost_step_max: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'd4', 'd6', 'd8', 'd10', 'd12', 'd20'] }),
+      boost_note: new fields.StringField({ required: true, blank: true, initial: '' }),
+      boost_lasts: new fields.StringField({ required: true, blank: false, initial: 'attack', choices: ['attack', 'rounds'] }),
+      boost_rounds: new fields.NumberField({ required: true, nullable: false, integer: true, initial: 1, min: 1 }),
       // Ability damage: lower an ability of the targets or the one who rolled ('choose': the roller picks)
       ability_damage: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'choose', 'str', 'end', 'agi', 'cha', 'aur', 'tho'] }),
       ability_damage_amount: new fields.StringField({ required: true, blank: true, initial: '1' }),

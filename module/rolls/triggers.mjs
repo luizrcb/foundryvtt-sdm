@@ -8,7 +8,7 @@ import { featureEnabled } from '../helpers/features.mjs';
 import { hasAnyTag } from '../helpers/tags.mjs';
 import { bondPartner, isBondMirror, isMirroredOn } from '../helpers/bonds.mjs';
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
-import { pickItemOfKind } from '../helpers/itemEffects.mjs';
+import { pickItemOfKind, putEffectsOnItem } from '../helpers/itemEffects.mjs';
 import { hasPowerAlbum, UnarmedDamageItem } from '../helpers/itemUtils.mjs';
 import { payCost, resourceLabel } from './boost.mjs';
 import { numberValue, resolveFormula, rollAmount } from '../helpers/formulas.mjs';
@@ -437,6 +437,7 @@ async function runActions(fired, { actor, targets = null } = {}) {
       }
       if (trigger.light && featureEnabled('lights')) await lightAction(item, roller, trigger);
       if (trigger.charges_mode) await chargesAction(item, roller, trigger, times);
+      if (trigger.boost_item) await boostAction(item, roller, trigger);
       if (trigger.use) await useAction(item, roller, trigger);
       if (trigger.cast) await castAction(item, roller, trigger);
       if (trigger.life_mode) await lifeAction(item, roller, trigger, targets, times);
@@ -756,6 +757,41 @@ export function hasCharges(item) {
  * maximum. Like spending elsewhere: one left of several is running low, none is run out, and getting
  * charges back clears the mark (items with replenish keep the marks of their usage rolls).
  */
+/**
+ * A temporary boost on an item (its next damage roll): multiplier, extra damage and/or die steps,
+ * lasting until its next attack or some rounds. Paid once by the trigger, if it has a cost.
+ */
+async function boostAction(holder, actor, trigger) {
+  const target = resolveTriggerItem(holder, actor, trigger.boost_item || '@self', item => item?.type === ItemType.GEAR);
+  if (!target) return missingItem(holder, trigger.boost_item || '@self');
+  const boost = {
+    multiplier: Math.max(Number(trigger.boost_multiplier) || 0, 0),
+    extra: `${trigger.boost_extra ?? ''}`.trim(),
+    steps: Math.max(Number(trigger.boost_steps) || 0, 0),
+    step_max: trigger.boost_step_max || '',
+    note: `${trigger.boost_note ?? ''}`.trim()
+  };
+  if (boost.multiplier <= 1 && !boost.extra && !boost.steps) {
+    ui.notifications.warn($fmt('SDM.Trigger.BoostNothing', { item: holder.name }));
+    return;
+  }
+  const lasts = trigger.boost_lasts === 'rounds' ? 'rounds' : 'attack';
+  const rounds = Math.max(Number(trigger.boost_rounds) || 1, 1);
+  const duration = lasts === 'rounds' ? durationData(rounds, 'rounds') : null;
+  await putEffectsOnItem(
+    target,
+    [
+      {
+        name: $fmt('SDM.Boost.EmpoweredName', { name: target.name }),
+        img: target.img,
+        system: { changes: [] },
+        flags: { sdm: { boost } }
+      }
+    ],
+    { duration, source: holder.name, until: lasts === 'attack' ? 'attack' : '' }
+  );
+}
+
 async function chargesAction(holder, actor, trigger, times = 1) {
   if (trigger.charges_of === 'quantity') return quantityAction(holder, actor, trigger, times);
   const target = resolveTriggerItem(holder, actor, trigger.charges_item || '@self', hasCharges);
