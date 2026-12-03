@@ -72,7 +72,19 @@ export const THEMES = {
       siteStroke: '#b1a3bf',
       siteText: '#a99ab8',
       siteLabel: '#9b8bab',
-      grid: '#34243e20'
+      grid: '#34243e20',
+      markers: {
+        node: {
+          pale: { fill: '#f4eaf7', stroke: '#c9a7d4', text: '#6b2f7a' },
+          ochre: { fill: '#efcf6f', stroke: '#9c6f14', text: '#3a2700' },
+          black: { fill: '#241b2c', stroke: '#241b2c', text: '#ffffff' }
+        },
+        diamond: {
+          pale: { fill: '#ead9ee', stroke: '#b98ec6', text: '#5a2a66' },
+          ochre: { fill: '#d7a63a', stroke: '#8a5e12', text: '#2b1d00' },
+          black: { fill: '#241b2c', stroke: '#241b2c', text: '#ffffff' }
+        }
+      }
     },
     ui: {
       paper: '#ffffff',
@@ -142,7 +154,19 @@ export const THEMES = {
       siteStroke: '#b29f78',
       siteText: '#a99470',
       siteLabel: '#947d57',
-      grid: '#6b2f4f20'
+      grid: '#6b2f4f20',
+      markers: {
+        node: {
+          pale: { fill: '#f7ecd7', stroke: '#c3a276', text: '#6b4a2a' },
+          ochre: { fill: '#d7b269', stroke: '#8f6a2a', text: '#3b2a14' },
+          black: { fill: '#2b211a', stroke: '#2b211a', text: '#f7ecd7' }
+        },
+        diamond: {
+          pale: { fill: '#e9d7b9', stroke: '#b99a6b', text: '#5a3a24' },
+          ochre: { fill: '#c8942e', stroke: '#7a5510', text: '#2b1d0e' },
+          black: { fill: '#2b211a', stroke: '#2b211a', text: '#f7ecd7' }
+        }
+      }
     },
     ui: {
       paper: '#f1e3c6',
@@ -212,7 +236,19 @@ export const THEMES = {
       siteStroke: '#9a89ab',
       siteText: '#a99ab8',
       siteLabel: '#c9bbd6',
-      grid: '#ffffff2e'
+      grid: '#ffffff2e',
+      markers: {
+        node: {
+          pale: { fill: '#332a40', stroke: '#b9a0d0', text: '#f0e9fa' },
+          ochre: { fill: '#e0b878', stroke: '#a87830', text: '#2a1f0e' },
+          black: { fill: '#0b0810', stroke: '#9a89ab', text: '#ffffff' }
+        },
+        diamond: {
+          pale: { fill: '#d9c6ee', stroke: '#b9a0d0', text: '#2a1f36' },
+          ochre: { fill: '#e0b878', stroke: '#a87830', text: '#2a1f0e' },
+          black: { fill: '#0b0810', stroke: '#9a89ab', text: '#ffffff' }
+        }
+      }
     },
     ui: {
       paper: '#1e1826',
@@ -282,7 +318,19 @@ export const THEMES = {
       siteStroke: '#a8a8a8',
       siteText: '#a0a0a0',
       siteLabel: '#8a8a8a',
-      grid: '#00000018'
+      grid: '#00000018',
+      markers: {
+        node: {
+          pale: { fill: '#f0f0f0', stroke: '#b0b0b0', text: '#303030' },
+          ochre: { fill: '#a8a8a8', stroke: '#4d4d4d', text: '#ffffff' },
+          black: { fill: '#141414', stroke: '#141414', text: '#ffffff' }
+        },
+        diamond: {
+          pale: { fill: '#d8d8d8', stroke: '#8a8a8a', text: '#303030' },
+          ochre: { fill: '#8a8a8a', stroke: '#333333', text: '#ffffff' },
+          black: { fill: '#141414', stroke: '#141414', text: '#ffffff' }
+        }
+      }
     },
     ui: {
       paper: '#ffffff',

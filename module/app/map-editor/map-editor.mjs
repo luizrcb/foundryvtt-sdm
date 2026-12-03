@@ -22,6 +22,7 @@ import {
   restoreSnapshot,
   snapshot,
   PATH_VARIANTS,
+  MARKER_COLORS,
   WATER_COLORS,
   WATER_STYLES
 } from './map-data.mjs';
@@ -891,6 +892,9 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     for (const element of [...elements].reverse()) {
       const tool =
+        TOOLS.find(
+          item => item.kind === element.type && (item.color ?? '') === (element.color ?? '')
+        ) ??
         TOOLS.find(item => item.variant && item.variant === element.variant) ??
         TOOLS.find(item => item.shape && item.shape === element.shape) ??
         TOOLS.find(item => item.kind === element.type);
@@ -1183,7 +1187,8 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       width: this._currentWidth(),
       labelPos: this._currentLabelPos(),
       fill: this._currentFill(),
-      shape: tool.shape
+      shape: tool.shape,
+      color: tool.color
     });
     this._commitAction(() => {
       this.doc.elements.push(element);
@@ -1867,6 +1872,13 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
           : '';
       return `${game.i18n.localize(label)}${color}`;
     }
+    if (['node', 'diamond'].includes(element.type)) {
+      const base = game.i18n.localize(`SDM.MapEditor.Type.${element.type}`);
+      const color = element.color
+        ? ` · ${game.i18n.localize(`SDM.MapEditor.MarkerColor.${element.color}`)}`
+        : '';
+      return `${base}${color}`;
+    }
     return game.i18n.localize(`SDM.MapEditor.Type.${element.type}`);
   }
 
@@ -1908,6 +1920,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         'sdm-map-inspector-type-row',
         'sdm-map-inspector-text-row',
         'sdm-map-inspector-site-row',
+        'sdm-map-inspector-marker-color-row',
         'sdm-map-inspector-scale-row',
         'sdm-map-inspector-width-row',
         'sdm-map-inspector-taper-row',
@@ -1947,6 +1960,7 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     show('sdm-map-inspector-fill-row', element.type === 'time');
     show('sdm-map-inspector-compass-row', compass);
     show('sdm-map-inspector-site-row', site);
+    show('sdm-map-inspector-marker-color-row', ['node', 'diamond'].includes(element.type));
     show('sdm-map-inspector-blob-style-row', blob);
     show('sdm-map-inspector-blob-color-row', blob || river);
     show(
@@ -2001,6 +2015,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     if (endWidth) endWidth.value = element.widths?.[element.widths.length - 1] ?? element.width ?? 3.5;
     const labelPos = field('sdm-map-edit-label-pos');
     if (labelPos) labelPos.value = element.labelPos ?? 'right';
+    if (['node', 'diamond'].includes(element.type)) {
+      const markerColor = field('sdm-map-marker-color');
+      if (markerColor) markerColor.value = element.color ?? '';
+    }
     const fill = field('sdm-map-edit-fill');
     if (fill) fill.value = element.fill ?? 0.25;
     const slider = field('sdm-map-rotation-slider');
@@ -2142,6 +2160,10 @@ export class MapEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         item.scale = Math.max(0.5, Math.min(3, number(this.element.querySelector('#sdm-map-edit-scale')?.value, 1)));
         item.rotation = Math.max(-360, Math.min(360, number(this.element.querySelector('#sdm-map-rotation-number')?.value, 0)));
         if (item.type === 'node') item.labelPos = this.element.querySelector('#sdm-map-edit-label-pos')?.value ?? 'right';
+        if (item.type === 'node' || item.type === 'diamond') {
+          const color = this.element.querySelector('#sdm-map-marker-color')?.value ?? '';
+          item.color = MARKER_COLORS.includes(color) ? color : '';
+        }
         if (item.type === 'time') item.fill = Math.max(0, Math.min(1, number(this.element.querySelector('#sdm-map-edit-fill')?.value, 0.25)));
         if (item.type === 'site') {
           const shape = this.element.querySelector('#sdm-map-edit-site-shape')?.value;

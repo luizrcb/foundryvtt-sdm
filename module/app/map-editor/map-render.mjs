@@ -339,18 +339,30 @@ function drawNodeLabel(ctx, element, radius, theme) {
   ctx.restore();
 }
 
+/** The colours of a round or diamond marker: its theme variant, else the theme's default. */
+function markerStyle(theme, type, color) {
+  const variant = color ? theme.markers?.[type]?.[color] : null;
+  if (variant) return variant;
+  return {
+    fill: theme[`${type}Fill`],
+    stroke: theme[`${type}Stroke`] ?? theme[`${type}Fill`],
+    text: theme[`${type}Text`]
+  };
+}
+
 function drawNode(ctx, element, theme) {
   const radius = 26 * (element.scale || 1);
+  const style = markerStyle(theme, 'node', element.color);
   ctx.save();
-  ctx.fillStyle = theme.nodeFill;
-  ctx.strokeStyle = theme.nodeStroke;
+  ctx.fillStyle = style.fill;
+  ctx.strokeStyle = style.stroke;
   ctx.lineWidth = 5;
   ctx.beginPath();
   ctx.arc(element.x, element.y, radius, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   if (element.roman) {
-    ctx.fillStyle = theme.nodeText;
+    ctx.fillStyle = style.text;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = `800 ${Math.max(13, radius * 0.65)}px Arial`;
@@ -380,6 +392,7 @@ function drawBadge(ctx, element, theme) {
 
 function drawDiamond(ctx, element, theme) {
   const radius = 17 * (element.scale || 1);
+  const style = markerStyle(theme, 'diamond', element.color);
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(element.x, element.y - radius);
@@ -387,12 +400,17 @@ function drawDiamond(ctx, element, theme) {
   ctx.lineTo(element.x, element.y + radius);
   ctx.lineTo(element.x - radius, element.y);
   ctx.closePath();
-  ctx.fillStyle = theme.diamondFill;
+  ctx.fillStyle = style.fill;
   ctx.fill();
+  if (style.stroke && style.stroke !== style.fill) {
+    ctx.strokeStyle = style.stroke;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
   ctx.font = `800 ${Math.max(12, 16 * (element.scale || 1))}px Arial`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = theme.diamondText;
+  ctx.fillStyle = style.text;
   ctx.fillText(element.text || '1', element.x, element.y + 1);
   ctx.restore();
 }
