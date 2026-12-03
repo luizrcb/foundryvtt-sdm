@@ -35,7 +35,7 @@ import {
 } from '../helpers/constants.mjs';
 import { prepareActiveEffectCategories } from '../helpers/effects.mjs';
 import { inNoosphere, planeAbility, planeAbilityKey, PLANE_ABILITIES, samePlane } from '../helpers/noosphere.mjs';
-import { bondItemBonus, bondPartner, bondRole, dropBearer } from '../helpers/bonds.mjs';
+import { bondDamageMultiplier, bondItemBonus, bondPartner, bondRole, dropBearer } from '../helpers/bonds.mjs';
 import {
   $fmt,
   $l10n,
@@ -112,9 +112,9 @@ const { performIntegerSort } = foundry.utils;
  * Extend the basic ActorSheet with some very simple modifications
  * @extends {ActorSheetV2}
  */
-/** The damage multipliers an actor's roll dialog offers (×2, ×4… from its base multiplier). */
-function damageMultiplierFor(actor) {
-  return CONFIG.SDM.getDamageMultiplier(actor?.system?.base_damage_multiplier || 2);
+/** The damage multipliers an actor's roll dialog offers (×2, ×4… from its base, or the weapon's own). */
+function damageMultiplierFor(actor, item = null) {
+  return CONFIG.SDM.getDamageMultiplier(bondDamageMultiplier(actor, item));
 }
 
 export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSheetV2) {
@@ -407,7 +407,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         if (!status && !tag) continue;
         const current = Number(`${suggestedMultiplier ?? ''}`.replace('*', '')) || 1;
         const next = `*${current * multiplier}`;
-        if (next in damageMultiplierFor(this.actor)) suggestedMultiplier = next;
+        if (next in damageMultiplierFor(this.actor, item)) suggestedMultiplier = next;
         if (status) {
           const name = game.i18n.localize(CONFIG.statusEffects.find(s => s.id === status)?.name ?? status);
           tacticalNotes.push(game.i18n.format('SDM.DamageVs.Note', { item: source.name, multiplier, status: name.toLowerCase() }));
@@ -436,8 +436,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     };
     const selectedRollMode = isAttack ? rollModeWith(suggestedAttackItem) : combineRollModes(baseRollMode, conditionMode);
 
-    const actorData = this.actor?.system;
-    const damageMultiplier = CONFIG.SDM.getDamageMultiplier(actorData.base_damage_multiplier || 2);
+    // The roll's own item can be a mirrored weapon: its weapon character's critical multiplier counts
+    const damageMultiplier = CONFIG.SDM.getDamageMultiplier(bondDamageMultiplier(this.actor, item));
 
     // Damage boost paid with a resource (from the item)
     const boost = isDamage ? damageBoost(item) : null;

@@ -120,6 +120,16 @@ export function bondItemBonus(actor, item, field) {
 }
 
 /**
+ * The critical damage multiplier of a roll made with this item: the bearer's and the weapon
+ * character's (a double-critical weapon upgrade works through the mirror; it doesn't stack twice).
+ */
+export function bondDamageMultiplier(actor, item) {
+  const own = Number(actor?.system?.base_damage_multiplier) || 2;
+  if (!isBondMirror(item)) return own;
+  return Math.max(own, Number(bondPartner(actor)?.system?.base_damage_multiplier) || 2);
+}
+
+/**
  * Data preparation: the faded abilities take the partner's values (base, current, bonus) and say
  * whose they are (ability.borrowed: the partner's name).
  */

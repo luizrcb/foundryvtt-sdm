@@ -10,7 +10,7 @@ import { itemEffectSource } from '../helpers/visualThemes.mjs';
 import { planeAbility } from '../helpers/noosphere.mjs';
 import { hidesFoeDefense } from '../helpers/attackVisibility.mjs';
 import { damageKindOfRoll, damageTypeLabel, minimumOf, resolveDamage } from '../helpers/damage.mjs';
-import { bondItemBonus } from '../helpers/bonds.mjs';
+import { bondDamageMultiplier, bondItemBonus } from '../helpers/bonds.mjs';
 import { actorTriggers, attackTriggers, damageTriggers, itemRollTriggers, renderTriggers, runTriggerActions } from './triggers.mjs';
 import { createChatMessage } from '../helpers/chatUtils.mjs';
 import { getUsesCounter } from '../helpers/itemUses.mjs';
@@ -928,7 +928,7 @@ export default class SDMRoll {
       const paid = game.i18n.format('SDM.Card.CostPaidChip', { paid: this.costPaid });
       chips.push({ text: paid });
     }
-    const damageMultiplier = CONFIG.SDM.getDamageMultiplier(this.actor?.system?.base_damage_multiplier || 2);
+    const damageMultiplier = CONFIG.SDM.getDamageMultiplier(bondDamageMultiplier(this.actor, this.item));
     const badge = this.multiplier ? `${damageMultiplier[this.multiplier] ?? `${this.multiplier}`}`.replace('*', '×').replace(/^x/, '×') : '';
     return { icon, color, title: this.#cardTitle(), badge, chips };
   }
@@ -943,8 +943,7 @@ export default class SDMRoll {
       return text;
     }
 
-    const actorData = this.actor?.system;
-    const damageMultiplier = CONFIG.SDM.getDamageMultiplier(actorData.base_damage_multiplier || 2);
+    const damageMultiplier = CONFIG.SDM.getDamageMultiplier(bondDamageMultiplier(this.actor, this.item));
     const rollMode =
       this.mode === RollMode.NORMAL ? '' : $l10n(`SDM.Roll${capitalizeFirstLetter(this.mode)}Abbr`);
     const versatileLabel = $l10n('SDM.FeatureVersatile');
