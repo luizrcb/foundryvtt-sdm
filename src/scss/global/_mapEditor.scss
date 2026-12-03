@@ -456,6 +456,41 @@
   gap: 7px;
 }
 
+.sdm-map-tool-pointer {
+  grid-template-columns: 1fr;
+  margin-bottom: 4px;
+}
+
+.sdm-map-tool-group,
+.sdm-map-tool-defaults {
+  margin-top: 9px;
+
+  > summary {
+    padding: 4px 2px;
+    cursor: pointer;
+    color: var(--sdm-map-muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    user-select: none;
+  }
+
+  .sdm-map-tool-grid {
+    margin-top: 5px;
+  }
+}
+
+.sdm-map-tool-defaults {
+  margin-top: 12px;
+  padding-top: 7px;
+  border-top: 1px solid var(--sdm-map-line);
+
+  .sdm-map-field:first-of-type {
+    margin-top: 6px;
+  }
+}
+
 .sdm-map-tool {
   display: flex;
   align-items: center;
