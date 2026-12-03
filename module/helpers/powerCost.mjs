@@ -31,9 +31,9 @@ function availableLife(actor) {
 
 /**
  * Pay the cost: the points given per ability ({ str: 1, aur: 2 }, any abilities), and life for the
- * rest. Life can drop to 0. Returns { life, abilities, defeated }, or null when it can't be paid
- * (nothing is spent then): an ability without those points, more ability points than the cost, or
- * not enough life for the rest.
+ * rest. Life can drop to 0. Returns { life, abilities, defeated, paid } ('paid' is the text of what
+ * was spent), or null when it can't be paid (nothing is spent then): an ability without those
+ * points, more ability points than the cost, or not enough life for the rest.
  */
 export async function payPowerCost(actor, cost, { fromAbilities = {}, lifeFrom = null } = {}) {
   // Whose life pays the rest: the caster's, or its bond partner's (an item shared in the bond)
@@ -72,21 +72,25 @@ export async function payPowerCost(actor, cost, { fromAbilities = {}, lifeFrom =
     }
     await actor.update(update);
   }
-  if (lifePart > 0) await payer.applyDamage(lifePart, 1, false, true);
 
+  // What is being paid, for the card that tells it: the damage card's cause (life), or the power's
+  // own card (only ability points, no life)
   const parts = [];
-  if (lifePart > 0) parts.push(`${lifePart} ${$l10n('SDM.Boost.Life')}${payer !== actor ? ` (${payer.name})` : ''}`);
+  if (lifePart > 0) {
+    const lifePaid = `${lifePart} ${$l10n('SDM.Boost.Life')}${payer !== actor ? ` (${payer.name})` : ''}`;
+    parts.push(lifePaid);
+  }
   for (const [key, points] of Object.entries(spend)) parts.push(`${points} ${abilityLabel(key)}`);
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<p><i class="fa-solid fa-wand-magic-sparkles"></i> ${$fmt('SDM.PowerCostPay.Paid', {
-      actor: actor.name,
-      paid: parts.join(' + ')
-    })}</p>`
-  });
+  const paid = parts.join(' + ');
+
+  if (lifePart > 0) {
+    await payer.applyDamage(lifePart, 1, false, true, {
+      reason: $fmt('SDM.PowerCostPay.Cause', { paid })
+    });
+  }
 
   const defeated = lifePart > 0 && payer === actor && (Number(actor.system.life?.value) || 0) <= 0;
-  return { life: lifePart, abilities: spend, defeated };
+  return { life: lifePart, abilities: spend, defeated, paid };
 }
 
 /**

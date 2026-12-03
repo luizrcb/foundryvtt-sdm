@@ -107,7 +107,9 @@ export default class SDMRoll {
     powerName = '',
     attackItem = null,
     // A weapon's damage in its melee mode (a gun used as a club): its type, no usage roll, no area
-    meleeMode = false
+    meleeMode = false,
+    // Power cost paid with ability points only (life is told by its own damage card)
+    costPaid = ''
   }) {
     this.actor = actor;
     this.meleeMode = !!meleeMode || !!attackItem?.melee;
@@ -142,6 +144,7 @@ export default class SDMRoll {
     this.overcharged = overcharged;
     this.roll;
     this.extraFlags = extraFlags;
+    this.costPaid = costPaid;
   }
 
   /**
@@ -915,6 +918,11 @@ export default class SDMRoll {
           : (this.item?.system?.powers ?? []).find(p => `${p.name ?? ''}`.trim() === `${this.powerName ?? this.from ?? ''}`.trim());
       for (const field of ['range', 'target', 'duration']) if (power?.[field]) chips.push(`${power[field]}`);
       if (this.overcharged) chips.push({ text: $l10n('SDM.PowerOvercharge').toLowerCase(), color: 'heart' });
+    }
+    // The power cost paid with ability points (no life to tell it in a damage card)
+    if (this.costPaid) {
+      const paid = game.i18n.format('SDM.Card.CostPaidChip', { paid: this.costPaid });
+      chips.push({ text: paid });
     }
     const damageMultiplier = CONFIG.SDM.getDamageMultiplier(this.actor?.system?.base_damage_multiplier || 2);
     const badge = this.multiplier ? `${damageMultiplier[this.multiplier] ?? `${this.multiplier}`}`.replace('*', '×').replace(/^x/, '×') : '';
