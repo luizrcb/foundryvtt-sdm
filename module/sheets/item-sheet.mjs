@@ -117,13 +117,14 @@ function triggerConditionChoices(trigger) {
  * use-a-power / use-a-consumable / light actions. Values not found (item on no actor, or removed)
  * stay listed by their identifier so nothing is lost on save.
  */
-function triggerItemChoices(item, triggers = item.system.triggers ?? []) {
-  const actorItems = (item.actor?.items ?? []).filter(other => other.id !== item.id);
+function triggerItemChoices(item, triggers = item?.system?.triggers ?? []) {
+  const actorItems = (item?.actor?.items ?? []).filter(other => other.id !== item?.id);
   const self = $l10n('SDM.Trigger.ThisItem');
   const pick = (accept, { none = true, withSelf = true } = {}) => {
     const choices = {};
     if (none) choices[''] = '—';
-    if (withSelf && accept(item)) choices['@self'] = self;
+    // No parent item (a mod in the compendium): @self is the item it is installed on
+    if (withSelf && (!item || accept(item))) choices['@self'] = self;
     for (const other of actorItems) {
       if (!accept(other)) continue;
       const id = getItemIdentifier(other);
@@ -157,6 +158,7 @@ function triggerItemChoices(item, triggers = item.system.triggers ?? []) {
  * conditions, actions and the item pickers, for `item` and these `triggers`.
  */
 export function triggerEditorContext(item, triggers = []) {
+  const parentEffects = (item?.effects ?? []).map(effect => [effect.id, effect.name]);
   return {
       triggerRolls: {
         attack: 'SDM.Trigger.Roll.attack',
@@ -201,7 +203,15 @@ export function triggerEditorContext(item, triggers = []) {
         recharge: 'SDM.Trigger.Wear.recharge'
       },
       triggerTargetTags: triggers.map(trigger => tagChips(trigger.target_tags)),
-      triggerEffects: Object.fromEntries([['', ''], ...item.effects.map(effect => [effect.id, effect.name])]),
+      // The effect an action copies: the parent item's, or the value already set (a mod in the compendium)
+      triggerEffects: Object.fromEntries([
+        ['', ''],
+        ...parentEffects,
+        ...triggers
+          .map(trigger => trigger.effect)
+          .filter(id => id && !parentEffects.some(([known]) => known === id))
+          .map(id => [id, id])
+      ]),
       // Conditions a trigger can put on its targets / self: the Token HUD's list
       triggerStatusModes: { apply: 'SDM.Trigger.StatusApply', remove: 'SDM.Trigger.StatusRemove' },
       // A condition with a save: the ability suggested to characters ('' = by the condition)
@@ -250,15 +260,15 @@ export function triggerEditorContext(item, triggers = []) {
       resistanceTypes: damageTypeChoices({ groups: true }),
       triggerCounters: Object.fromEntries([
         ['', ''],
-        ...Object.entries(item.system.counters ?? {}).map(([key, counter]) => [key, counter.label])
+        ...Object.entries(item?.system?.counters ?? {}).map(([key, counter]) => [key, counter.label])
       ]),
       // The owner's counters (character, NPC); keys used by the triggers stay listed when missing
       triggerActorCounters: Object.fromEntries([
         ['', ''],
-        ...Object.entries(item.actor?.system?.counters ?? {}).map(([key, counter]) => [key, counter.label]),
+        ...Object.entries(item?.actor?.system?.counters ?? {}).map(([key, counter]) => [key, counter.label]),
         ...triggers
           .flatMap(t => [t.watch_scope === 'actor' ? t.watch : '', t.counter_scope === 'actor' ? t.counter : ''])
-          .filter(key => key && !item.actor?.system?.counters?.[key])
+          .filter(key => key && !item?.actor?.system?.counters?.[key])
           .map(key => [key, key])
       ]),
       triggerScopes: { '': 'SDM.Trigger.Scope.item', actor: 'SDM.Trigger.Scope.actor' },
@@ -339,14 +349,14 @@ export function triggerEditorContext(item, triggers = []) {
       triggerSummonPlaces: { auto: 'SDM.Trigger.SummonPlace.auto', manual: 'SDM.Trigger.SummonPlace.manual' },
       // The creature or table each Summon action names (by uuid), for the editor
       triggerSummonNames: Object.fromEntries(
-        [...triggers, item.system?.use?.actions]
+        [...triggers, item?.system?.use?.actions]
           .map(trigger => trigger?.summon)
           .filter(Boolean)
           .map(uuid => [uuid, fromUuidSync(uuid)?.name ?? uuid])
       ),
       // The item each Create item action copies (by uuid), for the editor
       triggerCreateNames: Object.fromEntries(
-        [...triggers, item.system?.use?.actions]
+        [...triggers, item?.system?.use?.actions]
           .map(trigger => trigger?.create_item)
           .filter(Boolean)
           .map(uuid => [uuid, fromUuidSync(uuid)?.name ?? uuid])

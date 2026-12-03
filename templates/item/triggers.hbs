@@ -1,6 +1,6 @@
 {{! Roll triggers editor: an item's (Effects tab) or an item mod's (effect sheet). Root: system (its triggers), item, editable }}
   {{!-- Roll triggers shown on chat cards (gear, traits and burdens) --}}
-  {{#if (and (sdmFeature 'triggers') (or (eq item.type 'gear') (eq item.type 'trait') (eq item.type 'burden')))}}
+  {{#if (and (sdmFeature 'triggers') (or (not item) (eq item.type 'gear') (eq item.type 'trait') (eq item.type 'burden')))}}
   <div class="sdm-counters sdm-triggers" data-collapse-key="triggers">
     <header>
       <strong><a class="sdm-collapse-toggle" data-tooltip="{{localize 'SDM.Collapse'}}"><i class="fa-solid fa-chevron-down" inert></i></a> {{localize 'SDM.Trigger.Title'}} <span class="sdm-section-count">({{system.triggers.length}})</span></strong>
