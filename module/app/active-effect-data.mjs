@@ -176,7 +176,11 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
         powers: new fields.StringField({ required: true, blank: false, initial: 'usable', choices: ['usable', 'off'] }),
         // Temporary life (a formula on the user); ends when it runs out
         tempLife: new fields.StringField({ required: true, blank: true, initial: '' }),
-        endsAtZero: new fields.BooleanField({ required: true, initial: false })
+        endsAtZero: new fields.BooleanField({ required: true, initial: false }),
+        // Starting it spends this counter (the item's, or the bearer's with "actor:"): the item's
+        // uses counter if it is that one, else it counts down; without enough left, it does not start
+        counter: new fields.StringField({ required: true, blank: true, initial: '' }),
+        counter_cost: new fields.NumberField({ required: true, nullable: false, integer: true, initial: 1, min: 0 })
       }),
       // Damage at the start of each combat round: to the tokens in its aura, or to the last foe its actor attacked
       roundDamage: new fields.SchemaField({

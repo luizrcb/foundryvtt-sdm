@@ -105,6 +105,18 @@
     {{/if}}
   </fieldset>
   <fieldset>
+    <legend>{{localize 'SDM.Form.CostLabel'}}</legend>
+    <div class="form-group">
+      <label>{{localize 'SDM.Form.CostCounter'}}</label>
+      <select name="system.form.counter">{{selectOptions formCounters selected=form.counter localize=false}}</select>
+    </div>
+    <div class="form-group">
+      <label>{{localize 'SDM.Form.CostAmount'}}</label>
+      <input type="number" min="0" step="1" name="system.form.counter_cost" value="{{form.counter_cost}}" data-dtype="Number" />
+    </div>
+    <p class="hint">{{localize 'SDM.Form.CostHint'}}</p>
+  </fieldset>
+  <fieldset>
     <legend>{{localize 'SDM.TemporaryLife'}}</legend>
     <div class="form-group">
       <label>{{localize 'SDM.Form.TempLifeLabel'}}</label>
