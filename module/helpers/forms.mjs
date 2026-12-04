@@ -167,6 +167,9 @@ async function startForm(effect) {
   if (!actor) return;
   const active = actor.getFlag('sdm', ACTIVE_FLAG);
   if (active?.effect === effect.uuid) return;
+  // The look to come back to is the one from before the first form: switching must not save the old
+  // form's look as the original one
+  const previous = active?.saved ? { ...active.saved, tokens: savedTokens(active.saved.tokens) } : null;
   // One form at a time: the old one ends (its effect goes)
   if (active?.effect) {
     const old = fromUuidSync(active.effect);
@@ -185,19 +188,19 @@ async function startForm(effect) {
 
   // The look: every token, the prototype token of a linked actor, and the portrait if asked
   // Tokens kept as a list: a uuid as a key would be split at its dots when the flag is saved
-  const saved = { tokens: [], prototype: null, portrait: null };
+  const saved = previous ?? { tokens: [], prototype: null, portrait: null };
   for (const token of actorTokens(actor)) {
-    saved.tokens.push({ uuid: token.uuid, src: token.texture.src, scaleX: token.texture.scaleX, scaleY: token.texture.scaleY, width: token.width, height: token.height, name: token.name });
+    if (!previous) saved.tokens.push({ uuid: token.uuid, src: token.texture.src, scaleX: token.texture.scaleX, scaleY: token.texture.scaleY, width: token.width, height: token.height, name: token.name });
     await token.update(lookUpdate(look), { sdmForm: true });
   }
-  if (!actor.isToken) {
+  if (!actor.isToken && !previous) {
     const proto = actor.prototypeToken;
     saved.prototype = { src: proto.texture.src, scaleX: proto.texture.scaleX, scaleY: proto.texture.scaleY, width: proto.width, height: proto.height, name: proto.name };
   }
   const actorUpdate = {};
   if (!actor.isToken) Object.assign(actorUpdate, Object.fromEntries(Object.entries(lookUpdate(look)).map(([k, v]) => [`prototypeToken.${k}`, v])));
   if (form.portrait && look.img) {
-    saved.portrait = actor.img;
+    if (!previous) saved.portrait = actor.img;
     actorUpdate.img = look.img;
   }
 
