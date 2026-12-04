@@ -31,7 +31,7 @@
   "SDM.Counter.Title": "Contadores",
   "SDM.Collapse": "Recolher / expandir",
   "SDM.Counter.RowHint": "{label}: clique +1, botão direito −1",
-  "SDM.Counter.ResetValueHint": "Valor para o qual volta ao zerar.",
+  "SDM.Counter.ResetValueHint": "Valor para o qual volta ao zerar: um número ou uma fórmula lida no portador (@item.skill.rank).",
   "SDM.Counter.ResetValue": "Zerar para",
   "SDM.Counter.ResetOnCombatEndHint": "Volta ao valor inicial quando um combate termina.",
   "SDM.Counter.ResetOnCombatEnd": "Zerar após o combate",
@@ -4099,7 +4099,7 @@
   "SDM.Form.Banner": "Em forma: {form}",
   "SDM.Form.End": "Encerrar forma",
   "SDM.Counter.Cooldown": "Recarga",
-  "SDM.Counter.CooldownHint": "Volta ao valor de reinício esse número de rodadas (ou turnos do dono) depois de cada uso ou depois de esgotar, em combate. Vazio: nenhuma. Quando o combate acaba, volta na hora.",
+  "SDM.Counter.CooldownHint": "Volta ao valor de reinício esse número de rodadas (ou turnos do dono) depois de cada uso ou depois de esgotar, em combate: um número ou uma fórmula. Vazio: nenhuma. Quando o combate acaba, volta na hora.",
   "SDM.Counter.CooldownUnit.round": "rodadas",
   "SDM.Counter.CooldownUnit.turn": "turnos",
   "SDM.Counter.CooldownFrom.use": "depois de cada uso",
@@ -4856,5 +4856,6 @@
   "SDM.WorldTriggerWhoNpcAlly": "PNJs aliados (token amistoso)",
   "SDM.WorldTriggerWhoNpcOther": "Outros PNJs (não amistosos)",
   "SDM.WorldTriggerWhoNpcCrew": "PNJs na tripulação da caravana dos jogadores",
-  "SDM.WorldTriggerWhoNpcNotCrew": "PNJs fora da tripulação dos jogadores"
+  "SDM.WorldTriggerWhoNpcNotCrew": "PNJs fora da tripulação dos jogadores",
+  "SDM.Form.CostAmountHint": "Quanto gasta: um número ou uma fórmula lida no portador (@item.skill.rank, 1d4)."
 }

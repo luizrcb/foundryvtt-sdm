@@ -5,7 +5,7 @@ import { cardHeader, cardWrap } from '../rolls/ui/cardParts.mjs';
 import { damageTypeLabel, minimumOf, resolveDamage } from '../helpers/damage.mjs';
 import { resolveFormula, showSideDice } from '../helpers/formulas.mjs';
 import { lastChargeUpdate } from '../helpers/itemUtils.mjs';
-import { counterMax } from '../helpers/counters.mjs';
+import { counterMax, counterReset } from '../helpers/counters.mjs';
 import { canRefillUses, getUsesCounter, spendUsesUpdate, usesLeft } from '../helpers/itemUses.mjs';
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
 import { deleteEffects } from '../helpers/deleteEffects.mjs';
@@ -340,7 +340,7 @@ async function applyToActor({ actorUuid, restores = [], restore, effects }) {
         await rechargeItem(target);
         // …and its counters that recharge back to their reset value
         const counters = rechargeableCounters(target);
-        if (counters.length) await target.update(Object.fromEntries(counters.map(([key, counter]) => [`system.counters.${key}.value`, counter.reset_value ?? 0])));
+        if (counters.length) await target.update(Object.fromEntries(counters.map(([key, counter]) => [`system.counters.${key}.value`, counterReset(counter, target)])));
       }
       continue;
     }
@@ -933,7 +933,7 @@ function rechargeableCounters(item) {
   return Object.entries(item.system?.counters ?? {}).filter(([key, counter]) => {
     if (key === usesKey) return false;
     const value = Number(counter.value) || 0;
-    const reset = Number(counter.reset_value) || 0;
+    const reset = counterReset(counter, item);
     if (value === reset) return false;
     if (counter.reset_each || counter.reset_on_combat_end || counter.hero_die || Number(counter.cooldown) > 0) return true;
     const max = counterMax(counter, item);

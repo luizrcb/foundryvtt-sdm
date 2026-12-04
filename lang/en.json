@@ -31,7 +31,7 @@
   "SDM.Counter.Title": "Counters",
   "SDM.Collapse": "Collapse / expand",
   "SDM.Counter.RowHint": "{label}: click +1, right-click −1",
-  "SDM.Counter.ResetValueHint": "Value it goes back to when reset.",
+  "SDM.Counter.ResetValueHint": "Value it goes back to when reset: a number, or a formula read on the holder (@item.skill.rank).",
   "SDM.Counter.ResetValue": "Reset to",
   "SDM.Counter.ResetOnCombatEndHint": "Goes back to its reset value when a combat ends.",
   "SDM.Counter.ResetOnCombatEnd": "Reset after combat",
@@ -4099,7 +4099,7 @@
   "SDM.Form.Banner": "In form: {form}",
   "SDM.Form.End": "End form",
   "SDM.Counter.Cooldown": "Cooldown",
-  "SDM.Counter.CooldownHint": "Back to its reset value this many rounds (or its owner's turns) after each use or after it runs out, in combat. Empty: none. When the fight ends it is back at once.",
+  "SDM.Counter.CooldownHint": "Back to its reset value this many rounds (or its owner's turns) after each use or after it runs out, in combat: a number or a formula. Empty: none. When the fight ends it is back at once.",
   "SDM.Counter.CooldownUnit.round": "rounds",
   "SDM.Counter.CooldownUnit.turn": "turns",
   "SDM.Counter.CooldownFrom.use": "after each use",
@@ -4856,5 +4856,6 @@
   "SDM.WorldTriggerWhoNpcAlly": "Allied NPCs (friendly token)",
   "SDM.WorldTriggerWhoNpcOther": "Other NPCs (not friendly)",
   "SDM.WorldTriggerWhoNpcCrew": "NPCs in the players' caravan crew",
-  "SDM.WorldTriggerWhoNpcNotCrew": "NPCs not in the players' crew"
+  "SDM.WorldTriggerWhoNpcNotCrew": "NPCs not in the players' crew",
+  "SDM.Form.CostAmountHint": "How much it spends: a number, or a formula read on the holder (@item.skill.rank, 1d4)."
 }

@@ -33,6 +33,20 @@ export function counterMax(counter, doc = null) {
   return numberValue(raw, counterContext(doc));
 }
 
+/** A counter's reset value: the number typed, or the formula read on the document that holds it. */
+export function counterReset(counter, doc = null) {
+  const raw = counter?.reset_value;
+  if (raw === null || raw === undefined || `${raw}`.trim() === '') return 0;
+  return numberValue(raw, counterContext(doc)) ?? 0;
+}
+
+/** A counter's cooldown (rounds or turns): a number or a formula; null: none. */
+export function counterCooldown(counter, doc = null) {
+  const raw = counter?.cooldown;
+  if (raw === null || raw === undefined || `${raw}`.trim() === '') return null;
+  return numberValue(raw, counterContext(doc));
+}
+
 /** The key of a counter named `label` (underscores: it goes into effect formulas), unique among `existing`. */
 export function counterKeyFor(label, existing = {}, ignore = null) {
   const base = (slugifyName(label) || 'counter').replace(/-/g, '_');
@@ -48,7 +62,7 @@ export function counterKeyFor(label, existing = {}, ignore = null) {
  */
 /** A counter has run out at this value: down to 0 (it counts down from its reset value) or up to its maximum. */
 function counterRanOut(counter, value, doc) {
-  if ((Number(counter.reset_value) || 0) > 0) return value <= 0;
+  if (counterReset(counter, doc) > 0) return value <= 0;
   const max = counterMax(counter, doc);
   return max !== null && value >= max;
 }
@@ -57,12 +71,13 @@ function counterRanOut(counter, value, doc) {
 function startCooldowns(current, changed, doc) {
   for (const [key, change] of Object.entries(changed)) {
     const counter = current[key];
-    if (!counter || !(Number(counter.cooldown) > 0) || change?.value === undefined || 'cooldown_left' in (change ?? {})) continue;
+    const cooldown = counterCooldown(counter, doc);
+    if (!counter || !(cooldown > 0) || change?.value === undefined || 'cooldown_left' in (change ?? {})) continue;
     const value = Number(change.value) || 0;
     const before = Number(counter.value) || 0;
-    if (value === (Number(counter.reset_value) || 0)) change.cooldown_left = 0;
+    if (value === counterReset(counter, doc)) change.cooldown_left = 0;
     else if (counter.cooldown_from === 'empty' ? counterRanOut(counter, value, doc) && !counterRanOut(counter, before, doc) : value !== before) {
-      change.cooldown_left = Number(counter.cooldown);
+      change.cooldown_left = cooldown;
     }
   }
 }
@@ -147,7 +162,8 @@ export async function resetCounters(item, { key = null, combatOnly = false, each
     if (key && counterKey !== key) continue;
     if (combatOnly && !counter.reset_on_combat_end) continue;
     if (each && counter.reset_each !== each) continue;
-    if (counter.value !== counter.reset_value) update[`system.counters.${counterKey}.value`] = counter.reset_value ?? 0;
+    const reset = counterReset(counter, item);
+    if (counter.value !== reset) update[`system.counters.${counterKey}.value`] = reset;
   }
   if (Object.keys(update).length) await item.update(update);
   return Object.keys(update).length;
@@ -189,7 +205,7 @@ async function tickCooldowns(actor, unit, { finish = false } = {}) {
       if (!left || (!finish && counter.cooldown_unit !== unit)) continue;
       const next = finish ? 0 : left - 1;
       update[`system.counters.${key}.cooldown_left`] = next;
-      if (!next) update[`system.counters.${key}.value`] = counter.reset_value ?? 0;
+      if (!next) update[`system.counters.${key}.value`] = counterReset(counter, doc);
     }
     if (Object.keys(update).length) await doc.update(update);
   }

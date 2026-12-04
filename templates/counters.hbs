@@ -18,7 +18,7 @@
       <label data-tooltip="{{localize 'SDM.Counter.MaxHint'}}">{{localize 'SDM.Counter.Max'}}
         <input type="text" name="system.counters.{{counter.key}}.max" value="{{counter.max}}" /></label>
       <label data-tooltip="{{localize 'SDM.Counter.ResetValueHint'}}">{{localize 'SDM.Counter.ResetValue'}}
-        <input type="number" min="0" name="system.counters.{{counter.key}}.reset_value" value="{{counter.reset_value}}" data-dtype="Number" /></label>
+        <input type="text" name="system.counters.{{counter.key}}.reset_value" value="{{counter.reset_value}}" /></label>
       <label class="sdm-counter-combat" data-tooltip="{{localize 'SDM.Counter.ResetOnCombatEndHint'}}">
         <input type="checkbox" name="system.counters.{{counter.key}}.reset_on_combat_end" {{checked counter.reset_on_combat_end}} />
         {{localize 'SDM.Counter.ResetOnCombatEnd'}}</label>
@@ -27,7 +27,7 @@
           {{selectOptions (sdmCounterResetChoices) selected=counter.reset_each localize=true}}
         </select></label>
       <label data-tooltip="{{localize 'SDM.Counter.CooldownHint'}}">{{localize 'SDM.Counter.Cooldown'}}
-        <input type="number" min="0" step="1" name="system.counters.{{counter.key}}.cooldown" value="{{counter.cooldown}}" data-dtype="Number" /></label>
+        <input type="text" name="system.counters.{{counter.key}}.cooldown" value="{{counter.cooldown}}" /></label>
       {{#if counter.cooldown}}
       <select name="system.counters.{{counter.key}}.cooldown_unit">{{selectOptions (sdmCooldownUnits) selected=counter.cooldown_unit localize=true}}</select>
       <select name="system.counters.{{counter.key}}.cooldown_from">{{selectOptions (sdmCooldownFrom) selected=counter.cooldown_from localize=true}}</select>
