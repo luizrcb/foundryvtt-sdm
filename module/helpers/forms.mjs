@@ -2,6 +2,7 @@ import { numberValue, resolveFormula, rollAmount } from './formulas.mjs';
 import { $fmt, $l10n } from './globalUtils.mjs';
 import { ActorType, GearType, ItemType } from './constants.mjs';
 import { VISION_SENSES } from './vision.mjs';
+import { getUsesCounter, spendUsesUpdate } from './itemUses.mjs';
 
 /**
  * Shapeshifting: a form is an effect marked Form (its Form tab) that changes what a creature is while
@@ -532,7 +533,46 @@ function onPreDeleteGranted(item, options, userId) {
   return false;
 }
 
+/**
+ * A form with a counter cost: starting it spends the counter (the item's, or the bearer's when the
+ * reference is "actor:<key>"); without enough left, the form does not start.
+ */
+function onPreUpdateFormEffect(effect, changes) {
+  const form = effect.system?.form;
+  if (!form?.enabled || changes.disabled !== false || !effect.disabled) return;
+  const ref = `${form.counter ?? ''}`.trim();
+  if (!ref) return;
+  const cost = Math.max(Math.trunc(Number(form.counter_cost) || 0), 0);
+  if (!cost) return;
+  const parent = effect.parent;
+  const item = parent?.documentName === 'Item' ? parent : null;
+  const actor = parent?.documentName === 'Actor' ? parent : (item?.actor ?? null);
+  const fromActor = ref.startsWith('actor:');
+  const key = fromActor ? ref.slice(6) : ref;
+  const holder = fromActor ? actor : (item ?? actor);
+  const counter = holder?.system?.counters?.[key];
+  if (!counter) {
+    console.warn(`SDM | Form "${form.name || effect.name}": counter "${ref}" not found`);
+    return;
+  }
+  const noCost = () => {
+    ui.notifications.warn($fmt('SDM.Form.NoCost', { form: form.name || effect.name, counter: counter.label || key }));
+    return false;
+  };
+  // The item's uses counter follows its mode (left or spent); any other counter counts down
+  if (item && holder === item && getUsesCounter(item)?.key === key) {
+    const update = spendUsesUpdate(item, cost);
+    if (!update) return noCost();
+    item.update(update);
+    return;
+  }
+  const value = Number(counter.value) || 0;
+  if (value < cost) return noCost();
+  holder.update({ [`system.counters.${key}.value`]: value - cost });
+}
+
 export function setupForms() {
+  Hooks.on('preUpdateActiveEffect', onPreUpdateFormEffect);
   Hooks.on('preCreateItem', onPreCreateGranted);
   Hooks.on('preDeleteItem', onPreDeleteGranted);
   Hooks.on('createActiveEffect', onEffectChanged);

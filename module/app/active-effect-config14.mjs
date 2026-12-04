@@ -136,9 +136,20 @@ export default class SdmActiveEffectConfig14 extends ActiveEffectConfig {
     if (partId === 'form') {
       const form = this.document.system.form ?? {};
       const named = uuid => ({ uuid, name: fromUuidSync(uuid)?.name ?? uuid });
+      const parent = this.document.parent;
+      const formItem = parent?.documentName === 'Item' ? parent : null;
+      const formActor = parent?.documentName === 'Actor' ? parent : (formItem?.actor ?? null);
+      const formCounters = { '': $l10n('SDM.Form.CostNone') };
+      for (const [key, counter] of Object.entries(formItem?.system?.counters ?? {})) {
+        formCounters[key] = `${$l10n('SDM.Form.CostItem')}: ${counter.label || key}`;
+      }
+      for (const [key, counter] of Object.entries(formActor?.system?.counters ?? {})) {
+        formCounters[`actor:${key}`] = `${$l10n('SDM.Form.CostActor')}: ${counter.label || key}`;
+      }
       Object.assign(context, {
         tab: context.tabs?.form,
         form,
+        formCounters,
         formGrants: (form.grants ?? []).map(named),
         // Becoming a creature with no Grants list: its attacks and traits, each one ticked to be granted
         formCreatureItems:
