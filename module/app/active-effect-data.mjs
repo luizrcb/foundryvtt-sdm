@@ -180,7 +180,7 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
         // Starting it spends this counter (the item's, or the bearer's with "actor:"): the item's
         // uses counter if it is that one, else it counts down; without enough left, it does not start
         counter: new fields.StringField({ required: true, blank: true, initial: '' }),
-        counter_cost: new fields.NumberField({ required: true, nullable: false, integer: true, initial: 1, min: 0 })
+        counter_cost: new fields.StringField({ required: false, nullable: true, blank: true, initial: 1 })
       }),
       // Damage at the start of each combat round: to the tokens in its aura, or to the last foe its actor attacked
       roundDamage: new fields.SchemaField({

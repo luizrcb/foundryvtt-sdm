@@ -1,5 +1,5 @@
 import { featureEnabled } from './features.mjs';
-import { counterMax } from './counters.mjs';
+import { counterMax, counterReset } from './counters.mjs';
 
 /**
  * Item uses kept in one of the item's counters (instead of charges): "uses left" counts down to 0,
@@ -80,7 +80,7 @@ export function refillUsesUpdate(item) {
   const uses = getUsesCounter(item);
   if (!uses) return {};
   const counter = uses.counter;
-  const next = uses.mode === 'left' && uses.max !== null ? uses.max : Number(counter.reset_value) || 0;
+  const next = uses.mode === 'left' && uses.max !== null ? uses.max : counterReset(counter, item);
   return next === counter.value ? {} : { [`system.counters.${uses.key}.value`]: next };
 }
 

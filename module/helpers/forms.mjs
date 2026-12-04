@@ -545,11 +545,11 @@ function onPreUpdateFormEffect(effect, changes) {
   if (!form?.enabled || changes.disabled !== false || !effect.disabled) return;
   const ref = `${form.counter ?? ''}`.trim();
   if (!ref) return;
-  const cost = Math.max(Math.trunc(Number(form.counter_cost) || 0), 0);
-  if (!cost) return;
   const parent = effect.parent;
   const item = parent?.documentName === 'Item' ? parent : null;
   const actor = parent?.documentName === 'Actor' ? parent : (item?.actor ?? null);
+  const cost = Math.max(Math.trunc(Number(numberValue(form.counter_cost, { item, actor })) || 0), 0);
+  if (!cost) return;
   const fromActor = ref.startsWith('actor:');
   const key = fromActor ? ref.slice(6) : ref;
   const holder = fromActor ? actor : (item ?? actor);

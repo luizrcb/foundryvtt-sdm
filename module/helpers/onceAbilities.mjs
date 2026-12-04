@@ -1,5 +1,5 @@
 import { ActorType, GearType, ItemType } from './constants.mjs';
-import { counterMax } from './counters.mjs';
+import { counterMax, counterReset } from './counters.mjs';
 import { $fmt, $l10n } from './globalUtils.mjs';
 
 /**
@@ -263,7 +263,7 @@ function onWorldTimeAdvanced(worldTime, delta) {
 /** Counters of the item that a hero die can recharge, used (not at their reset value). */
 export function heroDieCounters(item) {
   return Object.entries(item?.system?.counters ?? {}).filter(
-    ([, counter]) => counter.hero_die && (Number(counter.value) || 0) !== (Number(counter.reset_value) || 0)
+    ([, counter]) => counter.hero_die && (Number(counter.value) || 0) !== counterReset(counter, item)
   );
 }
 
@@ -278,7 +278,7 @@ export async function rechargeWithHeroDie(item) {
   const entries = heroDieCounters(item);
   if (!entries.length) return;
   await actor.updateHeroDice(1);
-  await item.update(Object.fromEntries(entries.map(([key, counter]) => [`system.counters.${key}.value`, counter.reset_value ?? 0])));
+  await item.update(Object.fromEntries(entries.map(([key, counter]) => [`system.counters.${key}.value`, counterReset(counter, item)])));
   await chat(actor, $fmt('SDM.Once.RechargedChat', { actor: esc(actor.name), item: esc(item.name) }));
 }
 
