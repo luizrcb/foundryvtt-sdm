@@ -4857,5 +4857,7 @@
   "SDM.WorldTriggerWhoNpcOther": "Other NPCs (not friendly)",
   "SDM.WorldTriggerWhoNpcCrew": "NPCs in the players' caravan crew",
   "SDM.WorldTriggerWhoNpcNotCrew": "NPCs not in the players' crew",
-  "SDM.Form.CostAmountHint": "How much it spends: a number, or a formula read on the holder (@item.skill.rank, 1d4)."
+  "SDM.Form.CostAmountHint": "How much it spends: a number, or a formula read on the holder (@item.skill.rank, 1d4).",
+  "SDM.Form.Noosphere": "Opens the Noösphere",
+  "SDM.Form.NoosphereHint": "While the form is on, its bearer can enter the Noösphere (Token HUD or a trigger)."
 }

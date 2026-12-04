@@ -4857,5 +4857,7 @@
   "SDM.WorldTriggerWhoNpcOther": "Outros PNJs (não amistosos)",
   "SDM.WorldTriggerWhoNpcCrew": "PNJs na tripulação da caravana dos jogadores",
   "SDM.WorldTriggerWhoNpcNotCrew": "PNJs fora da tripulação dos jogadores",
-  "SDM.Form.CostAmountHint": "Quanto gasta: um número ou uma fórmula lida no portador (@item.skill.rank, 1d4)."
+  "SDM.Form.CostAmountHint": "Quanto gasta: um número ou uma fórmula lida no portador (@item.skill.rank, 1d4).",
+  "SDM.Form.Noosphere": "Abre a Noosfera",
+  "SDM.Form.NoosphereHint": "Enquanto a forma estiver ativa, o portador pode entrar na Noosfera (HUD do token ou um gatilho)."
 }

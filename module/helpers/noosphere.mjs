@@ -255,7 +255,7 @@ export function isDreamwalker(actor) {
 export function hasNoosphereAccess(actor) {
   for (const effect of actor?.allApplicableEffects?.() ?? []) {
     if (!effect.active) continue;
-    if (effect.getFlag?.('sdm', ACCESS_FLAG) || effect.system?.noosphereAccess) return true;
+    if (effect.getFlag?.('sdm', ACCESS_FLAG) || effect.system?.noosphereAccess || effect.system?.form?.noosphere) return true;
   }
   return false;
 }
