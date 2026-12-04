@@ -214,7 +214,7 @@ export const THEME_SOUNDS = {
     impact: 'psfx.impacts.magicaleffects.psychic'
   },
   void: { cast: 'psfx.casting.generic.001', impact: 'psfx.impacts.magicaleffects.necrotic' },
-  healing: { cast: 'psfx.casting.on-token.001', impact: 'psfx.casting.on-token.001' },
+  healing: { cast: 'psfx.1st-level-spells.bless.v1.003', impact: 'psfx.1st-level-spells.cure-wounds.v1.001' },
   physical: { cast: 'psfx.casting.generic.001', impact: 'psfx.impacts.bludgeoning.v1' },
   tech: {
     cast: 'psfx.casting.sound.001',
@@ -289,7 +289,7 @@ export const MOMENT_SOUNDS = {
   recallVehicle: 'psfx.ranged-weapons.guns.prepare.revolver',
   light: 'psfx.casting.on-token.001',
   sparkle: 'psfx.casting.on-token.001',
-  heal: 'psfx.casting.generic.001',
+  heal: 'psfx.1st-level-spells.cure-wounds.v1.001',
   noosphereEnter: 'psfx.casting.generic-v2.001.01',
   noosphereLeave: 'psfx.casting.generic.001',
   summon: 'psfx.casting.on-token.001',
