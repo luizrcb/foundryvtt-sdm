@@ -843,11 +843,15 @@ function onUseSound({ item, token, region = null } = {}) {
   const theme = themeOfItem(item);
   const heals =
     `${item.system?.use?.life ?? ''}`.trim() || `${item.system?.use?.ability ?? ''}`.trim();
-  playSound(itemSound(item) || (heals ? MOMENT_SOUNDS.heal : themeSounds(theme).impact), {
+  // What its Harm damage is (the Damage type field): its own hit, unless the item names a theme
+  const chosenTheme = `${item.system?.visualTheme ?? ''}`.trim();
+  const harmType = !heals ? `${item.system?.use?.harm_type ?? ''}`.trim() : '';
+  const typed = harmType && !chosenTheme ? damageSounds(harmType) : [];
+  playSound(itemSound(item) || (heals ? MOMENT_SOUNDS.heal : typed[0] ?? themeSounds(theme).impact), {
     token,
     fallbacks: heals
       ? ['psfx.casting.generic.001']
-      : ['psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1']
+      : [...typed.slice(1), themeSounds(theme).impact, 'psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1']
   });
 }
 
