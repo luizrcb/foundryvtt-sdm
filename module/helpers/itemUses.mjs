@@ -1,10 +1,12 @@
 import { featureEnabled } from './features.mjs';
+import { counterMax } from './counters.mjs';
 
 /**
  * Item uses kept in one of the item's counters (instead of charges): "uses left" counts down to 0,
  * "uses spent" counts up to the counter's maximum. They follow the resources rules like charges:
  * one use left of several is running low, none left is run out, and getting uses back (counter
  * reset, +1, Recharge) clears the mark. Replenish items keep the usage roll.
+ * The counter's maximum may be a formula (e.g. @item.skill.rank): it is read on the item.
  */
 export const USES_MODES = { left: 'SDM.Uses.Mode.left', spent: 'SDM.Uses.Mode.spent' };
 
@@ -14,22 +16,24 @@ export function getUsesCounter(item) {
   if (!key || !featureEnabled('counters')) return null;
   const counter = item.system.counters?.[key];
   if (!counter) return null;
-  return { key, counter, mode: item.system.uses?.mode === 'spent' ? 'spent' : 'left' };
+  return {
+    key,
+    counter,
+    mode: item.system.uses?.mode === 'spent' ? 'spent' : 'left',
+    max: counterMax(counter, item)
+  };
 }
-
-const hasMax = counter => counter.max !== null && counter.max !== undefined && Number.isFinite(Number(counter.max));
 
 /** Uses left for a counter value (Infinity: a "spent" counter without maximum never runs out). */
 function leftFor(uses, value) {
   if (uses.mode === 'left') return Math.max(Number(value) || 0, 0);
-  if (!hasMax(uses.counter)) return Infinity;
-  return Math.max(Number(uses.counter.max) - (Number(value) || 0), 0);
+  if (uses.max === null) return Infinity;
+  return Math.max(uses.max - (Number(value) || 0), 0);
 }
 
 /** How many uses the counter holds in all (null: no limit known). */
 function totalFor(uses) {
-  if (!hasMax(uses.counter)) return null;
-  return Number(uses.counter.max);
+  return uses.max;
 }
 
 export function usesLeft(item) {
@@ -61,7 +65,7 @@ export function setUsesLeftUpdate(item, left) {
   const uses = getUsesCounter(item);
   if (!uses) return null;
   const counter = uses.counter;
-  const total = hasMax(counter) ? Number(counter.max) : null;
+  const total = uses.max;
   let wanted = Math.max(Math.trunc(Number(left) || 0), 0);
   if (total !== null) wanted = Math.min(wanted, total);
   let next;
@@ -76,7 +80,7 @@ export function refillUsesUpdate(item) {
   const uses = getUsesCounter(item);
   if (!uses) return {};
   const counter = uses.counter;
-  const next = uses.mode === 'left' && hasMax(counter) ? Number(counter.max) : Number(counter.reset_value) || 0;
+  const next = uses.mode === 'left' && uses.max !== null ? uses.max : Number(counter.reset_value) || 0;
   return next === counter.value ? {} : { [`system.counters.${uses.key}.value`]: next };
 }
 

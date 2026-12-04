@@ -16,7 +16,7 @@
         {{#if @root.editable}}<a data-action="stepCounter" data-key="{{counter.key}}" data-step="1"><i class="fa-solid fa-plus"></i></a>{{/if}}
       </div>
       <label data-tooltip="{{localize 'SDM.Counter.MaxHint'}}">{{localize 'SDM.Counter.Max'}}
-        <input type="number" min="0" name="system.counters.{{counter.key}}.max" value="{{counter.max}}" data-dtype="Number" /></label>
+        <input type="text" name="system.counters.{{counter.key}}.max" value="{{counter.max}}" /></label>
       <label data-tooltip="{{localize 'SDM.Counter.ResetValueHint'}}">{{localize 'SDM.Counter.ResetValue'}}
         <input type="number" min="0" name="system.counters.{{counter.key}}.reset_value" value="{{counter.reset_value}}" data-dtype="Number" /></label>
       <label class="sdm-counter-combat" data-tooltip="{{localize 'SDM.Counter.ResetOnCombatEndHint'}}">

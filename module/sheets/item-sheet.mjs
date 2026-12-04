@@ -827,7 +827,7 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
           hasUsesCounter: !!getUsesCounter(this.item),
           // Shown next to the cost: the uses counter when the item keeps its uses there, else charges
           charges: getUsesCounter(this.item)
-            ? { value: getUsesCounter(this.item).counter.value, max: getUsesCounter(this.item).counter.max ?? '—' }
+            ? { value: getUsesCounter(this.item).counter.value, max: getUsesCounter(this.item).max ?? '—' }
             : this.item.system.charges,
           sizeUnits: CONFIG.SDM.sizeUnits,
           isWeapon: isWeaponItem(this.item),

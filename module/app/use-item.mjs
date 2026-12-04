@@ -5,6 +5,7 @@ import { cardHeader, cardWrap } from '../rolls/ui/cardParts.mjs';
 import { damageTypeLabel, minimumOf, resolveDamage } from '../helpers/damage.mjs';
 import { resolveFormula, showSideDice } from '../helpers/formulas.mjs';
 import { lastChargeUpdate } from '../helpers/itemUtils.mjs';
+import { counterMax } from '../helpers/counters.mjs';
 import { canRefillUses, getUsesCounter, spendUsesUpdate, usesLeft } from '../helpers/itemUses.mjs';
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
 import { deleteEffects } from '../helpers/deleteEffects.mjs';
@@ -935,8 +936,8 @@ function rechargeableCounters(item) {
     const reset = Number(counter.reset_value) || 0;
     if (value === reset) return false;
     if (counter.reset_each || counter.reset_on_combat_end || counter.hero_die || Number(counter.cooldown) > 0) return true;
-    const hasMax = counter.max !== null && counter.max !== undefined;
-    return hasMax && reset >= Number(counter.max) && value < reset;
+    const max = counterMax(counter, item);
+    return max !== null && reset >= max && value < reset;
   });
 }
 
