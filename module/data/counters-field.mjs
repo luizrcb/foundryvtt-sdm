@@ -9,7 +9,7 @@ export function defineCountersField() {
       // @actor.level…); blank: no maximum
       max: new fields.StringField({ required: false, nullable: true, blank: true, initial: null }),
       // A number, or a formula read on the item/actor that holds the counter (@item.skill.rank…)
-      reset_value: new fields.StringField({ required: false, nullable: true, blank: true, initial: 0 }),
+      reset_value: new fields.StringField({ required: false, nullable: true, blank: true, initial: '0' }),
       reset_on_combat_end: new fields.BooleanField({ initial: false }),
       // Also reset at the start of each combat round, at the start of its owner's turn, when its
       // owner rests, when the game date changes (a new day) or when the Referee starts a new session

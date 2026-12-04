@@ -180,7 +180,7 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
         // Starting it spends this counter (the item's, or the bearer's with "actor:"): the item's
         // uses counter if it is that one, else it counts down; without enough left, it does not start
         counter: new fields.StringField({ required: true, blank: true, initial: '' }),
-        counter_cost: new fields.StringField({ required: false, nullable: true, blank: true, initial: 1 }),
+        counter_cost: new fields.StringField({ required: false, nullable: true, blank: true, initial: '1' }),
         // While the form is on, its bearer can enter the Noosphere (helpers/noosphere.mjs)
         noosphere: new fields.BooleanField({
           initial: false,
