@@ -1,7 +1,7 @@
 import { applyItemEffectToTargets, applyStatusToTargets, changeLifeOf, durationData, isUsable, putEffectsOnItemOf, useItem } from '../app/use-item.mjs';
 import { saveDifficultyValue } from '../app/save-against.mjs';
 import { ActorType, GearType, ItemStatusType, ItemType } from '../helpers/constants.mjs';
-import { resetCounters, stepCounter } from '../helpers/counters.mjs';
+import { counterMax, resetCounters, stepCounter } from '../helpers/counters.mjs';
 import { getItemIdentifier } from '../helpers/effectReferences.mjs';
 import { getUsesCounter, refillUsesUpdate, setUsesLeftUpdate, usesLeft } from '../helpers/itemUses.mjs';
 import { featureEnabled } from '../helpers/features.mjs';
@@ -1080,7 +1080,8 @@ async function setCounter(item, key, value) {
   const counter = item?.system?.counters?.[key];
   if (!counter) return;
   let next = Math.max(Math.trunc(Number(value) || 0), 0);
-  if (Number.isFinite(counter.max) && counter.max !== null) next = Math.min(next, counter.max);
+  const max = counterMax(counter, item);
+  if (max !== null) next = Math.min(next, max);
   if (next !== counter.value) await item.update({ [`system.counters.${key}.value`]: next });
 }
 
@@ -1179,7 +1180,7 @@ async function onUpdateItemCounters(item, changes, options, userId) {
       if (!now) continue;
       const before = counters[trigger.watch];
       const value = Number(now.value) || 0;
-      if (changeMatches(trigger, before, value, now.max, item)) fired.push({ item, trigger, delta: value - before });
+      if (changeMatches(trigger, before, value, counterMax(now, item), item)) fired.push({ item, trigger, delta: value - before });
     } else if (trigger.roll === 'charges' && charges !== undefined) {
       const value = Number(item.system.charges?.value) || 0;
       const max = Number(item.system.charges?.max) || 0;
@@ -1201,7 +1202,7 @@ async function onUpdateActorCounters(actor, changes, options, userId) {
       const now = actor.system.counters?.[trigger.watch];
       if (!now) continue;
       const value = Number(now.value) || 0;
-      if (changeMatches(trigger, before[trigger.watch], value, now.max, item)) {
+      if (changeMatches(trigger, before[trigger.watch], value, counterMax(now, actor), item)) {
         fired.push({ item, trigger, delta: value - before[trigger.watch] });
       }
     }

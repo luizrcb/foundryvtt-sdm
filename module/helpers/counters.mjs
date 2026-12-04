@@ -1,5 +1,6 @@
 import { slugifyName } from './effectReferences.mjs';
 import { featureEnabled } from './features.mjs';
+import { numberValue } from './formulas.mjs';
 import { $fmt, $l10n } from './globalUtils.mjs';
 
 /**
@@ -16,6 +17,22 @@ export function getCounters(item) {
   return Object.entries(item?.system?.counters ?? {}).map(([key, counter]) => ({ key, ...counter }));
 }
 
+/** The context a counter formula reads: the item (and its actor) or the actor itself. */
+function counterContext(doc) {
+  if (!doc) return {};
+  return doc.documentName === 'Actor' ? { actor: doc } : { item: doc, actor: doc.actor ?? null };
+}
+
+/**
+ * A counter's maximum: the number typed, or the formula read on the document that holds it
+ * (@item.skill.rank, @actor.level…). null: no maximum.
+ */
+export function counterMax(counter, doc = null) {
+  const raw = counter?.max;
+  if (raw === null || raw === undefined || `${raw}`.trim() === '') return null;
+  return numberValue(raw, counterContext(doc));
+}
+
 /** The key of a counter named `label` (underscores: it goes into effect formulas), unique among `existing`. */
 export function counterKeyFor(label, existing = {}, ignore = null) {
   const base = (slugifyName(label) || 'counter').replace(/-/g, '_');
@@ -30,20 +47,21 @@ export function counterKeyFor(label, existing = {}, ignore = null) {
  * to its new key and remembers the renames for onCountersRenamed.
  */
 /** A counter has run out at this value: down to 0 (it counts down from its reset value) or up to its maximum. */
-function counterRanOut(counter, value) {
+function counterRanOut(counter, value, doc) {
   if ((Number(counter.reset_value) || 0) > 0) return value <= 0;
-  return counter.max !== null && counter.max !== undefined && value >= counter.max;
+  const max = counterMax(counter, doc);
+  return max !== null && value >= max;
 }
 
 /** A counter with a cooldown: used (or run out) starts it; back at its reset value stops it. */
-function startCooldowns(current, changed) {
+function startCooldowns(current, changed, doc) {
   for (const [key, change] of Object.entries(changed)) {
     const counter = current[key];
     if (!counter || !(Number(counter.cooldown) > 0) || change?.value === undefined || 'cooldown_left' in (change ?? {})) continue;
     const value = Number(change.value) || 0;
     const before = Number(counter.value) || 0;
     if (value === (Number(counter.reset_value) || 0)) change.cooldown_left = 0;
-    else if (counter.cooldown_from === 'empty' ? counterRanOut(counter, value) && !counterRanOut(counter, before) : value !== before) {
+    else if (counter.cooldown_from === 'empty' ? counterRanOut(counter, value, doc) && !counterRanOut(counter, before, doc) : value !== before) {
       change.cooldown_left = Number(counter.cooldown);
     }
   }
@@ -53,7 +71,7 @@ function onPreUpdateCounters(doc, changes, options) {
   const changed = foundry.utils.getProperty(changes, 'system.counters');
   const current = doc.system?.counters;
   if (!changed || !current || typeof changed !== 'object') return;
-  startCooldowns(current, changed);
+  startCooldowns(current, changed, doc);
   const renames = {};
   const taken = { ...current };
   for (const [oldKey, change] of Object.entries(changed)) {
@@ -117,7 +135,8 @@ export async function stepCounter(item, key, step) {
   const counter = item?.system?.counters?.[key];
   if (!counter) return;
   let value = Math.max((Number(counter.value) || 0) + step, 0);
-  if (Number.isFinite(counter.max) && counter.max !== null) value = Math.min(value, counter.max);
+  const max = counterMax(counter, item);
+  if (max !== null) value = Math.min(value, max);
   if (value !== counter.value) await item.update({ [`system.counters.${key}.value`]: value });
 }
 

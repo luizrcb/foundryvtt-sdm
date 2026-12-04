@@ -48,7 +48,7 @@
   "SDM.Counter.None": "No counters. Counters keep count of anything (kills, skulls, hits) and effects can use them.",
   "SDM.Counter.New": "New counter",
   "SDM.Counter.Name": "Name (e.g. Kills)",
-  "SDM.Counter.MaxHint": "Highest value (empty: no maximum).",
+  "SDM.Counter.MaxHint": "Highest value: a number, or a formula read on the holder (@item.skill.rank, @actor.level). Empty: no maximum.",
   "SDM.Counter.Max": "Max",
   "SDM.Counter.Create": "Create",
   "SDM.HeroDieNat20.All": "All players",

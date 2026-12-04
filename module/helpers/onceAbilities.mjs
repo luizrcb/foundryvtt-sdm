@@ -1,4 +1,5 @@
 import { ActorType, GearType, ItemType } from './constants.mjs';
+import { counterMax } from './counters.mjs';
 import { $fmt, $l10n } from './globalUtils.mjs';
 
 /**
@@ -15,7 +16,10 @@ const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
 
 /** The counter that keeps a once ability's use: one with a maximum ("used" first). */
 function useCounter(item) {
-  const entries = Object.entries(item?.system?.counters ?? {}).filter(([, c]) => Number.isFinite(c.max) && c.max !== null && c.max > 0);
+  const entries = Object.entries(item?.system?.counters ?? {}).filter(([, c]) => {
+    const max = counterMax(c, item);
+    return max !== null && max > 0;
+  });
   return entries.find(([key]) => key === 'used') ?? entries[0] ?? null;
 }
 
@@ -23,14 +27,16 @@ function useCounter(item) {
 function available(item) {
   const entry = useCounter(item);
   if (!entry) return true;
-  return (Number(entry[1].value) || 0) < entry[1].max;
+  const max = counterMax(entry[1], item);
+  return (Number(entry[1].value) || 0) < max;
 }
 
 async function markUsed(item) {
   const entry = useCounter(item);
   if (!entry) return;
   const [key, counter] = entry;
-  await item.update({ [`system.counters.${key}.value`]: Math.min((Number(counter.value) || 0) + 1, counter.max) });
+  const max = counterMax(counter, item);
+  await item.update({ [`system.counters.${key}.value`]: Math.min((Number(counter.value) || 0) + 1, max) });
 }
 
 /** Items of the actor with that once ability: traits, burdens, and readied gear. */

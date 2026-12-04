@@ -48,7 +48,7 @@
   "SDM.Counter.None": "Sem contadores. Contadores contam qualquer coisa (abates, crânios, acertos) e os efeitos podem usá-los.",
   "SDM.Counter.New": "Novo contador",
   "SDM.Counter.Name": "Nome (ex.: Abates)",
-  "SDM.Counter.MaxHint": "Valor mais alto (vazio: sem máximo).",
+  "SDM.Counter.MaxHint": "Valor mais alto: um número ou uma fórmula lida no portador (@item.skill.rank, @actor.level). Vazio: sem máximo.",
   "SDM.Counter.Max": "Máx.",
   "SDM.Counter.Create": "Criar",
   "SDM.HeroDieNat20.All": "Todos os jogadores",
