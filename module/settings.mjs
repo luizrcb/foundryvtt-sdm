@@ -868,50 +868,25 @@ export function registerSystemSettings() {
     default: 0
   });
 
-  game.settings.register('sdm', 'seasonsStarsIntegration', {
+  // The caravan sheet's date, weeks and month come from Calendaria while this is on.
+  game.settings.register('sdm', 'calendarIntegration', {
     name: 'SDM.SettingsCalendarIntegration',
     hint: 'SDM.SettingsCalendarIntegrationHint',
-    scope: 'world', // "world" = GM only, "client" = per user
+    scope: 'world',
     restricted: true,
-    type: Boolean, // Data type: String, Number, Boolean, etc
+    type: Boolean,
     default: false,
     onChange: value => {
       if (!value) return;
-
-      const hasSeasonsModule = !!game.seasonsStars;
-      const hasCalendaria = !!globalThis.CALENDARIA;
-
-      if (!hasSeasonsModule && !hasCalendaria) {
-        ui.notifications.error($l10n('SDM.calendarIntegrationError'));
-        game.settings.set('sdm', 'seasonsStarsIntegration', false);
+      if (!globalThis.CALENDARIA) {
+        ui.notifications.error($l10n('SDM.calendariaIntegrationError'));
+        game.settings.set('sdm', 'calendarIntegration', false);
         return;
       }
-
-      if (hasCalendaria) {
-        const calendar = globalThis.CALENDARIA.api.getActiveCalendar();
-
-        if (value && calendar.metadata.id !== 'rainbowlands') {
-          ui.notifications.error($l10n('SDM.calendariaIntegrationError'));
-          game.settings.set('sdm', 'seasonsStarsIntegration', false);
-        }
-      } else if (hasSeasonsModule) {
-        let language = game.i18n.lang.toLowerCase();
-        if (language !== 'pt-br') {
-          language = 'en';
-        }
-        const rainbowlands = 'rainbowlands';
-        const rainbowlandsLang = `${rainbowlands}-${language}`;
-        const calendars = game.seasonsStars ? game.seasonsStars.api.getAvailableCalendars() : [];
-        const oldVersionCalendar = calendars.includes(rainbowlands);
-        const hasRainbowlandsCalendar = calendars.includes(rainbowlandsLang);
-        const calendarToUse = hasRainbowlandsCalendar ? rainbowlandsLang : rainbowlands;
-
-        if (value && hasSeasonsModule && (hasRainbowlandsCalendar || oldVersionCalendar)) {
-          game.seasonsStars.api.setActiveCalendar(calendarToUse);
-        } else {
-          ui.notifications.error($l10n('SDM.seasonsStarsIntegrationError'));
-          game.settings.set('sdm', 'seasonsStarsIntegration', false);
-        }
+      const calendar = globalThis.CALENDARIA.api.getActiveCalendar();
+      if (calendar.metadata.id !== 'rainbowlands') {
+        ui.notifications.error($l10n('SDM.calendariaIntegrationError'));
+        game.settings.set('sdm', 'calendarIntegration', false);
       }
     }
   });
@@ -2031,8 +2006,20 @@ export function setupBonusHeroDiceBroadcast() {
   });
 }
 
+/** The calendar integration setting was named after Seasons & Stars before it became Calendaria-only. */
+async function migrateCalendarIntegrationSetting() {
+  const world = game.settings.storage.get('world');
+  const legacy = world?.getSetting?.('sdm.seasonsStarsIntegration');
+  if (!legacy) return;
+  if (!world.getSetting('sdm.calendarIntegration')) {
+    await game.settings.set('sdm', 'calendarIntegration', legacy.value === true || legacy.value === 'true');
+  }
+  await legacy.delete();
+}
+
 export function setupInitialSettings() {
   if (!game.user.isGM) return;
+  migrateCalendarIntegrationSetting().catch(error => console.error('SDM | Calendar integration setting migration failed', error));
 
   const initialSettingsConfigured = game.settings.get('sdm', 'initialSettingsConfigured');
 

@@ -59,7 +59,6 @@ The WTF system provides companion add-on modules to integrate with the following
 
 - **Token Action HUD**: [Token Action HUD WTF](https://github.com/luizrcb/token-action-hud-sdm)
 - **Calendaria: WTF** [Calendaria: WTF](https://github.com/luizrcb/calendaria-sdm)
-- **Seasons & Stars**: [Seasons & Stars: WTF](https://github.com/luizrcb/seasons-and-stars-sdm)
 
 ## System Features
 

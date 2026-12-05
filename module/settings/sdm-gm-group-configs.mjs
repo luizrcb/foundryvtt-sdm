@@ -154,7 +154,7 @@ const WORLD_TABS = [
     id: 'caravan',
     icon: 'fa-solid fa-caravan',
     sections: [
-      { legend: 'SDM.Menu.Caravan.Name', keys: ['countCrewWeight', 'seasonsStarsIntegration', 'automateCaravanTransport'] },
+      { legend: 'SDM.Menu.Caravan.Name', keys: ['countCrewWeight', 'calendarIntegration', 'automateCaravanTransport'] },
       { legend: 'SDM.Menu.Economy.Name', keys: ['currencyName', 'currencyImage', 'currencyWeight'] }
     ]
   },
