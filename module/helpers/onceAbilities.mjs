@@ -206,6 +206,7 @@ function daysBetween(before, after) {
 
 let restingWeek = false;
 let pendingWeekRest = false;
+let skippingDayTally = false;
 
 /** One week of rest: the players' characters get the dialog, the NPCs rest (silently without an owner). */
 async function restWeek() {
@@ -248,15 +249,70 @@ async function restWeek() {
 /** The Referee moves world time one week forward; the updateWorldTime hook triggers the rest. */
 export async function newWeek() {
   if (!game.user.isGM) return;
-  await game.time.advance(daySeconds() * 7);
+  // The week button doesn't add days to the day tally (only days passed one by one do).
+  skippingDayTally = true;
+  try {
+    await game.time.advance(daySeconds() * 7);
+  } finally {
+    skippingDayTally = false;
+  }
   ui.notifications.info($l10n('SDM.Once.NewWeekDone'));
 }
 
-/** A calendar advance of a week or more: one week's rest (larger jumps rest once; extra rests are manual). */
+/** Days passed add up; at 7 a week is complete and the Referee gets the rest card. */
+async function addDaysToTally(days, notify) {
+  const tally = Number(game.settings.get('sdm', 'dayTally')) || 0;
+  const total = tally + Math.max(0, Math.floor(days));
+  const weeks = Math.floor(total / 7);
+  await game.settings.set('sdm', 'dayTally', total % 7);
+  if (weeks > 0 && notify) await postWeekTally(weeks);
+}
+
+/** The Referee's card: a week (or more) added up from the days that passed; the button rests. */
+async function postWeekTally(weeks) {
+  const text = weeks > 1
+    ? $fmt('SDM.Once.DaysWeekTallySeveral', { count: weeks })
+    : $l10n('SDM.Once.DaysWeekTally');
+  const whisper = ChatMessage.getWhisperRecipients('GM').map(user => user.id);
+  await ChatMessage.create({
+    whisper,
+    content:
+      `<p><i class="fa-solid fa-calendar-week"></i> ${text}</p>` +
+      `<div class="sdm-week-tally"><button type="button" class="sdm-primary" data-action="sdmWeekTallyRest"><i class="fa-solid fa-bed"></i> ${$l10n('SDM.Once.DaysWeekTallyRest')}</button></div>`,
+    flags: { sdm: { weekTally: weeks } }
+  });
+}
+
+/** The rest card's button (the Referee's): the same week of rest as the New week button. */
+async function onWeekTallyRest(event) {
+  event.preventDefault();
+  if (!game.user.isGM) return;
+  const button = event.currentTarget;
+  if (button instanceof HTMLButtonElement) button.disabled = true;
+  await restWeek();
+}
+
+function onRenderWeekTally(message, html) {
+  if (!message.getFlag('sdm', 'weekTally')) return;
+  html.querySelectorAll?.('[data-action="sdmWeekTallyRest"]').forEach(button =>
+    button.addEventListener('click', onWeekTallyRest)
+  );
+}
+
+/**
+ * A calendar advance: the days passed add to the day tally (the week button doesn't), and a jump of
+ * a week or more triggers one week's rest (larger jumps rest once; extra rests are manual).
+ */
 function onWorldTimeAdvanced(worldTime, delta) {
   if (!delta || delta <= 0) return;
   if (game.users.activeGM?.id !== game.user.id) return;
-  if (daysBetween(worldTime - delta, worldTime) < 7) return;
+  const days = daysBetween(worldTime - delta, worldTime);
+  if (days <= 0) return;
+  if (!skippingDayTally) {
+    // A jump of a week or more already rests (below); its days don't also post the rest card.
+    addDaysToTally(days, days < 7).catch(error => console.error('SDM | Day tally failed', error));
+  }
+  if (days < 7) return;
   restWeek().catch(error => console.error('SDM | Week rest failed', error));
 }
 
@@ -285,6 +341,7 @@ export async function rechargeWithHeroDie(item) {
 export function setupOnceAbilities() {
   CONFIG.queries[FAKE_OUT_QUERY] = onFakeOutQuery;
   Hooks.on('renderChatMessageHTML', onRenderChatMessage);
+  Hooks.on('renderChatMessageHTML', onRenderWeekTally);
   Hooks.on('updateWorldTime', onWorldTimeAdvanced);
 }
 

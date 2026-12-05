@@ -187,6 +187,7 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
     let caravanDate;
     let caravanDateShort;
     let seasonsStarsIntegration = false;
+    let calendariaIntegration = false;
     if (globalThis.CALENDARIA) {
       const currentDate = globalThis.CALENDARIA.api.getCurrentDateTime();
       const weekday = globalThis.CALENDARIA.api.getCurrentWeekday();
@@ -214,6 +215,7 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
       seasonsStarsIntegration =
         game.settings.get('sdm', 'seasonsStarsIntegration') &&
         calendar.metadata.id === 'rainbowlands';
+      calendariaIntegration = seasonsStarsIntegration;
     } else if (game.seasonsStars) {
       const currentDate = game.seasonsStars.api.getCurrentDate();
       const { day, month, year, weekday } = currentDate;
@@ -263,6 +265,8 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
       // Add isGM to the context
       isGM: game.user.isGM,
       seasonsStarsIntegration,
+      calendariaIntegration,
+      caravanDays: Number(game.settings.get('sdm', 'dayTally')) || 0,
       caravanWeek,
       caravanMonth,
       caravanDate,
@@ -1114,6 +1118,9 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
       }),
       onCDateChange: Hooks.on('calendaria.dayChange', data => {
         this.document.sheet.render(true);
+      }),
+      onDayTallyChange: Hooks.on('updateSetting', setting => {
+        if (setting.key === 'sdm.dayTally') this.document.sheet.render(true);
       })
     };
   }
@@ -1122,6 +1129,7 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
     if (!this._calendarListener) return;
     Hooks.off('seasons-stars:dateChanged', this._calendarListener.onSSDateChange);
     Hooks.off('calendaria.dayChange', this._calendarListener.onCDateChange);
+    Hooks.off('updateSetting', this._calendarListener.onDayTallyChange);
     this._calendarListener = null;
   }
 
