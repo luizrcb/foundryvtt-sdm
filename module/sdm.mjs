@@ -176,7 +176,7 @@ globalThis.sdm = {
     gm: gmMacros,
     makePowerItem,
     player: playerMacros,
-    // Rest one week: game.sdm.api.rest(actorOrUuid, { choice: 'life' | 'ability' | 'burden', ability, burdenId, badRations })
+    // Rest one week: game.sdm.api.rest(actorOrUuid, { choice: 'life' | 'ability' | 'burden', ability, burdenId, badSupplies })
     rest: restActor,
     // Referee: a new day or week (world time forward; a week also rests the characters and NPCs); a new session (counters that reset each session go back)
     newDay,

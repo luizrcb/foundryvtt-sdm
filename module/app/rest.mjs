@@ -14,7 +14,7 @@ import { deleteEffects } from '../helpers/deleteEffects.mjs';
  * invisible / flying (usually an item or power). Conditions given by a carried item stay with it.
  *
  * Programmatic use: game.sdm.api.rest(actorOrUuid, { choice: 'life' | 'ability' | 'burden', ability, burdenId,
- * clearConditions = true, badRations = false }) opens the dialog when no choice is given. Bad rations halve
+ * clearConditions = true, badSupplies = false }) opens the dialog when no choice is given. Low-quality supplies halve
  * the life or the ability recovered (rounded up, minimum 1); removing a burden is unchanged.
  */
 
@@ -102,7 +102,7 @@ export function getRestOptions(actor) {
   };
 }
 
-export async function restActor(actorOrUuid, { choice, ability, burdenId, clearConditions = true, badRations = false, silent = false } = {}) {
+export async function restActor(actorOrUuid, { choice, ability, burdenId, clearConditions = true, badSupplies = false, silent = false } = {}) {
   const actor = typeof actorOrUuid === 'string' ? await fromUuid(actorOrUuid) : actorOrUuid;
   if (!actor || ![ActorType.CHARACTER, ActorType.NPC].includes(actor.type)) return null;
   if (!actor.isOwner) {
@@ -111,7 +111,7 @@ export async function restActor(actorOrUuid, { choice, ability, burdenId, clearC
   }
   const options = getRestOptions(actor);
 
-  let picked = choice === undefined || choice === null ? await chooseRest(actor, options) : { choice, ability, burdenId, clearConditions, badRations };
+  let picked = choice === undefined || choice === null ? await chooseRest(actor, options) : { choice, ability, burdenId, clearConditions, badSupplies };
   if (!picked) return null;
 
   // The week of rest also ends short-term conditions (the dialog's checkbox, ticked by default)
@@ -134,7 +134,7 @@ export async function restActor(actorOrUuid, { choice, ability, burdenId, clearC
 
   if (picked.choice === 'life') {
     if (!options.lifeMissing) return warnNothing(actor);
-    if (picked.badRations) {
+    if (picked.badSupplies) {
       const current = Number(options.life.value) || 0;
       const missing = Math.max(0, (Number(options.life.max) || 0) - current);
       const amount = halfUp(missing);
@@ -150,7 +150,7 @@ export async function restActor(actorOrUuid, { choice, ability, burdenId, clearC
   if (picked.choice === 'ability') {
     const missing = options.missingAbilities.find(entry => entry.key === picked.ability);
     if (!missing) return warnNothing(actor);
-    if (picked.badRations) {
+    if (picked.badSupplies) {
       const amount = halfUp(missing.full - missing.current);
       await actor.update({ [`system.abilities.${missing.key}.current`]: missing.current + amount });
       await postRest(
@@ -249,8 +249,8 @@ async function chooseRest(actor, options) {
   if (!anyChoice && !conditions.length) return warnNothing(actor);
 
   const first = lifeMissing ? 'life' : missingAbilities.length ? 'ability' : burdens.length ? 'burden' : '';
-  // Bad rations halve life or ability recovery; removing a burden is unchanged
-  const canBadRations = lifeMissing || missingAbilities.length > 0;
+  // Low-quality supplies halve life or ability recovery; removing a burden is unchanged
+  const canBadSupplies = lifeMissing || missingAbilities.length > 0;
   const radio = (value, label, enabled) =>
     `<label class="sdm-upgrade-choice${enabled ? '' : ' disabled'}"><input type="radio" name="choice" value="${value}" ${value === first ? 'checked' : ''} ${enabled ? '' : 'disabled'} /> ${label}</label>`;
   const abilityOptions = missingAbilities
@@ -271,8 +271,8 @@ async function chooseRest(actor, options) {
       ${radio('burden', $l10n('SDM.Rest.Burden'), burdens.length > 0)}
       ${burdens.length ? `<div class="sdm-upgrade-detail"><select name="burdenId">${burdenOptions}</select></div>` : ''}
       ${
-        canBadRations
-          ? `<label class="sdm-rest-bad-rations" data-tooltip="${esc($l10n('SDM.Rest.BadRationsHint'))}"><input type="checkbox" name="badRations" /> ${$l10n('SDM.Rest.BadRations')}</label>`
+        canBadSupplies
+          ? `<label class="sdm-rest-bad-supplies" data-tooltip="${esc($l10n('SDM.Rest.BadSuppliesHint'))}"><input type="checkbox" name="badSupplies" /> ${$l10n('SDM.Rest.BadSupplies')}</label>`
           : ''
       }
       ${
@@ -295,14 +295,14 @@ async function chooseRest(actor, options) {
           if (option && !option.disabled) option.checked = true;
         });
       }
-      // Bad rations only apply to life or an ability, not to removing a burden
-      const badRations = form.querySelector('input[name="badRations"]');
-      if (badRations) {
+      // Low-quality supplies only apply to life or an ability, not to removing a burden
+      const badSupplies = form.querySelector('input[name="badSupplies"]');
+      if (badSupplies) {
         const sync = () => {
           const choice = form.querySelector('input[name="choice"]:checked')?.value;
           const applies = choice === 'life' || choice === 'ability';
-          badRations.disabled = !applies;
-          if (!applies) badRations.checked = false;
+          badSupplies.disabled = !applies;
+          if (!applies) badSupplies.checked = false;
         };
         for (const input of form.querySelectorAll('input[name="choice"]')) input.addEventListener('change', sync);
         sync();
@@ -315,7 +315,7 @@ async function chooseRest(actor, options) {
         choice: button.form.querySelector('input[name="choice"]:checked')?.value,
         ability: button.form.elements.ability?.value,
         burdenId: button.form.elements.burdenId?.value,
-        badRations: !!button.form.elements.badRations?.checked,
+        badSupplies: !!button.form.elements.badSupplies?.checked,
         clearConditions: !!button.form.elements.clearConditions?.checked
       })
     }
