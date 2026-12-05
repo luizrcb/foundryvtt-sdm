@@ -5,7 +5,7 @@
 import { changeLifeOf } from '../../app/use-item.mjs';
 import { noteLifeSource } from '../../integrations/systemHooks.mjs';
 import { itemEffectSource } from '../../helpers/visualThemes.mjs';
-import { damageTypeLabel, minimumOf, resolveDamage } from '../../helpers/damage.mjs';
+import { damageTypeInSentence, minimumOf, resolveDamage } from '../../helpers/damage.mjs';
 
 const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
 
@@ -238,7 +238,7 @@ export function bindAreaApply(message, html) {
     }
     // Applied: what it did (and what kind of damage), and its Undo
     const target = fromUuidSync(done.uuid);
-    const typeName = done.type ? damageTypeLabel(done.type) : '';
+    const typeName = done.type ? damageTypeInSentence(done.type) : '';
     const text = done.heal
       ? game.i18n.format('SDM.AreaHealApplied', { amount: done.amount, target: target?.name ?? '' })
       : game.i18n.format(typeName ? 'SDM.Card.DamageAppliedType' : 'SDM.Card.DamageApplied', {
