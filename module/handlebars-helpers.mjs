@@ -46,7 +46,8 @@ export function registerHandlebarsHelpers() {
     any: 'SDM.Use.Replenishes.any',
     small: 'SDM.Use.Replenishes.small',
     weapon: 'SDM.Use.Replenishes.weapon',
-    machine: 'SDM.Use.Replenishes.machine'
+    machine: 'SDM.Use.Replenishes.machine',
+    light: 'SDM.Use.Replenishes.light'
   }));
   $$('sdmOntoChoices', () => ({
     '': 'SDM.Use.Replenishes.none',
