@@ -131,12 +131,6 @@ SDM.sizeUnits = {
 SDM.fatigue = 'SDM.Actor.Character.FIELDS.fatigue.label';
 SDM.versatile = 'SDM.FeatureVersatile';
 
-SDM.abilitiesOrder = {
-  en: ['str', 'end', 'agi', 'cha', 'aur', 'tho'],
-  //'pt-BR': ['str', 'end', 'agi', 'cha', 'aur', 'tho']
-  'pt-BR': ['cha', 'tho', 'str', 'agi', 'aur', 'end']
-};
-
 SDM.frequency = {
   day: 'SDM.FrequencyDay',
   week: 'SDM.FrequencyWeek'
@@ -227,13 +221,9 @@ SDM.diceThemeOptions = {
   'sdm-yellow': 'SDM.ColorYellow'
 };
 
-function getOrderedAbilities(language = 'en') {
-  let lang = Object.keys(SDM.abilitiesOrder).includes(language) ? language : 'en';
-  const reorderedAbilities = {};
-  SDM.abilitiesOrder[lang].forEach(abilityKey => {
-    reorderedAbilities[abilityKey] = SDM.abilities[abilityKey];
-  });
-  return reorderedAbilities;
+// Ability menus keep the English order, whatever the language
+function getOrderedAbilities() {
+  return { ...SDM.abilities };
 }
 
 SDM.getOrderedAbilities = getOrderedAbilities;

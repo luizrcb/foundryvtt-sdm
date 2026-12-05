@@ -359,7 +359,6 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     };
     const availableSkills = this.actor.getAvailableSkills();
     const isCharacterActor = this.actor.type === ActorType.CHARACTER;
-    const language = game.i18n.lang;
     let selectedSkill = isAttack ? actorAttack?.favorite_skill : '';
     let shouldExplode = !isDamage && !isPower && !isPowerAlbum;
     let selectedAbility = isAttack ? planeKey(actorAttack?.default_ability) : planeKey(ability);
@@ -490,7 +489,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
             life: Number(this.actor.system.life?.value) || 0,
             // Shared with the bond partner (The Hard Ring): its life can pay instead
             partner: lifePartner ? { name: lifePartner.name, life: Number(lifePartner.system.life?.value) || 0 } : null,
-            abilities: Object.keys(CONFIG.SDM.getOrderedAbilities(game.i18n.lang))
+            abilities: Object.keys(CONFIG.SDM.getOrderedAbilities())
               .filter(key => !inPlane || PLANE_ABILITIES.includes(key))
               .map(key => ({
                 key,
@@ -503,7 +502,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     // The cost box shows the cost: the title keeps only the power's name
     const dialogTitle = powerCost ? `${title}`.replace(/\s*\([^()]*:\s*\d+\)\s*$/, '') : title;
     // The Noosphere offers the mind's abilities only ({ key: labelKey }, as selectOptions reads it)
-    const orderedAbilities = CONFIG.SDM.getOrderedAbilities(language);
+    const orderedAbilities = CONFIG.SDM.getOrderedAbilities();
     const dialogAbilities = inPlane
       ? Object.fromEntries(Object.entries(orderedAbilities).filter(([key]) => PLANE_ABILITIES.includes(key)))
       : orderedAbilities;
@@ -1056,7 +1055,6 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     const availableSkills = this.actor.getAvailableSkills();
     const capitalizedAttack = capitalizeFirstLetter(attack);
     const skills = Object.values(availableSkills);
-    const lang = game.i18n.lang;
     const attackSystemData = this.actor.system[attack];
     const { default_ability: selectedAbility, favorite_skill: selectedSkill, favorite_item: selectedItem = '' } = attackSystemData;
     // Readied weapons, powers and albums (their selected power); a favorite no longer readied stays listed
@@ -1068,7 +1066,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
 
     const template = await renderTemplate(templatePath('actor/character/update-attack'), {
       skills,
-      abilities: CONFIG.SDM.getOrderedAbilities(lang),
+      abilities: CONFIG.SDM.getOrderedAbilities(),
       attack: $l10n(`SDM.Attack${capitalizedAttack}`),
       selectedAbility,
       selectedSkill,
@@ -2673,14 +2671,13 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     const title = $fmt('SDM.RollType', {
       type: $l10n('SDM.Danger')
     });
-    const language = game.i18n.lang;
     const availableSkills = this.actor.getAvailableSkills();
     const isNpc = this.actor.type === ActorType.NPC || !this.actor.system.abilities;
 
     const template = await renderTemplate(templatePath('custom-roll-dialog'), {
       rollTitlePrefix: '',
       title,
-      abilities: CONFIG.SDM.getOrderedAbilities(language),
+      abilities: CONFIG.SDM.getOrderedAbilities(),
       ability,
       attack: '',
       availableSkills: availableSkills,

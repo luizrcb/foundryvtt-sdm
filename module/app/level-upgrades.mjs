@@ -77,7 +77,7 @@ export async function openCharacterUpgradeDialog(actor) {
   if (pending <= 0) return;
 
   const improvable = improvableTraits(actor);
-  const abilities = CONFIG.SDM.getOrderedAbilities(game.i18n.lang);
+  const abilities = CONFIG.SDM.getOrderedAbilities();
   // No ability cap for now (the Referee decides)
   const abilityOptions = Object.entries(abilities)
     .map(([key, label]) => {
