@@ -78,6 +78,16 @@ export function damageTypeLabel(value) {
 }
 
 /**
+ * A type's name as a sentence needs it ("de Fogo" but "Contundente" in Portuguese): a language may
+ * provide `SDM.DamageType.<type>.Of` for the types that take a preposition.
+ */
+export function damageTypeInSentence(value) {
+  const key = CONFIG.SDM.damageTypes?.[value];
+  const ofKey = key ? `${key}.Of` : '';
+  return ofKey && game.i18n.has(ofKey) ? $l10n(ofKey) : damageTypeLabel(value);
+}
+
+/**
  * The damage types as a select's choices (slug → name), in the language's alphabetical order
  * (`groups`: with the groups that cover several types; `blank`: an empty first choice).
  */

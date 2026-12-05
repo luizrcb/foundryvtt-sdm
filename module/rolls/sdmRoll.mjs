@@ -9,7 +9,7 @@ import { announce, noteLifeSource, regionOf, tokenDocumentOf } from '../integrat
 import { itemEffectSource } from '../helpers/visualThemes.mjs';
 import { planeAbility } from '../helpers/noosphere.mjs';
 import { hidesFoeDefense } from '../helpers/attackVisibility.mjs';
-import { damageKindOfRoll, damageTypeLabel, minimumOf, resolveDamage } from '../helpers/damage.mjs';
+import { damageKindOfRoll, damageTypeInSentence, minimumOf, resolveDamage } from '../helpers/damage.mjs';
 import { bondDamageMultiplier, bondItemBonus } from '../helpers/bonds.mjs';
 import { actorTriggers, attackTriggers, damageTriggers, itemRollTriggers, renderTriggers, runTriggerActions } from './triggers.mjs';
 import { createChatMessage } from '../helpers/chatUtils.mjs';
@@ -402,7 +402,7 @@ export default class SDMRoll {
         ? shares.filter(s => s.amount > 0)
         : [];
     // What kind of damage it was, for the lines of what was applied ("4 fire damage applied to Goblin")
-    const damageTypeName = damageKind.type ? damageTypeLabel(damageKind.type) : '';
+    const damageTypeName = damageKind.type ? damageTypeInSentence(damageKind.type) : '';
     for (const share of autoShares) {
       const reduced = share.reduction ? ` (−${share.reduction})` : '';
       // Its mode, when the target's resistance changed the number
