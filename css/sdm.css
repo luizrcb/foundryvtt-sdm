@@ -5612,6 +5612,44 @@ a.sdm-proto-link.warn {
   align-items: baseline;
 }
 
+.application.sheet.sdm.sheet-v2 .v2-card[data-collapse-key] .v2-card-head {
+  align-items: center;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-card[data-collapse-key] .v2-card-head .v2-card-title {
+  font-weight: inherit;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-card[data-collapse-key] .sdm-collapse-title {
+  cursor: pointer;
+  user-select: none;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-card[data-collapse-key] .sdm-collapse-toggle {
+  display: inline-block;
+  margin-right: 4px;
+  font-size: 0.8em;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: transform 0.15s;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-card[data-collapse-key] .sdm-collapse-toggle:hover {
+  opacity: 1;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-card[data-collapse-key].collapsed > header {
+  margin-bottom: 0;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-card[data-collapse-key].collapsed > header .sdm-collapse-toggle {
+  transform: rotate(-90deg);
+}
+
+.application.sheet.sdm.sheet-v2 .v2-card[data-collapse-key].collapsed > :not(header) {
+  display: none;
+}
+
 .application.sheet.sdm.sheet-v2 .v2-life-row {
   display: flex;
   align-items: center;

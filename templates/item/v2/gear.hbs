@@ -517,8 +517,10 @@
 
 {{!-- Consumable: what Use does (its own card, apart from the feature values) --}}
 {{#if (has system.features 'consumable')}}
-<section class="v2-card v2-item-card v2-use-card">
-  <span class="v2-card-title">{{localize 'SDM.Use.CardTitle'}}</span>
+<section class="v2-card v2-item-card v2-use-card" data-collapse-key="use" data-collapse-closed>
+  <header class="v2-card-head">
+    <strong class="v2-card-title"><a class="sdm-collapse-toggle" data-tooltip="{{localize 'SDM.Collapse'}}"><i class="fa-solid fa-chevron-down" inert></i></a> {{localize 'SDM.Use.CardTitle'}}</strong>
+  </header>
   <div class="v2-fields v2-use-fields">
     <label class="v2-field">
       <span class="v2-label">{{localize 'SDM.Use.Life'}}</span>
