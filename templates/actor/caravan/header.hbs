@@ -128,13 +128,23 @@
             {{localize 'SDM.ExtraDaysTallied'}}
           </label>
           <div class="resource-content sources flex-group-center mt-5">
-            {{#multiboxes system.extraDays}}
-              <input type="radio" id="extraDays-{{actor.id}}-0" name="system.extraDays" value="0" checked="checked" data-dtype='Radio' style="cursor:pointer;">
-              {{#times_from 1 7}}
-                <input type="radio" id="extraDays-{{../actor.id}}-{{this}}" name="system.extraDays" value="{{this}}" data-dtype='Radio' style="cursor:pointer;" />
-                <label class="radio-toggle" data-action="radioToggle" for="extraDays-{{../actor.id}}-{{this}}" style="cursor:pointer;" data-tooltip="{{this}}"></label>
-              {{/times_from}}
-            {{/multiboxes}}
+            {{#if @root.calendariaIntegration}}
+              {{#multiboxes @root.caravanDays}}
+                <input type="radio" id="extraDays-{{actor.id}}-0" name="system.extraDays" value="0" checked="checked" data-dtype='Radio' style="cursor:pointer;" disabled>
+                {{#times_from 1 7}}
+                  <input type="radio" id="extraDays-{{../actor.id}}-{{this}}" name="system.extraDays" value="{{this}}" data-dtype='Radio' style="cursor:pointer;" disabled/>
+                  <label class="radio-toggle" for="extraDays-{{../actor.id}}-{{this}}" style="cursor:pointer;" data-tooltip="{{this}}" disabled></label>
+                {{/times_from}}
+              {{/multiboxes}}
+            {{else}}
+              {{#multiboxes system.extraDays}}
+                <input type="radio" id="extraDays-{{actor.id}}-0" name="system.extraDays" value="0" checked="checked" data-dtype='Radio' style="cursor:pointer;">
+                {{#times_from 1 7}}
+                  <input type="radio" id="extraDays-{{../actor.id}}-{{this}}" name="system.extraDays" value="{{this}}" data-dtype='Radio' style="cursor:pointer;" />
+                  <label class="radio-toggle" data-action="radioToggle" for="extraDays-{{../actor.id}}-{{this}}" style="cursor:pointer;" data-tooltip="{{this}}"></label>
+                {{/times_from}}
+              {{/multiboxes}}
+            {{/if}}
           </div>
         </div>
 
@@ -304,13 +314,23 @@
             {{localize 'SDM.ExtraDaysTallied'}}
           </label>
           <div class="resource-content sources flex-group-center mt-5">
-            {{#multiboxes system.extraDays}}
-              <input type="radio" id="extraDays-{{actor.id}}-0" name="system.extraDays" value="0" checked="checked" data-dtype='Radio' style="cursor:pointer;">
-              {{#times_from 1 7}}
-                <input type="radio" id="extraDays-{{../actor.id}}-{{this}}" name="system.extraDays" value="{{this}}" data-dtype='Radio' style="cursor:pointer;" />
-                <label class="radio-toggle" data-action="radioToggle" for="extraDays-{{../actor.id}}-{{this}}" style="cursor:pointer;" data-tooltip="{{this}}"></label>
-              {{/times_from}}
-            {{/multiboxes}}
+            {{#if @root.calendariaIntegration}}
+              {{#multiboxes @root.caravanDays}}
+                <input type="radio" id="extraDays-{{actor.id}}-0" name="system.extraDays" value="0" checked="checked" data-dtype='Radio' style="cursor:pointer;" disabled>
+                {{#times_from 1 7}}
+                  <input type="radio" id="extraDays-{{../actor.id}}-{{this}}" name="system.extraDays" value="{{this}}" data-dtype='Radio' style="cursor:pointer;" disabled/>
+                  <label class="radio-toggle" for="extraDays-{{../actor.id}}-{{this}}" style="cursor:pointer;" data-tooltip="{{this}}" disabled></label>
+                {{/times_from}}
+              {{/multiboxes}}
+            {{else}}
+              {{#multiboxes system.extraDays}}
+                <input type="radio" id="extraDays-{{actor.id}}-0" name="system.extraDays" value="0" checked="checked" data-dtype='Radio' style="cursor:pointer;">
+                {{#times_from 1 7}}
+                  <input type="radio" id="extraDays-{{../actor.id}}-{{this}}" name="system.extraDays" value="{{this}}" data-dtype='Radio' style="cursor:pointer;" />
+                  <label class="radio-toggle" data-action="radioToggle" for="extraDays-{{../actor.id}}-{{this}}" style="cursor:pointer;" data-tooltip="{{this}}"></label>
+                {{/times_from}}
+              {{/multiboxes}}
+            {{/if}}
           </div>
         </div>
 

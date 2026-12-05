@@ -859,6 +859,15 @@ export function registerSystemSettings() {
     default: true
   });
 
+  // Days passed one by one (a week is 7): shown on the caravan sheet while the calendar integration is on.
+  game.settings.register('sdm', 'dayTally', {
+    scope: 'world',
+    config: false,
+    restricted: true,
+    type: Number,
+    default: 0
+  });
+
   game.settings.register('sdm', 'seasonsStarsIntegration', {
     name: 'SDM.SettingsCalendarIntegration',
     hint: 'SDM.SettingsCalendarIntegrationHint',
