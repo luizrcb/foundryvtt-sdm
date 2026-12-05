@@ -186,7 +186,6 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
     let caravanMonth;
     let caravanDate;
     let caravanDateShort;
-    let seasonsStarsIntegration = false;
     let calendariaIntegration = false;
     if (globalThis.CALENDARIA) {
       const currentDate = globalThis.CALENDARIA.api.getCurrentDateTime();
@@ -212,37 +211,9 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
         season: $l10n(`SDM.Season.${season}`)
       });
       const calendar = globalThis.CALENDARIA.api.getActiveCalendar();
-      seasonsStarsIntegration =
-        game.settings.get('sdm', 'seasonsStarsIntegration') &&
+      calendariaIntegration =
+        game.settings.get('sdm', 'calendarIntegration') &&
         calendar.metadata.id === 'rainbowlands';
-      calendariaIntegration = seasonsStarsIntegration;
-    } else if (game.seasonsStars) {
-      const currentDate = game.seasonsStars.api.getCurrentDate();
-      const { day, month, year, weekday } = currentDate;
-      const { week, season } = getSeasonAndWeek(day, month);
-      caravanWeek = week;
-      caravanMonth = month;
-
-      caravanDateShort = $fmt('SDM.FormattedDate', {
-        weekday: $l10n(`SDM.WeekDayShort.${weekday}`),
-        month: $l10n(`SDM.MonthShort.${month}`),
-        day,
-        year,
-        season: $l10n(`SDM.Season.${season}`)
-      });
-
-      caravanDate = $fmt('SDM.FormattedDate', {
-        weekday: $l10n(`SDM.WeekDay.${weekday}`),
-        month: $l10n(`SDM.Month.${month}`),
-        day,
-        year,
-        season: $l10n(`SDM.Season.${season}`)
-      });
-
-      const calendar = game.seasonsStars.api.getActiveCalendar();
-
-      seasonsStarsIntegration =
-        game.settings.get('sdm', 'seasonsStarsIntegration') && calendar.id.includes('rainbowlands');
     }
 
     // Output initialization
@@ -264,7 +235,6 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
       systemFields: this.document.system.schema.fields,
       // Add isGM to the context
       isGM: game.user.isGM,
-      seasonsStarsIntegration,
       calendariaIntegration,
       caravanDays: Number(game.settings.get('sdm', 'dayTally')) || 0,
       caravanWeek,
@@ -1113,9 +1083,6 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
 
   _setupCalendarChangeListener() {
     this._calendarListener = {
-      onSSDateChange: Hooks.on('seasons-stars:dateChanged', data => {
-        this.document.sheet.render(true);
-      }),
       onCDateChange: Hooks.on('calendaria.dayChange', data => {
         this.document.sheet.render(true);
       }),
@@ -1127,7 +1094,6 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
 
   _teardownCalendarListener() {
     if (!this._calendarListener) return;
-    Hooks.off('seasons-stars:dateChanged', this._calendarListener.onSSDateChange);
     Hooks.off('calendaria.dayChange', this._calendarListener.onCDateChange);
     Hooks.off('updateSetting', this._calendarListener.onDayTallyChange);
     this._calendarListener = null;

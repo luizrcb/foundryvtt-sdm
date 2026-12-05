@@ -72,7 +72,7 @@
           <label for="system.date" class='resource-label'>
             {{localize 'SDM.FieldDate'}}
           </label>
-          {{#if @root.seasonsStarsIntegration}}
+          {{#if @root.calendariaIntegration}}
             <input name='system.date' type='text' value='{{@root.caravanDateShort}}' disabled data-tooltip="{{@root.caravanDate}}"/>
           {{else}}
             <input name='system.date' type='text' value='{{system.date}}' />
@@ -154,7 +154,7 @@
             {{localize 'SDM.Weeks'}}
           </label>
           <div class="resource-content sources flex-group-center mt-5">
-            {{#if @root.seasonsStarsIntegration}}
+            {{#if @root.calendariaIntegration}}
               {{#multiboxes @root.caravanWeek}}
                 <input type="radio" id="weeks-{{actor.id}}-0" name="system.weeks" value="0" checked="checked" data-dtype='Radio' style="cursor:pointer;" disabled>
                 {{#times_from 1 13}}
@@ -178,7 +178,7 @@
           <label for="system.month" class='resource-label'>
             {{localize 'SDM.MonthTruckingLabel'}}
           </label>
-          {{#if @root.seasonsStarsIntegration}}
+          {{#if @root.calendariaIntegration}}
             <select name="system.month" class="resource-content" data-dtype="Number" disabled
               data-tooltip="{{localize (lookup @root.config.months @root.caravanMonth)}}">
               {{selectOptions @root.config.months localize=true selected=@root.caravanMonth blank=""}}
@@ -258,7 +258,7 @@
           <label for="system.date" class='resource-label'>
             {{localize 'SDM.FieldDate'}}
           </label>
-          {{#if @root.seasonsStarsIntegration}}
+          {{#if @root.calendariaIntegration}}
             <input name='system.date' type='text' value='{{@root.caravanDateShort}}' disabled data-tooltip="{{@root.caravanDate}}"/>
           {{else}}
             <input name='system.date' type='text' value='{{system.date}}' />
@@ -340,7 +340,7 @@
             {{localize 'SDM.Weeks'}}
           </label>
           <div class="resource-content sources flex-group-center mt-5">
-            {{#if @root.seasonsStarsIntegration}}
+            {{#if @root.calendariaIntegration}}
               {{#multiboxes @root.caravanWeek}}
                 <input type="radio" id="weeks-{{actor.id}}-0" name="system.weeks" value="0" checked="checked" data-dtype='Radio' style="cursor:pointer;" disabled>
                 {{#times_from 1 13}}
@@ -364,7 +364,7 @@
           <label for="system.month" class='resource-label'>
             {{localize 'SDM.MonthTruckingLabel'}}
           </label>
-          {{#if @root.seasonsStarsIntegration}}
+          {{#if @root.calendariaIntegration}}
             <select name="system.month" class="resource-content" data-dtype="Number" disabled>
               {{selectOptions @root.config.months localize=true selected=@root.caravanMonth blank=""}}
             </select>

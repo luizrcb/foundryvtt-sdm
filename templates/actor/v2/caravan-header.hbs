@@ -55,7 +55,7 @@
       <div class="v2-fields v2-journey-fields">
         <label class="v2-field">
           <span class="v2-label">{{localize 'SDM.FieldDate'}}</span>
-          {{#if @root.seasonsStarsIntegration}}
+          {{#if @root.calendariaIntegration}}
           <input type="text" name="system.date" value="{{@root.caravanDateShort}}" disabled data-tooltip="{{@root.caravanDate}}" />
           {{else}}
           <input type="text" name="system.date" value="{{system.date}}" />
@@ -116,7 +116,7 @@
         <div class="v2-field v2-boxes-field">
           <span class="v2-label">{{localize 'SDM.Weeks'}}</span>
           <div class="resource-content sources v2-boxes">
-            {{#if @root.seasonsStarsIntegration}}
+            {{#if @root.calendariaIntegration}}
             {{#multiboxes @root.caravanWeek}}
             <input type="radio" id="weeks-{{actor.id}}-0" name="system.weeks" value="0" checked="checked" data-dtype='Radio' style="cursor:pointer;" disabled>
             {{#times_from 1 13}}
@@ -137,7 +137,7 @@
         </div>
         <label class="v2-field v2-month-field">
           <span class="v2-label">{{localize 'SDM.MonthTruckingLabel'}}</span>
-          {{#if @root.seasonsStarsIntegration}}
+          {{#if @root.calendariaIntegration}}
           <select name="system.month" data-dtype="Number" disabled data-tooltip="{{localize (lookup @root.config.months @root.caravanMonth)}}">
             {{selectOptions @root.config.months localize=true selected=@root.caravanMonth blank=""}}
           </select>
