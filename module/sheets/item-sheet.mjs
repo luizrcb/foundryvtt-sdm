@@ -601,8 +601,6 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       ...(extendedSkillRanks ? CONFIG.SDM.extraSkillMod : {})
     };
 
-    const language = game.i18n.lang;
-
     const context = {
       // Validates both permissions and compendium status
       editable: this.isEditable,
@@ -667,7 +665,7 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       skillMod: allSKillMods,
       skillGrantWhen: { carried: 'SDM.SkillGrant.WhenCarried', readied: 'SDM.SkillGrant.WhenReadied' },
       skillModifierStep: defaultModifierStep,
-      abilities: CONFIG.SDM.getOrderedAbilities(language),
+      abilities: CONFIG.SDM.getOrderedAbilities(),
       isGM: game.user.isGM,
       isWeaponForm: isWeaponForm(this.item),
       hallmarkXpToNextLevel: getXpToNextLevel(this.item.system.hallmark?.experience ?? 0),

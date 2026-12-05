@@ -435,8 +435,7 @@ export class GroupCheckDialog extends HandlebarsApplicationMixin(ApplicationV2) 
       label: $l10n(label)
     }));
 
-    const language = game.i18n.lang;
-    const abilities = CONFIG.SDM.getOrderedAbilities(language);
+    const abilities = CONFIG.SDM.getOrderedAbilities();
     const abilityKeys = Object.keys(abilities);
     const tables = await buildTableList();
 
