@@ -14,7 +14,8 @@ import { deleteEffects } from '../helpers/deleteEffects.mjs';
  * invisible / flying (usually an item or power). Conditions given by a carried item stay with it.
  *
  * Programmatic use: game.sdm.api.rest(actorOrUuid, { choice: 'life' | 'ability' | 'burden', ability, burdenId,
- * clearConditions = true }) opens the dialog when no choice is given.
+ * clearConditions = true, badRations = false }) opens the dialog when no choice is given. Bad rations halve
+ * the life or the ability recovered (rounded up, minimum 1); removing a burden is unchanged.
  */
 
 /** Conditions a week of rest ends. */
@@ -78,6 +79,11 @@ function fullOf(ability) {
   return ability.full ?? (Number(ability.base) || 0) + (Number(ability.bonus) || 0);
 }
 
+/** What a low-quality ration gives back: half, rounded up, at least 1 (never more than is missing). */
+function halfUp(missing) {
+  return Math.min(missing, Math.max(1, Math.ceil(missing / 2)));
+}
+
 /** What the actor can recover: missing life, abilities below full, burdens. */
 export function getRestOptions(actor) {
   const life = actor.system.life ?? {};
@@ -96,7 +102,7 @@ export function getRestOptions(actor) {
   };
 }
 
-export async function restActor(actorOrUuid, { choice, ability, burdenId, clearConditions = true, silent = false } = {}) {
+export async function restActor(actorOrUuid, { choice, ability, burdenId, clearConditions = true, badRations = false, silent = false } = {}) {
   const actor = typeof actorOrUuid === 'string' ? await fromUuid(actorOrUuid) : actorOrUuid;
   if (!actor || ![ActorType.CHARACTER, ActorType.NPC].includes(actor.type)) return null;
   if (!actor.isOwner) {
@@ -105,7 +111,7 @@ export async function restActor(actorOrUuid, { choice, ability, burdenId, clearC
   }
   const options = getRestOptions(actor);
 
-  let picked = choice === undefined || choice === null ? await chooseRest(actor, options) : { choice, ability, burdenId, clearConditions };
+  let picked = choice === undefined || choice === null ? await chooseRest(actor, options) : { choice, ability, burdenId, clearConditions, badRations };
   if (!picked) return null;
 
   // The week of rest also ends short-term conditions (the dialog's checkbox, ticked by default)
@@ -128,6 +134,14 @@ export async function restActor(actorOrUuid, { choice, ability, burdenId, clearC
 
   if (picked.choice === 'life') {
     if (!options.lifeMissing) return warnNothing(actor);
+    if (picked.badRations) {
+      const current = Number(options.life.value) || 0;
+      const missing = Math.max(0, (Number(options.life.max) || 0) - current);
+      const amount = halfUp(missing);
+      await actor.update({ 'system.life.value': current + amount });
+      await postRest(actor, $fmt('SDM.Rest.ChatLifeHalf', { amount }), await endConditions(), silent);
+      return picked;
+    }
     await restoreAll(actor, 'life');
     await postRest(actor, $l10n('SDM.Rest.ChatLife'), await endConditions(), silent);
     return picked;
@@ -136,6 +150,20 @@ export async function restActor(actorOrUuid, { choice, ability, burdenId, clearC
   if (picked.choice === 'ability') {
     const missing = options.missingAbilities.find(entry => entry.key === picked.ability);
     if (!missing) return warnNothing(actor);
+    if (picked.badRations) {
+      const amount = halfUp(missing.full - missing.current);
+      await actor.update({ [`system.abilities.${missing.key}.current`]: missing.current + amount });
+      await postRest(
+        actor,
+        $fmt('SDM.Rest.ChatAbilityHalf', {
+          ability: $l10n(CONFIG.SDM.abilities[missing.key]),
+          amount
+        }),
+        await endConditions(),
+        silent
+      );
+      return picked;
+    }
     await actor.update({ [`system.abilities.${missing.key}.current`]: missing.full });
     await postRest(
       actor,
@@ -221,6 +249,8 @@ async function chooseRest(actor, options) {
   if (!anyChoice && !conditions.length) return warnNothing(actor);
 
   const first = lifeMissing ? 'life' : missingAbilities.length ? 'ability' : burdens.length ? 'burden' : '';
+  // Bad rations halve life or ability recovery; removing a burden is unchanged
+  const canBadRations = lifeMissing || missingAbilities.length > 0;
   const radio = (value, label, enabled) =>
     `<label class="sdm-upgrade-choice${enabled ? '' : ' disabled'}"><input type="radio" name="choice" value="${value}" ${value === first ? 'checked' : ''} ${enabled ? '' : 'disabled'} /> ${label}</label>`;
   const abilityOptions = missingAbilities
@@ -241,6 +271,11 @@ async function chooseRest(actor, options) {
       ${radio('burden', $l10n('SDM.Rest.Burden'), burdens.length > 0)}
       ${burdens.length ? `<div class="sdm-upgrade-detail"><select name="burdenId">${burdenOptions}</select></div>` : ''}
       ${
+        canBadRations
+          ? `<label class="sdm-rest-bad-rations" data-tooltip="${esc($l10n('SDM.Rest.BadRationsHint'))}"><input type="checkbox" name="badRations" /> ${$l10n('SDM.Rest.BadRations')}</label>`
+          : ''
+      }
+      ${
         conditions.length
           ? `<label class="sdm-rest-conditions"><input type="checkbox" name="clearConditions" checked /> ${$fmt('SDM.Rest.Conditions', { conditions: esc(conditionNames(conditions)) })}</label>`
           : ''
@@ -260,6 +295,18 @@ async function chooseRest(actor, options) {
           if (option && !option.disabled) option.checked = true;
         });
       }
+      // Bad rations only apply to life or an ability, not to removing a burden
+      const badRations = form.querySelector('input[name="badRations"]');
+      if (badRations) {
+        const sync = () => {
+          const choice = form.querySelector('input[name="choice"]:checked')?.value;
+          const applies = choice === 'life' || choice === 'ability';
+          badRations.disabled = !applies;
+          if (!applies) badRations.checked = false;
+        };
+        for (const input of form.querySelectorAll('input[name="choice"]')) input.addEventListener('change', sync);
+        sync();
+      }
     },
     ok: {
       label: $l10n('SDM.Rest.Confirm'),
@@ -268,6 +315,7 @@ async function chooseRest(actor, options) {
         choice: button.form.querySelector('input[name="choice"]:checked')?.value,
         ability: button.form.elements.ability?.value,
         burdenId: button.form.elements.burdenId?.value,
+        badRations: !!button.form.elements.badRations?.checked,
         clearConditions: !!button.form.elements.clearConditions?.checked
       })
     }

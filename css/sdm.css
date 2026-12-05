@@ -2522,6 +2522,11 @@ input[type=radio]::after {
   opacity: 0.45;
 }
 
+.sdm-rest .sdm-rest-bad-rations {
+  display: block;
+  margin-top: 8px;
+}
+
 .sdm-power-danger {
   margin-top: 6px;
   padding: 4px 8px;
