@@ -365,6 +365,50 @@ $v2-wide: 1100px;
     align-items: baseline;
   }
 
+  // Cards that fold their body (the consumable Use card, which otherwise always takes much room)
+  .v2-card[data-collapse-key] {
+    .v2-card-head {
+      align-items: center;
+
+      // The strong around the toggle is the click target, not a bolder title
+      .v2-card-title {
+        font-weight: inherit;
+      }
+    }
+
+    .sdm-collapse-title {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .sdm-collapse-toggle {
+      display: inline-block;
+      margin-right: 4px;
+      font-size: 0.8em;
+      cursor: pointer;
+      opacity: 0.7;
+      transition: transform 0.15s;
+
+      &:hover {
+        opacity: 1;
+      }
+    }
+
+    &.collapsed {
+      > header {
+        margin-bottom: 0;
+      }
+
+      > header .sdm-collapse-toggle {
+        transform: rotate(-90deg);
+      }
+
+      > :not(header) {
+        display: none;
+      }
+    }
+  }
+
   .v2-life-row {
     display: flex;
     align-items: center;
