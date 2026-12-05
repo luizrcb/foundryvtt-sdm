@@ -2510,6 +2510,11 @@ input[type='radio']::after {
   .sdm-upgrade-choice.disabled {
     opacity: 0.45;
   }
+
+  .sdm-rest-bad-rations {
+    display: block;
+    margin-top: 8px;
+  }
 }
 
 // Cast dialog: danger warning (dangerous power, or cost above the caster's level)
