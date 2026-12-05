@@ -959,7 +959,11 @@ function replenishable(item, kind) {
     return cash <= 250;
   }
   if (kind === 'weapon') return system.type === 'weapon' || !!system.features?.has?.('weapon');
-  if (kind === 'machine') return item.type === 'vehicle' || !!system.features?.has?.('oldtech');
+  if (kind === 'machine') {
+    // Vehicles and oldtech, and powered armor (a suit that runs on charges)
+    return item.type === 'vehicle' || !!system.features?.has?.('oldtech') || !!system.armor?.powered;
+  }
+  if (kind === 'light') return isLightSource(item);
   return true;
 }
 

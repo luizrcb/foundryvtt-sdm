@@ -4112,7 +4112,7 @@
   "SDM.Counter.CooldownFrom.empty": "depois de esgotar",
   "SDM.Counter.CooldownLeftHint": "Rodadas ou turnos até voltar",
   "SDM.Use.ReplenishesLabel": "Reabastece",
-  "SDM.Use.ReplenishesHint": "Um reabastecedor de uso único: Usar recarrega um item com algo a devolver — esgotado, acabando, cargas gastas, usos ou contadores que recarregam (escolhido na hora) — qualquer um, um item pequeno (1 pedra ou menos), uma arma ou uma máquina (veículos e oldtech).",
+  "SDM.Use.ReplenishesHint": "Recarregador de uso único: o Usar recarrega um item que tem o que devolver — esgotado, quase esgotado, cargas gastas, usos ou contadores que recarregam (escolhido na hora) — qualquer coisa, um item pequeno (1 pedra ou menos), uma arma, uma máquina (veículos, tecnologia antiga e armadura powered) ou uma luz.",
   "SDM.Use.Replenishes.none": "—",
   "SDM.Use.Replenishes.any": "qualquer coisa",
   "SDM.Use.Replenishes.small": "um item pequeno (1 pedra ou menos)",
@@ -4865,5 +4865,6 @@
   "SDM.WorldTriggerWhoNpcNotCrew": "PNJs fora da tripulação dos jogadores",
   "SDM.Form.CostAmountHint": "Quanto gasta: um número ou uma fórmula lida no portador (@item.skill.rank, 1d4).",
   "SDM.Form.Noosphere": "Abre a Noosfera",
-  "SDM.Form.NoosphereHint": "Enquanto a forma estiver ativa, o portador pode entrar na Noosfera (HUD do token ou um gatilho)."
+  "SDM.Form.NoosphereHint": "Enquanto a forma estiver ativa, o portador pode entrar na Noosfera (HUD do token ou um gatilho).",
+  "SDM.Use.Replenishes.light": "uma luz"
 }
