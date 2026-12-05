@@ -2522,7 +2522,7 @@ input[type=radio]::after {
   opacity: 0.45;
 }
 
-.sdm-rest .sdm-rest-bad-rations {
+.sdm-rest .sdm-rest-bad-supplies {
   display: block;
   margin-top: 8px;
 }
