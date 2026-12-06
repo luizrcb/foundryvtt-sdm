@@ -1007,12 +1007,15 @@ function onRenderCombatTracker(app, html) {
     groups.get(key).push({ row, combatant });
 
     const entry = pending.find(group => group.members.includes(combatant.id) || group.roller === combatant.id);
+    const isRoller = !!entry && combatant.id === entry.roller;
+
+    // Only the chosen roller has the dice button: any other click would roll the group's value away
+    if (!isRoller) row.querySelector('button[data-action="rollInitiative"]')?.remove();
     if (!entry) continue;
 
-    // The rest of the group waits on the roller: muted, and it cannot roll for the group
-    if (combatant.id !== entry.roller) {
+    // The rest of the group waits on the roller: muted
+    if (!isRoller) {
       row.classList.add('sdm-init-waiting');
-      row.querySelector('button[data-action="rollInitiative"]')?.remove();
       const name = combat?.combatants?.get(entry.roller)?.name ?? '';
       setStateMark(row, 'fa-hourglass-half', $fmt('SDM.InitiativeWaitingOn', { name }));
       continue;
