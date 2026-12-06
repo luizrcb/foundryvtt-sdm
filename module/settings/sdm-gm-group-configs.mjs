@@ -39,6 +39,7 @@ export class SDMClientSettingsConfig extends GroupBase {
   static KEYS = [
     'reverseShiftKey',
     'showEffectsPanel',
+    'petTokenBadge',
     'chromatype',
     'diceSoNiceChromatype',
     'hero_dice_style',
