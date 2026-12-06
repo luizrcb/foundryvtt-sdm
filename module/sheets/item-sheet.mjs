@@ -702,14 +702,39 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       boostLasts: { '': 'SDM.Boost.Lasts.roll', rounds: 'SDM.Boost.Lasts.rounds', attack: 'SDM.Boost.Lasts.attack' }
     };
 
+    // Features: grouped by where they come from (general, then the item type's own list), each with
+    // its description (the tooltip) and a normalized text for the tab's search
+    const featureSet = new Set(this.item.system.features ?? []);
+    const featureEntry = option => {
+      const description = `${option.label}Description`;
+      return {
+        value: option.value,
+        label: option.label,
+        description,
+        search: `${game.i18n.localize(option.label)} ${game.i18n.localize(description)}`.toLocaleLowerCase(),
+        checked: featureSet.has(option.value)
+      };
+    };
+    const featureGroups = [];
+    const addFeatureGroup = (label, list) => {
+      if (!list?.length) return;
+      const features = list
+        .map(featureEntry)
+        .sort((a, b) => game.i18n.localize(a.label).localeCompare(game.i18n.localize(b.label)));
+      featureGroups.push({ label, features, selected: features.filter(feature => feature.checked).length });
+    };
+
     if (this.item.type === ItemType.GEAR && this.item.system.type === GearType.WARD) {
-      context.itemFeatures = [...CONFIG.SDM.baseFeatures, ...CONFIG.SDM.wardFeatures];
+      addFeatureGroup('SDM.FeatureGroup.Base', CONFIG.SDM.baseFeatures);
+      addFeatureGroup('TYPES.Item.ward', CONFIG.SDM.wardFeatures);
     } else if (this.item.type === ItemType.GEAR && this.item.system.type === GearType.ARMOR) {
-      context.itemFeatures = [...CONFIG.SDM.baseFeatures, ...CONFIG.SDM.armorFeatures];
+      addFeatureGroup('SDM.FeatureGroup.Base', CONFIG.SDM.baseFeatures);
+      addFeatureGroup('TYPES.Item.armor', CONFIG.SDM.armorFeatures);
     } else if (this.item.type === ItemType.GEAR && this.item.system.type === GearType.WEAPON) {
-      context.itemFeatures = [...CONFIG.SDM.baseFeatures, ...CONFIG.SDM.weaponFeatures];
+      addFeatureGroup('SDM.FeatureGroup.Base', CONFIG.SDM.baseFeatures);
+      addFeatureGroup('TYPES.Item.weapon', CONFIG.SDM.weaponFeatures);
     } else if ([ItemType.MOUNT, ItemType.VEHICLE].includes(this.item.type)) {
-      context.itemFeatures = [...CONFIG.SDM.transportFeatures];
+      addFeatureGroup('SDM.FeatureGroup.Transport', CONFIG.SDM.transportFeatures);
       // The ride's stats: the book's ride table, or (sentient) an NPC table to pick
       context.rideStats = {
         sentient: isSentientRide(this.item),
@@ -722,8 +747,13 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
         canRequest: !game.user.isGM && this.item.isOwner && !this.item.pack
       };
     } else {
-      context.itemFeatures = [...CONFIG.SDM.baseFeatures];
+      addFeatureGroup('SDM.FeatureGroup.Base', CONFIG.SDM.baseFeatures);
     }
+
+    context.featureGroups = featureGroups;
+    context.featureSelected = featureGroups.flatMap(group => group.features.filter(feature => feature.checked));
+    context.featureSelectedCount = context.featureSelected.length;
+    context.featureSingleGroup = featureGroups.length === 1;
 
     const isPet = this.item.system.type === GearType.PET;
 
@@ -964,6 +994,7 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
     bindTagInputs(this.element, this.item);
     this.#dragDrop.forEach(d => d.bind(this.element));
     this.#bindAlbum();
+    this.#bindFeaturePicker(context);
     bindCollapsibleSections(this);
     // Roll triggers: an actions panel opened or closed by hand stays that way across re-renders
     this._triggerActionsOpen ??= new Map();
@@ -1331,6 +1362,77 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       this._focusAlbumList = false;
       list?.focus();
     }
+  }
+
+  /**
+   * Features tab: the descriptions on hover, groups that fold, and a search that only hides options
+   * (the checkboxes stay in the form: hiding them must never uncheck a feature).
+   */
+  #bindFeaturePicker(context) {
+    const picker = this.element.querySelector('multi-checkbox.sdm-features-picker');
+    if (!picker) return;
+    customElements.upgrade(picker);
+
+    const info = new Map(
+      (context.featureGroups ?? []).flatMap(group => group.features ?? []).map(feature => [feature.value, feature])
+    );
+    const labels = [...picker.querySelectorAll('label.checkbox')];
+    for (const label of labels) {
+      const value = label.querySelector('input[type=checkbox]')?.value;
+      const feature = value ? info.get(value) : null;
+      if (!feature) continue;
+      label.classList.add('sdm-feature-option');
+      label.dataset.search = feature.search;
+      label.dataset.tooltip = game.i18n.localize(feature.description);
+    }
+
+    const locked = !this._featuresEditing;
+    const groups = [...picker.querySelectorAll('fieldset.checkbox-group')];
+    const detailsList = groups.map(fieldset => {
+      const details = document.createElement('details');
+      details.className = 'sdm-feature-group';
+      const summary = document.createElement('summary');
+      const legend = fieldset.querySelector('legend');
+      const total = fieldset.querySelectorAll('input[type=checkbox]').length;
+      const checked = fieldset.querySelectorAll('input[type=checkbox]:checked').length;
+      const name = document.createElement('span');
+      name.textContent = legend?.textContent ?? '';
+      const count = document.createElement('span');
+      count.className = 'sdm-feature-group-count';
+      count.textContent = `${checked}/${total}`;
+      summary.append(name, count);
+      details.append(summary);
+      fieldset.before(details);
+      details.append(fieldset);
+      legend?.remove();
+      // Inert, not disabled: a locked checkbox still submits its value
+      fieldset.inert = locked;
+      details.open = groups.length === 1 || checked > 0;
+      return details;
+    });
+
+    const search = this.element.querySelector('.sdm-features-search');
+    const empty = this.element.querySelector('.sdm-features-empty');
+    const applyFilter = () => {
+      const query = `${search?.value ?? ''}`.trim().toLocaleLowerCase();
+      let visible = 0;
+      for (const label of labels) {
+        const match = !query || `${label.dataset.search ?? label.textContent}`.toLocaleLowerCase().includes(query);
+        label.classList.toggle('sdm-feature-missing', !match);
+        if (match) visible++;
+      }
+      for (const details of detailsList) {
+        const any = [...details.querySelectorAll('label.checkbox')].some(
+          label => !label.classList.contains('sdm-feature-missing')
+        );
+        details.hidden = !any;
+        if (query && any) details.open = true;
+        if (!query) details.open = groups.length === 1 || !!details.querySelector('input[type=checkbox]:checked');
+      }
+      if (empty) empty.hidden = visible > 0;
+    };
+    search?.addEventListener('input', applyFilter);
+    search?.addEventListener('search', applyFilter);
   }
 
   /** Move a power to another place in the album, keeping the shown power. */

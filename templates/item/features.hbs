@@ -1,5 +1,5 @@
 {{! Features Tab. Locked until the pencil is clicked, so moving around the sheet doesn't tick features by mistake
-    (inert, not disabled: the checked features are still sent with the form) }}
+    (the checkboxes use <multi-checkbox>, which keeps its value; locked fieldsets are inert, not disabled) }}
 <section class='tab features scrollable {{tab.cssClass}}' data-group='primary' data-tab='features'>
   {{#if editable}}
   <div class="sdm-features-edit-bar">
@@ -9,15 +9,28 @@
     </a>
   </div>
   {{/if}}
-  <div class="sdm-features-list{{#unless featuresEditing}} is-locked{{/unless}}" {{#unless featuresEditing}}inert{{/unless}}>
-  {{formInput
-    systemFields.features
-    type="checkboxes"
-    name='system.features'
-    options=@root.itemFeatures
-    value=system.features
-    sort=true
-    localize=true
-  }}
+  <div class="sdm-features-tools">
+    <input type="search" class="sdm-features-search" autocomplete="off"
+      placeholder="{{localize 'SDM.FeaturesSearch'}}" aria-label="{{localize 'SDM.FeaturesSearch'}}" />
+    <span class="sdm-features-selected-count">{{localize 'SDM.FeaturesSelectedCount' count=featureSelectedCount}}</span>
+  </div>
+  {{#if featureSelected.length}}
+  <div class="sdm-features-selected">
+    {{#each featureSelected as |feature|}}
+    <span class="sdm-feature-chip" data-tooltip="{{localize feature.description}}">{{localize feature.label}}</span>
+    {{/each}}
+  </div>
+  {{/if}}
+  <div class="sdm-features-list{{#unless featuresEditing}} is-locked{{/unless}}">
+    <multi-checkbox name="system.features" class="sdm-features-picker">
+      {{#each featureGroups as |group|}}
+      <optgroup label="{{localize group.label}}">
+        {{#each group.features as |feature|}}
+        <option value="{{feature.value}}" {{#if feature.checked}}selected{{/if}}>{{localize feature.label}}</option>
+        {{/each}}
+      </optgroup>
+      {{/each}}
+    </multi-checkbox>
+    <p class="sdm-features-empty" hidden>{{localize 'SDM.FeaturesNoMatch'}}</p>
   </div>
 </section>
