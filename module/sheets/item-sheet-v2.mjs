@@ -2,6 +2,7 @@ import { isLightSource } from '../helpers/lights.mjs';
 import { SdmItemSheet } from './item-sheet.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { GearType, ItemType } from '../helpers/constants.mjs';
+import { isUnarmedDamageItem } from '../helpers/itemUtils.mjs';
 import { isWeaponForm } from '../helpers/bonds.mjs';
 
 // Consumables have their own card (what Use does)
@@ -67,7 +68,7 @@ export class SdmItemSheetV2 extends SdmItemSheet {
       has('charges');
 
     context.v2 = {
-      showReadied: isGear && !nonEquipment && !isCash,
+      showReadied: isGear && !nonEquipment && !isCash && !isUnarmedDamageItem(item),
       showHallmarkToggle:
         ((isGear && !nonEquipment && !isCash) || (item.type === ItemType.TRAIT && type === 'power')) &&
         !item.getFlag('sdm', 'bondMirror') &&
