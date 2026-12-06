@@ -78,8 +78,14 @@ export class SdmItemSheetV2 extends SdmItemSheet {
       isWard: isGear && (type === GearType.WARD || has('ward')),
       // Installed mods are hidden only for a weapon that also has the weapon feature (classic behavior)
       showMods: isGear && !(type === GearType.WEAPON && has('weapon')),
+      // Only when the card has a field to show (charges, feature values, save difficulty or light)
       hasFeatureFields:
-        isGear && (showCharges || FEATURE_VALUE_FIELDS.some(has) || isLightSource(item) || type === GearType.WEAPON || has('weapon'))
+        isGear &&
+        !isCash &&
+        (showCharges ||
+          FEATURE_VALUE_FIELDS.some(has) ||
+          ['entangling', 'petrifying', 'heat', 'vorpal'].some(has) ||
+          isLightSource(item))
     };
 
     return context;
