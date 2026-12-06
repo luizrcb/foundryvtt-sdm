@@ -44,6 +44,15 @@
     </label>
     {{/if}}
     {{#if v2.showMods}}{{> ($$ "item/v2/installed-mods")}}{{/if}}
+    {{!-- Gear options that are not features of the book: a granted skill and what removing it takes --}}
+    <label class="v2-field v2-check" data-tooltip="{{localize 'SDM.SkillGrant.EnabledHint'}}">
+      <input type="checkbox" name="system.skill_grant.enabled" {{checked system.skill_grant.enabled}} />
+      <span class="v2-label">{{localize 'SDM.SkillGrant.Enabled'}}</span>
+    </label>
+    <label class="v2-field" data-tooltip="{{localize 'SDM.RemovalNote.Hint'}}">
+      <span class="v2-label">{{localize 'SDM.RemovalNote.Label'}}</span>
+      <input type="text" name="system.removal_note" value="{{system.removal_note}}" />
+    </label>
   </div>
 </section>
 {{/if}}
@@ -501,15 +510,6 @@
     </label>
     {{/if}}
     {{/if}}
-    {{!-- Gear options that are not features of the book: a granted skill and what removing it takes --}}
-    <label class="v2-field v2-check" data-tooltip="{{localize 'SDM.SkillGrant.EnabledHint'}}">
-      <input type="checkbox" name="system.skill_grant.enabled" {{checked system.skill_grant.enabled}} />
-      <span class="v2-label">{{localize 'SDM.SkillGrant.Enabled'}}</span>
-    </label>
-    <label class="v2-field" data-tooltip="{{localize 'SDM.RemovalNote.Hint'}}">
-      <span class="v2-label">{{localize 'SDM.RemovalNote.Label'}}</span>
-      <input type="text" name="system.removal_note" value="{{system.removal_note}}" />
-    </label>
   </div>
 </section>
 {{/if}}
