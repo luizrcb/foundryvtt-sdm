@@ -869,10 +869,10 @@ export function registerSystemSettings() {
     default: false
   });
 
-  // The GM-only notes tab of item sheets (hidden for a Referee who does not use it)
-  game.settings.register('sdm', 'hideGmNotesTab', {
-    name: 'SDM.SettingHideGmNotesTab',
-    hint: 'SDM.SettingHideGmNotesTabHint',
+  // The GM-only notes tab of item sheets (off by default: shown only when a Referee asks for it)
+  game.settings.register('sdm', 'showGmNotesTab', {
+    name: 'SDM.SettingShowGmNotesTab',
+    hint: 'SDM.SettingShowGmNotesTabHint',
     scope: 'world',
     restricted: true,
     requiresReload: true,

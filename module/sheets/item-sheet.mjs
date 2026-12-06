@@ -587,8 +587,8 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
     // Items with the "animated" feature get the Animation tab
     if (isAnimatable(this.document) && !isRideItem(this.document)) options.parts.push('animation');
 
-    // GM-only notes tab, for every item type (unless the Referee turned it off)
-    if (game.user.isGM && !game.settings.get('sdm', 'hideGmNotesTab')) options.parts.push('gmNotes');
+    // GM-only notes tab, for every item type (shown when the Referee asks for it)
+    if (game.user.isGM && game.settings.get('sdm', 'showGmNotesTab')) options.parts.push('gmNotes');
   }
 
   /* -------------------------------------------- */
