@@ -3018,10 +3018,10 @@ input[type='radio']::after {
       content: '';
       position: absolute;
       inset: 0;
-      border: 2px solid var(--sdm-init-color);
+      border: 3px solid var(--sdm-init-color);
       border-radius: 4px;
       pointer-events: none;
-      animation: sdm-initiative-roller-pulse 1.6s ease-in-out infinite;
+      animation: sdm-initiative-roller-pulse 1.4s ease-in-out infinite;
     }
   }
 }
@@ -3029,10 +3029,12 @@ input[type='radio']::after {
 @keyframes sdm-initiative-roller-pulse {
   0%,
   100% {
-    opacity: 0.25;
+    opacity: 0.35;
+    box-shadow: 0 0 0 0 transparent;
   }
   50% {
     opacity: 1;
+    box-shadow: 0 0 8px 2px var(--sdm-init-color);
   }
 }
 
