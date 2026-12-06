@@ -606,6 +606,11 @@ export class SdmActor extends Actor {
     heroDice.max = Math.max(data.level + heroDice.bonus, 1);
     heroDice.value = Math.min(heroDice.value, heroDice.max);
 
+    // Blood dice follow the same rule
+    const bloodDice = data.blood_dice;
+    bloodDice.max = Math.max(data.level + bloodDice.bonus, 1);
+    bloodDice.value = Math.min(bloodDice.value, bloodDice.max);
+
     // 3. Processar atributos
     for (const [key, ability] of Object.entries(data.abilities)) {
       ability.full = ability.base + ability.bonus;
