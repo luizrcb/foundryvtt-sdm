@@ -27,6 +27,7 @@ import { pullMultiplier, vehiclePullMode } from '../helpers/transportUtils.mjs';
 import { openItemTransferDialog } from '../items/transfer.mjs';
 import { bindNumberInputs, unformatNumberInputs, reformatNumberInputs } from '../helpers/numberFormat.mjs';
 import { getCompactMode, setCompactMode } from '../helpers/sheetPrefs.mjs';
+import { bondPartner, bondRole } from '../helpers/bonds.mjs';
 
 const { api, sheets } = foundry.applications;
 const { DialogV2 } = foundry.applications.api;
@@ -251,6 +252,9 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
 
     let totalCrewWeight = 0;
     let totalCrewCash = 0;
+    // A weapon character rides with its bearer: when both are in the crew its weight is already
+    // the bearer's (the bearer carries the weapon's form), so it is not counted twice
+    const crewIds = new Set(Object.values(crew ?? {}).map(entry => entry?.id).filter(Boolean));
 
     if (crew) {
       for (const [key, member] of Object.entries(crew)) {
@@ -292,7 +296,11 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
           convertSizeUnit(member.totalWeight, SizeUnit.CASH, SizeUnit.STONES)
         );
 
-        if (countCrewWeight) {
+        // The bearer carries the weapon's form; the weapon actor adds no weight of its own here
+        const carriedByBearer =
+          bondRole(crewMember) === 'weapon' && crewIds.has(crewMember?.flags?.sdm?.bond?.partner);
+
+        if (countCrewWeight && !carriedByBearer) {
           totalCrewWeight += member.totalWeight;
         }
 
@@ -1593,8 +1601,10 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
       }
     }
 
-    // Characters always come first
-    const filtered = (onlyType ? members.filter(actor => actor.type === onlyType) : [...members]).sort(
+    // Characters always come first. A weapon rides with its bearer: only the bearer is placed
+    // (the bearer's Token HUD can put the weapon token on the grid when it is needed)
+    const placeable = members.filter(actor => !(bondRole(actor) === 'weapon' && bondPartner(actor)));
+    const filtered = (onlyType ? placeable.filter(actor => actor.type === onlyType) : [...placeable]).sort(
       (a, b) => Number(a.type !== ActorType.CHARACTER) - Number(b.type !== ActorType.CHARACTER)
     );
     members.length = 0;

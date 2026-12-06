@@ -3315,6 +3315,7 @@
   "SDM.Bond.Open": "Open",
   "SDM.Bond.OpenBearer": "Open the bearer's sheet",
   "SDM.Bond.OpenBearerHint": "When your character is a weapon with a bearer (C still opens your character).",
+  "SDM.Bond.PlaceWeapon": "Place {name}",
   "SDM.Bond.Channel": "Channel it onto {name}",
   "SDM.Bond.Channelled": "{bearer} (from {weapon})",
   "SDM.Bond.Confirm": "Make <strong>{bearer}</strong> the bearer of <strong>{weapon}</strong>? Each uses the abilities the other has, and {bearer} attacks with {weapon}'s form.",
