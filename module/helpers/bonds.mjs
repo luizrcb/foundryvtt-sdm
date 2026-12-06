@@ -51,13 +51,16 @@ function toggleActorSheet(actor) {
  */
 export function toggleBearerSheet() {
   const token = canvas?.ready && canvas.tokens.controlled.length === 1 ? canvas.tokens.controlled[0] : null;
+  // An unlinked token keeps its own copy of the actor: the pairing flag is read from the world
+  // actor (a token made before the pairing would otherwise not know it), the sheet from the token
   const actor = token ? token.actor : game.user.character;
-  if (!actor) return null;
-  const role = bondRole(actor);
+  const base = token?.document?.baseActor;
+  if (!actor && !base) return null;
+  const role = bondRole(actor) || bondRole(base);
   // The selected token is the bearer: show the bearer itself
-  if (token && role === 'bearer') return toggleActorSheet(actor);
+  if (token && role === 'bearer') return toggleActorSheet(actor ?? base);
   if (role !== 'weapon') return null;
-  const bearer = bondPartner(actor);
+  const bearer = bondPartner(actor) ?? bondPartner(base);
   if (!bearer) return null;
   return toggleActorSheet(bearer);
 }
