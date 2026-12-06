@@ -87,6 +87,13 @@ export async function groupInitiative({ reroll = false } = {}) {
     });
   }
 
+  // Rolling mid-combat: back to the first turn first, so the new initiative cards are still open
+  // for hero dice (the end of this action leaves the combat on the first turn too)
+  const currentCombat = game.combats.active;
+  if (currentCombat?.started && Number(currentCombat.turn) !== 0) {
+    await currentCombat.update({ round: currentCombat.round, turn: 0 });
+  }
+
   const useTiebreaking = game.settings.get('sdm', 'initiativeTieBreak');
   const groupPlayersToFriendly = game.settings.get('sdm', 'groupPlayersToFriendlyTokens');
   const { FRIENDLY, NEUTRAL, HOSTILE, SECRET } = CONST.TOKEN_DISPOSITIONS;
