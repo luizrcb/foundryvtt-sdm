@@ -2,7 +2,7 @@
 <div class="sdm-roll-box dice-roll" data-action="expandRoll">
   <div class="sdm-roll-total">{{total}}</div>
   <div class="sdm-roll-detail">
-    <div class="sdm-roll-formula">+{{heroicTotal.length}}{{heroDiceType}}</div>
+    <div class="sdm-roll-formula">{{heroSign}}{{heroicTotal.length}}{{heroDiceType}}</div>
     <div class="sdm-roll-dice">
       {{#each heroicTotal as |heroicDice|}}<span class="sdm-die hero{{#unless (contains ../heroicUsed heroicDice.index)}} dropped{{/unless}}">{{heroicDice.result}}</span>{{/each}}
       {{#each dice}}<span class="sdm-die{{#if (eq original dieFaces)}} max{{/if}}{{#unless isKept}} dropped{{/unless}}">{{original}}</span>{{/each}}
@@ -35,7 +35,7 @@
         <section class="tooltip-part">
           <div class="dice">
             <header class="part-header">
-              <span class="part-formula">{{localize 'SDM.FieldHeroDice'}} {{heroicTotal.length}}{{heroDiceType}}</span>
+              <span class="part-formula">{{localize 'SDM.FieldHeroDice'}} {{heroSign}}{{heroicTotal.length}}{{heroDiceType}}</span>
             </header>
             <ol class="dice-rolls">
               {{#each heroicTotal as |heroicDice|}}

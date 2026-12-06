@@ -154,6 +154,7 @@ export class HeroDiceUI {
       keepCount: keepRule.count,
       explosions,
       heroDiceType,
+      heroSign: heroMode === 'decrease' ? '−' : '+',
       heroMode: capitalizeFirstLetter(heroMode)
     };
 
