@@ -434,8 +434,10 @@ const DESCRIPTION_EXCERPT_LENGTH = 220;
 
 /**
  * A short plain-text excerpt of an item description for tooltips: GM secrets removed,
- * enricher links reduced to their labels, inline rolls to their formula, first paragraph only,
- * cut at about 220 characters. Returned HTML-escaped (tooltips are rendered as HTML).
+ * enricher links reduced to their labels, inline rolls to their formula, the opening blocks
+ * (paragraphs, list items…) joined until the excerpt is filled, cut at about 220 characters.
+ * A short first paragraph followed by more text still fills the excerpt. Returned HTML-escaped
+ * (tooltips are rendered as HTML).
  */
 export function getDescriptionExcerpt(html = '', maxLength = DESCRIPTION_EXCERPT_LENGTH) {
   if (!html || typeof html !== 'string') return '';
@@ -448,8 +450,12 @@ export function getDescriptionExcerpt(html = '', maxLength = DESCRIPTION_EXCERPT
   div.innerHTML = cleaned;
   div.querySelectorAll('section.secret, .secret').forEach(el => el.remove());
   const blocks = [...div.querySelectorAll('p, li, h1, h2, h3, h4, h5, h6, blockquote, td')];
-  const first = blocks.map(el => el.textContent.trim()).find(text => text);
-  let text = (first ?? div.textContent).replace(/\s+/g, ' ').trim();
+  // Outermost blocks only, in order: a paragraph inside a blockquote is read once
+  const texts = blocks
+    .filter(el => !blocks.some(other => other !== el && other.contains(el)))
+    .map(el => el.textContent.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+  let text = (texts.length ? texts.join(' ') : div.textContent).replace(/\s+/g, ' ').trim();
   if (!text) return '';
   if (text.length > maxLength) {
     const cut = text.slice(0, maxLength);
