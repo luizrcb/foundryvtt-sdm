@@ -2993,6 +2993,8 @@
   "SDM.SettingCountCrewWeightHint": "Exibe e desconta o peso da equipe dos espaços de inventário da caravana",
   "SDM.SettingDisplayItemCategoriesTab": "Exibir a aba Categorias nas fichas de Itens",
   "SDM.SettingDisplayItemCategoriesTabHint": "<label><strong>*USE POR SUA CONTA E RISCO*</strong></label><br><br>Isso é usado para classificar itens para o Navegador de Compêndios",
+  "SDM.SettingHideGmNotesTab": "Ocultar a aba Notas do Mediador nas fichas de Itens",
+  "SDM.SettingHideGmNotesTabHint": "A aba de notas exclusiva do Mediador não é exibida (as notas continuam salvas nos itens).",
   "SDM.SettingDisplayVisualTheme": "Exibir Tema visual nas fichas de Itens",
   "SDM.SettingDisplayVisualThemeHint": "Equipamentos e traços: a cara das animações (vazio: deduzido).",
   "SDM.SettingDisplayVisualSound": "Exibir Som nas fichas de Itens",
