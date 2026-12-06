@@ -91,7 +91,7 @@ export async function groupInitiative({ reroll = false } = {}) {
   // for hero dice (the end of this action leaves the combat on the first turn too)
   const currentCombat = game.combats.active;
   if (currentCombat?.started && Number(currentCombat.turn) !== 0) {
-    await currentCombat.update({ round: currentCombat.round, turn: 0 });
+    await currentCombat.update({ turn: 0 });
   }
 
   const useTiebreaking = game.settings.get('sdm', 'initiativeTieBreak');
@@ -195,6 +195,11 @@ export async function groupInitiative({ reroll = false } = {}) {
         const combat = game.combats.active;
         const members = missing.map(token => token.combatant).filter(Boolean);
         if (!combat || !members.length) continue;
+        // A round reroll leaves last round's scores: clear them so the roller gets the dice button
+        await combat.updateEmbeddedDocuments(
+          'Combatant',
+          members.map(member => ({ _id: member.id, initiative: null }))
+        );
         pending.push({
           group: groupKey,
           roller: roller.combatant?.id ?? '',
@@ -246,7 +251,7 @@ export async function groupInitiative({ reroll = false } = {}) {
 
   // Groups whose roller is a player wait for that player's initiative dice
   await setPendingGroups(game.combats.active, pending);
-  if (pending.length && !reroll) {
+  if (pending.length) {
     const combat = game.combats.active;
     const names = pending
       .map(entry => combat?.combatants.get(entry.roller)?.name)
@@ -258,7 +263,7 @@ export async function groupInitiative({ reroll = false } = {}) {
 
   const finalCombat = game.combats.active;
   if (finalCombat?.started) {
-    await finalCombat.update({ round: finalCombat.round, turn: 0 });
+    await finalCombat.update({ turn: 0 });
   }
 }
 
@@ -315,7 +320,7 @@ async function applyPendingRoll(combat, entry, roller, rolled = null) {
     }));
     await combat.updateEmbeddedDocuments('Combatant', updates);
 
-    if (combat.started) await combat.update({ round: combat.round, turn: 0 });
+    if (combat.started) await combat.update({ turn: 0 });
   } finally {
     applying.delete(combat.id);
   }
