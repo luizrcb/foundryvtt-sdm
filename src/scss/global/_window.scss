@@ -3163,6 +3163,98 @@ input[type='radio']::after {
   }
 }
 
+// The player's own waiting state, above the hotbar; the tracker may be closed
+.sdm-pending-banner {
+  position: fixed;
+  bottom: 5.25rem;
+  left: 50%;
+  z-index: 1000;
+  display: flex;
+  width: min(92vw, 460px);
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--sdm-init-color, #4a78b8);
+  border-left-width: 4px;
+  border-radius: 6px;
+  background: rgba(16, 16, 20, 0.93);
+  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.5);
+  color: #f0f0f0;
+  transform: translateX(-50%);
+
+  .sdm-pending-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    opacity: 0.75;
+    text-transform: uppercase;
+  }
+
+  .sdm-pending-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .sdm-pending-chip {
+    flex: 0 0 auto;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    background: var(--sdm-init-color, #4a78b8);
+  }
+
+  .sdm-pending-group {
+    flex: 0 0 auto;
+    color: var(--sdm-init-color, #4a78b8);
+    text-transform: capitalize;
+  }
+
+  .sdm-pending-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sdm-pending-row-waiting {
+    opacity: 0.7;
+  }
+
+  .sdm-pending-roll {
+    flex: 0 0 auto;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--sdm-init-color, #4a78b8);
+    border-radius: 4px;
+    background: var(--sdm-init-tint, rgba(74, 120, 184, 0.25));
+    color: inherit;
+    cursor: pointer;
+    font-weight: 600;
+    white-space: nowrap;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--sdm-init-color, #4a78b8);
+    }
+
+    &:disabled {
+      cursor: wait;
+      opacity: 0.5;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .sdm-pending-banner {
+    right: 0.75rem;
+    bottom: 4.5rem;
+    left: 0.75rem;
+    width: auto;
+    transform: none;
+  }
+}
+
 @keyframes sdm-initiative-roller-pulse {
   0%,
   100% {

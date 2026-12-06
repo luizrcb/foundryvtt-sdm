@@ -474,6 +474,103 @@ function onUpdateCombatant(combatant, changes) {
 }
 
 /* -------------------------------------------- */
+/*  Pending banner (the player waiting)         */
+/* -------------------------------------------- */
+
+const BANNER_ID = 'sdm-pending-initiative';
+
+/** The pending groups this client waits on: its own roll, or a group it owns tokens in. */
+function pendingForUser(combat) {
+  if (!combat || game.user.isGM) return [];
+  return pendingGroups(combat).flatMap(entry => {
+    const roller = combat.combatants.get(entry.roller);
+    if (!roller) return [];
+    const ownsRoller = !!roller.actor?.isOwner;
+    const ownsMember = entry.members.some(id => {
+      const member = combat.combatants.get(id);
+      return member && member.id !== entry.roller && member.actor?.isOwner;
+    });
+    return ownsRoller || ownsMember ? [{ entry, roller, ownsRoller }] : [];
+  });
+}
+
+/** The player's own copy of the waiting state, with the dice button the tracker may not show. */
+function updatePendingBanner(combat) {
+  const existing = document.getElementById(BANNER_ID);
+  if (!combat || combat.ended) {
+    existing?.remove();
+    return;
+  }
+  const waiting = pendingForUser(combat);
+  if (!waiting.length) {
+    existing?.remove();
+    return;
+  }
+  const key = waiting.map(item => `${item.entry.group}:${item.entry.roller}`).join('|');
+  if (existing?.dataset.sdmBannerKey === key) return;
+  existing?.remove();
+  if (!document.body) return;
+
+  const banner = document.createElement('div');
+  banner.id = BANNER_ID;
+  banner.className = `sdm-pending-banner sdm-init-${waiting[0].entry.group}`;
+  banner.dataset.sdmBannerKey = key;
+  banner.setAttribute('role', 'status');
+  banner.setAttribute('aria-live', 'polite');
+
+  const title = document.createElement('div');
+  title.className = 'sdm-pending-title';
+  title.textContent = $l10n('SDM.InitiativeBannerTitle');
+  banner.append(title);
+
+  for (const { entry, roller, ownsRoller } of waiting) {
+    const row = document.createElement('div');
+    row.className = `sdm-pending-row sdm-init-${entry.group}`;
+
+    const chip = document.createElement('span');
+    chip.className = 'sdm-pending-chip';
+    chip.setAttribute('aria-hidden', 'true');
+
+    const group = document.createElement('strong');
+    group.className = 'sdm-pending-group';
+    group.textContent = groupLabel(entry.group);
+
+    const label = document.createElement('span');
+    label.className = 'sdm-pending-label';
+    label.textContent = ownsRoller
+      ? roller.name
+      : $fmt('SDM.InitiativeBannerWaiting', { name: roller.name });
+
+    row.append(chip, group, document.createTextNode(' — '), label);
+
+    if (ownsRoller) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'sdm-pending-roll';
+      button.textContent = $l10n('SDM.InitiativeRoll');
+      button.setAttribute('aria-label', `${button.textContent}: ${groupLabel(entry.group)}`);
+      button.addEventListener('click', async event => {
+        event.preventDefault();
+        button.disabled = true;
+        try {
+          await combat.rollInitiative([entry.roller]);
+        } catch (error) {
+          console.error('SDM | Rolling this group initiative failed', error);
+          button.disabled = false;
+        }
+      });
+      row.append(button);
+    } else {
+      row.classList.add('sdm-pending-row-waiting');
+    }
+
+    banner.append(row);
+  }
+
+  document.body.append(banner);
+}
+
+/* -------------------------------------------- */
 /*  Referee overrides on the tracker            */
 /* -------------------------------------------- */
 
@@ -496,6 +593,7 @@ function refreshCombatTracker() {
 
 function onUpdateCombat(combat, changed) {
   announcePending(combat);
+  updatePendingBanner(game.combats.active);
   const flags = changed?.flags?.sdm;
   if (flags && ('initiativePending' in flags || 'initiativeRotation' in flags))
     refreshCombatTracker();
@@ -839,5 +937,8 @@ export function setupGroupInitiative() {
   Hooks.on('updateCombat', onUpdateCombat);
   Hooks.on('preCreateChatMessage', onPreCreateInitiativeMessage);
   Hooks.on('renderCombatTracker', onRenderCombatTracker);
+  // A waiting player who joins, or a combat that ends, changes what the banner shows
+  Hooks.on('ready', () => updatePendingBanner(game.combats.active));
+  Hooks.on('deleteCombat', () => updatePendingBanner(game.combats.active));
   for (const hook of CONTEXT_HOOKS) Hooks.on(hook, onCombatantContextOptions);
 }
