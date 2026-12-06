@@ -51,10 +51,11 @@ export class SDMClientSettingsConfig extends GroupBase {
     'ambientAreaSounds',
     'zoneHoldKeyBinding',
     'measureHoldKeyBinding',
-    'compendiumBrowserKeyBinding'
+    'compendiumBrowserKeyBinding',
+    'bearerKeyBinding'
   ];
 
-  /** Key fields (Show zones, Compendium Browser): press the key combination in the box (Backspace: no key). */
+  /** Key fields (Show zones, Compendium Browser, bearer sheet): press the key combination in the box (Backspace: no key). */
   async _preparePartContext(partId, context, options) {
     context = await super._preparePartContext(partId, context, options);
     const esc = foundry.utils.escapeHTML;
