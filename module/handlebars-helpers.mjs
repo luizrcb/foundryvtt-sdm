@@ -1,6 +1,6 @@
 import { SizeUnit } from './helpers/constants.mjs';
 import { $l10n, formatNumber, toPascalCase } from './helpers/globalUtils.mjs';
-import { convertToSacks, getRowRolls, getWealthFromItems, hasPowerAlbum, itemMods, modTooltip } from './helpers/itemUtils.mjs';
+import { convertToSacks, getRowRolls, getWealthFromItems, hasPowerAlbum, isUnarmedDamageItem, itemMods, modTooltip } from './helpers/itemUtils.mjs';
 import { getHallmarkUpgradeSummary } from './app/level-upgrades.mjs';
 import { isLightSource, isLit, lightBlockedReason } from './helpers/lights.mjs';
 import { featureEnabled } from './helpers/features.mjs';
@@ -23,6 +23,9 @@ export function registerHandlebarsHelpers() {
 
   // The weapon character's form (its upgrades are chosen in the character's level-up)
   $$('sdmIsWeaponForm', item => isWeaponForm(item));
+
+  // Unarmed Damage: always readied, never transferred
+  $$('sdmIsUnarmed', item => isUnarmedDamageItem(item));
 
   // Gear that lights its bearer's token (light category or glowing feature)
   $$('sdmIsLight', item => isLightSource(item));

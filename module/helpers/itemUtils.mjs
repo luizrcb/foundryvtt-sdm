@@ -1,5 +1,14 @@
-export const UnarmedDamageItem = 'Compendium.sdm.weapons.Item.uKcbcZUs1jQZskQ4';
 import { ActorType, DEFAULT_POWER_ICON, GearType, ItemType, SizeUnit } from './constants.mjs';
+
+export const UnarmedDamageItem = 'Compendium.sdm.weapons.Item.uKcbcZUs1jQZskQ4';
+
+/** The character's Unarmed Damage item: always readied, never transferred. */
+export function isUnarmedDamageItem(item) {
+  return (
+    item?._stats?.compendiumSource === UnarmedDamageItem ||
+    item?.getFlag?.('sdm', 'fromCompendium') === UnarmedDamageItem
+  );
+}
 
 /** Gear that holds a list of powers: a power album, or gear with the album feature (e.g. the Projector mod). */
 export function hasPowerAlbum(item) {

@@ -28,7 +28,7 @@ import {
   TraitType
 } from '../helpers/constants.mjs';
 import { $fmt, $l10n, capitalizeFirstLetter, safeEvaluate, formatNumber } from '../helpers/globalUtils.mjs';
-import { ALBUM_FEATURE_MAX_POWERS, getDescriptionExcerpt, itemModLimit, lastChargeUpdate, getSlotsTaken, hasPowerAlbum, UnarmedDamageItem } from '../helpers/itemUtils.mjs';
+import { ALBUM_FEATURE_MAX_POWERS, getDescriptionExcerpt, isUnarmedDamageItem, itemModLimit, lastChargeUpdate, getSlotsTaken, hasPowerAlbum, UnarmedDamageItem } from '../helpers/itemUtils.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { damageTypeLabel } from '../helpers/damage.mjs';
 import { isBondMirror, isWeaponForm } from '../helpers/bonds.mjs';
@@ -406,6 +406,8 @@ export class SdmItem extends Item {
     if (this.system.features.size) {
       this.system.features = new Set([...this.system.features].sort());
     }
+    // Unarmed Damage is always at hand: it cannot be unequipped
+    if (isUnarmedDamageItem(this)) this.system.readied = true;
   }
 
   /**
@@ -1047,6 +1049,8 @@ export class SdmItem extends Item {
     const BROKEN_ITEM_READIED = false;
 
     if (this.system.container) return false;
+    // Unarmed Damage is always ready: no unequipping it
+    if (isUnarmedDamageItem(this)) return false;
 
     let nextValue = this.system.broken ? BROKEN_ITEM_READIED : !this.system.readied;
 

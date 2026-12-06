@@ -3,12 +3,12 @@
   "type": "gear",
   "img": "icons/skills/melee/unarmed-punch-fist.webp",
   "system": {
-    "readied": false,
+    "readied": true,
     "status": "",
     "resources": "",
     "cost": 0,
     "cost_frequency": "",
-    "description": "<p><em>(This item doesn't take item slots)</em> If you have no suitable item for a type of attack, you can [almost] always make an unarmed attack.</p><p>Example unarmed attacks: <strong>Melee</strong> - a punch, a kick, a head butt. <strong>Ranged</strong> - a thrown clod, rock, or bar of soap. <strong>Oldtech</strong> or other thought attack - a convenient trick, a subterfuge, a mechanical surprise. <strong>Fantascience</strong> or other charisma attack - a terrifying boast, a harsh curse, an evil eye, a false incantation.</p>",
+    "description": "<p>If you have no suitable item for a type of attack, you can [almost] always make an unarmed attack.</p><p>Example unarmed attacks: <strong>Melee</strong> - a punch, a kick, a head butt. <strong>Ranged</strong> - a thrown clod, rock, or bar of soap. <strong>Oldtech</strong> or other thought attack - a convenient trick, a subterfuge, a mechanical surprise. <strong>Fantascience</strong> or other charisma attack - a terrifying boast, a harsh curse, an evil eye, a false incantation.</p>",
     "quantity": 1,
     "size": {
       "value": 1,
