@@ -129,9 +129,11 @@ async function ensureCombatant(token) {
   }
 }
 
-export async function groupInitiative({ reroll = false } = {}) {
+export async function groupInitiative({ reroll = false, groups: only = null } = {}) {
   if (!game.user.isGM) return;
 
+  // A single group can be rolled on its own (from its header in the tracker)
+  const requested = Array.isArray(only) && only.length ? new Set(only) : null;
   const activeCombat = game.combats.active;
   let tokens = [];
 
@@ -140,7 +142,7 @@ export async function groupInitiative({ reroll = false } = {}) {
       .filter(c => c?.actor?.type !== ActorType.CARAVAN)
       .map(c => c.token);
 
-    if (!reroll) {
+    if (!reroll && !requested) {
       const allRolled = activeCombat.combatants.contents.every(c => c.initiative != null);
       if (combatTokens.length > 0 && allRolled) return;
     }
@@ -198,17 +200,22 @@ export async function groupInitiative({ reroll = false } = {}) {
     }
   }
 
+  // A rerolled group draws a tenths digit the groups it leaves alone are not using
   const usedTenths = new Set();
-  if (!reroll) {
-    for (const group of Object.values(groups)) {
-      for (const token of group) {
-        const init = token.combatant?.initiative;
-        if (init != null) {
-          const tenths = Math.floor((init * 10) % 10);
-          if (tenths > 0) usedTenths.add(tenths);
-        }
+  for (const [key, group] of Object.entries(groups)) {
+    if (reroll && (!requested || requested.has(key))) continue;
+    for (const token of group) {
+      const init = token.combatant?.initiative;
+      if (init != null) {
+        const tenths = Math.floor((init * 10) % 10);
+        if (tenths > 0) usedTenths.add(tenths);
       }
     }
+  }
+
+  // One group alone: only its tokens are rolled
+  if (requested) {
+    for (const key of GROUP_KEYS) if (!requested.has(key)) groups[key] = [];
   }
 
   function getUniqueTenths() {
@@ -223,7 +230,10 @@ export async function groupInitiative({ reroll = false } = {}) {
     return chosen / 10;
   }
 
-  const pending = [];
+  // Groups that are not being rolled keep their pending entry
+  const pending = requested
+    ? pendingGroups(activeCombat).filter(entry => !requested.has(entry.group))
+    : [];
   // A pending group keeps its chosen roller; a settled one passes the turn to the next player
   const previousPending = new Map(pendingGroups(activeCombat).map(entry => [entry.group, entry]));
   const rotation = readRotation(activeCombat);
@@ -342,18 +352,20 @@ export async function groupInitiative({ reroll = false } = {}) {
   if (rotationCombat && rotationChanged) {
     await rotationCombat.setFlag('sdm', ROTATION_FLAG, rotation);
   }
-  if (pending.length) {
+  // A single group's reroll does not re-announce the groups it left waiting
+  const waiting = requested ? pending.filter(entry => requested.has(entry.group)) : pending;
+  if (waiting.length) {
     const combat = game.combats.active;
-    const names = pending
-      .map(entry => combat?.combatants.get(entry.roller)?.name)
-      .filter(Boolean);
+    const names = waiting.map(entry => combat?.combatants.get(entry.roller)?.name).filter(Boolean);
     ui.notifications.info(
-      names.length ? $fmt('SDM.InitiativePendingNotice', { names: names.join(', ') }) : $l10n('SDM.InitiativePending')
+      names.length
+        ? $fmt('SDM.InitiativePendingNotice', { names: names.join(', ') })
+        : $l10n('SDM.InitiativePending')
     );
   }
 
   const finalCombat = game.combats.active;
-  if (finalCombat?.started) {
+  if (!requested && finalCombat?.started) {
     await finalCombat.update({ turn: 0 });
   }
 }
@@ -658,7 +670,73 @@ function rotationProgress(combat, group, members) {
   return label;
 }
 
-/** The band before a group's rows: colour, name, size, state and, for the Referee, the roller cycle. */
+/** The Referee's group actions: cancel a waiting roll, reroll the group, start its cycle over. */
+function groupActionButton(icon, label, handler) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'sdm-init-action';
+  button.dataset.tooltip = $l10n(label);
+  button.setAttribute('aria-label', $l10n(label));
+  const glyph = document.createElement('i');
+  glyph.className = `fa-solid ${icon}`;
+  glyph.setAttribute('aria-hidden', 'true');
+  button.append(glyph);
+
+  button.addEventListener('click', async event => {
+    event.preventDefault();
+    event.stopPropagation();
+    button.disabled = true;
+    try {
+      await handler();
+    } finally {
+      refreshCombatTracker();
+    }
+  });
+  return button;
+}
+
+function groupActions(combat, group, entry) {
+  const actions = document.createElement('span');
+  actions.className = 'sdm-init-actions';
+
+  if (entry) {
+    actions.append(
+      groupActionButton('fa-xmark', 'SDM.InitiativeCancelPending', () =>
+        dropPendingGroup(combat, group)
+      )
+    );
+  } else {
+    actions.append(
+      groupActionButton('fa-arrows-rotate', 'SDM.InitiativeRerollGroup', () =>
+        groupInitiative({ reroll: true, groups: [group] })
+      )
+    );
+  }
+
+  actions.append(
+    groupActionButton('fa-arrow-rotate-right', 'SDM.InitiativeResetRotation', () =>
+      resetGroupRotation(combat, group)
+    )
+  );
+  return actions;
+}
+
+/** Stops waiting on the group's player; its tokens stay without initiative. */
+async function dropPendingGroup(combat, group) {
+  if (!game.user.isGM || !combat) return;
+  const rest = pendingGroups(combat).filter(entry => entry.group !== group);
+  await setPendingGroups(combat, rest);
+}
+
+/** A fresh roller cycle for this group (the next roll may pick any of its tokens). */
+async function resetGroupRotation(combat, group) {
+  if (!game.user.isGM || !combat) return;
+  const rotation = readRotation(combat);
+  delete rotation[group];
+  await combat.setFlag('sdm', ROTATION_FLAG, rotation);
+}
+
+/** The band before a group's rows: colour, name, size, state and, for the Referee, its actions. */
 function addGroupHeader(parent, first, group, members, combat, pending) {
   const header = document.createElement('li');
   header.className = `sdm-init-header sdm-init-${group}`;
@@ -679,11 +757,8 @@ function addGroupHeader(parent, first, group, members, combat, pending) {
   count.dataset.tooltip = $fmt('SDM.InitiativeGroupSize', { count: members.length });
   header.append(count);
 
-  const status = groupStatus(
-    combat,
-    members,
-    pending.find(entry => entry.group === group)
-  );
+  const entry = pending.find(item => item.group === group);
+  const status = groupStatus(combat, members, entry);
   const state = document.createElement('span');
   state.className = `sdm-init-group-status sdm-init-group-status-${status.kind}`;
   state.textContent = status.text;
@@ -692,6 +767,8 @@ function addGroupHeader(parent, first, group, members, combat, pending) {
 
   const rotation = rotationProgress(combat, group, members);
   if (rotation) header.append(rotation);
+
+  if (game.user.isGM) header.append(groupActions(combat, group, entry));
 
   header.dataset.sdmInitStatus = status.kind;
   header.setAttribute('aria-label', `${groupLabel(group)}, ${members.length}: ${status.text}`);

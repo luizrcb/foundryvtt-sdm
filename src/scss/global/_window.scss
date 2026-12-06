@@ -3107,6 +3107,60 @@ input[type='radio']::after {
     font-variant-numeric: tabular-nums;
     opacity: 0.65;
   }
+
+  .sdm-init-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 1px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 120ms ease-in-out;
+  }
+
+  &:hover .sdm-init-actions,
+  &:focus-within .sdm-init-actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sdm-init-action {
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-size: 10px;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--sdm-init-tint);
+      color: var(--sdm-init-color);
+    }
+
+    &:disabled {
+      cursor: wait;
+      opacity: 0.45;
+    }
+  }
+}
+
+@media (hover: none) {
+  .combat-tracker .sdm-init-header .sdm-init-actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .combat-tracker .sdm-init-header .sdm-init-actions {
+    transition: none;
+  }
 }
 
 @keyframes sdm-initiative-roller-pulse {
