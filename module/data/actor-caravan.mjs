@@ -123,7 +123,9 @@ export default class SdmCarvan extends SdmActorBase {
     schema.crew = new fields.TypedObjectField(
       new fields.SchemaField(
         {
-          id: new fields.DocumentUUIDField({ required: true })
+          id: new fields.DocumentUUIDField({ required: true }),
+          // Pets can stay with the caravan when the crew is placed on a scene
+          deployable: new fields.BooleanField({ required: true, initial: true })
         },
         { initial: {} }
       ),

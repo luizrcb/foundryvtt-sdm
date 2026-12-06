@@ -1404,6 +1404,7 @@
   "SDM.CreateRandomNPC": "NPC Generator",
   "SDM.CreatureTable": "NPC Table",
   "SDM.Crew": "crew member",
+  "SDM.CrewDeployableHint": "Deploy this pet with the crew on the scene",
   "SDM.CrewMembersCash": "Crew Cash",
   "SDM.CriticalFailure": "Critical Failure",
   "SDM.CriticalSuccess": "Critical Success",

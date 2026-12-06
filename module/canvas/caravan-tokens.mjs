@@ -288,6 +288,11 @@ async function runCaravanTokenAction({ caravan, scene, caravanToken, selectedTok
 async function performCaravanTokenAction({ caravan, scene, caravanToken, selectedTokenIds }) {
   const crewActors = await getCrewActors(caravan);
   const crewActorIds = new Set(crewActors.map(actor => actor.id));
+  const deployableActorIds = new Set(
+    Object.values(caravan.system?.crew ?? {})
+      .filter(member => member?.deployable !== false)
+      .map(member => member.id)
+  );
   const sceneCrewTokens = scene.tokens.filter(
     token => token.id !== caravanToken.id && crewActorIds.has(token.actorId)
   );
@@ -301,7 +306,14 @@ async function performCaravanTokenAction({ caravan, scene, caravanToken, selecte
   const snapshot = readSnapshot(caravan);
   let result = null;
   if (snapshot) {
-    result = await deployFromSnapshot({ caravan, scene, caravanToken, snapshot, crewActorIds });
+    result = await deployFromSnapshot({
+      caravan,
+      scene,
+      caravanToken,
+      snapshot,
+      crewActorIds,
+      deployableActorIds
+    });
   }
 
   const stillMissing = crewActors.filter(
@@ -313,7 +325,8 @@ async function performCaravanTokenAction({ caravan, scene, caravanToken, selecte
       scene,
       caravanToken,
       crewActors: stillMissing,
-      crewActorIds
+      crewActorIds,
+      deployableActorIds
     });
     result = result ? { ...result, deployed: result.deployed + rest.deployed } : rest;
   }
@@ -472,7 +485,7 @@ async function restoreSnapshotTokens({ caravan, scene, snapshot }) {
 /*  Deploy                                      */
 /* -------------------------------------------- */
 
-async function deployFromSnapshot({ caravan, scene, caravanToken, snapshot, crewActorIds }) {
+async function deployFromSnapshot({ caravan, scene, caravanToken, snapshot, crewActorIds, deployableActorIds }) {
   if (!isValidSnapshot(snapshot)) throw new CaravanTokenError('invalid-snapshot');
 
   const sourceScene = game.scenes.get(snapshot.sceneId);
@@ -515,6 +528,9 @@ async function deployFromSnapshot({ caravan, scene, caravanToken, snapshot, crew
       skippedMemberIds.push(member.actorId);
       continue;
     }
+
+    // A pet marked as not deployable stays with the caravan
+    if (deployableActorIds && !deployableActorIds.has(actor.uuid)) continue;
 
     // A weapon rides with its bearer: the bearer's token stands for it
     if (isCarriedByCrewBearer(actor, crewActorIds)) continue;
@@ -576,7 +592,7 @@ async function deployFromSnapshot({ caravan, scene, caravanToken, snapshot, crew
   };
 }
 
-async function deployFromPrototypes({ caravan, scene, caravanToken, crewActors, crewActorIds }) {
+async function deployFromPrototypes({ caravan, scene, caravanToken, crewActors, crewActorIds, deployableActorIds }) {
   const existingActorIds = new Set(
     scene.tokens
       .filter(token => token.id !== caravanToken.id)
@@ -588,6 +604,8 @@ async function deployFromPrototypes({ caravan, scene, caravanToken, crewActors, 
   const actorsToDeploy = [];
 
   for (const actor of crewActors) {
+    // A pet marked as not deployable stays with the caravan
+    if (deployableActorIds && !deployableActorIds.has(actor.uuid)) continue;
     // A weapon rides with its bearer: the bearer's token stands for it
     if (isCarriedByCrewBearer(actor, crewActorIds)) continue;
     if (existingActorIds.has(actor.id)) {

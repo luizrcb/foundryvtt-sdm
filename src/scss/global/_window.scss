@@ -1685,6 +1685,28 @@ input[type='radio']::after {
     color: #e0a83a;
   }
 
+  // A pet's deploy toggle (pin lit when it goes to the scene with the crew)
+  .sdm-crew-deploy {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: 4px;
+    color: #e0a83a;
+    cursor: pointer;
+
+    input[type='checkbox'] {
+      margin: 0;
+    }
+
+    i {
+      opacity: 0.35;
+    }
+
+    input:checked + i {
+      opacity: 1;
+    }
+  }
+
   .token-tag {
     display: flex;
     align-self: center;
