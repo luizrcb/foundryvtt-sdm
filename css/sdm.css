@@ -2989,15 +2989,23 @@ input[type=radio]::after {
   box-shadow: inset 4px 0 0 var(--sdm-init-color);
 }
 
-.combat-tracker .combatant.sdm-init-pending {
-  outline: 1px dashed var(--sdm-init-color);
-  outline-offset: -2px;
+.combat-tracker .combatant.sdm-init-waiting {
+  opacity: 0.55;
+}
+
+.combat-tracker .combatant .sdm-init-state {
+  margin-left: 4px;
+  font-size: 0.85em;
+  opacity: 0.85;
+}
+
+.combat-tracker .combatant.sdm-init-roller .sdm-init-state {
+  color: var(--sdm-init-color);
 }
 
 .combat-tracker .combatant.sdm-init-pending.sdm-init-roller {
   position: relative;
   background: var(--sdm-init-tint, rgba(0, 0, 0, 0.08));
-  outline: none;
 }
 
 .combat-tracker .combatant.sdm-init-pending.sdm-init-roller::after {

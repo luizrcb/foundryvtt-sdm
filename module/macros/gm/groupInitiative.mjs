@@ -571,18 +571,59 @@ function onPreCreateInitiativeMessage(message) {
   message.updateSource({ 'flags.sdm.initiativeGroup': entry.tokens });
 }
 
-/** Tracker: each disposition group gets a coloured stripe; a player's pending group waits for its roll. */
+/** A tooltip this module set on a tracker row is cleared before the next pass. */
+function clearTrackerTooltip(row) {
+  if (row.dataset.sdmInitTip === undefined) return;
+  if (row.dataset.tooltip === row.dataset.sdmInitTip) delete row.dataset.tooltip;
+  delete row.dataset.sdmInitTip;
+}
+
+function setTrackerTooltip(row, text) {
+  row.dataset.tooltip = text;
+  row.dataset.sdmInitTip = text;
+}
+
+/** Marks a tracker row with its state (the roller's dice, the waiting group's hourglass). */
+function setStateMark(row, icon, tooltip) {
+  const name = row.querySelector('.token-name .name') ?? row.querySelector('.token-name');
+  if (!name) return;
+  const mark = document.createElement('i');
+  mark.className = `fa-solid ${icon} sdm-init-state`;
+  mark.dataset.tooltip = tooltip;
+  mark.setAttribute('aria-hidden', 'true');
+  name.append(mark);
+}
+
+/** Who the group waits on, and for the Referee how far its roller cycle has gone. */
+function rollerTooltip(combat, entry) {
+  const name = combat?.combatants?.get(entry.roller)?.name ?? '';
+  const tokens = Array.isArray(entry.tokens) ? entry.tokens : [];
+  const used = (readRotation(combat)[entry.group]?.used ?? []).filter(id =>
+    tokens.includes(id)
+  ).length;
+  if (game.user.isGM && used && tokens.length) {
+    return $fmt('SDM.InitiativeWaitingRollerCycle', { name, used, total: tokens.length });
+  }
+  return $fmt('SDM.InitiativeWaitingRoller', { name });
+}
+
+/** Tracker: each disposition group gets a coloured stripe; only its chosen roller looks pending. */
 function onRenderCombatTracker(app, html) {
   const root = html instanceof HTMLElement ? html : html?.[0];
   if (!root) return;
   const combat = app.viewed ?? game.combats.active;
   const pending = pendingGroups(combat);
   const groupClasses = GROUP_KEYS.map(key => `sdm-init-${key}`);
-  const pendingHint = $l10n('SDM.InitiativePending');
 
   for (const row of root.querySelectorAll('.combatant[data-combatant-id]')) {
-    row.classList.remove(...groupClasses, 'sdm-init-pending', 'sdm-init-roller');
-    if (row.dataset.tooltip === pendingHint) delete row.dataset.tooltip;
+    row.classList.remove(
+      ...groupClasses,
+      'sdm-init-pending',
+      'sdm-init-roller',
+      'sdm-init-waiting'
+    );
+    row.querySelector('.sdm-init-state')?.remove();
+    clearTrackerTooltip(row);
     const combatant = combat?.combatants?.get(row.dataset.combatantId);
     if (!combatant) continue;
 
@@ -591,14 +632,24 @@ function onRenderCombatTracker(app, html) {
 
     const entry = pending.find(group => group.members.includes(combatant.id) || group.roller === combatant.id);
     if (!entry) continue;
-    row.classList.add('sdm-init-pending');
-    row.dataset.tooltip = pendingHint;
-    if (combatant.id === entry.roller) {
-      row.classList.add('sdm-init-roller');
+
+    // The rest of the group waits on the roller: muted, and it cannot roll for the group
+    if (combatant.id !== entry.roller) {
+      row.classList.add('sdm-init-waiting');
+      row.querySelector('button[data-action="rollInitiative"]')?.remove();
+      const name = combat?.combatants?.get(entry.roller)?.name ?? '';
+      setStateMark(row, 'fa-hourglass-half', $fmt('SDM.InitiativeWaitingOn', { name }));
       continue;
     }
-    // Only the chosen roller rolls for the group
-    row.querySelector('button[data-action="rollInitiative"]')?.remove();
+
+    // Only the chosen roller rolls for the group, and only its row looks pending
+    row.classList.add('sdm-init-pending', 'sdm-init-roller');
+    const tip =
+      combatant.actor?.isOwner && !game.user.isGM
+        ? $l10n('SDM.InitiativeYourTurn')
+        : rollerTooltip(combat, entry);
+    setTrackerTooltip(row, tip);
+    setStateMark(row, 'fa-dice-d20', tip);
   }
 }
 

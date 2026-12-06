@@ -3004,15 +3004,21 @@ input[type='radio']::after {
   &[class*='sdm-init-'] {
     box-shadow: inset 4px 0 0 var(--sdm-init-color);
   }
-  &.sdm-init-pending {
-    outline: 1px dashed var(--sdm-init-color);
-    outline-offset: -2px;
+  // The group waits on one player: that row is the only one that looks pending
+  &.sdm-init-waiting {
+    opacity: 0.55;
   }
-  // The chosen roller, only while the group waits for the roll
+  .sdm-init-state {
+    margin-left: 4px;
+    font-size: 0.85em;
+    opacity: 0.85;
+  }
+  &.sdm-init-roller .sdm-init-state {
+    color: var(--sdm-init-color);
+  }
   &.sdm-init-pending.sdm-init-roller {
     position: relative;
     background: var(--sdm-init-tint, rgba(0, 0, 0, 0.08));
-    outline: none;
 
     &::after {
       content: '';
