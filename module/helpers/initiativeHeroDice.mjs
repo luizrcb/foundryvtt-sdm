@@ -3,8 +3,8 @@ import { $fmt, $l10n } from './globalUtils.mjs';
 /**
  * Hero dice on initiative. Every initiative card (a group's roll or one combatant's) remembers its
  * combat, its round and whose initiative it set. Any character can spend hero dice on it (raise or
- * lower it) until the round's first turn ends; the new total goes to everyone that roll set, each
- * keeping its tie-break decimals. The Referee's game makes the change.
+ * lower it) while that round lasts; the new total goes to everyone that roll set, each keeping its
+ * tie-break decimals. The Referee's game makes the change.
  */
 
 const QUERY = 'sdm.initiativeHeroDice';
@@ -18,13 +18,12 @@ export function initiativeData(message) {
   return message?.getFlag?.('sdm', 'initiative') ?? message?.getFlag?.('sdm', 'heroFlags')?.sdm?.initiative ?? null;
 }
 
-/** Still open: the same round (a roll before the combat started counts for round 1) and its first turn not over. */
+/** Still open: the same round (a roll before the combat started counts for round 1). */
 export function initiativeOpen(data) {
   const combat = game.combats.get(data?.combat ?? '');
   if (!combat) return false;
   const round = Number(data.round) || 0;
-  const sameRound = round === combat.round || (round === 0 && combat.round <= 1);
-  return sameRound && (!combat.started || (Number(combat.turn) || 0) === 0);
+  return round === combat.round || (round === 0 && combat.round <= 1);
 }
 
 /** A hero dice result was made from this card: hero dice go on the newest one only. */
@@ -66,7 +65,7 @@ async function setInitiative({ combat: combatId, round, tokens = [], total }) {
     names.push(combatant.name);
   }
   if (!updates.length) return false;
-  // Still the first turn: the order starts again from the top
+  // The current turn stays: the new total may move combatants in the order
   await combat.updateEmbeddedDocuments('Combatant', updates, { turnEvents: false, combatTurn: combat.turn ?? 0 });
   await ChatMessage.create({
     content: `<p><i class="fa-solid fa-bolt"></i> ${$fmt('SDM.InitiativeHero.Changed', { total, names: names.map(esc).join(', ') })}</p>`
@@ -89,7 +88,7 @@ function onPreCreateChatMessage(message) {
   });
 }
 
-/** Past the first turn (or a new round): the hero dice buttons of initiative cards go. */
+/** A new round: the hero dice buttons of the previous round's initiative cards go. */
 function onUpdateCombat() {
   document.querySelectorAll(`button.${INITIATIVE_HERO_CLASS}`).forEach(button => {
     const message = game.messages.get(button.dataset.messageId ?? '');
