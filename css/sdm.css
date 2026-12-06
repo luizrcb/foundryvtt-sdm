@@ -3462,7 +3462,9 @@ a.sdm-proto-link.warn {
 }
 
 .sdm-pet-row .sdm-pet-dir {
+  flex: 0 0 auto;
   margin-right: 4px;
+  font-size: 11px;
   color: #e0a83a;
 }
 
