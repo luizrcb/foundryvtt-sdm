@@ -3289,6 +3289,95 @@ a.sdm-proto-link.warn {
   cursor: default;
 }
 
+.sdm-features-tools {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  margin-bottom: 4px;
+  background: var(--v2-paper, var(--sdm-c-beige, #f3ead6));
+}
+
+.sdm-features-search {
+  flex: 1;
+}
+
+.sdm-features-selected-count {
+  flex: 0 0 auto;
+  font-size: var(--font-size-12);
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+.sdm-features-selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 6px;
+}
+
+.sdm-feature-chip {
+  padding: 0 6px;
+  border: 1px solid var(--sdm-c-border, rgba(0, 0, 0, 0.25));
+  border-radius: 10px;
+  font-size: var(--font-size-12);
+}
+
+.sdm-features-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sdm-feature-group {
+  border-top: 1px solid var(--sdm-c-border, rgba(0, 0, 0, 0.15));
+  padding-top: 2px;
+}
+
+.sdm-feature-group > summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.sdm-feature-group-count {
+  opacity: 0.7;
+  font-weight: normal;
+}
+
+.sdm-feature-group .checkbox-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 4px 12px;
+  border: 0;
+  margin: 6px 0 4px;
+  padding: 0;
+}
+
+.sdm-feature-group .checkbox-group > legend {
+  display: none;
+}
+
+.sdm-feature-option.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sdm-feature-option.sdm-feature-missing {
+  display: none;
+}
+
+.sdm-features-empty {
+  opacity: 0.8;
+  font-style: italic;
+}
+
 .sdm-aura-mark {
   margin-left: 4px;
   font-size: 0.8em;
