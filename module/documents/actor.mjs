@@ -601,6 +601,11 @@ export class SdmActor extends Actor {
       borrowed.max = life.base + life.bonus;
     }
 
+    // Hero dice: the level's own dice plus the extras (traits, burdens, effects)
+    const heroDice = data.hero_dice;
+    heroDice.max = Math.max(data.level + heroDice.bonus, 1);
+    heroDice.value = Math.min(heroDice.value, heroDice.max);
+
     // 3. Processar atributos
     for (const [key, ability] of Object.entries(data.abilities)) {
       ability.full = ability.base + ability.bonus;
