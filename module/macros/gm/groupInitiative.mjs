@@ -191,37 +191,36 @@ export async function groupInitiative({ reroll = false } = {}) {
         existingHundredths.add(hundredths);
       }
     } else {
-      // A player-owned token rolls for the group itself: the player clicks its initiative dice.
-      // Its result is applied to the whole group by onUpdateCombatant (below).
-      const playerTokens = group
-        .filter(token => token.hasPlayerOwner)
-        .sort((a, b) => `${a.id}`.localeCompare(`${b.id}`));
-      if (playerTokens.length) {
-        // Keep the roller of a group that is still waiting; otherwise take the next player in
-        // rotation (so the same player is not picked every round when the group has several)
-        const previous = previousPending.get(groupKey);
-        let roller = previous?.roller
-          ? playerTokens.find(token => token.combatant?.id === previous.roller) ?? null
-          : null;
-        if (!roller) {
-          const lastIndex = playerTokens.findIndex(token => token.combatant?.id === rotation[groupKey]);
-          roller = playerTokens[(lastIndex + 1) % playerTokens.length];
-        }
+      // Every token in the group can be its roller: the rotation passes to the next one each time.
+      // A player-owned roller waits for that player's dice; an NPC roller is rolled by the Referee.
+      const rollerTokens = [...group].sort((a, b) => `${a.id}`.localeCompare(`${b.id}`));
+      const previous = previousPending.get(groupKey);
+      let roller = previous?.roller
+        ? rollerTokens.find(token => token.combatant?.id === previous.roller) ?? null
+        : null;
+      if (!roller) {
+        const lastIndex = rollerTokens.findIndex(token => token.combatant?.id === rotation[groupKey]);
+        roller = rollerTokens[(lastIndex + 1) % rollerTokens.length];
+      }
 
-        for (const token of missing) await ensureCombatant(token);
-        const combat = game.combats.active;
-        const members = missing.map(token => token.combatant).filter(Boolean);
-        if (!combat || !members.length) continue;
+      for (const token of missing) await ensureCombatant(token);
+      const combat = game.combats.active;
+      const members = missing.map(token => token.combatant).filter(Boolean);
+      if (!combat || !members.length) continue;
+
+      const rollerId = roller.combatant?.id ?? '';
+      if (rollerId && rotation[groupKey] !== rollerId) {
+        rotation[groupKey] = rollerId;
+        rotationChanged = true;
+      }
+
+      if (roller.hasPlayerOwner) {
+        // Keep the roller of a group that is still waiting; its result sets the whole group
         // A round reroll leaves last round's scores: clear them so the roller gets the dice button
         await combat.updateEmbeddedDocuments(
           'Combatant',
           members.map(member => ({ _id: member.id, initiative: null }))
         );
-        const rollerId = roller.combatant?.id ?? '';
-        if (rollerId && rotation[groupKey] !== rollerId) {
-          rotation[groupKey] = rollerId;
-          rotationChanged = true;
-        }
         pending.push({
           group: groupKey,
           roller: rollerId,
@@ -231,20 +230,11 @@ export async function groupInitiative({ reroll = false } = {}) {
         continue;
       }
 
-      const roller = pickRandom(group);
-      await ensureCombatant(roller);
-      const combat = game.combats.active;
-      if (!combat) {
-        console.error('No active combat after ensuring combatant.');
-        return;
-      }
       // The card names the whole group (hero dice on it change everyone's initiative)
       await combat.rollInitiative([roller.combatant.id], {
         messageOptions: { flags: { sdm: { initiativeGroup: missing.map(token => token.id) } } }
       });
-      const rolled = roller.combatant.initiative;
-      base = Math.floor(rolled);
-
+      base = Math.floor(roller.combatant.initiative);
       groupTieBreaker = getUniqueTenths();
     }
 
