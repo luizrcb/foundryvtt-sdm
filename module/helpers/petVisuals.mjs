@@ -62,6 +62,12 @@ function petTooltip(entry) {
   return names.length ? $fmt('SDM.Pet.Of', { name: names.join(', ') }) : $l10n('SDM.Pet.Mark');
 }
 
+/** Whether an actor is a pet, with the tooltip naming its owner (null when it is not one). */
+export function petMarkOf(actor) {
+  const entry = petEntry(actor);
+  return entry ? { tooltip: petTooltip(entry) } : null;
+}
+
 /* -------------------------------------------- */
 /*  Sheet: banner and title                     */
 /* -------------------------------------------- */

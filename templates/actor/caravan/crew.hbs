@@ -7,13 +7,13 @@
   {{else}}
    <div class="grid {{#if isCompactMode}}grid-2col{{else}}grid-3col{{/if}}">
       {{#each crew_players as |crewMember key|}}
-        <div class="crew-card crew-hero grid-span-1">
+        <div class="crew-card crew-hero grid-span-1{{#if crewMember.isPet}} sdm-crew-pet{{/if}}">
           <div class="grid grid-3col align-center">
             <div class="grid-span-1 flex flex-center">
               <div class="flex align-center" style="justify-self: start;">
                 <i class="fa fa-trash mr-5" style="cursor: pointer;" data-action="deleteCrew" data-key="{{crewMember.key}}" data-tooltip="{{localize 'DOCUMENT.Delete' type=(localize 'SDM.Crew')}}"></i>
               </div>
-              <strong style="cursor: pointer;" data-action="viewCrewMember" data-key="{{crewMember.key}}" data-tooltip="{{localize 'SDM.CaravanCrewOpenSheet' name=crewMember.name}}">{{crewMember.name}}</strong>
+              <strong style="cursor: pointer;" data-action="viewCrewMember" data-key="{{crewMember.key}}" data-tooltip="{{localize 'SDM.CaravanCrewOpenSheet' name=crewMember.name}}">{{#if crewMember.isPet}}<i class="fa-solid fa-paw sdm-crew-pet-mark" data-tooltip="{{crewMember.petTooltip}}" inert></i>{{/if}}{{crewMember.name}}</strong>
             </div>
 
             <div class="stat-icon" data-tooltip="SDM.FieldLevel">
@@ -74,14 +74,14 @@
         </div>
       {{/each}}
       {{#each crew_npcs as |crewMember key|}}
-        <div class="crew-card crew-npc grid-span-1">
+        <div class="crew-card crew-npc grid-span-1{{#if crewMember.isPet}} sdm-crew-pet{{/if}}">
           <div class="grid grid-3col align-center">
             <div class="grid-span-1 flex flex-center">
               <div class="flex align-center" style="justify-self: start;">
                 <i class="fa fa-trash mr-5" style="cursor: pointer;" data-action="deleteCrew" data-key="{{crewMember.key}}" data-tooltip="{{localize 'DOCUMENT.Delete' type=(localize 'SDM.Crew')}}"></i>
               </div>
 
-              <strong style="cursor: pointer;" data-action="viewCrewMember" data-key="{{crewMember.key}}" data-tooltip="{{localize 'SDM.CaravanCrewOpenSheet' name=crewMember.name}}">{{crewMember.name}}</strong>
+              <strong style="cursor: pointer;" data-action="viewCrewMember" data-key="{{crewMember.key}}" data-tooltip="{{localize 'SDM.CaravanCrewOpenSheet' name=crewMember.name}}">{{#if crewMember.isPet}}<i class="fa-solid fa-paw sdm-crew-pet-mark" data-tooltip="{{crewMember.petTooltip}}" inert></i>{{/if}}{{crewMember.name}}</strong>
             </div>
             <div class="stat-icon" data-tooltip="SDM.FieldLevel">
               <i class="fa-solid fa-award"></i>

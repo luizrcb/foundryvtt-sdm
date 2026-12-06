@@ -2280,6 +2280,9 @@ $v2-wide: 1100px;
     .crew-npc {
       border-left-color: var(--v2-str);
     }
+    .crew-card.sdm-crew-pet {
+      border-bottom-color: #e0a83a;
+    }
     .stat-icon {
       background: var(--v2-paper);
       border: 1px solid var(--v2-rule);

@@ -28,6 +28,7 @@ import { openItemTransferDialog } from '../items/transfer.mjs';
 import { bindNumberInputs, unformatNumberInputs, reformatNumberInputs } from '../helpers/numberFormat.mjs';
 import { getCompactMode, setCompactMode } from '../helpers/sheetPrefs.mjs';
 import { bondPartner, bondRole } from '../helpers/bonds.mjs';
+import { petMarkOf } from '../helpers/petVisuals.mjs';
 
 const { api, sheets } = foundry.applications;
 const { DialogV2 } = foundry.applications.api;
@@ -269,6 +270,9 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
         totalCrewCash += member?.totalCash;
         member.totalWeight = crewMember?.getTotalWeight();
         member.type = crewMember?.type;
+        const pet = petMarkOf(crewMember);
+        member.isPet = !!pet;
+        member.petTooltip = pet?.tooltip ?? '';
 
         if (crewMember.items) {
           // Get all pet items
@@ -689,7 +693,9 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
         name: m.name,
         weight: m.totalWeightInStones || 0,
         type: m.type,
-        key: m.key
+        key: m.key,
+        isPet: m.isPet,
+        petTooltip: m.petTooltip
       })),
       usedSlots: totalCrewSlots,
       maxSlots: totalCrewSlots // always full, but we show it as used/max
