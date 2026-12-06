@@ -462,6 +462,86 @@ function onUpdateCombatant(combatant, changes) {
 }
 
 /* -------------------------------------------- */
+/*  Referee overrides on the tracker            */
+/* -------------------------------------------- */
+
+/** Context menu hooks the tracker may answer to (the name derives from the app class). */
+const CONTEXT_HOOKS = ['getCombatTrackerContextOptions', 'getCombatantContextOptions'];
+
+/** The pending group whose roller this tracker row is. */
+function pendingRollerAt(app, element) {
+  const combat = app?.viewed ?? game.combat ?? game.combats.active;
+  const id = element?.dataset?.combatantId;
+  if (!combat || !id) return null;
+  const entry = pendingGroups(combat).find(group => group.roller === id);
+  return entry ? { combat, entry } : null;
+}
+
+/** The Referee rolls the dice the group's player has not rolled. */
+async function rollForPending(combat, entry) {
+  if (!game.user.isGM || !combat || !entry) return;
+  await combat.rollInitiative([entry.roller]);
+}
+
+/** The Referee hands the group's roll to another of its tokens. */
+async function changeRoller(combat, entry) {
+  if (!game.user.isGM || !combat || !entry) return;
+  const members = entry.members.map(id => combat.combatants.get(id)).filter(Boolean);
+  if (members.length < 2) return;
+  const chosen = members.find(member => member.id !== entry.roller) ?? members[0];
+  const options = members
+    .map(
+      member =>
+        `<option value="${member.id}"${member.id === chosen.id ? ' selected' : ''}>` +
+        `${foundry.utils.escapeHTML(member.name)}</option>`
+    )
+    .join('');
+  const data = await foundry.applications.api.DialogV2.input({
+    window: { title: $l10n('SDM.InitiativeReassignRoller') },
+    content: `<select name="roller" style="width:100%">${options}</select>`,
+    rejectClose: false
+  });
+  if (!data?.roller || data.roller === entry.roller) return;
+  const pending = pendingGroups(combat).map(group =>
+    group.group === entry.group ? { ...group, roller: data.roller } : group
+  );
+  await setPendingGroups(combat, pending);
+  await ui.combat?.render();
+}
+
+/** Adds the pending-group overrides to a tracker row's context menu. */
+function onCombatantContextOptions(app, options) {
+  if (!game.user.isGM || !Array.isArray(options)) return;
+  const entryFor = element => pendingRollerAt(app, element);
+  const items = [
+    {
+      label: $l10n('SDM.InitiativeRollForPlayer'),
+      icon: 'fa-solid fa-dice-d20',
+      visible: element => !!entryFor(element),
+      onClick: (event, element) => {
+        const found = entryFor(element);
+        if (found) return rollForPending(found.combat, found.entry);
+      }
+    },
+    {
+      label: $l10n('SDM.InitiativeReassignRoller'),
+      icon: 'fa-solid fa-people-arrows',
+      visible: element => {
+        const found = entryFor(element);
+        return !!found && found.entry.members.length > 1;
+      },
+      onClick: (event, element) => {
+        const found = entryFor(element);
+        if (found) return changeRoller(found.combat, found.entry);
+      }
+    }
+  ];
+  for (const item of items) {
+    if (!options.some(option => option.label === item.label)) options.push(item);
+  }
+}
+
+/* -------------------------------------------- */
 /*  Chat card and tracker marks                 */
 /* -------------------------------------------- */
 
@@ -527,4 +607,5 @@ export function setupGroupInitiative() {
   Hooks.on('updateCombat', announcePending);
   Hooks.on('preCreateChatMessage', onPreCreateInitiativeMessage);
   Hooks.on('renderCombatTracker', onRenderCombatTracker);
+  for (const hook of CONTEXT_HOOKS) Hooks.on(hook, onCombatantContextOptions);
 }
