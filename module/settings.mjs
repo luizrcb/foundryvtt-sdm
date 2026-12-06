@@ -869,6 +869,17 @@ export function registerSystemSettings() {
     default: false
   });
 
+  // The GM-only notes tab of item sheets (hidden for a Referee who does not use it)
+  game.settings.register('sdm', 'hideGmNotesTab', {
+    name: 'SDM.SettingHideGmNotesTab',
+    hint: 'SDM.SettingHideGmNotesTabHint',
+    scope: 'world',
+    restricted: true,
+    requiresReload: true,
+    type: Boolean,
+    default: false
+  });
+
   // Advanced: the two visual fields on item sheets (gear and traits)
   game.settings.register('sdm', 'displayVisualTheme', {
     name: 'SDM.SettingDisplayVisualTheme',

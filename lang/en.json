@@ -3037,6 +3037,8 @@
   "SDM.SettingCountCrewWeightHint": "Displays and deducts crew weight from caravan inventory slots",
   "SDM.SettingDisplayItemCategoriesTab": "Display Categories tab in Item sheets",
   "SDM.SettingDisplayItemCategoriesTabHint": "<label><strong>*USE THIS AT YOUR OWN DISCRETION*</strong></label><br><br>This is used to classify items for the Compendium Browser",
+  "SDM.SettingHideGmNotesTab": "Hide the Referee Notes tab in Item sheets",
+  "SDM.SettingHideGmNotesTabHint": "The Referee-only notes tab is not shown (its notes stay saved in the items).",
   "SDM.SettingDisplayVisualTheme": "Display Visual theme in Item sheets",
   "SDM.SettingDisplayVisualThemeHint": "Gear and traits: the look of its animations (empty: guessed).",
   "SDM.SettingDisplayVisualSound": "Display Sound in Item sheets",
