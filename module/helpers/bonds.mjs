@@ -31,24 +31,35 @@ export function bondPartner(actor) {
   return partner instanceof Actor && partner !== actor ? partner : null;
 }
 
-/**
- * Keybinding: opens (or, like the core's character sheet key, closes/minimizes) the bearer's sheet
- * when the character played is a paired weapon. The character played is the single controlled
- * token's actor, else the configured character; a bearer (or anything else) opens nothing.
- */
-export function toggleBearerSheet() {
-  const token = canvas?.ready && canvas.tokens.controlled.length === 1 ? canvas.tokens.controlled[0] : null;
-  const actor = token ? token.actor : game.user.character;
-  if (!actor || bondRole(actor) !== 'weapon') return null;
-  const bearer = bondPartner(actor);
-  if (!bearer) return null;
-  const sheet = bearer.sheet;
+/** Open a sheet, or close/minimize it when already open (the core's character sheet toggle). */
+function toggleActorSheet(actor) {
+  const sheet = actor?.sheet;
+  if (!sheet) return null;
   if (sheet.rendered) {
     const minimized = sheet instanceof foundry.applications.api.ApplicationV2 ? sheet.minimized : sheet._minimized;
     if (minimized) sheet.maximize();
     else sheet.close();
   } else sheet.render(true);
   return sheet;
+}
+
+/**
+ * Keybinding: opens (or, like the core's character sheet key, closes/minimizes) the bearer's sheet
+ * when the character played is a paired weapon. The character played is the single controlled
+ * token's actor, else the configured character. A selected bearer opens its own sheet; anything
+ * else opens nothing.
+ */
+export function toggleBearerSheet() {
+  const token = canvas?.ready && canvas.tokens.controlled.length === 1 ? canvas.tokens.controlled[0] : null;
+  const actor = token ? token.actor : game.user.character;
+  if (!actor) return null;
+  const role = bondRole(actor);
+  // The selected token is the bearer: show the bearer itself
+  if (token && role === 'bearer') return toggleActorSheet(actor);
+  if (role !== 'weapon') return null;
+  const bearer = bondPartner(actor);
+  if (!bearer) return null;
+  return toggleActorSheet(bearer);
 }
 
 /** This actor's role in its pairing: 'weapon', 'bearer' or ''. */
