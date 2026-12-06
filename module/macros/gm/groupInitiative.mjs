@@ -162,9 +162,16 @@ function announcePending(combat) {
   }
 }
 
+/** Set while the group engine creates its own combatants: their value comes from the roll itself. */
+let creatingForGroupRoll = 0;
+
 async function ensureCombatant(token) {
-  if (!token.combatant) {
+  if (token.combatant) return;
+  creatingForGroupRoll += 1;
+  try {
     await token.toggleCombatant();
+  } finally {
+    creatingForGroupRoll -= 1;
   }
 }
 
@@ -411,6 +418,57 @@ export async function groupInitiative({ reroll = false, groups: only = null } = 
   if (!requested && finalCombat?.started) {
     await finalCombat.update({ turn: 0 });
   }
+}
+
+/* -------------------------------------------- */
+/*  A combatant added mid-fight                 */
+/* -------------------------------------------- */
+
+/**
+ * A token added to a fight in progress neither rolls nor waits for the group roll: an existing
+ * group hands it the group's value, and a side that had not rolled yet is rolled as a group.
+ */
+async function onCombatantCreated(combatant) {
+  if (!game.user.isGM || creatingForGroupRoll) return;
+  const combat = combatant?.parent;
+  if (!combat || combat !== game.combats.active || !combat.started) return;
+  if (incoherentGroups(combat).length) return;
+
+  const key = groupKeyOfCombatant(combatant);
+  if (!key) return;
+
+  // A group already waiting on its player takes the token into that same roll
+  const waiting = pendingGroups(combat).find(entry => entry.group === key);
+  if (waiting) {
+    const members = [...new Set([...(waiting.members ?? []), combatant.id])];
+    const tokens = [...new Set([...(waiting.tokens ?? []), combatant.tokenId])].filter(Boolean);
+    const pending = pendingGroups(combat).map(entry =>
+      entry.group === key ? { ...entry, members, tokens } : entry
+    );
+    await setPendingGroups(combat, pending);
+    return;
+  }
+
+  const members = combat.combatants.filter(
+    member => member.id !== combatant.id && groupKeyOfCombatant(member) === key
+  );
+  const sample = members.find(member => initiativeOf(member) !== null);
+
+  // A side that had no initiative yet rolls its own group roll
+  if (!sample) {
+    await groupInitiative({ groups: [key] });
+    return;
+  }
+
+  // Otherwise it joins the group: same base, and a hundredths digit no member of the group uses
+  const value = initiativeOf(sample);
+  const hundredths = allocateHundredths(members)[0] ?? 0;
+  const base = Math.floor(value);
+  const tenths = Math.floor((value * 10) % 10) / 10;
+  const useTiebreaking = game.settings.get('sdm', 'initiativeTieBreak');
+  await combatant.update({
+    initiative: useTiebreaking ? safeDecimalAdd(base, tenths, hundredths) : base
+  });
 }
 
 /* -------------------------------------------- */
@@ -985,6 +1043,11 @@ function onRenderCombatTracker(app, html) {
 
 export function setupGroupInitiative() {
   Hooks.on('updateCombatant', onUpdateCombatant);
+  Hooks.on('createCombatant', combatant => {
+    onCombatantCreated(combatant).catch(error =>
+      console.error('SDM | The new combatant could not join its group initiative', error)
+    );
+  });
   Hooks.on('updateCombat', onUpdateCombat);
   Hooks.on('preCreateChatMessage', onPreCreateInitiativeMessage);
   Hooks.on('renderCombatTracker', onRenderCombatTracker);
