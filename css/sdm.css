@@ -3428,6 +3428,52 @@ a.sdm-proto-link.warn {
   line-height: 22px;
 }
 
+.window-title .sdm-pet-title {
+  margin-right: 4px;
+  color: #e0a83a;
+}
+
+.sdm-pet-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(224, 168, 58, 0.15);
+  border: 1px solid rgba(224, 168, 58, 0.55);
+}
+
+.sdm-pet-banner .sdm-pet-icon {
+  flex: 0 0 auto;
+  font-size: 20px;
+  color: #e0a83a;
+}
+
+.sdm-pet-banner .sdm-pet-name {
+  flex: 1;
+  font-weight: bold;
+}
+
+.sdm-pet-banner button {
+  flex: 0 0 auto;
+  width: auto;
+  line-height: 22px;
+}
+
+.sdm-pet-row .sdm-pet-dir {
+  margin-right: 4px;
+  color: #e0a83a;
+}
+
+.sdm-pet-row .thumbnail {
+  box-shadow: 0 0 0 1px rgba(224, 168, 58, 0.8);
+}
+
+.sdm-pet-hud {
+  color: #e0a83a;
+}
+
 .sdm-form-granted {
   box-shadow: inset 3px 0 0 rgba(122, 79, 181, 0.8);
 }

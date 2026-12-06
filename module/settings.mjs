@@ -12,6 +12,7 @@ import { handleHeroDice } from './rolls/hero_dice/index.mjs';
 import { canSpendOnInitiative, initiativeData, INITIATIVE_HERO_CLASS } from './helpers/initiativeHeroDice.mjs';
 import { refreshLifeHiding } from './helpers/lifeVisibility.mjs';
 import { toggleBearerSheet } from './helpers/bonds.mjs';
+import { refreshPetBadges } from './helpers/petVisuals.mjs';
 
 export const BASE_REACTION_FORMULA = '2d6';
 export const BASE_DEFEAT_FORMULA = '2d6';
@@ -183,6 +184,16 @@ export function registerSystemSettings() {
     type: Boolean,
     default: true,
     onChange: () => game.sdm.effectsPanel?.render({ force: true })
+  });
+
+  // A paw on the tokens of pets (their sheets, title, directory row and HUD always show it)
+  game.settings.register('sdm', 'petTokenBadge', {
+    name: 'SDM.Pet.TokenBadge',
+    hint: 'SDM.Pet.TokenBadgeHint',
+    scope: 'client',
+    type: Boolean,
+    default: true,
+    onChange: () => refreshPetBadges()
   });
 
   // The life bar and number of actors no player owns are hidden from players (set in the Referee's
