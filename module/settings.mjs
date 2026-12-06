@@ -1110,7 +1110,7 @@ export function configureUseHeroDiceButton(message, html, data) {
   // again (a save, a morale… it re-rendered) keeps it on the result card.
   if (!message.getFlag('sdm', 'heroRoll') && !(message.isRoll && !isHeroResult)) return;
 
-  // Initiative cards: only until the round's first turn ends
+  // Initiative cards: while the roll's round lasts
   const initiative = !!initiativeData(message);
   if (initiative && !canSpendOnInitiative(message)) return;
   // Its dice were already changed: the result card is the one to change from now on (one outcome per roll)
