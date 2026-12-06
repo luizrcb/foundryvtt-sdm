@@ -607,7 +607,14 @@ async function deployFromPrototypes({ caravan, scene, caravanToken, crewActors, 
         skippedMemberIds
       };
     }
-    throw new CaravanTokenError('nothing-to-do');
+    // Only weapons carried by a crew bearer remain: the bearer's token stands for them
+    return {
+      action: 'deploy',
+      gathered: 0,
+      deployed: 0,
+      skippedCombatTokenIds: [],
+      skippedMemberIds: []
+    };
   }
 
   const sourceTokenData = [];
@@ -865,6 +872,11 @@ function notifyOutcome(outcome) {
     const code = outcome?.error;
 
     if (code === 'no-active-gm') return outcome;
+
+    if (code === 'nothing-to-do') {
+      ui.notifications.warn($l10n('SDM.CaravanTokenErrorNothingToDo'));
+      return outcome;
+    }
 
     if (outcome?.details?.rollbackComplete === false) {
       ui.notifications.error($l10n('SDM.CaravanTokenErrorRollbackFailed'));
