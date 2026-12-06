@@ -12,6 +12,12 @@
         <i class="fa-regular fa-user v2-crew-type" data-tooltip="TYPES.Actor.character"></i>
         {{#if crewMember.isPet}}<i class="fa-solid fa-paw sdm-crew-pet-mark" data-tooltip="{{crewMember.petTooltip}}" inert></i>{{/if}}
         <a class="v2-crew-name" data-action="viewCrewMember" data-key="{{crewMember.key}}" data-tooltip="{{localize 'SDM.CaravanCrewOpenSheet' name=crewMember.name}}">{{crewMember.name}}</a>
+        {{#if crewMember.isPet}}{{#if @root.editable}}
+        <label class="sdm-crew-deploy" data-tooltip="{{localize 'SDM.CrewDeployableHint'}}" aria-label="{{localize 'SDM.CrewDeployableHint'}}">
+          <input type="checkbox" name="system.crew.{{crewMember.key}}.deployable" {{checked crewMember.deployable}} />
+          <i class="fa-solid fa-location-pin" inert></i>
+        </label>
+        {{/if}}{{/if}}
         <a class="v2-crew-delete" data-action="deleteCrew" data-key="{{crewMember.key}}" data-tooltip="{{localize 'DOCUMENT.Delete' type=(localize 'SDM.Crew')}}"><i class="fa fa-trash"></i></a>
       </div>
       <div class="v2-crew-stats">
@@ -43,6 +49,12 @@
         <i class="fa-solid fa-user v2-crew-type" data-tooltip="TYPES.Actor.npc"></i>
         {{#if crewMember.isPet}}<i class="fa-solid fa-paw sdm-crew-pet-mark" data-tooltip="{{crewMember.petTooltip}}" inert></i>{{/if}}
         <a class="v2-crew-name" data-action="viewCrewMember" data-key="{{crewMember.key}}" data-tooltip="{{localize 'SDM.CaravanCrewOpenSheet' name=crewMember.name}}">{{crewMember.name}}</a>
+        {{#if crewMember.isPet}}{{#if @root.editable}}
+        <label class="sdm-crew-deploy" data-tooltip="{{localize 'SDM.CrewDeployableHint'}}" aria-label="{{localize 'SDM.CrewDeployableHint'}}">
+          <input type="checkbox" name="system.crew.{{crewMember.key}}.deployable" {{checked crewMember.deployable}} />
+          <i class="fa-solid fa-location-pin" inert></i>
+        </label>
+        {{/if}}{{/if}}
         <a class="v2-crew-delete" data-action="deleteCrew" data-key="{{crewMember.key}}" data-tooltip="{{localize 'DOCUMENT.Delete' type=(localize 'SDM.Crew')}}"><i class="fa fa-trash"></i></a>
       </div>
       <div class="v2-crew-stats">

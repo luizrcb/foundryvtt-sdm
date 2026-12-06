@@ -273,6 +273,7 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
         const pet = petMarkOf(crewMember);
         member.isPet = !!pet;
         member.petTooltip = pet?.tooltip ?? '';
+        member.deployable = member.deployable !== false;
 
         if (crewMember.items) {
           // Get all pet items
@@ -1596,6 +1597,11 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
     const onlyType = target?.dataset?.crewType;
     const crew = this.actor.system.crew;
     const members = [];
+    const notDeployable = new Set(
+      Object.values(crew ?? {})
+        .filter(member => member?.deployable === false)
+        .map(member => member.id)
+    );
 
     if (crew) {
       for (const [key, member] of Object.entries(crew)) {
@@ -1607,9 +1613,11 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
       }
     }
 
-    // Characters always come first. A weapon rides with its bearer: only the bearer is placed
-    // (the bearer's Token HUD can put the weapon token on the grid when it is needed)
-    const placeable = members.filter(actor => !(bondRole(actor) === 'weapon' && bondPartner(actor)));
+    // Characters always come first. A weapon rides with its bearer, and a pet marked as not
+    // deployable stays with the caravan: neither gets a token.
+    const placeable = members.filter(
+      actor => !notDeployable.has(actor.uuid) && !(bondRole(actor) === 'weapon' && bondPartner(actor))
+    );
     const filtered = (onlyType ? placeable.filter(actor => actor.type === onlyType) : [...placeable]).sort(
       (a, b) => Number(a.type !== ActorType.CHARACTER) - Number(b.type !== ActorType.CHARACTER)
     );

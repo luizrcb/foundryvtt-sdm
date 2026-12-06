@@ -14,6 +14,12 @@
                 <i class="fa fa-trash mr-5" style="cursor: pointer;" data-action="deleteCrew" data-key="{{crewMember.key}}" data-tooltip="{{localize 'DOCUMENT.Delete' type=(localize 'SDM.Crew')}}"></i>
               </div>
               <strong style="cursor: pointer;" data-action="viewCrewMember" data-key="{{crewMember.key}}" data-tooltip="{{localize 'SDM.CaravanCrewOpenSheet' name=crewMember.name}}">{{#if crewMember.isPet}}<i class="fa-solid fa-paw sdm-crew-pet-mark" data-tooltip="{{crewMember.petTooltip}}" inert></i>{{/if}}{{crewMember.name}}</strong>
+              {{#if crewMember.isPet}}{{#if @root.editable}}
+              <label class="sdm-crew-deploy" data-tooltip="{{localize 'SDM.CrewDeployableHint'}}" aria-label="{{localize 'SDM.CrewDeployableHint'}}">
+                <input type="checkbox" name="system.crew.{{crewMember.key}}.deployable" {{checked crewMember.deployable}} />
+                <i class="fa-solid fa-location-pin" inert></i>
+              </label>
+              {{/if}}{{/if}}
             </div>
 
             <div class="stat-icon" data-tooltip="SDM.FieldLevel">
@@ -82,6 +88,12 @@
               </div>
 
               <strong style="cursor: pointer;" data-action="viewCrewMember" data-key="{{crewMember.key}}" data-tooltip="{{localize 'SDM.CaravanCrewOpenSheet' name=crewMember.name}}">{{#if crewMember.isPet}}<i class="fa-solid fa-paw sdm-crew-pet-mark" data-tooltip="{{crewMember.petTooltip}}" inert></i>{{/if}}{{crewMember.name}}</strong>
+              {{#if crewMember.isPet}}{{#if @root.editable}}
+              <label class="sdm-crew-deploy" data-tooltip="{{localize 'SDM.CrewDeployableHint'}}" aria-label="{{localize 'SDM.CrewDeployableHint'}}">
+                <input type="checkbox" name="system.crew.{{crewMember.key}}.deployable" {{checked crewMember.deployable}} />
+                <i class="fa-solid fa-location-pin" inert></i>
+              </label>
+              {{/if}}{{/if}}
             </div>
             <div class="stat-icon" data-tooltip="SDM.FieldLevel">
               <i class="fa-solid fa-award"></i>

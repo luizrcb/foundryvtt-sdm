@@ -1404,6 +1404,7 @@
   "SDM.CreateRandomNPC": "Gerar NPC",
   "SDM.CreatureTable": "Tabela de NPCs",
   "SDM.Crew": "membro da equipe",
+  "SDM.CrewDeployableHint": "Posicionar este companheiro com a equipe na cena",
   "SDM.CrewMembersCash": "Dinhero da Equipe",
   "SDM.CriticalFailure": "Falha Crítica",
   "SDM.CriticalSuccess": "Sucesso Crítico",
