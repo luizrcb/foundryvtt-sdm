@@ -435,7 +435,7 @@ function onRenderCombatTracker(app, html) {
   const pendingHint = $l10n('SDM.InitiativePending');
 
   for (const row of root.querySelectorAll('.combatant[data-combatant-id]')) {
-    row.classList.remove(...groupClasses, 'sdm-init-pending');
+    row.classList.remove(...groupClasses, 'sdm-init-pending', 'sdm-init-roller');
     if (row.dataset.tooltip === pendingHint) delete row.dataset.tooltip;
     const combatant = combat?.combatants?.get(row.dataset.combatantId);
     if (!combatant) continue;
@@ -447,10 +447,12 @@ function onRenderCombatTracker(app, html) {
     if (!entry) continue;
     row.classList.add('sdm-init-pending');
     row.dataset.tooltip = pendingHint;
-    // Only the chosen roller rolls for the group
-    if (combatant.id !== entry.roller) {
-      row.querySelector('button[data-action="rollInitiative"]')?.remove();
+    if (combatant.id === entry.roller) {
+      row.classList.add('sdm-init-roller');
+      continue;
     }
+    // Only the chosen roller rolls for the group
+    row.querySelector('button[data-action="rollInitiative"]')?.remove();
   }
 }
 

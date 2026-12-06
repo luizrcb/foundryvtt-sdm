@@ -2983,18 +2983,23 @@ input[type='radio']::after {
 .combat-tracker .combatant {
   &.sdm-init-players {
     --sdm-init-color: #2a8a8a;
+    --sdm-init-tint: rgba(42, 138, 138, 0.2);
   }
   &.sdm-init-friendly {
     --sdm-init-color: #4a78b8;
+    --sdm-init-tint: rgba(74, 120, 184, 0.2);
   }
   &.sdm-init-neutral {
     --sdm-init-color: #c19a3a;
+    --sdm-init-tint: rgba(193, 154, 58, 0.2);
   }
   &.sdm-init-hostile {
     --sdm-init-color: #b34a4a;
+    --sdm-init-tint: rgba(179, 74, 74, 0.2);
   }
   &.sdm-init-secret {
     --sdm-init-color: #7a4fb5;
+    --sdm-init-tint: rgba(122, 79, 181, 0.2);
   }
   &[class*='sdm-init-'] {
     box-shadow: inset 4px 0 0 var(--sdm-init-color);
@@ -3002,6 +3007,10 @@ input[type='radio']::after {
   &.sdm-init-pending {
     outline: 1px dashed var(--sdm-init-color);
     outline-offset: -2px;
+  }
+  // The chosen roller, only while the group waits for the roll
+  &.sdm-init-pending.sdm-init-roller {
+    background: var(--sdm-init-tint, rgba(0, 0, 0, 0.08));
   }
 }
 
