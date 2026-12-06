@@ -5,35 +5,40 @@ import { isPetLinkItem } from '../items/petLinks.mjs';
  * Marks that tell a pet (an actor linked from a pet item) from the other NPCs and characters:
  * an amber paw on its sheet (a banner naming the owner, and the window title), on its directory
  * row, in its Token HUD, and on its token (a client setting turns the token mark off).
- * The bond's bearer link is also a pet item: it is left out by isPetLinkItem.
+ * The bond's bearer link is a pet item too: the bearer gets the paw everywhere, but keeps only the
+ * bond banner on its sheet (that one already names the weapon and opens it).
  */
 
 const BADGE = 'sdmPetBadge';
 const PAW_SOURCE = 'icons/svg/pawprint.svg';
 const AMBER = 0xe0a83a;
 
-// actor uuid → { owners: Actor[], world: boolean } (owning actors, or a world item linking it)
+// actor uuid → { owners: Actor[], world: boolean, bondOnly: boolean }
 let index = null;
 let pawTexture = null;
 let pawLoading = null;
 
+const isBondLink = item => !!item?.getFlag?.('sdm', 'bondPet');
+
 /** Who links this actor as a pet, from every pet item in the world. */
 function buildIndex() {
   const petIndex = new Map();
-  const add = (uuid, owner) => {
+  const add = (uuid, owner, bond) => {
     if (!uuid) return;
     let entry = petIndex.get(uuid);
     if (!entry) {
-      entry = { owners: [], world: false };
+      entry = { owners: [], world: false, bondOnly: true };
       petIndex.set(uuid, entry);
     }
     if (owner) {
       if (!entry.owners.includes(owner)) entry.owners.push(owner);
     } else entry.world = true;
+    // Linked by an ordinary pet item as well: it gets the full pet marking
+    if (!bond) entry.bondOnly = false;
   };
-  for (const item of game.items ?? []) if (isPetLinkItem(item)) add(item.system?.pet, null);
+  for (const item of game.items ?? []) if (isPetLinkItem(item)) add(item.system?.pet, null, isBondLink(item));
   for (const actor of game.actors ?? []) {
-    for (const item of actor.items ?? []) if (isPetLinkItem(item)) add(item.system?.pet, actor);
+    for (const item of actor.items ?? []) if (isPetLinkItem(item)) add(item.system?.pet, actor, isBondLink(item));
   }
   return petIndex;
 }
@@ -82,6 +87,8 @@ function onRenderActorSheet(app, html) {
   }
 
   const owner = entry.owners[0] ?? null;
+  // A bond bearer keeps only the bond banner (it already names the weapon and opens it)
+  if (entry.bondOnly) return;
   const esc = foundry.utils.escapeHTML;
   const banner = document.createElement('div');
   banner.className = 'sdm-pet-banner';

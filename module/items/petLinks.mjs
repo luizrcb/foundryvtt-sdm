@@ -17,9 +17,9 @@ const isPetItem = item => ['gear', 'trait'].includes(item?.type) && item.system?
 const isCompendiumUuid = uuid => typeof uuid === 'string' && uuid.startsWith('Compendium.');
 const isActiveGM = () => game.users.activeGM?.id === game.user.id;
 
-/** A pet link: a pet gear/trait item, other than the bond's bearer link (also a pet item). */
+/** A pet link: a pet gear/trait item (the bond's bearer link is one too). */
 export function isPetLinkItem(item) {
-  return isPetItem(item) && !item?.getFlag?.('sdm', 'bondPet');
+  return isPetItem(item);
 }
 
 async function getPetFolder() {
