@@ -3271,6 +3271,7 @@
   "SDM.Bond.Open": "Abrir",
   "SDM.Bond.OpenBearer": "Abrir a ficha do portador",
   "SDM.Bond.OpenBearerHint": "Quando seu personagem é uma arma com portador (C continua abrindo o seu personagem).",
+  "SDM.Bond.PlaceWeapon": "Colocar {name}",
   "SDM.Bond.Channel": "Canalizar para {name}",
   "SDM.Bond.Channelled": "{bearer} (de {weapon})",
   "SDM.Bond.Confirm": "Fazer de <strong>{bearer}</strong> o portador de <strong>{weapon}</strong>? Cada um usa os atributos que o outro tem, e {bearer} ataca com a forma de {weapon}.",

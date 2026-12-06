@@ -514,8 +514,53 @@ function onRenderActorSheet(app, html) {
   }
 }
 
+/** GM: place the weapon a bearer carries beside it, or select its token when already on the scene. */
+async function placeBondWeaponToken(tokenDoc, tokenObject) {
+  const base = tokenDoc?.baseActor;
+  const weapon = base ? bondPartner(base) : null;
+  if (!weapon || bondRole(base) !== 'bearer' || !canvas.scene) return false;
+  const existing = canvas.scene.tokens.find(token => token.actorId === weapon.id);
+  if (existing) {
+    existing.object?.control({ releaseOthers: true });
+    return true;
+  }
+  const origin = tokenObject ?? tokenDoc.object;
+  const raw = origin
+    ? { x: origin.x + origin.w, y: origin.y }
+    : { x: tokenDoc.x + (canvas.grid.sizeX ?? canvas.grid.size), y: tokenDoc.y };
+  const point = canvas.tokens.getSnappedPoint ? canvas.tokens.getSnappedPoint(raw) : raw;
+  const token = await weapon.getTokenDocument(point);
+  await canvas.scene.createEmbeddedDocuments('Token', [token.toObject()], { sdmNoVariation: true });
+  return true;
+}
+
+/** GM Token HUD: a bearer's token offers to place the weapon it carries on the grid. */
+function onRenderTokenHUD(hud, html) {
+  if (!game.user.isGM) return;
+  const tokenDoc = hud?.document ?? hud?.object?.document;
+  const base = tokenDoc?.baseActor;
+  const weapon = base ? bondPartner(base) : null;
+  if (!weapon || bondRole(base) !== 'bearer') return;
+  const root = html instanceof HTMLElement ? html : html?.[0];
+  if (!root || root.querySelector('.sdm-bond-place-weapon')) return;
+  const label = $fmt('SDM.Bond.PlaceWeapon', { name: weapon.name });
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.classList.add('control-icon', 'sdm-bond-place-weapon');
+  button.dataset.tooltip = label;
+  button.setAttribute('aria-label', label);
+  button.innerHTML = '<i class="fa-solid fa-sword" inert></i>';
+  button.addEventListener('click', async event => {
+    event.preventDefault();
+    event.stopPropagation();
+    await placeBondWeaponToken(tokenDoc, hud?.object);
+  });
+  (root.querySelector('.col.right') ?? root).append(button);
+}
+
 export function setupBonds() {
   Hooks.on('renderActorSheetV2', onRenderActorSheet);
+  Hooks.on('renderTokenHUD', onRenderTokenHUD);
   Hooks.on('deleteActor', onDeleteActor);
   Hooks.on('preDeleteActor', onPreDeleteActor);
   Hooks.on('updateActor', onUpdateActor);
