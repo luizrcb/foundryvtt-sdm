@@ -53,6 +53,45 @@ function pendingGroups(combat) {
   return Array.isArray(pending) ? pending : [];
 }
 
+/** A combatant's initiative, or null when it has none (Number(null) would be 0). */
+function initiativeOf(combatant) {
+  const value = combatant?.initiative;
+  if (value === null || value === undefined) return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+/** The base a group roll gives every member: its integer part and its tie-break tenths. */
+function groupBaseOf(combatant) {
+  const value = initiativeOf(combatant);
+  if (value === null) return null;
+  return `${Math.floor(value)}.${Math.floor((value * 10) % 10)}`;
+}
+
+/** A group is a group roll when its rolled members share one base: no individual values inside it. */
+function groupIsCoherent(members) {
+  const bases = new Set();
+  for (const member of members) {
+    const base = groupBaseOf(member);
+    if (base === null) continue;
+    bases.add(base);
+    if (bases.size > 1) return false;
+  }
+  return true;
+}
+
+/** Groups holding individual values; an encounter with any of them was not rolled by group. */
+function incoherentGroups(combat) {
+  const groups = new Map();
+  for (const combatant of combat?.combatants ?? []) {
+    const key = groupKeyOfCombatant(combatant);
+    if (!key) continue;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(combatant);
+  }
+  return [...groups].filter(([, members]) => !groupIsCoherent(members)).map(([key]) => key);
+}
+
 /** Who already rolled in each group's current cycle (old values stored a plain last-roller id). */
 function readRotation(combat) {
   const raw = combat?.getFlag('sdm', ROTATION_FLAG);
@@ -143,6 +182,10 @@ export async function groupInitiative({ reroll = false, groups: only = null } = 
       .map(c => c.token);
 
     if (!reroll && !requested) {
+      // An individually rolled encounter is repaired here, not skipped: only its mixed groups reroll
+      const broken = incoherentGroups(activeCombat);
+      if (broken.length) await groupInitiative({ reroll: true, groups: broken });
+
       const allRolled = activeCombat.combatants.contents.every(c => c.initiative != null);
       if (combatTokens.length > 0 && allRolled) return;
     }
@@ -742,7 +785,9 @@ function groupStatus(combat, members, entry) {
     const name = combat?.combatants?.get(entry.roller)?.name ?? '';
     return { kind: 'waiting', text: $fmt('SDM.InitiativeWaitingOn', { name }) };
   }
-  const rolled = members.map(member => Number(member.combatant.initiative)).filter(Number.isFinite);
+  const rolled = members
+    .map(member => initiativeOf(member.combatant))
+    .filter(value => value !== null);
   if (!rolled.length) return { kind: 'ready', text: $l10n('SDM.InitiativeNeedsRoll') };
   if (rolled.length < members.length) {
     return { kind: 'partial', text: $l10n('SDM.InitiativePartiallyRolled') };
@@ -924,6 +969,12 @@ function onRenderCombatTracker(app, html) {
     setTrackerTooltip(row, tip);
     setStateMark(row, 'fa-dice-d20', tip);
   }
+
+  // Individually rolled combatants can be interleaved: the bands would not band anything
+  const grouped = [...groups.values()].every(members =>
+    groupIsCoherent(members.map(member => member.combatant))
+  );
+  if (!grouped) return;
 
   for (const [group, members] of groups) {
     const first = members[0].row;
