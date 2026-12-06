@@ -1,9 +1,9 @@
 import { ActorType } from '../../helpers/constants.mjs';
 import { $fmt, $l10n } from '../../helpers/globalUtils.mjs';
+import { GROUP_KEYS, groupKeyOfCombatant } from '../../helpers/initiativeGroups.mjs';
 
 const PENDING_FLAG = 'initiativePending';
 const ROTATION_FLAG = 'initiativeRotation';
-const GROUP_KEYS = ['players', 'friendly', 'neutral', 'hostile', 'secret'];
 const GROUP_LABELS = {
   players: 'SDM.InitiativeGroupPlayers',
   friendly: 'SDM.InitiativeGroupFriendly',
@@ -25,31 +25,6 @@ function safeDecimalAdd(base, decimal1, decimal2 = 0) {
 
 function pickRandom(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
-}
-
-/** Which initiative group a token belongs to ('players' or its disposition). */
-function groupKeyOfToken(token) {
-  if (!token) return '';
-  if (token.hasPlayerOwner) {
-    return game.settings.get('sdm', 'groupPlayersToFriendlyTokens') ? 'friendly' : 'players';
-  }
-  const { FRIENDLY, NEUTRAL, HOSTILE, SECRET } = CONST.TOKEN_DISPOSITIONS;
-  if (token.disposition === FRIENDLY) return 'friendly';
-  if (token.disposition === NEUTRAL) return 'neutral';
-  if (token.disposition === HOSTILE) return 'hostile';
-  if (token.disposition === SECRET) return 'secret';
-  return '';
-}
-
-/** The grouping for a combatant without a token (actor-only combatants). */
-function groupKeyOfCombatant(combatant) {
-  if (combatant?.token) return groupKeyOfToken(combatant.token);
-  const actor = combatant?.actor;
-  if (!actor) return '';
-  if (actor.hasPlayerOwner) {
-    return game.settings.get('sdm', 'groupPlayersToFriendlyTokens') ? 'friendly' : 'players';
-  }
-  return groupKeyOfToken(actor.prototypeToken);
 }
 
 function pendingGroups(combat) {

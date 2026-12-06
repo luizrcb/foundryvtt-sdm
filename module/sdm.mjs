@@ -11,6 +11,7 @@ import { SDMActiveEffectData } from './app/active-effect-data.mjs';
 
 import * as models from './data/_module.mjs';
 import { SdmActor } from './documents/actor.mjs';
+import { SdmCombat } from './documents/combat.mjs';
 import { SdmCombatant } from './documents/combatant.mjs';
 import { SdmItem } from './documents/item.mjs';
 import registerTextEditorEnrichers from './enrichers.mjs';
@@ -159,6 +160,7 @@ globalThis.sdm = {
   documents: {
     SdmActor,
     SdmItem,
+    SdmCombat,
     SdmCombatant
   },
   applications: {
@@ -893,6 +895,7 @@ Hooks.once('init', function () {
     decimals: 2
   };
 
+  CONFIG.Combat.documentClass = SdmCombat;
   CONFIG.Combatant.documentClass = SdmCombatant;
 
   setupItemTransferSocket();
