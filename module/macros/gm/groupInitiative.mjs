@@ -2,6 +2,7 @@ import { ActorType } from '../../helpers/constants.mjs';
 import { $fmt, $l10n } from '../../helpers/globalUtils.mjs';
 
 const PENDING_FLAG = 'initiativePending';
+const ROTATION_FLAG = 'initiativeRotation';
 const GROUP_KEYS = ['players', 'friendly', 'neutral', 'hostile', 'secret'];
 const applying = new Set();
 
@@ -157,6 +158,10 @@ export async function groupInitiative({ reroll = false } = {}) {
   }
 
   const pending = [];
+  // A pending group keeps its chosen roller; a settled one passes the turn to the next player
+  const previousPending = new Map(pendingGroups(activeCombat).map(entry => [entry.group, entry]));
+  const rotation = { ...(activeCombat?.getFlag('sdm', ROTATION_FLAG) ?? {}) };
+  let rotationChanged = false;
 
   for (const [groupKey, group] of Object.entries(groups)) {
     if (group.length === 0) continue;
@@ -188,9 +193,21 @@ export async function groupInitiative({ reroll = false } = {}) {
     } else {
       // A player-owned token rolls for the group itself: the player clicks its initiative dice.
       // Its result is applied to the whole group by onUpdateCombatant (below).
-      const playerTokens = group.filter(token => token.hasPlayerOwner);
+      const playerTokens = group
+        .filter(token => token.hasPlayerOwner)
+        .sort((a, b) => `${a.id}`.localeCompare(`${b.id}`));
       if (playerTokens.length) {
-        const roller = pickRandom(playerTokens);
+        // Keep the roller of a group that is still waiting; otherwise take the next player in
+        // rotation (so the same player is not picked every round when the group has several)
+        const previous = previousPending.get(groupKey);
+        let roller = previous?.roller
+          ? playerTokens.find(token => token.combatant?.id === previous.roller) ?? null
+          : null;
+        if (!roller) {
+          const lastIndex = playerTokens.findIndex(token => token.combatant?.id === rotation[groupKey]);
+          roller = playerTokens[(lastIndex + 1) % playerTokens.length];
+        }
+
         for (const token of missing) await ensureCombatant(token);
         const combat = game.combats.active;
         const members = missing.map(token => token.combatant).filter(Boolean);
@@ -200,9 +217,14 @@ export async function groupInitiative({ reroll = false } = {}) {
           'Combatant',
           members.map(member => ({ _id: member.id, initiative: null }))
         );
+        const rollerId = roller.combatant?.id ?? '';
+        if (rollerId && rotation[groupKey] !== rollerId) {
+          rotation[groupKey] = rollerId;
+          rotationChanged = true;
+        }
         pending.push({
           group: groupKey,
-          roller: roller.combatant?.id ?? '',
+          roller: rollerId,
           members: members.map(member => member.id),
           tokens: missing.map(token => token.id)
         });
@@ -251,6 +273,10 @@ export async function groupInitiative({ reroll = false } = {}) {
 
   // Groups whose roller is a player wait for that player's initiative dice
   await setPendingGroups(game.combats.active, pending);
+  const rotationCombat = game.combats.active;
+  if (rotationCombat && rotationChanged) {
+    await rotationCombat.setFlag('sdm', ROTATION_FLAG, rotation);
+  }
   if (pending.length) {
     const combat = game.combats.active;
     const names = pending
