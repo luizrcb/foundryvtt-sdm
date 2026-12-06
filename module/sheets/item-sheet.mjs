@@ -1407,7 +1407,8 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       legend?.remove();
       // Inert, not disabled: a locked checkbox still submits its value
       fieldset.inert = locked;
-      details.open = groups.length === 1 || checked > 0;
+      // Editing shows every group; leaving edit closes them again
+      details.open = !locked;
       return details;
     });
 
@@ -1426,8 +1427,7 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
           label => !label.classList.contains('sdm-feature-missing')
         );
         details.hidden = !any;
-        if (query && any) details.open = true;
-        if (!query) details.open = groups.length === 1 || !!details.querySelector('input[type=checkbox]:checked');
+        details.open = query && any ? true : !locked;
       }
       if (empty) empty.hidden = visible > 0;
     };
