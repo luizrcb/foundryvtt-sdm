@@ -1671,6 +1671,20 @@ input[type='radio']::after {
     white-space: nowrap;
   }
 
+  // Pets in the crew: an amber paw and a quiet amber accent (the card or row keeps its own colour)
+  .crew-card.sdm-crew-pet {
+    border-bottom-color: #e0a83a;
+  }
+
+  .crew-sack .crew-list .item.sdm-crew-pet {
+    box-shadow: inset 3px 0 0 rgba(224, 168, 58, 0.8);
+  }
+
+  .sdm-crew-pet-mark {
+    margin-right: 4px;
+    color: #e0a83a;
+  }
+
   .token-tag {
     display: flex;
     align-self: center;

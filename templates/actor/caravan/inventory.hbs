@@ -62,8 +62,9 @@
         <section>
           <ol class='items-list collapsible-items list-border crew-list'>
             {{#each crewSack.members as |member|}}
-              <li class="item flexrow" data-action="viewCrewMember" data-key="{{member.key}}">
+              <li class="item flexrow{{#if member.isPet}} sdm-crew-pet{{/if}}" data-action="viewCrewMember" data-key="{{member.key}}">
                 <span class="item-name">
+                  {{#if member.isPet}}<i class="fa-solid fa-paw sdm-crew-pet-mark" data-tooltip="{{member.petTooltip}}" inert></i>{{/if}}
                   {{#if (eq member.type 'character')}}
                     <i class="fa-regular fa-user" data-tooltip="TYPES.Actor.character"></i>
                   {{else}}
@@ -189,8 +190,9 @@
         <section>
           <ol class='items-list collapsible-items list-border crew-list'>
             {{#each crewSack.members as |member|}}
-              <li class="item flexrow" data-action="viewCrewMember" data-key="{{member.key}}">
+              <li class="item flexrow{{#if member.isPet}} sdm-crew-pet{{/if}}" data-action="viewCrewMember" data-key="{{member.key}}">
                 <span class="item-name">
+                  {{#if member.isPet}}<i class="fa-solid fa-paw sdm-crew-pet-mark" data-tooltip="{{member.petTooltip}}" inert></i>{{/if}}
                   {{#if (eq member.type 'character')}}
                     <i class="fa-regular fa-user" data-tooltip="TYPES.Actor.character"></i>
                   {{else}}
