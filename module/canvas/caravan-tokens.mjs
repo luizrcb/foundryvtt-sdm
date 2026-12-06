@@ -1,4 +1,5 @@
 import { ActorType } from '../helpers/constants.mjs';
+import { bondPartner, bondRole } from '../helpers/bonds.mjs';
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
 
 const MODULE_ID = 'sdm';
@@ -300,14 +301,20 @@ async function performCaravanTokenAction({ caravan, scene, caravanToken, selecte
   const snapshot = readSnapshot(caravan);
   let result = null;
   if (snapshot) {
-    result = await deployFromSnapshot({ caravan, scene, caravanToken, snapshot });
+    result = await deployFromSnapshot({ caravan, scene, caravanToken, snapshot, crewActorIds });
   }
 
   const stillMissing = crewActors.filter(
     actor => !scene.tokens.some(token => token.id !== caravanToken.id && token.actorId === actor.id)
   );
   if (stillMissing.length) {
-    const rest = await deployFromPrototypes({ caravan, scene, caravanToken, crewActors: stillMissing });
+    const rest = await deployFromPrototypes({
+      caravan,
+      scene,
+      caravanToken,
+      crewActors: stillMissing,
+      crewActorIds
+    });
     result = result ? { ...result, deployed: result.deployed + rest.deployed } : rest;
   }
 
@@ -465,7 +472,7 @@ async function restoreSnapshotTokens({ caravan, scene, snapshot }) {
 /*  Deploy                                      */
 /* -------------------------------------------- */
 
-async function deployFromSnapshot({ caravan, scene, caravanToken, snapshot }) {
+async function deployFromSnapshot({ caravan, scene, caravanToken, snapshot, crewActorIds }) {
   if (!isValidSnapshot(snapshot)) throw new CaravanTokenError('invalid-snapshot');
 
   const sourceScene = game.scenes.get(snapshot.sceneId);
@@ -508,6 +515,9 @@ async function deployFromSnapshot({ caravan, scene, caravanToken, snapshot }) {
       skippedMemberIds.push(member.actorId);
       continue;
     }
+
+    // A weapon rides with its bearer: the bearer's token stands for it
+    if (isCarriedByCrewBearer(actor, crewActorIds)) continue;
 
     if (deployedActorIds.has(member.actorId)) {
       skippedMemberIds.push(member.actorId);
@@ -566,7 +576,7 @@ async function deployFromSnapshot({ caravan, scene, caravanToken, snapshot }) {
   };
 }
 
-async function deployFromPrototypes({ caravan, scene, caravanToken, crewActors }) {
+async function deployFromPrototypes({ caravan, scene, caravanToken, crewActors, crewActorIds }) {
   const existingActorIds = new Set(
     scene.tokens
       .filter(token => token.id !== caravanToken.id)
@@ -578,6 +588,8 @@ async function deployFromPrototypes({ caravan, scene, caravanToken, crewActors }
   const actorsToDeploy = [];
 
   for (const actor of crewActors) {
+    // A weapon rides with its bearer: the bearer's token stands for it
+    if (isCarriedByCrewBearer(actor, crewActorIds)) continue;
     if (existingActorIds.has(actor.id)) {
       skippedMemberIds.push(actor.id);
       continue;
@@ -678,6 +690,13 @@ function buildDeploymentData({ members, scene, sourceScene, caravanToken }) {
 /* -------------------------------------------- */
 /*  Helpers                                     */
 /* -------------------------------------------- */
+
+/** A weapon character whose bearer is in the same crew: the bearer's token stands for it. */
+function isCarriedByCrewBearer(actor, crewActorIds) {
+  if (bondRole(actor) !== 'weapon') return false;
+  const bearer = bondPartner(actor);
+  return !!bearer && !!crewActorIds?.has(bearer.id);
+}
 
 async function getCrewActors(caravan) {
   const crew = caravan.system?.crew ?? {};
