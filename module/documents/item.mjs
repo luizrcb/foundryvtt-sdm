@@ -356,6 +356,9 @@ export class SdmItem extends Item {
 
   async _onCreate(data, options, userId) {
     if (data.type !== ItemType.GEAR) return;
+    // Only the client that created it prepares the item: the others may not be allowed to update it
+    // (an item inside an unlinked token's ActorDelta, for instance)
+    if (userId !== game.user.id) return;
     // Items created ready to use (e.g. what an animated item gives its creature) keep their state
     if (options?.sdmKeepReadied) return;
 
