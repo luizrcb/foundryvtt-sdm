@@ -271,6 +271,8 @@ export async function groupInitiative({ reroll = false } = {}) {
       await combat.rollInitiative([roller.combatant.id], {
         messageOptions: { flags: { sdm: { initiativeGroup: missing.map(token => token.id) } } }
       });
+      // Let the 3D dice land before the other members show their initiative
+      await waitForInitiativeAnimation(roller.id);
       base = Math.floor(roller.combatant.initiative);
       groupTieBreaker = getUniqueTenths();
     }
@@ -352,16 +354,48 @@ function allocateHundredths(members) {
   return members.map((_, index) => pool[index % pool.length] / 100);
 }
 
+/** The newest initiative chat card for a token (optionally only one not seen yet). */
+function lastInitiativeMessage(tokenId, seen = null) {
+  return (
+    game.messages.contents.findLast(
+      message =>
+        message.getFlag?.('core', 'initiativeRoll') &&
+        message.speaker?.token === tokenId &&
+        (!seen || !seen.has(message.id))
+    ) ?? null
+  );
+}
+
+/** Wait for the roller's 3D dice (Dice So Nice), if any, before the group copies the value. */
+async function waitForInitiativeAnimation(tokenId, seen = null) {
+  let message = lastInitiativeMessage(tokenId, seen);
+  if (!message) {
+    message = await new Promise(resolve => {
+      let timer;
+      const finish = value => {
+        clearTimeout(timer);
+        Hooks.off('createChatMessage', handler);
+        resolve(value);
+      };
+      const handler = msg => {
+        if (!msg.getFlag?.('core', 'initiativeRoll') || msg.speaker?.token !== tokenId) return;
+        finish(msg);
+      };
+      Hooks.on('createChatMessage', handler);
+      timer = setTimeout(() => finish(null), 1500);
+    });
+  }
+  if (message?.id) await game.dice3d?.waitFor3DAnimationByMessageID?.(message.id);
+}
+
 /** The player's roll stands for the whole group: base from it, the group's tie-break on everyone. */
-async function applyPendingRoll(combat, entry, roller, rolled = null) {
+async function applyPendingRoll(combat, entry, roller, rolled = null, seen = null) {
   if (applying.has(combat.id)) return;
   applying.add(combat.id);
   try {
-    const rest = pendingGroups(combat).filter(group => group.group !== entry.group);
-    await setPendingGroups(combat, rest);
-
     const members = entry.members.map(id => combat.combatants.get(id)).filter(Boolean);
     if (!members.length) return;
+    await waitForInitiativeAnimation(roller.tokenId, seen);
     const value = Number(rolled ?? roller.initiative);
     const base = Math.floor(Number.isFinite(value) ? value : 0);
     const useTiebreaking = game.settings.get('sdm', 'initiativeTieBreak');
@@ -374,6 +408,8 @@ async function applyPendingRoll(combat, entry, roller, rolled = null) {
     await combat.updateEmbeddedDocuments('Combatant', updates);
 
     if (combat.started) await combat.update({ turn: 0 });
+    const rest = pendingGroups(combat).filter(group => group.group !== entry.group);
+    await setPendingGroups(combat, rest);
   } finally {
     applying.delete(combat.id);
   }
@@ -385,7 +421,8 @@ function onUpdateCombatant(combatant, changes) {
   const combat = combatant.parent;
   const entry = pendingGroups(combat).find(group => group.members.includes(combatant.id));
   if (!entry) return;
-  void applyPendingRoll(combat, entry, combatant, changes.initiative);
+  const seen = new Set(game.messages.contents.map(message => message.id));
+  void applyPendingRoll(combat, entry, combatant, changes.initiative, seen);
 }
 
 /* -------------------------------------------- */
