@@ -1942,6 +1942,8 @@
   "SDM.GroupCheck": "Teste em Grupo",
   "SDM.GroupCheckDescriptionPlaceholder": "Descreva do que se trata este teste...",
   "SDM.GroupInitiativeErrorNoTokens": "Selecione todos os tokens que farão parte do encontro. Não há necessidade de criar o encontro previamente.",
+  "SDM.InitiativePending": "Aguardando o jogador deste grupo rolar a iniciativa",
+  "SDM.InitiativePendingNotice": "Aguardando {names} rolar a iniciativa; o grupo usa essa rolagem.",
   "SDM.GroupRollNoActor": "Nenhum ator encontrado entre personagens, tripulação de caravanas ou tokens selecionados.",
   "SDM.HallmarkItem": "Emblemático",
   "SDM.Healing": "Cura",

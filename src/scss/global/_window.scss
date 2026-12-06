@@ -2957,6 +2957,37 @@ input[type='radio']::after {
   }
 }
 
+// Combat tracker: initiative groups get a coloured edge; a pet gets its amber paw
+.combat-tracker .combatant {
+  &.sdm-init-players {
+    --sdm-init-color: #2a8a8a;
+  }
+  &.sdm-init-friendly {
+    --sdm-init-color: #4a78b8;
+  }
+  &.sdm-init-neutral {
+    --sdm-init-color: #c19a3a;
+  }
+  &.sdm-init-hostile {
+    --sdm-init-color: #b34a4a;
+  }
+  &.sdm-init-secret {
+    --sdm-init-color: #7a4fb5;
+  }
+  &[class*='sdm-init-'] {
+    box-shadow: inset 4px 0 0 var(--sdm-init-color);
+  }
+  &.sdm-init-pending {
+    outline: 1px dashed var(--sdm-init-color);
+    outline-offset: -2px;
+  }
+}
+
+.sdm-combat-pet {
+  margin-left: 4px;
+  color: #e0a83a;
+}
+
 // Combat trackers (core, carousel / dock modules): a combatant holding a readied reach weapon
 .sdm-reach-badge {
   margin-left: 4px;
