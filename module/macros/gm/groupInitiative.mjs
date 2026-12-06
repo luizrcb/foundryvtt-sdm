@@ -4,7 +4,16 @@ import { $fmt, $l10n } from '../../helpers/globalUtils.mjs';
 const PENDING_FLAG = 'initiativePending';
 const ROTATION_FLAG = 'initiativeRotation';
 const GROUP_KEYS = ['players', 'friendly', 'neutral', 'hostile', 'secret'];
+const GROUP_LABELS = {
+  players: 'SDM.InitiativeGroupPlayers',
+  friendly: 'SDM.InitiativeGroupFriendly',
+  neutral: 'SDM.InitiativeGroupNeutral',
+  hostile: 'SDM.InitiativeGroupHostile',
+  secret: 'SDM.InitiativeGroupSecret'
+};
 const applying = new Set();
+/** Pending entries already announced to this client, by combat id. */
+const announced = new Map();
 
 function safeDecimalAdd(base, decimal1, decimal2 = 0) {
   return (Math.round(base * 100) + Math.round(decimal1 * 100) + Math.round(decimal2 * 100)) / 100;
@@ -85,6 +94,33 @@ async function setPendingGroups(combat, groups) {
   if (!combat) return;
   if (groups.length) await combat.setFlag('sdm', PENDING_FLAG, groups);
   else if (combat.getFlag('sdm', PENDING_FLAG)) await combat.unsetFlag('sdm', PENDING_FLAG);
+}
+
+function groupLabel(key) {
+  return GROUP_LABELS[key] ? $l10n(GROUP_LABELS[key]) : '';
+}
+
+/**
+ * The player whose token must roll hears about it once per pending group. The flag reaches every
+ * client, so no socket is needed: only the roller's owners are told (the Referee keeps its own notice).
+ */
+function announcePending(combat) {
+  if (!combat?.id) return;
+  const pending = pendingGroups(combat);
+  const seen = new Set(pending.map(entry => `${entry.group}:${entry.roller}`));
+  const before = announced.get(combat.id) ?? new Set();
+  announced.set(combat.id, seen);
+  if (game.user.isGM) return;
+
+  for (const entry of pending) {
+    if (before.has(`${entry.group}:${entry.roller}`)) continue;
+    const roller = combat.combatants.get(entry.roller);
+    const actor = roller?.token?.actor ?? roller?.actor;
+    if (!actor?.isOwner) continue;
+    ui.notifications.info(
+      $fmt('SDM.InitiativeRollYours', { group: groupLabel(entry.group), name: roller.name })
+    );
+  }
 }
 
 async function ensureCombatant(token) {
@@ -488,6 +524,7 @@ function onRenderCombatTracker(app, html) {
 
 export function setupGroupInitiative() {
   Hooks.on('updateCombatant', onUpdateCombatant);
+  Hooks.on('updateCombat', announcePending);
   Hooks.on('preCreateChatMessage', onPreCreateInitiativeMessage);
   Hooks.on('renderCombatTracker', onRenderCombatTracker);
 }
