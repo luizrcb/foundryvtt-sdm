@@ -14,6 +14,10 @@ const GROUP_LABELS = {
 const applying = new Set();
 /** Pending entries already announced to this client, by combat id. */
 const announced = new Map();
+/** Set while the engine writes initiative: the tracker keeps its bands through the transient state. */
+let rollingGroups = 0;
+/** Tie-break tenths taken by a roll that has not been written to the combat yet. */
+let reservedTenths = new Set();
 
 function safeDecimalAdd(base, decimal1, decimal2 = 0) {
   return (Math.round(base * 100) + Math.round(decimal1 * 100) + Math.round(decimal2 * 100)) / 100;
@@ -129,6 +133,38 @@ function pickRollerToken(tokens, state = { used: [], last: '' }) {
   return { token, used: [...used, token.id], last: token.id };
 }
 
+/** The updates that give a group its value: one base plus a distinct hundredths digit each. */
+function groupInitiativeUpdates({ missing, existingHundredths, base, tenths }, useTiebreaking) {
+  const allowed = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(digit => !existingHundredths.has(digit / 100));
+  const shuffled = allowed.sort(() => Math.random() - 0.5);
+
+  return missing
+    .map((token, index) => {
+      const hundredths =
+        shuffled.length === 0
+          ? [1, 2, 3, 4, 5, 6, 7, 8, 9][index % 9] / 100
+          : shuffled[index % shuffled.length] / 100;
+      return {
+        _id: token.combatant?.id,
+        initiative: useTiebreaking ? safeDecimalAdd(base, tenths, hundredths) : base
+      };
+    })
+    .filter(update => update._id);
+}
+
+/** The Referee's summary of the groups left waiting (a single group's reroll does not repeat it). */
+function announceWaitingGroups(requested, pending) {
+  const waiting = requested ? pending.filter(entry => requested.has(entry.group)) : pending;
+  if (!waiting.length) return;
+  const combat = game.combats.active;
+  const names = waiting.map(entry => combat?.combatants.get(entry.roller)?.name).filter(Boolean);
+  ui.notifications.info(
+    names.length
+      ? $fmt('SDM.InitiativePendingNotice', { names: names.join(', ') })
+      : $l10n('SDM.InitiativePending')
+  );
+}
+
 async function setPendingGroups(combat, groups) {
   if (!combat) return;
   if (groups.length) await combat.setFlag('sdm', PENDING_FLAG, groups);
@@ -175,9 +211,21 @@ async function ensureCombatant(token) {
   }
 }
 
-export async function groupInitiative({ reroll = false, groups: only = null } = {}) {
+export async function groupInitiative(options = {}) {
   if (!game.user.isGM) return;
+  rollingGroups += 1;
+  try {
+    return await rollGroups(options);
+  } finally {
+    rollingGroups -= 1;
+    if (!rollingGroups) {
+      reservedTenths = new Set();
+      refreshCombatTracker();
+    }
+  }
+}
 
+async function rollGroups({ reroll = false, groups: only = null } = {}) {
   // A single group can be rolled on its own (from its header in the tracker)
   const requested = Array.isArray(only) && only.length ? new Set(only) : null;
   const activeCombat = game.combats.active;
@@ -269,7 +317,9 @@ export async function groupInitiative({ reroll = false, groups: only = null } = 
   }
 
   function getUniqueTenths() {
-    const available = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => !usedTenths.has(d));
+    const available = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(
+      digit => !usedTenths.has(digit) && !reservedTenths.has(digit)
+    );
     if (available.length === 0) {
       console.warn('All tenths digits are already used; using 0 as tie‑breaker.');
       return 0;
@@ -277,6 +327,7 @@ export async function groupInitiative({ reroll = false, groups: only = null } = 
     const shuffled = available.sort(() => Math.random() - 0.5);
     const chosen = shuffled[0];
     usedTenths.add(chosen);
+    reservedTenths.add(chosen);
     return chosen / 10;
   }
 
@@ -288,6 +339,10 @@ export async function groupInitiative({ reroll = false, groups: only = null } = 
   const previousPending = new Map(pendingGroups(activeCombat).map(entry => [entry.group, entry]));
   const rotation = readRotation(activeCombat);
   let rotationChanged = false;
+
+  // 1. Who rolls and who waits: no dice yet, so the waiting players are known first
+  const rollQueue = [];
+  let runCombat = activeCombat;
 
   for (const [groupKey, group] of Object.entries(groups)) {
     if (group.length === 0) continue;
@@ -304,119 +359,105 @@ export async function groupInitiative({ reroll = false, groups: only = null } = 
     }
     if (missing.length === 0) continue;
 
-    let base, groupTieBreaker;
+    for (const token of missing) await ensureCombatant(token);
+    runCombat = game.combats.active ?? runCombat;
+    const members = missing.map(token => token.combatant).filter(Boolean);
+    if (!runCombat || !members.length) continue;
+
     const existingHundredths = new Set();
-
     if (existing.length > 0 && !reroll) {
+      // A group that already rolled keeps its base; the newcomers take its free hundredths
       const firstInit = existing[0].combatant.initiative;
-      base = Math.floor(firstInit);
-      groupTieBreaker = Math.floor((firstInit * 10) % 10) / 10;
-
       for (const token of existing) {
-        const hundredths = Math.floor((token.combatant.initiative * 100) % 10) / 100;
-        existingHundredths.add(hundredths);
+        existingHundredths.add(Math.floor((token.combatant.initiative * 100) % 10) / 100);
       }
-    } else {
-      // Every token in the group can be its roller. Prefer one that has not rolled in this cycle,
-      // picked at random; a player-owned roller waits for that player's dice, an NPC is rolled here.
-      const rollerTokens = [...group];
-      const previous = previousPending.get(groupKey);
-      let roller = previous?.roller
-        ? rollerTokens.find(token => token.combatant?.id === previous.roller) ?? null
-        : null;
-      let state = rotation[groupKey] ?? { used: [], last: '' };
-      if (roller) {
-        // A group still waiting keeps its roller (and counts as used for the cycle)
-        if (!state.used.includes(roller.id)) {
-          state = { used: [...state.used, roller.id], last: roller.id };
-        }
-        rotation[groupKey] = state;
-        rotationChanged = true;
-      } else {
-        const picked = pickRollerToken(rollerTokens, state);
-        if (!picked) continue;
-        roller = picked.token;
-        rotation[groupKey] = { used: picked.used, last: picked.last };
-        rotationChanged = true;
-      }
-
-      for (const token of missing) await ensureCombatant(token);
-      const combat = game.combats.active;
-      const members = missing.map(token => token.combatant).filter(Boolean);
-      if (!combat || !members.length) continue;
-
-      const rollerId = roller.combatant?.id ?? '';
-
-      if (roller.hasPlayerOwner) {
-        // Keep the roller of a group that is still waiting; its result sets the whole group
-        // A round reroll leaves last round's scores: clear them so the roller gets the dice button
-        await combat.updateEmbeddedDocuments(
-          'Combatant',
-          members.map(member => ({ _id: member.id, initiative: null }))
-        );
-        pending.push({
-          group: groupKey,
-          roller: rollerId,
-          members: members.map(member => member.id),
-          tokens: missing.map(token => token.id)
-        });
-        continue;
-      }
-
-      // The card names the whole group (hero dice on it change everyone's initiative)
-      await combat.rollInitiative([roller.combatant.id], {
-        messageOptions: { flags: { sdm: { initiativeGroup: missing.map(token => token.id) } } }
+      rollQueue.push({
+        missing,
+        existingHundredths,
+        base: Math.floor(firstInit),
+        tenths: Math.floor((firstInit * 10) % 10) / 10
       });
-      // Let the 3D dice land before the other members show their initiative
-      await waitForInitiativeAnimation(roller.id);
-      base = Math.floor(roller.combatant.initiative);
-      groupTieBreaker = getUniqueTenths();
+      continue;
     }
 
-    const allowedDigits = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => !existingHundredths.has(d / 100));
-    const shuffledAllowed = allowedDigits.sort(() => Math.random() - 0.5);
-    const hundredthsList = [];
-    for (let i = 0; i < missing.length; i++) {
-      if (shuffledAllowed.length === 0) {
-        hundredthsList.push([1, 2, 3, 4, 5, 6, 7, 8, 9][i % 9] / 100);
-      } else {
-        hundredthsList.push(shuffledAllowed[i % shuffledAllowed.length] / 100);
+    // Every token in the group can be its roller. Prefer one that has not rolled in this cycle,
+    // picked at random; a player-owned roller waits for that player's dice, an NPC is rolled here.
+    const rollerTokens = [...group];
+    const previous = previousPending.get(groupKey);
+    let roller = previous?.roller
+      ? rollerTokens.find(token => token.combatant?.id === previous.roller) ?? null
+      : null;
+    let state = rotation[groupKey] ?? { used: [], last: '' };
+    if (roller) {
+      // A group still waiting keeps its roller (and counts as used for the cycle)
+      if (!state.used.includes(roller.id)) {
+        state = { used: [...state.used, roller.id], last: roller.id };
       }
+      rotation[groupKey] = state;
+      rotationChanged = true;
+    } else {
+      const picked = pickRollerToken(rollerTokens, state);
+      if (!picked) continue;
+      roller = picked.token;
+      rotation[groupKey] = { used: picked.used, last: picked.last };
+      rotationChanged = true;
     }
 
-    for (let i = 0; i < missing.length; i++) {
-      const token = missing[i];
-      const hundredths = hundredthsList[i];
-      let finalInitiative = base;
-      if (useTiebreaking) {
-        finalInitiative = safeDecimalAdd(base, groupTieBreaker, hundredths);
-      }
-      await ensureCombatant(token);
-      await token.combatant.update({ initiative: finalInitiative });
+    if (roller.hasPlayerOwner) {
+      // Keep the roller of a group that is still waiting; its result sets the whole group
+      // A round reroll leaves last round's scores: clear them so the roller gets the dice button
+      await runCombat.updateEmbeddedDocuments(
+        'Combatant',
+        members.map(member => ({ _id: member.id, initiative: null }))
+      );
+      pending.push({
+        group: groupKey,
+        roller: roller.combatant?.id ?? '',
+        members: members.map(member => member.id),
+        tokens: missing.map(token => token.id)
+      });
+      continue;
     }
+
+    // The digit is drawn now: a player rolling for its group must not take the same one meanwhile
+    rollQueue.push({ missing, existingHundredths, roller, tenths: getUniqueTenths() });
   }
 
-  // Groups whose roller is a player wait for that player's initiative dice
-  await setPendingGroups(game.combats.active, pending);
-  const rotationCombat = game.combats.active;
-  if (rotationCombat && rotationChanged) {
-    await rotationCombat.setFlag('sdm', ROTATION_FLAG, rotation);
-  }
-  // A single group's reroll does not re-announce the groups it left waiting
-  const waiting = requested ? pending.filter(entry => requested.has(entry.group)) : pending;
-  if (waiting.length) {
-    const combat = game.combats.active;
-    const names = waiting.map(entry => combat?.combatants.get(entry.roller)?.name).filter(Boolean);
-    ui.notifications.info(
-      names.length
-        ? $fmt('SDM.InitiativePendingNotice', { names: names.join(', ') })
-        : $l10n('SDM.InitiativePending')
+  // 2. The players' dice buttons go live before the Referee's rolls land
+  await setPendingGroups(runCombat, pending);
+  announceWaitingGroups(requested, pending);
+
+  // 3. Every side rolls together, then every group takes its value from its own roller
+  if (runCombat && rollQueue.length) {
+    const diceRolls = rollQueue.filter(item => item.roller);
+    await Promise.all(
+      diceRolls.map(item =>
+        runCombat.rollInitiative([item.roller.combatant.id], {
+          updateTurn: false,
+          // The card names the whole group (hero dice on it change everyone's initiative)
+          messageOptions: {
+            flags: { sdm: { initiativeGroup: item.missing.map(token => token.id) } }
+          }
+        })
+      )
     );
+    // Let the 3D dice land before the groups show their values
+    await Promise.all(diceRolls.map(item => waitForInitiativeAnimation(item.roller.id)));
+
+    const updates = [];
+    for (const item of rollQueue) {
+      if (item.roller) item.base = Math.floor(Number(item.roller.combatant.initiative));
+      updates.push(...groupInitiativeUpdates(item, useTiebreaking));
+    }
+    if (updates.length) await runCombat.updateEmbeddedDocuments('Combatant', updates);
   }
 
-  const finalCombat = game.combats.active;
-  if (!requested && finalCombat?.started) {
-    await finalCombat.update({ turn: 0 });
+  if (runCombat && rotationChanged) {
+    await runCombat.setFlag('sdm', ROTATION_FLAG, rotation);
+  }
+
+  if (!requested && runCombat?.started) {
+    await runCombat.update({ turn: 0 });
   }
 }
 
@@ -484,7 +525,10 @@ function drawUniqueTenths(combat) {
     const tenths = Math.floor((initiative * 10) % 10);
     if (tenths > 0) used.add(tenths);
   }
-  const available = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(digit => !used.has(digit));
+  // A group still rolling has its digit reserved: it is not in the combat yet
+  const available = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(
+    digit => !used.has(digit) && !reservedTenths.has(digit)
+  );
   if (!available.length) return 0;
   return pickRandom(available) / 10;
 }
@@ -541,6 +585,7 @@ async function waitForInitiativeAnimation(tokenId, seen = null) {
 async function applyPendingRoll(combat, entry, roller, rolled = null, seen = null) {
   if (applying.has(combat.id)) return;
   applying.add(combat.id);
+  rollingGroups += 1;
   try {
     const members = entry.members.map(id => combat.combatants.get(id)).filter(Boolean);
     if (!members.length) return;
@@ -560,7 +605,12 @@ async function applyPendingRoll(combat, entry, roller, rolled = null, seen = nul
     const rest = pendingGroups(combat).filter(group => group.group !== entry.group);
     await setPendingGroups(combat, rest);
   } finally {
+    rollingGroups -= 1;
     applying.delete(combat.id);
+    if (!rollingGroups) {
+      reservedTenths = new Set();
+      refreshCombatTracker();
+    }
   }
 }
 
@@ -1032,9 +1082,10 @@ function onRenderCombatTracker(app, html) {
   }
 
   // Individually rolled combatants can be interleaved: the bands would not band anything
-  const grouped = [...groups.values()].every(members =>
-    groupIsCoherent(members.map(member => member.combatant))
-  );
+  // Mid-roll a group briefly holds mixed values; the bands stay put until the engine is done
+  const grouped =
+    rollingGroups > 0 ||
+    [...groups.values()].every(members => groupIsCoherent(members.map(member => member.combatant)));
   if (!grouped) return;
 
   for (const [group, members] of groups) {
