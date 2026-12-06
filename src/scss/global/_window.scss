@@ -3010,23 +3010,34 @@ input[type='radio']::after {
   }
   // The chosen roller, only while the group waits for the roll
   &.sdm-init-pending.sdm-init-roller {
+    position: relative;
     background: var(--sdm-init-tint, rgba(0, 0, 0, 0.08));
-    animation: sdm-initiative-roller-pulse 1.8s ease-in-out infinite;
+    outline: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 2px solid var(--sdm-init-color);
+      border-radius: 4px;
+      pointer-events: none;
+      animation: sdm-initiative-roller-pulse 1.6s ease-in-out infinite;
+    }
   }
 }
 
 @keyframes sdm-initiative-roller-pulse {
   0%,
   100% {
-    outline-color: var(--sdm-init-color);
+    opacity: 0.25;
   }
   50% {
-    outline-color: transparent;
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .combat-tracker .combatant.sdm-init-pending.sdm-init-roller {
+  .combat-tracker .combatant.sdm-init-pending.sdm-init-roller::after {
     animation: none;
   }
 }
