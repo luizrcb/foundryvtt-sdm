@@ -11,6 +11,7 @@ import { $fmt, $l10n } from './helpers/globalUtils.mjs';
 import { handleHeroDice } from './rolls/hero_dice/index.mjs';
 import { canSpendOnInitiative, initiativeData, INITIATIVE_HERO_CLASS } from './helpers/initiativeHeroDice.mjs';
 import { refreshLifeHiding } from './helpers/lifeVisibility.mjs';
+import { toggleBearerSheet } from './helpers/bonds.mjs';
 
 export const BASE_REACTION_FORMULA = '2d6';
 export const BASE_DEFEAT_FORMULA = '2d6';
@@ -52,6 +53,23 @@ export function registerSystemSettings() {
     onDown: () => {
       CompendiumBrowser.open();
     }
+  });
+
+  // Opens the bearer's sheet when the character played is a weapon paired with one
+  registerKeybindingSetting('bearerKeyBinding', {
+    name: 'SDM.Bond.OpenBearer',
+    hint: 'SDM.Bond.OpenBearerHint',
+    default: 'KeyB'
+  });
+  game.keybindings.register('sdm', 'openBearerSheet', {
+    name: 'SDM.Bond.OpenBearer',
+    hint: 'SDM.Bond.OpenBearerHint',
+    editable: [
+      {
+        key: 'KeyB'
+      }
+    ],
+    onDown: () => toggleBearerSheet()
   });
 
   game.settings.register('sdm', 'chromatype', {

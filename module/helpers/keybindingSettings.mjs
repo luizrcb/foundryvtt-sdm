@@ -9,7 +9,8 @@
 export const KEYBINDING_SETTINGS = {
   zoneHoldKeyBinding: 'showZonesHold',
   measureHoldKeyBinding: 'measureHold',
-  compendiumBrowserKeyBinding: 'openCompendiumBrowser'
+  compendiumBrowserKeyBinding: 'openCompendiumBrowser',
+  bearerKeyBinding: 'openBearerSheet'
 };
 
 /** { key: 'KeyB', modifiers: ['Control', 'Shift'] } → "Control+Shift+KeyB" */

@@ -31,6 +31,26 @@ export function bondPartner(actor) {
   return partner instanceof Actor && partner !== actor ? partner : null;
 }
 
+/**
+ * Keybinding: opens (or, like the core's character sheet key, closes/minimizes) the bearer's sheet
+ * when the character played is a paired weapon. The character played is the single controlled
+ * token's actor, else the configured character; a bearer (or anything else) opens nothing.
+ */
+export function toggleBearerSheet() {
+  const token = canvas?.ready && canvas.tokens.controlled.length === 1 ? canvas.tokens.controlled[0] : null;
+  const actor = token ? token.actor : game.user.character;
+  if (!actor || bondRole(actor) !== 'weapon') return null;
+  const bearer = bondPartner(actor);
+  if (!bearer) return null;
+  const sheet = bearer.sheet;
+  if (sheet.rendered) {
+    const minimized = sheet instanceof foundry.applications.api.ApplicationV2 ? sheet.minimized : sheet._minimized;
+    if (minimized) sheet.maximize();
+    else sheet.close();
+  } else sheet.render(true);
+  return sheet;
+}
+
 /** This actor's role in its pairing: 'weapon', 'bearer' or ''. */
 export const bondRole = actor => `${actor?.flags?.sdm?.[BOND]?.role ?? ''}`;
 
