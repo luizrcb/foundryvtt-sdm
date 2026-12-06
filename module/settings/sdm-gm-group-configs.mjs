@@ -163,7 +163,7 @@ const WORLD_TABS = [
   {
     id: 'advanced',
     icon: 'fa-solid fa-lock',
-    sections: [{ legend: 'SDM.Menu.SystemDev.Name', keys: ['displayItemCategoriesTab', 'hideGmNotesTab', 'displayVisualTheme', 'displayVisualSound'] }]
+    sections: [{ legend: 'SDM.Menu.SystemDev.Name', keys: ['displayItemCategoriesTab', 'showGmNotesTab', 'displayVisualTheme', 'displayVisualSound'] }]
   }
 ];
 
