@@ -738,7 +738,7 @@ export class SdmItem extends Item {
   }
 
   getSubtypeTitle() {
-    const title = `${$l10n(`TYPES.Item.${this.system.type}`)}: ${this.getNameTitle()}`;
+    const title = `${$l10n(`TYPES.Item.${this.system.type}`)}: ${this.getNameTitle()}${this.getCostTitle()}`;
     return title;
   }
 
