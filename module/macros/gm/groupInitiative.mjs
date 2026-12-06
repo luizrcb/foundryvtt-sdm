@@ -477,6 +477,18 @@ function pendingRollerAt(app, element) {
   return entry ? { combat, entry } : null;
 }
 
+/** A flag change does not re-render the tracker by itself; this keeps the header and banner in step. */
+function refreshCombatTracker() {
+  ui.combat?.render?.();
+}
+
+function onUpdateCombat(combat, changed) {
+  announcePending(combat);
+  const flags = changed?.flags?.sdm;
+  if (flags && ('initiativePending' in flags || 'initiativeRotation' in flags))
+    refreshCombatTracker();
+}
+
 /** The Referee rolls the dice the group's player has not rolled. */
 async function rollForPending(combat, entry) {
   if (!game.user.isGM || !combat || !entry) return;
@@ -506,7 +518,7 @@ async function changeRoller(combat, entry) {
     group.group === entry.group ? { ...group, roller: data.roller } : group
   );
   await setPendingGroups(combat, pending);
-  await ui.combat?.render();
+  refreshCombatTracker();
 }
 
 /** Adds the pending-group overrides to a tracker row's context menu. */
@@ -607,13 +619,96 @@ function rollerTooltip(combat, entry) {
   return $fmt('SDM.InitiativeWaitingRoller', { name });
 }
 
-/** Tracker: each disposition group gets a coloured stripe; only its chosen roller looks pending. */
+/** An initiative value as the tracker shows it (5.76, or 5 when there is no tie-break). */
+function formatInitiative(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return '';
+  return Number.isInteger(number) ? String(number) : number.toFixed(2);
+}
+
+/** A group's state in words: who it waits on, or what it rolled. */
+function groupStatus(combat, members, entry) {
+  if (entry) {
+    const name = combat?.combatants?.get(entry.roller)?.name ?? '';
+    return { kind: 'waiting', text: $fmt('SDM.InitiativeWaitingOn', { name }) };
+  }
+  const rolled = members.map(member => Number(member.combatant.initiative)).filter(Number.isFinite);
+  if (!rolled.length) return { kind: 'ready', text: $l10n('SDM.InitiativeNeedsRoll') };
+  if (rolled.length < members.length) {
+    return { kind: 'partial', text: $l10n('SDM.InitiativePartiallyRolled') };
+  }
+  return {
+    kind: 'rolled',
+    text: $fmt('SDM.InitiativeRolled', { value: formatInitiative(rolled[0]) })
+  };
+}
+
+/** How far the group's roller cycle has gone (the Referee only). */
+function rotationProgress(combat, group, members) {
+  if (!game.user.isGM) return null;
+  const used = (readRotation(combat)[group]?.used ?? []).filter(id =>
+    members.some(member => member.combatant.id === id)
+  ).length;
+  const total = members.length;
+  if (!used || !total) return null;
+  const label = document.createElement('span');
+  label.className = 'sdm-init-rotation';
+  label.textContent = `${used}/${total}`;
+  label.dataset.tooltip = $fmt('SDM.InitiativeRotation', { used, total });
+  return label;
+}
+
+/** The band before a group's rows: colour, name, size, state and, for the Referee, the roller cycle. */
+function addGroupHeader(parent, first, group, members, combat, pending) {
+  const header = document.createElement('li');
+  header.className = `sdm-init-header sdm-init-${group}`;
+
+  const chip = document.createElement('span');
+  chip.className = 'sdm-init-chip';
+  chip.setAttribute('aria-hidden', 'true');
+  header.append(chip);
+
+  const name = document.createElement('strong');
+  name.className = 'sdm-init-group-name';
+  name.textContent = groupLabel(group);
+  header.append(name);
+
+  const count = document.createElement('span');
+  count.className = 'sdm-init-group-count';
+  count.textContent = String(members.length);
+  count.dataset.tooltip = $fmt('SDM.InitiativeGroupSize', { count: members.length });
+  header.append(count);
+
+  const status = groupStatus(
+    combat,
+    members,
+    pending.find(entry => entry.group === group)
+  );
+  const state = document.createElement('span');
+  state.className = `sdm-init-group-status sdm-init-group-status-${status.kind}`;
+  state.textContent = status.text;
+  state.dataset.tooltip = status.text;
+  header.append(state);
+
+  const rotation = rotationProgress(combat, group, members);
+  if (rotation) header.append(rotation);
+
+  header.dataset.sdmInitStatus = status.kind;
+  header.setAttribute('aria-label', `${groupLabel(group)}, ${members.length}: ${status.text}`);
+  parent.insertBefore(header, first);
+}
+
+/** Tracker: each disposition group gets a coloured stripe and header; only its roller looks pending. */
 function onRenderCombatTracker(app, html) {
   const root = html instanceof HTMLElement ? html : html?.[0];
   if (!root) return;
   const combat = app.viewed ?? game.combats.active;
   const pending = pendingGroups(combat);
   const groupClasses = GROUP_KEYS.map(key => `sdm-init-${key}`);
+  const groups = new Map();
+
+  // Headers are rebuilt from the rendered rows on every pass
+  root.querySelectorAll('.sdm-init-header').forEach(header => header.remove());
 
   for (const row of root.querySelectorAll('.combatant[data-combatant-id]')) {
     row.classList.remove(
@@ -628,7 +723,10 @@ function onRenderCombatTracker(app, html) {
     if (!combatant) continue;
 
     const key = groupKeyOfCombatant(combatant);
-    if (key) row.classList.add(`sdm-init-${key}`);
+    if (!key) continue;
+    row.classList.add(`sdm-init-${key}`);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ row, combatant });
 
     const entry = pending.find(group => group.members.includes(combatant.id) || group.roller === combatant.id);
     if (!entry) continue;
@@ -651,11 +749,17 @@ function onRenderCombatTracker(app, html) {
     setTrackerTooltip(row, tip);
     setStateMark(row, 'fa-dice-d20', tip);
   }
+
+  for (const [group, members] of groups) {
+    const first = members[0].row;
+    if (first.parentElement)
+      addGroupHeader(first.parentElement, first, group, members, combat, pending);
+  }
 }
 
 export function setupGroupInitiative() {
   Hooks.on('updateCombatant', onUpdateCombatant);
-  Hooks.on('updateCombat', announcePending);
+  Hooks.on('updateCombat', onUpdateCombat);
   Hooks.on('preCreateChatMessage', onPreCreateInitiativeMessage);
   Hooks.on('renderCombatTracker', onRenderCombatTracker);
   for (const hook of CONTEXT_HOOKS) Hooks.on(hook, onCombatantContextOptions);
