@@ -1,8 +1,12 @@
+import { isLightSource } from '../helpers/lights.mjs';
 import { SdmItemSheet } from './item-sheet.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { GearType, ItemType } from '../helpers/constants.mjs';
 import { isUnarmedDamageItem } from '../helpers/itemUtils.mjs';
 import { isWeaponForm } from '../helpers/bonds.mjs';
+
+// Consumables have their own card (what Use does)
+const FEATURE_VALUE_FIELDS = ['area', 'range', 'flare', 'pocket', 'replenish', 'resistant'];
 
 /**
  * Alternative item sheet (same look as the new actor sheets).
@@ -57,6 +61,12 @@ export class SdmItemSheetV2 extends SdmItemSheet {
       GearType.CONTAINER
     ].includes(type);
 
+    const showCharges =
+      isGear &&
+      !isCash &&
+      ![GearType.CORRUPTION, GearType.AFFLICTION].includes(type) &&
+      has('charges');
+
     context.v2 = {
       showReadied: isGear && !nonEquipment && !isCash && !isUnarmedDamageItem(item),
       showHallmarkToggle:
@@ -68,8 +78,8 @@ export class SdmItemSheetV2 extends SdmItemSheet {
       isWard: isGear && (type === GearType.WARD || has('ward')),
       // Installed mods are hidden only for a weapon that also has the weapon feature (classic behavior)
       showMods: isGear && !(type === GearType.WEAPON && has('weapon')),
-      // Gear that is not cash always gets this card: it carries the skill grant and removal note
-      hasFeatureFields: isGear && !isCash,
+      hasFeatureFields:
+        isGear && (showCharges || FEATURE_VALUE_FIELDS.some(has) || isLightSource(item) || type === GearType.WEAPON || has('weapon'))
     };
 
     return context;
