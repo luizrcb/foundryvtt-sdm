@@ -44,6 +44,43 @@ function pendingGroups(combat) {
   return Array.isArray(pending) ? pending : [];
 }
 
+/** Who already rolled in each group's current cycle (old values stored a plain last-roller id). */
+function readRotation(combat) {
+  const raw = combat?.getFlag('sdm', ROTATION_FLAG);
+  const rotation = {};
+  if (!raw || typeof raw !== 'object') return rotation;
+  for (const [key, value] of Object.entries(raw)) {
+    if (typeof value === 'string') rotation[key] = { used: [value], last: value };
+    else if (value && typeof value === 'object' && !Array.isArray(value)) {
+      rotation[key] = {
+        used: Array.isArray(value.used) ? [...value.used] : [],
+        last: `${value.last ?? ''}`
+      };
+    }
+  }
+  return rotation;
+}
+
+/**
+ * A random token from this group that has not rolled in the current cycle. When every token has
+ * rolled, a new cycle starts (avoiding the immediately previous roller when there is a choice).
+ */
+function pickRollerToken(tokens, state = { used: [], last: '' }) {
+  const used = (state.used ?? []).filter(id => tokens.some(token => token.id === id));
+  let candidates = tokens.filter(token => !used.includes(token.id));
+  if (!candidates.length) {
+    used.length = 0;
+    candidates = [...tokens];
+    if (tokens.length > 1 && state.last) {
+      const others = candidates.filter(token => token.id !== state.last);
+      if (others.length) candidates = others;
+    }
+  }
+  if (!candidates.length) return null;
+  const token = pickRandom(candidates);
+  return { token, used: [...used, token.id], last: token.id };
+}
+
 async function setPendingGroups(combat, groups) {
   if (!combat) return;
   if (groups.length) await combat.setFlag('sdm', PENDING_FLAG, groups);
@@ -160,7 +197,7 @@ export async function groupInitiative({ reroll = false } = {}) {
   const pending = [];
   // A pending group keeps its chosen roller; a settled one passes the turn to the next player
   const previousPending = new Map(pendingGroups(activeCombat).map(entry => [entry.group, entry]));
-  const rotation = { ...(activeCombat?.getFlag('sdm', ROTATION_FLAG) ?? {}) };
+  const rotation = readRotation(activeCombat);
   let rotationChanged = false;
 
   for (const [groupKey, group] of Object.entries(groups)) {
@@ -191,16 +228,27 @@ export async function groupInitiative({ reroll = false } = {}) {
         existingHundredths.add(hundredths);
       }
     } else {
-      // Every token in the group can be its roller: the rotation passes to the next one each time.
-      // A player-owned roller waits for that player's dice; an NPC roller is rolled by the Referee.
-      const rollerTokens = [...group].sort((a, b) => `${a.id}`.localeCompare(`${b.id}`));
+      // Every token in the group can be its roller. Prefer one that has not rolled in this cycle,
+      // picked at random; a player-owned roller waits for that player's dice, an NPC is rolled here.
+      const rollerTokens = [...group];
       const previous = previousPending.get(groupKey);
       let roller = previous?.roller
         ? rollerTokens.find(token => token.combatant?.id === previous.roller) ?? null
         : null;
-      if (!roller) {
-        const lastIndex = rollerTokens.findIndex(token => token.combatant?.id === rotation[groupKey]);
-        roller = rollerTokens[(lastIndex + 1) % rollerTokens.length];
+      let state = rotation[groupKey] ?? { used: [], last: '' };
+      if (roller) {
+        // A group still waiting keeps its roller (and counts as used for the cycle)
+        if (!state.used.includes(roller.id)) {
+          state = { used: [...state.used, roller.id], last: roller.id };
+        }
+        rotation[groupKey] = state;
+        rotationChanged = true;
+      } else {
+        const picked = pickRollerToken(rollerTokens, state);
+        if (!picked) continue;
+        roller = picked.token;
+        rotation[groupKey] = { used: picked.used, last: picked.last };
+        rotationChanged = true;
       }
 
       for (const token of missing) await ensureCombatant(token);
@@ -209,10 +257,6 @@ export async function groupInitiative({ reroll = false } = {}) {
       if (!combat || !members.length) continue;
 
       const rollerId = roller.combatant?.id ?? '';
-      if (rollerId && rotation[groupKey] !== rollerId) {
-        rotation[groupKey] = rollerId;
-        rotationChanged = true;
-      }
 
       if (roller.hasPlayerOwner) {
         // Keep the roller of a group that is still waiting; its result sets the whole group
