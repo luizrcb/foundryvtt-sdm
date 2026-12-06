@@ -134,6 +134,30 @@ function onRenderActorDirectory(app, html) {
 }
 
 /* -------------------------------------------- */
+/*  Combat tracker                              */
+/* -------------------------------------------- */
+
+function onRenderCombatTracker(app, html) {
+  const root = html instanceof HTMLElement ? html : html?.[0];
+  if (!root) return;
+  const combat = app.viewed ?? game.combats.active;
+  for (const row of root.querySelectorAll('.combatant[data-combatant-id]')) {
+    row.querySelector('.sdm-combat-pet')?.remove();
+    const combatant = combat?.combatants?.get(row.dataset.combatantId);
+    const actor = combatant?.token?.baseActor ?? combatant?.actor;
+    const entry = actor ? petMarkOf(actor) : null;
+    if (!entry) continue;
+    const name = row.querySelector('.token-name .name') ?? row.querySelector('.token-name');
+    if (!name) continue;
+    const mark = document.createElement('i');
+    mark.className = 'fa-solid fa-paw sdm-combat-pet';
+    mark.dataset.tooltip = entry.tooltip;
+    mark.setAttribute('aria-hidden', 'true');
+    name.append(mark);
+  }
+}
+
+/* -------------------------------------------- */
 /*  Token HUD and token badge                   */
 /* -------------------------------------------- */
 
@@ -241,6 +265,7 @@ export function refreshPetBadges() {
 export function setupPetVisuals() {
   Hooks.on('renderActorSheetV2', onRenderActorSheet);
   Hooks.on('renderActorDirectory', onRenderActorDirectory);
+  Hooks.on('renderCombatTracker', onRenderCombatTracker);
   Hooks.on('renderTokenHUD', onRenderTokenHUD);
   Hooks.on('drawToken', token => updatePetBadge(token));
   Hooks.on('refreshToken', token => updatePetBadge(token));

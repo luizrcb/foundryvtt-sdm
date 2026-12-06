@@ -84,6 +84,7 @@ import { runWorldTrigger, setupWorldTriggers, worldTriggers } from './helpers/wo
 import { MapEditor, openMapEditor, openReferenceSample, setupMapEditor } from './app/map-editor/index.mjs';
 import { setupSummons } from './helpers/summons.mjs';
 import { setupInitiativeHeroDice } from './helpers/initiativeHeroDice.mjs';
+import { setupGroupInitiative } from './macros/gm/groupInitiative.mjs';
 import { availableForms, dismissForm, formNow, setupForms, takeOneForm } from './helpers/forms.mjs';
 import { setupVision } from './helpers/vision.mjs';
 import { setupEffectExpiry } from './helpers/effectExpiry.mjs';
@@ -942,6 +943,7 @@ Hooks.once('init', function () {
   setupTableCounters();
   setupWorldTriggers();
   setupSummons();
+  setupGroupInitiative();
   setupInitiativeHeroDice();
   setupForms();
   setupVision();

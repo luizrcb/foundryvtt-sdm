@@ -2943,6 +2943,40 @@ input[type=radio]::after {
   min-width: 0;
 }
 
+.combat-tracker .combatant.sdm-init-players {
+  --sdm-init-color: #2a8a8a;
+}
+
+.combat-tracker .combatant.sdm-init-friendly {
+  --sdm-init-color: #4a78b8;
+}
+
+.combat-tracker .combatant.sdm-init-neutral {
+  --sdm-init-color: #c19a3a;
+}
+
+.combat-tracker .combatant.sdm-init-hostile {
+  --sdm-init-color: #b34a4a;
+}
+
+.combat-tracker .combatant.sdm-init-secret {
+  --sdm-init-color: #7a4fb5;
+}
+
+.combat-tracker .combatant[class*=sdm-init-] {
+  box-shadow: inset 4px 0 0 var(--sdm-init-color);
+}
+
+.combat-tracker .combatant.sdm-init-pending {
+  outline: 1px dashed var(--sdm-init-color);
+  outline-offset: -2px;
+}
+
+.sdm-combat-pet {
+  margin-left: 4px;
+  color: #e0a83a;
+}
+
 .sdm-reach-badge {
   margin-left: 4px;
   font-size: 0.85em;

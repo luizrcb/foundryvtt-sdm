@@ -1,4 +1,9 @@
 import { ActorType } from '../../helpers/constants.mjs';
+import { $fmt, $l10n } from '../../helpers/globalUtils.mjs';
+
+const PENDING_FLAG = 'initiativePending';
+const GROUP_KEYS = ['players', 'friendly', 'neutral', 'hostile', 'secret'];
+const applying = new Set();
 
 function safeDecimalAdd(base, decimal1, decimal2 = 0) {
   return (Math.round(base * 100) + Math.round(decimal1 * 100) + Math.round(decimal2 * 100)) / 100;
@@ -6,6 +11,42 @@ function safeDecimalAdd(base, decimal1, decimal2 = 0) {
 
 function pickRandom(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
+}
+
+/** Which initiative group a token belongs to ('players' or its disposition). */
+function groupKeyOfToken(token) {
+  if (!token) return '';
+  if (token.hasPlayerOwner) {
+    return game.settings.get('sdm', 'groupPlayersToFriendlyTokens') ? 'friendly' : 'players';
+  }
+  const { FRIENDLY, NEUTRAL, HOSTILE, SECRET } = CONST.TOKEN_DISPOSITIONS;
+  if (token.disposition === FRIENDLY) return 'friendly';
+  if (token.disposition === NEUTRAL) return 'neutral';
+  if (token.disposition === HOSTILE) return 'hostile';
+  if (token.disposition === SECRET) return 'secret';
+  return '';
+}
+
+/** The grouping for a combatant without a token (actor-only combatants). */
+function groupKeyOfCombatant(combatant) {
+  if (combatant?.token) return groupKeyOfToken(combatant.token);
+  const actor = combatant?.actor;
+  if (!actor) return '';
+  if (actor.hasPlayerOwner) {
+    return game.settings.get('sdm', 'groupPlayersToFriendlyTokens') ? 'friendly' : 'players';
+  }
+  return groupKeyOfToken(actor.prototypeToken);
+}
+
+function pendingGroups(combat) {
+  const pending = combat?.getFlag('sdm', PENDING_FLAG);
+  return Array.isArray(pending) ? pending : [];
+}
+
+async function setPendingGroups(combat, groups) {
+  if (!combat) return;
+  if (groups.length) await combat.setFlag('sdm', PENDING_FLAG, groups);
+  else if (combat.getFlag('sdm', PENDING_FLAG)) await combat.unsetFlag('sdm', PENDING_FLAG);
 }
 
 async function ensureCombatant(token) {
@@ -108,7 +149,9 @@ export async function groupInitiative({ reroll = false } = {}) {
     return chosen / 10;
   }
 
-  for (const group of Object.values(groups)) {
+  const pending = [];
+
+  for (const [groupKey, group] of Object.entries(groups)) {
     if (group.length === 0) continue;
 
     const existing = [];
@@ -136,6 +179,24 @@ export async function groupInitiative({ reroll = false } = {}) {
         existingHundredths.add(hundredths);
       }
     } else {
+      // A player-owned token rolls for the group itself: the player clicks its initiative dice.
+      // Its result is applied to the whole group by onUpdateCombatant (below).
+      const playerTokens = group.filter(token => token.hasPlayerOwner);
+      if (playerTokens.length) {
+        const roller = pickRandom(playerTokens);
+        for (const token of missing) await ensureCombatant(token);
+        const combat = game.combats.active;
+        const members = missing.map(token => token.combatant).filter(Boolean);
+        if (!combat || !members.length) continue;
+        pending.push({
+          group: groupKey,
+          roller: roller.combatant?.id ?? '',
+          members: members.map(member => member.id),
+          tokens: missing.map(token => token.id)
+        });
+        continue;
+      }
+
       const roller = pickRandom(group);
       await ensureCombatant(roller);
       const combat = game.combats.active;
@@ -176,8 +237,153 @@ export async function groupInitiative({ reroll = false } = {}) {
     }
   }
 
+  // Groups whose roller is a player wait for that player's initiative dice
+  await setPendingGroups(game.combats.active, pending);
+  if (pending.length && !reroll) {
+    const combat = game.combats.active;
+    const names = pending
+      .map(entry => combat?.combatants.get(entry.roller)?.name)
+      .filter(Boolean);
+    ui.notifications.info(
+      names.length ? $fmt('SDM.InitiativePendingNotice', { names: names.join(', ') }) : $l10n('SDM.InitiativePending')
+    );
+  }
+
   const finalCombat = game.combats.active;
   if (finalCombat?.started) {
     await finalCombat.update({ round: finalCombat.round, turn: 0 });
   }
+}
+
+/* -------------------------------------------- */
+/*  A player rolls for its group                */
+/* -------------------------------------------- */
+
+/** A tie-break tenths digit not used by any combatant in this combat. */
+function drawUniqueTenths(combat) {
+  const used = new Set();
+  for (const combatant of combat.combatants) {
+    const initiative = Number(combatant.initiative);
+    if (!Number.isFinite(initiative)) continue;
+    const tenths = Math.floor((initiative * 10) % 10);
+    if (tenths > 0) used.add(tenths);
+  }
+  const available = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(digit => !used.has(digit));
+  if (!available.length) return 0;
+  return pickRandom(available) / 10;
+}
+
+/** A distinct hundredths digit for each member of the group (their order inside the group). */
+function allocateHundredths(members) {
+  const used = new Set(
+    members
+      .map(member => Number(member.initiative))
+      .filter(Number.isFinite)
+      .map(initiative => Math.floor((initiative * 100) % 10))
+      .filter(digit => digit > 0)
+  );
+  const available = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(digit => !used.has(digit));
+  const pool = (available.length ? available : [1, 2, 3, 4, 5, 6, 7, 8, 9]).sort(() => Math.random() - 0.5);
+  return members.map((_, index) => pool[index % pool.length] / 100);
+}
+
+/** The player's roll stands for the whole group: base from it, the group's tie-break on everyone. */
+async function applyPendingRoll(combat, entry, roller, rolled = null) {
+  if (applying.has(combat.id)) return;
+  applying.add(combat.id);
+  try {
+    const rest = pendingGroups(combat).filter(group => group.group !== entry.group);
+    await setPendingGroups(combat, rest);
+
+    const members = entry.members.map(id => combat.combatants.get(id)).filter(Boolean);
+    if (!members.length) return;
+    const value = Number(rolled ?? roller.initiative);
+    const base = Math.floor(Number.isFinite(value) ? value : 0);
+    const useTiebreaking = game.settings.get('sdm', 'initiativeTieBreak');
+    const groupTieBreaker = useTiebreaking ? drawUniqueTenths(combat) : 0;
+    const hundredths = allocateHundredths(members);
+    const updates = members.map((member, index) => ({
+      _id: member.id,
+      initiative: useTiebreaking ? safeDecimalAdd(base, groupTieBreaker, hundredths[index]) : base
+    }));
+    await combat.updateEmbeddedDocuments('Combatant', updates);
+
+    if (combat.started) await combat.update({ round: combat.round, turn: 0 });
+  } finally {
+    applying.delete(combat.id);
+  }
+}
+
+function onUpdateCombatant(combatant, changes) {
+  if (!game.user.isGM || applying.has(combatant.parent?.id)) return;
+  if (changes.initiative === undefined || changes.initiative === null) return;
+  const combat = combatant.parent;
+  const entry = pendingGroups(combat).find(group => group.members.includes(combatant.id));
+  if (!entry) return;
+  void applyPendingRoll(combat, entry, combatant, changes.initiative);
+}
+
+/* -------------------------------------------- */
+/*  Chat card and tracker marks                 */
+/* -------------------------------------------- */
+
+/** The combat an initiative roll belongs to (its speaker token). */
+function combatForInitiativeMessage(message) {
+  const { scene, token } = message.speaker ?? {};
+  if (!token) return null;
+  const holds = combat =>
+    combat.combatants.some(combatant => combatant.tokenId === token && (!scene || combatant.sceneId === scene));
+  return (game.combat && holds(game.combat) ? game.combat : null) ?? game.combats.find(holds) ?? null;
+}
+
+/** A player's initiative card names its whole pending group (hero dice on it change everyone). */
+function onPreCreateInitiativeMessage(message) {
+  if (!message.getFlag('core', 'initiativeRoll')) return;
+  const combat = combatForInitiativeMessage(message);
+  if (!combat) return;
+  const pending = pendingGroups(combat);
+  if (!pending.length) return;
+  const { scene, token } = message.speaker ?? {};
+  const combatant = combat.combatants.find(
+    c => c.tokenId === token && (!scene || c.sceneId === scene)
+  );
+  if (!combatant) return;
+  const entry = pending.find(group => group.members.includes(combatant.id));
+  if (!entry) return;
+  message.updateSource({ 'flags.sdm.initiativeGroup': entry.tokens });
+}
+
+/** Tracker: each disposition group gets a coloured stripe; a player's pending group waits for its roll. */
+function onRenderCombatTracker(app, html) {
+  const root = html instanceof HTMLElement ? html : html?.[0];
+  if (!root) return;
+  const combat = app.viewed ?? game.combats.active;
+  const pending = pendingGroups(combat);
+  const groupClasses = GROUP_KEYS.map(key => `sdm-init-${key}`);
+  const pendingHint = $l10n('SDM.InitiativePending');
+
+  for (const row of root.querySelectorAll('.combatant[data-combatant-id]')) {
+    row.classList.remove(...groupClasses, 'sdm-init-pending');
+    if (row.dataset.tooltip === pendingHint) delete row.dataset.tooltip;
+    const combatant = combat?.combatants?.get(row.dataset.combatantId);
+    if (!combatant) continue;
+
+    const key = groupKeyOfCombatant(combatant);
+    if (key) row.classList.add(`sdm-init-${key}`);
+
+    const entry = pending.find(group => group.members.includes(combatant.id) || group.roller === combatant.id);
+    if (!entry) continue;
+    row.classList.add('sdm-init-pending');
+    row.dataset.tooltip = pendingHint;
+    // Only the chosen roller rolls for the group
+    if (combatant.id !== entry.roller) {
+      row.querySelector('button[data-action="rollInitiative"]')?.remove();
+    }
+  }
+}
+
+export function setupGroupInitiative() {
+  Hooks.on('updateCombatant', onUpdateCombatant);
+  Hooks.on('preCreateChatMessage', onPreCreateInitiativeMessage);
+  Hooks.on('renderCombatTracker', onRenderCombatTracker);
 }
