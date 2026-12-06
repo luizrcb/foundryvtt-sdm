@@ -34,13 +34,13 @@
       "level": 0,
       "experience": "0"
     },
-    "type": "skill",
+    "type": "",
     "learning": {
       "sources": 0,
       "required_successes": 0
     },
     "skill": {
-      "rank": 1,
+      "rank": 0,
       "modifier_step": 3,
       "modifier_bonus": 0,
       "modifier_final": 0,
