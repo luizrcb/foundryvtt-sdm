@@ -3011,6 +3011,23 @@ input[type='radio']::after {
   // The chosen roller, only while the group waits for the roll
   &.sdm-init-pending.sdm-init-roller {
     background: var(--sdm-init-tint, rgba(0, 0, 0, 0.08));
+    animation: sdm-initiative-roller-pulse 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes sdm-initiative-roller-pulse {
+  0%,
+  100% {
+    outline-color: var(--sdm-init-color);
+  }
+  50% {
+    outline-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .combat-tracker .combatant.sdm-init-pending.sdm-init-roller {
+    animation: none;
   }
 }
 
