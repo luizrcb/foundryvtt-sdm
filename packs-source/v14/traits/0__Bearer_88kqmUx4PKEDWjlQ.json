@@ -10,7 +10,7 @@
     "resources": "",
     "cost": 0,
     "cost_frequency": "",
-    "description": "<p>A human or animal chosen by fate or happenstance to carry the weapon, its sidekick. You have strength, endurance and agility; the weapon does your thinking. Invest xp in you as in the weapon.</p><p><span style=\"text-decoration:underline\">No charisma, aura or thought: the weapon has them.</span></p>",
+    "description": "<p>A human or animal chosen by fate or happenstance to carry the weapon, its sidekick. You have strength, endurance and agility; the weapon does your thinking. Invest xp in you as in the weapon.</p><p><span style=\"text-decoration:underline\">No charisma, aura or thought: the weapon has them.</span></p><p><em>To link: drop the bearer on the weapon's sheet.</em></p>",
     "quantity": 1,
     "size": {
       "value": 1,
