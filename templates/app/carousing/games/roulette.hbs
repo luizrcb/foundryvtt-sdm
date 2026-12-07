@@ -31,7 +31,7 @@
           {{#each symbolChoices}}<option value="{{this.key}}">{{this.label}}</option>{{/each}}
         </select>
         <input type="number" name="rouletteBet" value="1" min="1" step="1" aria-label="{{localize 'SDM.Carousing.Game.Bet'}}" />
-        <button type="button" data-action="gameAction" data-game-action="bet" data-bet-type="symbol" data-key-input="rouletteSymbol" data-amount-input="rouletteBet" {{#unless @root.canAct}}disabled{{/unless}}>
+        <button type="button" data-action="gameAction" data-game-action="bet" data-bet-type="symbol" data-key-input="rouletteSymbol" data-amount-input="rouletteBet" {{#unless canAct}}disabled{{/unless}}>
           {{localize "SDM.Carousing.Game.PlaceBet"}}
         </button>
       </div>
@@ -40,7 +40,7 @@
         <select name="rouletteColor">
           {{#each colorChoices}}<option value="{{this.key}}">{{this.label}}</option>{{/each}}
         </select>
-        <button type="button" data-action="gameAction" data-game-action="bet" data-bet-type="color" data-key-input="rouletteColor" data-amount-input="rouletteBet" {{#unless @root.canAct}}disabled{{/unless}}>
+        <button type="button" data-action="gameAction" data-game-action="bet" data-bet-type="color" data-key-input="rouletteColor" data-amount-input="rouletteBet" {{#unless canAct}}disabled{{/unless}}>
           {{localize "SDM.Carousing.Game.PlaceBet"}}
         </button>
       </div>
@@ -49,14 +49,14 @@
         <select name="rouletteOmen">
           {{#each omenChoices}}<option value="{{this.key}}">{{this.label}}</option>{{/each}}
         </select>
-        <button type="button" data-action="gameAction" data-game-action="bet" data-bet-type="omen" data-key-input="rouletteOmen" data-amount-input="rouletteBet" {{#unless @root.canAct}}disabled{{/unless}}>
+        <button type="button" data-action="gameAction" data-game-action="bet" data-bet-type="omen" data-key-input="rouletteOmen" data-amount-input="rouletteBet" {{#unless canAct}}disabled{{/unless}}>
           {{localize "SDM.Carousing.Game.PlaceBet"}}
         </button>
       </div>
       <div class="sdm-roulette-bet-row">
         <label>{{localize "SDM.Carousing.Game.Pocket"}}</label>
         <input type="number" name="roulettePocket" value="1" min="1" max="24" step="1" aria-label="{{localize 'SDM.Carousing.Game.Pocket'}}" />
-        <button type="button" data-action="gameAction" data-game-action="bet" data-bet-type="exact" data-key-input="roulettePocket" data-amount-input="rouletteBet" {{#unless @root.canAct}}disabled{{/unless}}>
+        <button type="button" data-action="gameAction" data-game-action="bet" data-bet-type="exact" data-key-input="roulettePocket" data-amount-input="rouletteBet" {{#unless canAct}}disabled{{/unless}}>
           {{localize "SDM.Carousing.Game.PlaceBet"}}
         </button>
       </div>
@@ -69,14 +69,14 @@
     </div>
 
     <div class="sdm-carousing-actions">
-      <button type="button" data-action="gameAction" data-game-action="clear" {{#unless @root.canAct}}disabled{{/unless}}>{{localize "SDM.Carousing.Game.ClearBets"}}</button>
+      <button type="button" data-action="gameAction" data-game-action="clear" {{#unless canAct}}disabled{{/unless}}>{{localize "SDM.Carousing.Game.ClearBets"}}</button>
       <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="spin" {{#unless canSpin}}disabled{{/unless}}>
         <i class="fa-solid fa-circle-notch" inert></i> {{localize "SDM.Carousing.Game.SpinTheWheel"}}
       </button>
     </div>
   {{else}}
     <div class="sdm-carousing-actions">
-      <button type="button" class="sdm-primary" data-action="resetGame" {{#unless @root.canAct}}disabled{{/unless}}>
+      <button type="button" class="sdm-primary" data-action="resetGame" {{#unless canAct}}disabled{{/unless}}>
         <i class="fa-solid fa-rotate" inert></i> {{localize "SDM.Carousing.Game.PlayAgain"}}
       </button>
     </div>

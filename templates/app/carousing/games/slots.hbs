@@ -16,10 +16,10 @@
   {{#if message}}<p class="sdm-carousing-message">{{message}}</p>{{/if}}
 
   <div class="sdm-carousing-actions">
-    <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="spin" {{#unless @root.canAct}}disabled{{/unless}}>
+    <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="spin" {{#unless canAct}}disabled{{/unless}}>
       <i class="fa-solid fa-lever" inert></i> {{localize "SDM.Carousing.Game.Spin"}}
     </button>
-    <button type="button" data-action="resetGame" {{#unless @root.canAct}}disabled{{/unless}}>
+    <button type="button" data-action="resetGame" {{#unless canAct}}disabled{{/unless}}>
       <i class="fa-solid fa-rotate" inert></i> {{localize "SDM.Carousing.Game.PlayAgain"}}
     </button>
   </div>

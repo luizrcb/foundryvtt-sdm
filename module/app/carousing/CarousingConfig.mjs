@@ -72,7 +72,7 @@ export default class CarousingConfig extends HandlebarsApplicationMixin(Applicat
       ...table,
       index,
       path: `tables.${index}`,
-      valid: !table.uuid || validUuids.has(table.uuid)
+      valid: !!table.uuid && validUuids.has(table.uuid)
     }));
     context.defaultId = this.state.defaultId;
     return context;

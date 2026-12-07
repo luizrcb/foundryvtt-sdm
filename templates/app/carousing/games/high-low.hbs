@@ -18,19 +18,19 @@
 
   <div class="sdm-carousing-actions">
     {{#if canGuess}}
-      <button type="button" data-action="gameAction" data-game-action="guess" data-guess="higher" {{#unless @root.canAct}}disabled{{/unless}}>
+      <button type="button" data-action="gameAction" data-game-action="guess" data-guess="higher" {{#unless canAct}}disabled{{/unless}}>
         <i class="fa-solid fa-arrow-up" inert></i> {{localize "SDM.Carousing.Game.Higher"}}
       </button>
-      <button type="button" data-action="gameAction" data-game-action="guess" data-guess="lower" {{#unless @root.canAct}}disabled{{/unless}}>
+      <button type="button" data-action="gameAction" data-game-action="guess" data-guess="lower" {{#unless canAct}}disabled{{/unless}}>
         <i class="fa-solid fa-arrow-down" inert></i> {{localize "SDM.Carousing.Game.Lower"}}
       </button>
       {{#if canCashOut}}
-        <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="cashout" {{#unless @root.canAct}}disabled{{/unless}}>
+        <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="cashout" {{#unless canAct}}disabled{{/unless}}>
           <i class="fa-solid fa-sack-dollar" inert></i> {{localize "SDM.Carousing.Game.CashOut"}}
         </button>
       {{/if}}
     {{else}}
-      <button type="button" class="sdm-primary" data-action="resetGame" {{#unless @root.canAct}}disabled{{/unless}}>
+      <button type="button" class="sdm-primary" data-action="resetGame" {{#unless canAct}}disabled{{/unless}}>
         <i class="fa-solid fa-rotate" inert></i> {{localize "SDM.Carousing.Game.PlayAgain"}}
       </button>
     {{/if}}

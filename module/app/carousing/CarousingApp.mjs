@@ -81,8 +81,10 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
     const tables = config.tables.filter(table => !!table.uuid);
     const row = this.#row(state);
     const table = row ? await resolveTableRow(row) : null;
+    const canAct = isGM || !state.open || !state.activeUserId || state.activeUserId === game.user.id;
     const game = GAMES[state.game] ?? GAMES[GAME_IDS[0]] ?? null;
     const gameView = game && state.gameState ? game.view(state.gameState) : null;
+    if (gameView) gameView.canAct = canAct;
     const characters = game.actors
       .filter(actor => actor.type === 'character' && (isGM || actor.isOwner))
       .map(actor => ({
@@ -96,7 +98,6 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
       active: participant.actorUuid === state.activeActorUuid,
       done: !!participant.done
     }));
-    const canAct = isGM || !state.open || !state.activeUserId || state.activeUserId === game.user.id;
     const waitingUser = state.activeUserId ? game.users.get(state.activeUserId) : null;
     const noTable = tables.length === 0;
 

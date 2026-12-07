@@ -27,7 +27,7 @@
     </div>
     <div class="sdm-carousing-participants">
       {{#each participants}}
-        <button type="button" class="sdm-carousing-participant {{#if this.active}}is-active{{/if}} {{#if this.done}}is-done{{/if}}" data-action="setActive" data-actor-uuid="{{this.actorUuid}}">
+        <button type="button" class="sdm-carousing-participant {{#if this.active}}is-active{{/if}} {{#if this.done}}is-done{{/if}}" data-action="setActive" data-actor-uuid="{{this.actorUuid}}" {{#unless ../isGM}}disabled{{/unless}}>
           <img src="{{this.img}}" alt="{{this.name}}" />
           <span>{{this.name}}</span>
           {{#if this.done}}<i class="fa-solid fa-check" inert></i>{{/if}}
@@ -53,7 +53,7 @@
 
       <div class="sdm-carousing-row">
         <label for="sdm-carousing-actor">{{localize "SDM.Carousing.SelectCharacter"}}</label>
-        <select id="sdm-carousing-actor" name="actorUuid" data-carousing-select="actor" {{#unless canAct}}disabled{{/unless}}>
+        <select id="sdm-carousing-actor" name="actorUuid" data-carousing-select="actor">
           <option value="">—</option>
           {{#each characters}}
             <option value="{{this.uuid}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
