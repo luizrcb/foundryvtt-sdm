@@ -1,31 +1,21 @@
 import { ActorType } from '../helpers/constants.mjs';
+import { groupKeyOfCombatant } from '../helpers/initiativeGroups.mjs';
 import { NPC_DEFAULT_INITIATIVE } from '../settings.mjs';
 
-/**
- * The Dice So Nice colourset of a side (the system registers sdm-<colour> coloursets). A player's own
- * dice are left alone: only the dice the Referee rolls for a side come out in its colour.
- */
-function initiativeDiceColor(token) {
-  if (!token || token.hasPlayerOwner) return null;
-  switch (token.disposition) {
-    case CONST.TOKEN_DISPOSITIONS.FRIENDLY:
-      return 'sdm-blue';
-    case CONST.TOKEN_DISPOSITIONS.NEUTRAL:
-      return 'sdm-gold';
-    case CONST.TOKEN_DISPOSITIONS.HOSTILE:
-      return 'sdm-red';
-    case CONST.TOKEN_DISPOSITIONS.SECRET:
-      return 'sdm-purple';
-    default:
-      return null;
-  }
-}
+/** Dice So Nice colourset of each initiative group (the system registers sdm-<colour> coloursets). */
+const GROUP_DICE_COLORS = {
+  players: 'sdm-teal',
+  friendly: 'sdm-blue',
+  neutral: 'sdm-yellow',
+  hostile: 'sdm-red',
+  secret: 'sdm-purple'
+};
 
 export class SdmCombatant extends Combatant {
-  /** An NPC's initiative dice take its side's colour: the same roll names the whole group. */
+  /** A group's initiative dice take its colour: the roll names everyone in the group. */
   getInitiativeRoll(formula) {
     const roll = super.getInitiativeRoll(formula);
-    const color = initiativeDiceColor(this.token ?? this.actor?.prototypeToken);
+    const color = GROUP_DICE_COLORS[groupKeyOfCombatant(this)] ?? null;
     if (color) {
       for (const term of roll.terms) {
         if (term instanceof foundry.dice.terms.DiceTerm) term.options.colorset = color;
