@@ -27,13 +27,13 @@ function pickRandom(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-function pendingGroups(combat) {
+export function pendingGroups(combat) {
   const pending = combat?.getFlag('sdm', PENDING_FLAG);
   return Array.isArray(pending) ? pending : [];
 }
 
 /** A combatant's initiative, or null when it has none (Number(null) would be 0). */
-function initiativeOf(combatant) {
+export function initiativeOf(combatant) {
   const value = combatant?.initiative;
   if (value === null || value === undefined) return null;
   const number = Number(value);
@@ -146,7 +146,7 @@ async function setPendingGroups(combat, groups) {
   else if (combat.getFlag('sdm', PENDING_FLAG)) await combat.unsetFlag('sdm', PENDING_FLAG);
 }
 
-function groupLabel(key) {
+export function groupLabel(key) {
   return GROUP_LABELS[key] ? $l10n(GROUP_LABELS[key]) : '';
 }
 
@@ -856,7 +856,7 @@ function rollerTooltip(combat, entry) {
 }
 
 /** An initiative value as the tracker shows it (5.76, or 5 when there is no tie-break). */
-function formatInitiative(value) {
+export function formatInitiative(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) return '';
   return Number.isInteger(number) ? String(number) : number.toFixed(2);

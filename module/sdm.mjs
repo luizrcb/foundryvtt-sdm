@@ -96,6 +96,7 @@ import { preloadHandlebarsTemplates } from './helpers/templates.mjs';
 import { setupPetDropSocket } from './items/petItem.mjs';
 import { setupPetLinks } from './items/petLinks.mjs';
 import { setupPetVisuals } from './helpers/petVisuals.mjs';
+import { setupCombatTrackerDock } from './integrations/combatTrackerDock.mjs';
 import { setupItemPiles } from './integrations/itemPiles.mjs';
 import { registerVisualSettings, setupVisualEffects } from './integrations/visualEffects.mjs';
 import { registerFxMasterSettings, setupFxMaster } from './integrations/fxmaster.mjs';
@@ -947,6 +948,7 @@ Hooks.once('init', function () {
   setupWorldTriggers();
   setupSummons();
   setupGroupInitiative();
+  setupCombatTrackerDock();
   setupInitiativeHeroDice();
   setupForms();
   setupVision();
