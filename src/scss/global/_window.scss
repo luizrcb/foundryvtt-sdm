@@ -3275,21 +3275,36 @@ input[type='radio']::after {
         0 0 2px #000;
     }
 
-    // The initiative number sat on the module's own die icon, both white: the grey die behind it
-    // is what made the number unreadable. No icon, just the white number
+    // The module drew the initiative on its own die icon, both white, so only a grey die showed
+    // through. The icon goes; the number sits on a small dark plate of its own
     .portrait-initiative i {
-      display: none;
+      display: none !important;
     }
 
-    // The hover controls are white already, but the module fades them to 70% over the art, where
-    // they turn grey. No disc: full white glyphs with a dark outline read on pale and dark alike
-    .combatant-buttons,
-    .portrait-pass {
-      color: #fff;
+    .portrait-initiative {
+      opacity: 1 !important;
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.72);
+      font-weight: 700;
+      text-shadow: 0 1px 2px #000;
     }
 
-    .combatant-buttons i,
+    // The hover controls were white on the art with no backing, then faded to 70% by the module:
+    // a light disc with the glyph in dark ink reads on any portrait
+    .combatant-buttons i {
+      display: inline-flex;
+      width: 1.7em;
+      height: 1.7em;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      color: #191813 !important;
+      text-shadow: none;
+    }
+
     .portrait-pass i {
+      color: #fff;
       filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 3px #000);
     }
 
@@ -3301,7 +3316,7 @@ input[type='radio']::after {
 
   &:hover .combatant-wrapper .combatant-buttons,
   &.hovered .combatant-wrapper .combatant-buttons {
-    opacity: 1;
+    opacity: 1 !important;
   }
 }
 
