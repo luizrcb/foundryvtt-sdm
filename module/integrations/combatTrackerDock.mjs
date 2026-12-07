@@ -116,6 +116,54 @@ function decoratePortrait(portrait) {
   if (element.dataset.tooltip) {
     element.dataset.tooltip += groupTooltipLine(combat, group, members, entry);
   }
+
+  // The module draws the initiative as white text over its own die icon, and both wash out on the
+  // art. Its own computed value (whatever visibility rule applied) is drawn here instead, on a
+  // small plate the system owns, so the module's styling cannot hide it again.
+  element.querySelectorAll(':scope > .sdm-dock-initiative').forEach(plate => plate.remove());
+  const moduleInitiative = element.querySelector('.portrait-initiative');
+  const initiative = moduleInitiative
+    ?.querySelector('.portrait-initiative-text')
+    ?.textContent?.trim();
+  if (moduleInitiative) moduleInitiative.style.display = 'none';
+  if (initiative) {
+    const plate = document.createElement('span');
+    plate.className = 'sdm-dock-initiative';
+    plate.textContent = initiative;
+    Object.assign(plate.style, {
+      position: 'absolute',
+      top: 'calc(var(--combatant-portrait-size) * 0.04)',
+      left: 'calc(var(--combatant-portrait-size) * 0.04)',
+      zIndex: '4',
+      minWidth: '1.7em',
+      padding: '0 0.35em',
+      borderRadius: '5px',
+      background: 'rgba(0, 0, 0, 0.72)',
+      color: '#fff',
+      fontSize: 'calc(var(--combatant-portrait-size) * 0.15)',
+      fontWeight: '700',
+      lineHeight: '1.5',
+      textAlign: 'center',
+      pointerEvents: 'none'
+    });
+    element.append(plate);
+  }
+
+  // The module fades the hover controls to 70% over the art; they become light discs with a dark
+  // glyph here, at full strength
+  element.querySelectorAll('.combatant-wrapper .combatant-buttons i').forEach(button =>
+    Object.assign(button.style, {
+      display: 'inline-flex',
+      width: '1.7em',
+      height: '1.7em',
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: '50%',
+      background: 'rgba(255, 255, 255, 0.92)',
+      color: '#191813',
+      textShadow: 'none'
+    })
+  );
 }
 
 /** The system's Group Initiative button, beside the module's own roll controls. */
