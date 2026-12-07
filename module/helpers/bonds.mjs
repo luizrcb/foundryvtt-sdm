@@ -143,6 +143,8 @@ export async function syncFormHallmark(weapon, form = formItemOf(weapon)) {
   if (Number(hallmark.pending_upgrades) !== 0) update['system.hallmark.pending_upgrades'] = 0;
   if (Number(hallmark.upgrades_level) !== level) update['system.hallmark.upgrades_level'] = level;
   if (!form.system?.is_hallmark) update['system.is_hallmark'] = true;
+  // The form is the character's body: always readied
+  if (!form.system?.readied) update['system.readied'] = true;
   if (Object.keys(update).length) await form.update(update, { sdmFormSync: true });
 }
 

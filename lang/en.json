@@ -3355,6 +3355,7 @@
   "SDM.WeaponForm.Ask": "Which item is the body (the form) of {name}?",
   "SDM.WeaponForm.Label": "Form",
   "SDM.WeaponForm.Confirm": "Set the form",
+  "SDM.WeaponForm.NotTransferable": "The weapon's form can't be transferred.",
   "SDM.WeaponForm.None": "{name} has no weapon item to be its form.",
   "SDM.Bond.MirrorStays": "{item} comes from the weapon: it stays while they are paired.",
   "SDM.Bond.NotTransferable": "This item comes from the bond: it can't be transferred.",

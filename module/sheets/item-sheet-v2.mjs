@@ -68,7 +68,7 @@ export class SdmItemSheetV2 extends SdmItemSheet {
       has('charges');
 
     context.v2 = {
-      showReadied: isGear && !nonEquipment && !isCash && !isUnarmedDamageItem(item),
+      showReadied: isGear && !nonEquipment && !isCash && !isUnarmedDamageItem(item) && !isWeaponForm(item),
       showHallmarkToggle:
         ((isGear && !nonEquipment && !isCash) || (item.type === ItemType.TRAIT && type === 'power')) &&
         !item.getFlag('sdm', 'bondMirror') &&

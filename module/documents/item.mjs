@@ -219,9 +219,11 @@ export class SdmItem extends Item {
       delete changes.system.hallmark.experience;
     }
 
-    // The weapon character's form: its hallmark level/XP follow the character and it is always one
+    // The weapon character's form: its hallmark level/XP follow the character, it is always
+    // readied (it is the character's body) and always one
     if (isWeaponForm(this)) {
       if (changes.system?.is_hallmark === false) delete changes.system.is_hallmark;
+      if (changes.system?.readied === false) changes.system.readied = true;
       if (changes.system?.hallmark?.experience !== undefined && !options.sdmFormSync) {
         delete changes.system.hallmark.experience;
       }
