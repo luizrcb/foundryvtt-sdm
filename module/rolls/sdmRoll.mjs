@@ -5,7 +5,7 @@ import { attackFeatureHtml } from './attackFeatures.mjs';
 import { reachFirstNote } from '../helpers/zones.mjs';
 import { areaApplyButtonsHtml, areaAttackButton, areaBlock, areaPowerButton, areaShares, areaState, requestAreaSaves, setTargets } from '../helpers/areas.mjs';
 import { hasLastFoeDamage } from '../helpers/auras.mjs';
-import { announce, noteLifeSource, regionOf, tokenDocumentOf } from '../integrations/systemHooks.mjs';
+import { announce, regionOf, tokenDocumentOf } from '../integrations/systemHooks.mjs';
 import { itemEffectSource } from '../helpers/visualThemes.mjs';
 import { planeAbility } from '../helpers/noosphere.mjs';
 import { hidesFoeDefense } from '../helpers/attackVisibility.mjs';
@@ -20,7 +20,7 @@ import { ActorType, AttackTarget, RollMode, RollType } from '../helpers/constant
 import { $l10n, capitalizeFirstLetter, toPascalCase } from '../helpers/globalUtils.mjs';
 import { cardHeader, cardTag, cardWrap, marginText, resultStrip, rollBox } from './ui/cardParts.mjs';
 import { applyDamageHtml } from './ui/applyDamage.mjs';
-import { changeLifeOf } from '../app/use-item.mjs';
+import { changeLifeOf, grantTemporaryLife } from '../app/use-item.mjs';
 import { awardNat20HeroDie } from '../helpers/heroDieOnNat20.mjs';
 
 /**
@@ -623,10 +623,16 @@ export default class SDMRoll {
     }
 
     if (isDamage && this.item && this.item?.system?.features?.has('draining')) {
-      const drainingAmount = this.item?.system?.draining?.value ?? 0;
-      if (drainingAmount) {
-        noteLifeSource(this.actor, itemEffectSource(this.item) || this.from || '');
-        await this.actor.applyDamage(drainingAmount, -1, true, true);
+      const drainingAmount = Math.max(0, Number(this.item?.system?.draining?.value) || 0);
+      if (drainingAmount && this.actor) {
+        // The wielder gains temporary life, as a pool of its own: hits stack (effects raising it),
+        // never healing real life
+        await grantTemporaryLife(this.actor, {
+          amount: drainingAmount,
+          name: this.item.name,
+          img: this.item.img,
+          origin: this.item.uuid
+        });
       }
     }
 
