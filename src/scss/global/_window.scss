@@ -3212,10 +3212,19 @@ input[type='radio']::after {
     color: #e0a83a;
   }
 
-  .sdm-dock-count {
-    background: var(--sdm-init-color);
-    text-shadow: 0 0 3px black, 0 0 3px black;
+  .sdm-dock-hero {
+    gap: 0.15em;
+    padding-right: 0.4em;
+
+    i {
+      min-width: 0;
+      height: auto;
+      padding: 0;
+      background: transparent;
+      text-shadow: none;
+    }
   }
+
 }
 
 @keyframes sdm-dock-roller-ring {

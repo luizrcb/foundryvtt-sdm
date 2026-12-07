@@ -98,11 +98,16 @@ function decoratePortrait(portrait) {
     }
   }
 
-  if (members.length > 1) {
-    const tip = esc($fmt('SDM.InitiativeGroupSize', { count: members.length }));
+  // The heroes' hero dice, where the core tracker has nothing to show
+  const dice = combatant.actor?.system?.hero_dice;
+  if (dice && Number.isFinite(Number(dice.value))) {
+    const type = dice.dice_type || game.settings.get('sdm', 'defaultHeroDiceType') || 'd6';
+    const tip = esc(`${$l10n('SDM.FieldHeroDice')} ${dice.value}/${dice.max}`);
     badges.insertAdjacentHTML(
       'beforeend',
-      `<span class="sdm-dock-count" data-tooltip="${tip}">${members.length}</span>`
+      `<span class="sdm-dock-hero" data-tooltip="${tip}">` +
+        `<i class="fa-solid fa-dice-${esc(type)}" aria-hidden="true"></i>` +
+        `${Number(dice.value)}</span>`
     );
   }
 
