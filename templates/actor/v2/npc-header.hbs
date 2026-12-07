@@ -83,7 +83,8 @@
         <span class="v2-card-title">{{localize 'SDM.FieldBonus'}}</span>
         <span class="v2-stat-row">
           <i class="fa-solid fa-plus-minus"></i>
-          <input class="v2-big" type="text" name="system.bonus" value="{{system.bonus}}" data-dtype="Number" />
+          <input class="v2-big" type="text" name="system.bonus" value="{{actor._source.system.bonus}}" data-dtype="Number" />
+          {{#if (ne system.bonus actor._source.system.bonus)}}<span class="v2-stat-effective" data-tooltip="{{localize 'SDM.BonusWithEffects'}}">→ {{system.bonus}}</span>{{/if}}
         </span>
       </label>
 
@@ -115,7 +116,7 @@
       </label>
       <div class="v2-money-cell">
         <span class="v2-label">{{localize 'SDM.FieldSpeed'}}</span>
-        {{> ($$ "actor/speed") edit=@root.editable}}
+        {{> ($$ "actor/speed") edit=@root.editable showEffective=true}}
       </div>
     </div>
   </div>

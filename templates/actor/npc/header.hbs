@@ -127,7 +127,8 @@
               {{localize 'SDM.FieldBonus'}}
             </label>
             <div class='resource-content flexrow flex-center flex-between'>
-              <input type='text' name='system.bonus' value='{{system.bonus}}' data-dtype="Number" />
+              <input type='text' name='system.bonus' value='{{actor._source.system.bonus}}' data-dtype="Number" />
+              {{#if (ne system.bonus actor._source.system.bonus)}}<span data-tooltip="{{localize 'SDM.BonusWithEffects'}}">→ {{system.bonus}}</span>{{/if}}
             </div>
           </div>
 
@@ -156,7 +157,7 @@
               {{localize 'SDM.FieldSpeed'}}
             </label>
             <div class='resource-content flexrow flex-center flex-between'>
-              {{> ($$ "actor/speed") edit=@root.editable}}
+              {{> ($$ "actor/speed") edit=@root.editable showEffective=true}}
             </div>
         </div>
 

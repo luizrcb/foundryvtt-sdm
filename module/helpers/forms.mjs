@@ -26,6 +26,8 @@ const SET_ASIDE_FLAG = 'formSetAside';
 const USES_FLAG = 'formUses';
 const TEMP_LIFE_FLAG = 'formTempLife';
 const SHAPEBOUND = 'shapebound'; // gear feature: the form leaves it readied
+// The form's own values: changing them while the form is on recomputes its numbers
+const FORM_NUMBER_PATHS = ['system.form.defense', 'system.form.speed', 'system.form.bonus', 'system.form.values', 'system.form.creature', 'system.form.take'];
 
 const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
 const isActiveGM = () => game.user.isGM && game.users.activeGM?.isSelf;
@@ -60,6 +62,13 @@ function formRank(effect) {
 function formNumber(formula, effect, actor) {
   const rank = formRank(effect);
   return numberValue(withRank(formula, rank), { item: formItem(effect), actor, data: { rank } });
+}
+
+/** The form's own speed (picked from the speed list), or null when blank. */
+function formSpeed(form) {
+  const value = Number(form.speed);
+  if (form.speed === null || form.speed === undefined || `${form.speed}`.trim() === '' || !Number.isFinite(value)) return null;
+  return value;
 }
 
 /** A formula with @rank and the trait's skill rank already replaced (a rank of 0 reads as 1). */
@@ -162,6 +171,56 @@ function formStart(effect) {
   return start;
 }
 
+/**
+ * The numbers the actor's data preparation applies while the form is on (applyFormNumbers): the form's
+ * own defense, speed and (an NPC) attack bonus, else what it takes from the creature it becomes.
+ * The form's own values win over the creature's; without one they are the whole of it (blank:
+ * unchanged; "add" treats them as a difference). Ability scores are for characters, the bonus for NPCs.
+ */
+async function formNumbers(effect, actor, creature = null) {
+  const form = effect.system.form;
+  const being = creature ?? (await formCreature(form));
+  const take = form.take ?? {};
+  const numbers = {};
+  const defense = formNumber(form.defense, effect, actor);
+  const speed = formSpeed(form);
+  const bonus = actor.type === ActorType.NPC ? formNumber(form.bonus, effect, actor) : null;
+  if (being) {
+    const taken = (value, on) => (on !== false && Number.isFinite(Number(value)) ? Number(value) : null);
+    numbers.defense = defense ?? taken(being.system?.defense, take.defense);
+    numbers.speed = speed ?? taken(being.system?.speed, take.speed);
+    // The attack bonus is an NPC's (a character's attacks do not use one)
+    numbers.bonus = actor.type === ActorType.NPC ? bonus ?? taken(being.system?.bonus, take.bonus) : null;
+    for (const [key, value] of Object.entries(numbers)) if (value === null) delete numbers[key];
+    // Its token's vision (helpers/vision.mjs): mode, range (scene units) and extra senses
+    const sight = being.prototypeToken?.sight;
+    if (take.vision !== false && sight?.enabled) {
+      const modes = being.prototypeToken.detectionModes ?? {};
+      numbers.vision = {
+        mode: sight.visionMode || '',
+        range: Number(sight.range) || 0,
+        senses: VISION_SENSES.filter(id => modes[id]?.enabled)
+      };
+    }
+    return numbers;
+  }
+  // The form's own values (blank: unchanged); numbers or formulas on the trait (@rank) and actor.
+  // "Set" replaces them; "add" treats them as a difference.
+  numbers.mode = form.values === 'add' ? 'add' : 'set';
+  if (defense !== null) numbers.defense = defense;
+  if (speed !== null) numbers.speed = speed;
+  if (bonus !== null) numbers.bonus = bonus;
+  if (actor.type === ActorType.CHARACTER) {
+    const abilities = {};
+    for (const [key, formula] of Object.entries(form.abilities ?? {})) {
+      const value = formNumber(formula, effect, actor);
+      if (value !== null) abilities[key] = value;
+    }
+    if (Object.keys(abilities).length) numbers.abilities = abilities;
+  }
+  return numbers;
+}
+
 async function startForm(effect) {
   const actor = effectActor(effect);
   if (!actor) return;
@@ -237,40 +296,9 @@ async function startForm(effect) {
     }
     await actor.createEmbeddedDocuments('Item', data, { sdmKeepReadied: true, sdmFormGrant: true });
   }
-  // The NPC's numbers while in the form (read in the actor's data preparation): defense, speed, its
-  // attack bonus (an NPC in the form)
-  const numbers = {};
-  if (creature) {
-    if (take.defense !== false && Number.isFinite(Number(creature.system?.defense))) numbers.defense = Number(creature.system.defense);
-    if (take.speed !== false && Number.isFinite(Number(creature.system?.speed))) numbers.speed = Number(creature.system.speed);
-    if (take.bonus !== false && actor.type === ActorType.NPC && Number.isFinite(Number(creature.system?.bonus))) numbers.bonus = Number(creature.system.bonus);
-    // Its token's vision (helpers/vision.mjs): mode, range (scene units) and extra senses
-    const sight = creature.prototypeToken?.sight;
-    if (take.vision !== false && sight?.enabled) {
-      const modes = creature.prototypeToken.detectionModes ?? {};
-      numbers.vision = {
-        mode: sight.visionMode || '',
-        range: Number(sight.range) || 0,
-        senses: VISION_SENSES.filter(id => modes[id]?.enabled)
-      };
-    }
-  } else {
-    // No NPC: the form's own values (blank: unchanged); numbers or formulas on the trait (@rank) and actor
-    // (ability scores only for characters). "Set" replaces them; "add" treats them as a difference.
-    numbers.mode = form.values === 'add' ? 'add' : 'set';
-    const defense = formNumber(form.defense, effect, actor);
-    if (defense !== null) numbers.defense = defense;
-    const speed = Number(form.speed);
-    if (form.speed !== null && form.speed !== undefined && `${form.speed}`.trim() !== '' && Number.isFinite(speed)) numbers.speed = speed;
-    if (actor.type === ActorType.CHARACTER) {
-      const abilities = {};
-      for (const [key, formula] of Object.entries(form.abilities ?? {})) {
-        const value = formNumber(formula, effect, actor);
-        if (value !== null) abilities[key] = value;
-      }
-      if (Object.keys(abilities).length) numbers.abilities = abilities;
-    }
-  }
+  // The numbers while in the form (read in the actor's data preparation): the form's own defense, speed
+  // and (an NPC) attack bonus, else what it takes from the creature
+  const numbers = await formNumbers(effect, actor, creature);
 
   // Temporary life (a formula, read on the user)
   let tempLife = 0;
@@ -338,7 +366,19 @@ export function applyFormNumbers(actor) {
   const add = numbers.mode === 'add';
   if (Number.isFinite(numbers.defense)) data.defense = add ? data.defense + numbers.defense : numbers.defense;
   if (Number.isFinite(numbers.speed)) data.speed = add ? data.speed + numbers.speed : numbers.speed;
-  if (Number.isFinite(numbers.bonus)) data.bonus = numbers.bonus;
+  if (Number.isFinite(numbers.bonus)) data.bonus = add ? data.bonus + numbers.bonus : numbers.bonus;
+}
+
+/**
+ * The Form tab of the form that is on changed: its numbers are recomputed and stored, and the actor's
+ * data preparation applies them (the Referee's game, as starting and ending a form).
+ */
+export async function refreshFormNumbers(effect) {
+  if (!isActiveGM() || !formIsOn(effect)) return;
+  const actor = effectActor(effect);
+  if (!actor || actor.getFlag('sdm', ACTIVE_FLAG)?.effect !== effect.uuid) return;
+  const numbers = await formNumbers(effect, actor);
+  await actor.update({ [`flags.sdm.${ACTIVE_FLAG}.numbers`]: numbers }, { sdmForm: true });
 }
 
 function lookUpdate(look) {
@@ -580,7 +620,11 @@ export function setupForms() {
   Hooks.on('preDeleteItem', onPreDeleteGranted);
   Hooks.on('createActiveEffect', onEffectChanged);
   Hooks.on('updateActiveEffect', (effect, changes) => {
-    if ('disabled' in changes || foundry.utils.hasProperty(changes, 'system.form.enabled') || foundry.utils.hasProperty(changes, 'duration.expired')) onEffectChanged(effect, changes);
+    if ('disabled' in changes || foundry.utils.hasProperty(changes, 'system.form.enabled') || foundry.utils.hasProperty(changes, 'duration.expired')) {
+      return onEffectChanged(effect, changes);
+    }
+    // Its values changed while it is on: the numbers it makes change with them
+    if (FORM_NUMBER_PATHS.some(path => foundry.utils.hasProperty(changes, path))) return refreshFormNumbers(effect);
   });
   Hooks.on('deleteActiveEffect', onEffectDeleted);
   Hooks.on('updateActor', onUpdateActor);
