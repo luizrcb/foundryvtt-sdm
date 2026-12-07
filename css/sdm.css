@@ -3216,10 +3216,12 @@ input[type=radio]::after {
   opacity: 1;
   text-shadow: none;
   mix-blend-mode: difference;
+  font-size: calc(var(--combatant-portrait-size) * 0.2);
+  font-weight: 800;
 }
 
 .combat-dock .combatant-portrait .combatant-wrapper .portrait-initiative i {
-  opacity: 0.3;
+  display: none;
 }
 
 .combat-dock .combatant-portrait .combatant-wrapper .combatant-buttons i {

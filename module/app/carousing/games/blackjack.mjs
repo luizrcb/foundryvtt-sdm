@@ -42,7 +42,7 @@ function settle(state) {
 
 export const Blackjack = {
   id: 'blackjack',
-  labelKey: 'SDM.Carousing.Game.Blackjack',
+  labelKey: 'SDM.Carousing.GameLabel.Blackjack',
   flavorKey: 'SDM.Carousing.Game.BlackjackFlavor',
   icon: 'fa-solid fa-bolt',
 

@@ -19,7 +19,7 @@ function nextMultiplier(streak) {
 
 export const HighLow = {
   id: 'high-low',
-  labelKey: 'SDM.Carousing.Game.HighLow',
+  labelKey: 'SDM.Carousing.GameLabel.HighLow',
   flavorKey: 'SDM.Carousing.Game.HighLowFlavor',
   icon: 'fa-solid fa-road',
 

@@ -14,7 +14,7 @@ const SYMBOLS = [
 
 const symbolView = index => {
   const symbol = SYMBOLS[index] ?? SYMBOLS[0];
-  return { ...symbol, label: $l10n(`SDM.Carousing.Game.Symbol.${symbol.key}`) };
+  return { ...symbol, label: $l10n(`SDM.Carousing.Game.SlotSymbol.${symbol.key}`) };
 };
 
 const message = (state, key, data = {}) => {
@@ -26,7 +26,7 @@ const copy = state => foundry.utils.deepClone(state);
 
 export const Slots = {
   id: 'slots',
-  labelKey: 'SDM.Carousing.Game.Slots',
+  labelKey: 'SDM.Carousing.GameLabel.Slots',
   flavorKey: 'SDM.Carousing.Game.SlotsFlavor',
   icon: 'fa-solid fa-dice',
 

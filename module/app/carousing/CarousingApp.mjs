@@ -51,6 +51,8 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
 
   _lastRoll = null;
   _lastTotal = null;
+  _lastRollActor = '';
+  _lastRollCost = 0;
 
   get socket() {
     return CarousingSocket.getInstance();
@@ -148,7 +150,13 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
     context.canRollCheck = canAct && !!activeActor && !!table && state.cost > 0 && state.checkTotal === null;
     context.canSettle =
       canAct && !!activeActor && !!table && state.checkTotal !== null && state.phase !== 'result';
-    context.canHeroDice = canAct && !!this._lastRoll && state.checkTotal !== null && state.phase !== 'result';
+    context.canHeroDice =
+      canAct &&
+      !!this._lastRoll &&
+      this._lastRollActor === state.activeActorUuid &&
+      this._lastRollCost === state.cost &&
+      state.checkTotal !== null &&
+      state.phase !== 'result';
     context.canGame = canAct && state.cost > 0;
     return context;
   }
@@ -281,6 +289,8 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
     await sdmRoll.evaluate();
     this._lastRoll = sdmRoll.roll;
     this._lastTotal = sdmRoll.roll.total;
+    this._lastRollActor = actor.uuid;
+    this._lastRollCost = state.cost;
     this.socket.request('setCheck', {
       total: sdmRoll.roll.total,
       penalty,

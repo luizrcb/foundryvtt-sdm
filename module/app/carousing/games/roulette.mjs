@@ -38,7 +38,7 @@ function betLabel(bet) {
 
 export const Roulette = {
   id: 'roulette',
-  labelKey: 'SDM.Carousing.Game.Roulette',
+  labelKey: 'SDM.Carousing.GameLabel.Roulette',
   flavorKey: 'SDM.Carousing.Game.RouletteFlavor',
   icon: 'fa-solid fa-circle-notch',
 
