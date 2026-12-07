@@ -111,7 +111,7 @@
     <ol class='effect-list'>
       {{#each section.effects as |effect|}}
       <li class='item effect flexrow' data-effect-id='{{effect.id}}' data-parent-id='{{effect.parent.id}}'
-        data-drag="true">
+        data-document-class='ActiveEffect' data-drag="true">
         <div class='effect-name effect-name flexrow'>
           <img class='effect-image' src='{{effect.img}}' height="24" width="24" />
           <div>{{effect.name}}{{#if (sdmIsAura effect)}} <i class="fa-solid fa-circle-nodes sdm-aura-mark" data-tooltip="{{localize 'SDM.Aura.Mark'}}"></i>{{/if}}{{#if (sdmAuraSource effect)}} <i class="fa-solid fa-circle-nodes sdm-aura-mark is-copy" data-tooltip="{{localize 'SDM.Aura.From' name=(sdmAuraSource effect)}}"></i>{{/if}}{{#if (sdmIsMod effect)}} <i class="fa-solid fa-puzzle-piece sdm-mod-mark{{#if effect.system.isHallmarkUpgrade}} is-upgrade{{/if}}" data-tooltip="{{sdmModTooltip effect}}"></i>{{/if}}</div>

@@ -8,9 +8,8 @@
   <ol class='effects-list'>
     {{#each effects as |section sid|}}
       <li
-        class='effects-header flexrow draggable'
+        class='effects-header flexrow'
         data-effect-type='{{section.type}}'
-        data-drag="true"
       >
         <div class='effect-name flexrow'>
           {{localize section.label}}
