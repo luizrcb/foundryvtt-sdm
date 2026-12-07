@@ -3149,7 +3149,7 @@ input[type=radio]::after {
 }
 
 .combat-dock .combatant-portrait.sdm-dock-roller {
-  animation: sdm-dock-roller-ring 1.4s ease-in-out infinite;
+  animation: sdm-dock-roller-glow 1.4s ease-in-out infinite;
 }
 
 .combat-dock .combatant-portrait .sdm-dock-badges {
@@ -3199,18 +3199,18 @@ input[type=radio]::after {
   display: none;
 }
 
-@keyframes sdm-dock-roller-ring {
+@keyframes sdm-dock-roller-glow {
   0%, 100% {
-    box-shadow: inset 0 0 0 3px transparent;
+    box-shadow: inset 0 0 0 2px var(--sdm-init-color), 0 0 4px 1px var(--sdm-init-color);
   }
   50% {
-    box-shadow: inset 0 0 0 3px var(--sdm-init-color);
+    box-shadow: inset 0 0 0 2px var(--sdm-init-color), 0 0 10px 3px var(--sdm-init-color);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .combat-dock .combatant-portrait.sdm-dock-roller {
     animation: none;
-    box-shadow: inset 0 0 0 3px var(--sdm-init-color);
+    box-shadow: inset 0 0 0 2px var(--sdm-init-color), 0 0 8px 2px var(--sdm-init-color);
   }
 }
 .sdm-dock-group-tip {
