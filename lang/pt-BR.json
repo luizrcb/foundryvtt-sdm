@@ -2413,6 +2413,7 @@
   "SDM.ItemFeature.vital": "vital",
   "SDM.ItemFeature.vitalAbbr": "vital",
   "SDM.ItemFeature.vitalDescription": "vital: esta arma drena 1 de vida (ou mais) do usuário cada vez que é usada",
+  "SDM.ItemFeature.ValueHint": "Um número ou uma fórmula (1d4, @level, @actor.level).",
   "SDM.ItemFeature.void": "vácuo",
   "SDM.ItemFeature.voidAbbr": "vácuo",
   "SDM.ItemFeature.voidDescription": "vácuo: mantém os ocupantes seguros no terrível vácuo fora do envelope do Céu.",

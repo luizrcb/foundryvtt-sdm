@@ -6,6 +6,7 @@ import { reachFirstNote } from '../helpers/zones.mjs';
 import { areaApplyButtonsHtml, areaAttackButton, areaBlock, areaPowerButton, areaShares, areaState, requestAreaSaves, setTargets } from '../helpers/areas.mjs';
 import { hasLastFoeDamage } from '../helpers/auras.mjs';
 import { announce, regionOf, tokenDocumentOf } from '../integrations/systemHooks.mjs';
+import { rollAmount } from '../helpers/formulas.mjs';
 import { itemEffectSource } from '../helpers/visualThemes.mjs';
 import { planeAbility } from '../helpers/noosphere.mjs';
 import { hidesFoeDefense } from '../helpers/attackVisibility.mjs';
@@ -90,7 +91,8 @@ async function spendVitalUse(item, { attack = false } = {}) {
     if (!attack && Date.now() - Number(paid) < USE_PAID_WINDOW) return false;
   }
   if (!item.system?.features?.has?.('vital')) return false;
-  const amount = Math.max(0, Math.round(Number(item.system?.vital?.value) || 0));
+  const { total } = await rollAmount(item.system?.vital?.value, { item, actor: item.actor, fallback: 0 });
+  const amount = Math.max(0, total);
   if (!amount) return false;
   await changeLifeOf(item.actor, amount, { reason: item.name });
   if (attack && item.actor?.items?.has(item.id)) await item.setFlag('sdm', VITAL_PAID_FLAG, Date.now());
@@ -623,7 +625,9 @@ export default class SDMRoll {
     }
 
     if (isDamage && this.item && this.item?.system?.features?.has('draining')) {
-      const drainingAmount = Math.max(0, Number(this.item?.system?.draining?.value) || 0);
+      // A number or a formula (1d4, @level…), rolled now; a blank value drains nothing
+      const { total } = await rollAmount(this.item?.system?.draining?.value, { item: this.item, actor: this.actor, fallback: 0 });
+      const drainingAmount = Math.max(0, total);
       if (drainingAmount && this.actor) {
         // The wielder gains temporary life, as a pool of its own: hits stack (effects raising it),
         // never healing real life
