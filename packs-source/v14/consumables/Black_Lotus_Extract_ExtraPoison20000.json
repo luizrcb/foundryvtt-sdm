@@ -89,7 +89,8 @@
         "status_save_difficulty": "hard",
         "status_duration": "1",
         "status_duration_units": "hours"
-      }
+      },
+      "requires_target": true
     },
     "area": {
       "value": "",

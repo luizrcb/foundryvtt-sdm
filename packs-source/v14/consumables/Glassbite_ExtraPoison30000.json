@@ -91,7 +91,8 @@
         "status_duration": "10",
         "status_duration_units": "minutes"
       },
-      "harm_type": "poison"
+      "harm_type": "poison",
+      "requires_target": true
     },
     "area": {
       "value": "",
