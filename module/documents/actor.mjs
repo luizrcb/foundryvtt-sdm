@@ -680,11 +680,12 @@ export class SdmActor extends Actor {
   }
 
   _prepareNpcData() {
-    // Defense: the typed value plus the effects' bonuses (system.defense_bonus, as for characters);
-    // mental and social attacks meet it plus their own bonuses. The sheet edits the typed value.
+    // Defense: the typed value plus what it wears (readied armor, as for characters) and the effects'
+    // bonuses (system.defense_bonus); mental and social attacks meet it plus their own bonuses. The
+    // sheet edits the typed value.
     const data = this.system;
     const typed = Number(data.defense) || 0;
-    data.defense = Math.max(typed + (Number(data.defense_bonus) || 0), 0);
+    data.defense = Math.max(typed + this.getArmor() + (Number(data.defense_bonus) || 0), 0);
     data.mental_defense = Math.max(typed + (Number(data.mental_defense_bonus) || 0), 0);
     data.social_defense = Math.max(typed + (Number(data.social_defense_bonus) || 0), 0);
 
