@@ -5662,6 +5662,34 @@ a.sdm-proto-link.warn {
   background: rgba(8, 4, 14, 0.9);
   color: var(--caro-cyan);
   animation: sdm-carousing-reel 650ms ease-out;
+  animation-delay: calc(var(--reel, 0) * 80ms);
+}
+
+.sdm-slots.is-spinning {
+  border-color: var(--caro-acid);
+  box-shadow: 0 0 18px rgba(255, 159, 26, 0.35);
+}
+
+.sdm-slot-reel.is-spinning {
+  padding: 0;
+  overflow: hidden;
+  animation: sdm-carousing-slot-shake 120ms linear infinite;
+  animation-delay: 0s;
+}
+
+.sdm-slot-strip {
+  display: flex;
+  flex-direction: column;
+  animation: sdm-carousing-slot-strip 420ms linear infinite;
+}
+
+.sdm-slot-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  font-size: 24px;
+  color: var(--caro-acid);
 }
 
 .sdm-slot-reel i {
@@ -5687,6 +5715,22 @@ a.sdm-proto-link.warn {
     transform: translateY(0);
     opacity: 1;
     filter: blur(0);
+  }
+}
+@keyframes sdm-carousing-slot-strip {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+@keyframes sdm-carousing-slot-shake {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1px);
   }
 }
 /* Roulette */
@@ -6179,6 +6223,7 @@ a.sdm-proto-link.warn {
 
 @media (prefers-reduced-motion: reduce) {
   .sdm-slot-reel,
+  .sdm-slot-strip,
   .sdm-roulette-wheel,
   .sdm-card-face,
   .sdm-carousing-game.is-win {

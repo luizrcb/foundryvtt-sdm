@@ -5086,5 +5086,7 @@
   "SDM.Carousing.Game.Roulette.Odds": "Exact {exact}:1 · Symbol {symbol}:1 · Colour {color}:1 · Omen {omen}:1",
   "SDM.Carousing.Game.Plays": "Plays",
   "SDM.Carousing.Game.Done": "The week's play is done. Roll Charisma and settle.",
-  "SDM.Carousing.Game.Cost": "Cost"
+  "SDM.Carousing.Game.Cost": "Cost",
+  "SDM.Carousing.Game.Slots.Spinning": "The reels are spinning…",
+  "SDM.Carousing.Error.Spinning": "Wait for the reels to stop."
 }

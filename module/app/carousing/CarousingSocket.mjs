@@ -60,6 +60,7 @@ export class CarousingSocket {
   constructor() {
     this.state = CarousingState.getInstance();
     this._applyingRemote = false;
+    this._spinTimer = null;
     this.state.onChange(() => this._broadcastState());
     game.socket.on(CHANNEL, message => this._onMessage(message));
     Hooks.on('createChatMessage', message => this._onChatMessage(message));
@@ -190,7 +191,29 @@ export class CarousingSocket {
     return { id: (Number(this.state.data.sound?.id) || 0) + 1, key };
   }
 
+  _clearSpinTimer() {
+    if (this._spinTimer) {
+      clearTimeout(this._spinTimer);
+      this._spinTimer = null;
+    }
+  }
+
+  /** The slots hold their result for a moment; then the reels stop and the payout lands. */
+  _resolveSlotSpin() {
+    this._spinTimer = null;
+    const state = this.state.data;
+    if (state.game !== 'slots' || state.phase === 'result') return;
+    const current = state.gameState;
+    if (!current || current.phase !== 'spinning') return;
+    const next = GAMES.slots.action(current, 'reveal');
+    this.state.update({
+      gameState: next,
+      sound: this._nextSound(next.soundKey || 'click')
+    });
+  }
+
   _setActive(actorUuid, participants) {
+    this._clearSpinTimer();
     const participant = participants.find(entry => entry.actorUuid === actorUuid);
     if (!participant) return {};
     const clean = participants.map(entry =>
@@ -226,6 +249,7 @@ export class CarousingSocket {
 
       case 'close': {
         if (!user.isGM) return this._notify(userId, 'SDM.Carousing.Error.RefereeOnly');
+        this._clearSpinTimer();
         this.state.update({
           open: false,
           hostId: '',
@@ -288,6 +312,7 @@ export class CarousingSocket {
         const participants = (state.participants ?? []).filter(entry => entry.actorUuid !== leaving.uuid);
         const patch = { participants, sound: this._nextSound('click') };
         if (state.activeActorUuid === leaving.uuid) {
+          this._clearSpinTimer();
           Object.assign(patch, {
             activeActorUuid: '',
             activeUserId: '',
@@ -308,6 +333,7 @@ export class CarousingSocket {
 
       case 'setTable': {
         if (!user.isGM) return this._notify(userId, 'SDM.Carousing.Error.RefereeOnly');
+        this._clearSpinTimer();
         const { tables } = carousingConfig();
         if (!tables.some(table => table.id === payload.tableId && table.uuid)) return;
         this.state.update({
@@ -320,6 +346,7 @@ export class CarousingSocket {
 
       case 'setGame': {
         if (!this._canControl(state, user)) return this._notify(userId, 'SDM.Carousing.Error.NotYourTurn');
+        this._clearSpinTimer();
         const game = GAMES[payload.game];
         if (!game) return;
         this.state.update({
@@ -332,6 +359,7 @@ export class CarousingSocket {
 
       case 'startWeek': {
         if (!this._canControl(state, user)) return this._notify(userId, 'SDM.Carousing.Error.NotYourTurn');
+        this._clearSpinTimer();
         if (!actor) return this._notify(userId, 'SDM.Carousing.Error.NoActor');
         if (!row) return this._notify(userId, 'SDM.Carousing.Error.NoTable');
         const table = await resolveTableRow(row);
@@ -380,6 +408,10 @@ export class CarousingSocket {
 
       case 'settle': {
         if (!this._canControl(state, user)) return this._notify(userId, 'SDM.Carousing.Error.NotYourTurn');
+        if (state.gameState?.phase === 'spinning') {
+          return this._notify(userId, 'SDM.Carousing.Error.Spinning');
+        }
+        this._clearSpinTimer();
         if (state.phase === 'result') return;
         if (!actor) return this._notify(userId, 'SDM.Carousing.Error.NoActor');
         if (!row) return this._notify(userId, 'SDM.Carousing.Error.NoTable');
@@ -459,6 +491,7 @@ export class CarousingSocket {
 
       case 'newWeek': {
         if (!this._canControl(state, user)) return this._notify(userId, 'SDM.Carousing.Error.NotYourTurn');
+        this._clearSpinTimer();
         const participants = (state.participants ?? []).map(participant =>
           participant.actorUuid === state.activeActorUuid ? { ...participant, done: false } : participant
         );
@@ -472,6 +505,7 @@ export class CarousingSocket {
 
       case 'nextCharacter': {
         if (!user.isGM) return this._notify(userId, 'SDM.Carousing.Error.RefereeOnly');
+        this._clearSpinTimer();
         this.state.update({
           activeActorUuid: '',
           activeUserId: '',
@@ -483,6 +517,7 @@ export class CarousingSocket {
 
       case 'resetGame': {
         if (!this._canControl(state, user)) return this._notify(userId, 'SDM.Carousing.Error.NotYourTurn');
+        this._clearSpinTimer();
         if (state.phase === 'result' || state.result) {
           return this._notify(userId, 'SDM.Carousing.Game.Done');
         }
@@ -520,6 +555,10 @@ export class CarousingSocket {
           plays: plays + (started ? 1 : 0),
           sound: this._nextSound(next?.soundKey || 'click')
         });
+        if (started && state.game === 'slots' && next?.phase === 'spinning') {
+          this._clearSpinTimer();
+          this._spinTimer = setTimeout(() => this._resolveSlotSpin(), 2300);
+        }
         return;
       }
 

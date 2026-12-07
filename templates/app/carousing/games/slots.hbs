@@ -5,26 +5,42 @@
     <span>{{localize "SDM.Carousing.Game.Payout"}}: <b>{{payout}}</b></span>
   </div>
 
-  <div class="sdm-slots" data-spin="{{spinId}}">
-    {{#each reels}}
-      <div class="sdm-slot-reel">
-        <i class="{{this.icon}}" inert></i>
-        <span>{{this.label}}</span>
-      </div>
-    {{/each}}
-  </div>
+  {{#if (eq phase "spinning")}}
+    <div class="sdm-slots is-spinning">
+      {{#each spinningReels}}
+        <div class="sdm-slot-reel is-spinning">
+          <div class="sdm-slot-strip">
+            {{#each this}}<span class="sdm-slot-symbol"><i class="{{this.icon}}" inert></i></span>{{/each}}
+            {{#each this}}<span class="sdm-slot-symbol"><i class="{{this.icon}}" inert></i></span>{{/each}}
+          </div>
+        </div>
+      {{/each}}
+    </div>
+    <p class="sdm-carousing-message">{{localize "SDM.Carousing.Game.Slots.Spinning"}}</p>
+  {{else}}
+    <div class="sdm-slots">
+      {{#each reels}}
+        <div class="sdm-slot-reel" style="--reel: {{@index}}">
+          <i class="{{this.icon}}" inert></i>
+          <span>{{this.label}}</span>
+        </div>
+      {{/each}}
+    </div>
+    {{#if message}}<p class="sdm-carousing-message">{{message}}</p>{{/if}}
+  {{/if}}
 
-  {{#if message}}<p class="sdm-carousing-message">{{message}}</p>{{/if}}
   <p class="sdm-game-paytable">{{paytableText}}</p>
 
   {{#unless done}}
-  <div class="sdm-carousing-actions">
-    <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="spin" {{#unless canAct}}disabled{{/unless}} {{#unless canSpin}}disabled{{/unless}}>
-      <i class="fa-solid fa-hand-pointer" inert></i> {{localize "SDM.Carousing.Game.Spin"}}
-    </button>
-    <button type="button" data-action="resetGame" {{#unless canAct}}disabled{{/unless}}>
-      <i class="fa-solid fa-rotate" inert></i> {{localize "SDM.Carousing.Game.PlayAgain"}}
-    </button>
-  </div>
+    {{#unless (eq phase "spinning")}}
+      <div class="sdm-carousing-actions">
+        <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="spin" {{#unless canAct}}disabled{{/unless}} {{#unless canSpin}}disabled{{/unless}}>
+          <i class="fa-solid fa-hand-pointer" inert></i> {{localize "SDM.Carousing.Game.Spin"}}
+        </button>
+        <button type="button" data-action="resetGame" {{#unless canAct}}disabled{{/unless}}>
+          <i class="fa-solid fa-rotate" inert></i> {{localize "SDM.Carousing.Game.PlayAgain"}}
+        </button>
+      </div>
+    {{/unless}}
   {{/unless}}
 </div>
