@@ -89,7 +89,8 @@
         "status": "restrain",
         "status_target": "targets",
         "status_save": true
-      }
+      },
+      "requires_target": true
     }
   },
   "effects": [],

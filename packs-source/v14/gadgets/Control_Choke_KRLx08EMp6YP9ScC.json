@@ -96,7 +96,8 @@
       ],
       "except_tags": [
         "wizard"
-      ]
+      ],
+      "requires_target": true
     }
   },
   "effects": [],

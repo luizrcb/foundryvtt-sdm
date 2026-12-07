@@ -101,7 +101,8 @@
         "status_save_difficulty": "",
         "status_duration": "",
         "text": "Poisoned"
-      }
+      },
+      "requires_target": true
     }
   },
   "effects": [],

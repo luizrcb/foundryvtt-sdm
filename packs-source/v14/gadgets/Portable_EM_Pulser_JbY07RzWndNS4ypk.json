@@ -100,7 +100,8 @@
       "tags": [
         "golem",
         "synthetic"
-      ]
+      ],
+      "requires_target": true
     }
   },
   "effects": [],
