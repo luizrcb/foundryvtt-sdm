@@ -257,7 +257,7 @@ export const luberLinks = `<div class="intro-message">
         </div>
     </div>`;
 
-export async function LinksDialog(content, width = 310, height = 550) {
+export async function LinksDialog(content, width = 310, height = 'auto') {
   await DialogV2.prompt({
     position: {
       width,
