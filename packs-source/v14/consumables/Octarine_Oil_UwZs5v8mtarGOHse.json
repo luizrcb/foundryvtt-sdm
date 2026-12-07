@@ -78,7 +78,10 @@
     "supply_type": "",
     "categories": [
       "vision"
-    ]
+    ],
+    "use": {
+      "self": true
+    }
   },
   "effects": [
     {

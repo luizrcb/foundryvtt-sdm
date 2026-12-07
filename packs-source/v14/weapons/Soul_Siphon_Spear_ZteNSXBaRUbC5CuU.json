@@ -107,7 +107,8 @@
       "endWithCombat": true
     },
     "use": {
-      "life": "1d6x"
+      "life": "1d6x",
+      "self": true
     }
   },
   "effects": [],

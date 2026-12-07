@@ -82,7 +82,8 @@
     ],
     "use": {
       "rest": true,
-      "life": "1d4"
+      "life": "1d4",
+      "self": true
     },
     "area": {
       "value": "",

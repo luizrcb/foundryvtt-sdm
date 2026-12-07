@@ -87,7 +87,8 @@
         "nauseated"
       ],
       "purge": true,
-      "table": "Compendium.sdm.motive_table.RollTable.QNrZVnSF2iayOOIy"
+      "table": "Compendium.sdm.motive_table.RollTable.QNrZVnSF2iayOOIy",
+      "self": true
     }
   },
   "effects": [],

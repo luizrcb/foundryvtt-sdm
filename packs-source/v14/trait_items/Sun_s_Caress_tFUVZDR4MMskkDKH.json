@@ -86,7 +86,8 @@
     ],
     "use": {
       "life": "1d6",
-      "ability": ""
+      "ability": "",
+      "self": true
     }
   },
   "effects": [],

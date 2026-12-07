@@ -96,7 +96,8 @@
       "duration": {
         "value": 1,
         "units": "days"
-      }
+      },
+      "self": true
     }
   },
   "effects": [
