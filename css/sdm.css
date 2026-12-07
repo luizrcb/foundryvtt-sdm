@@ -3202,8 +3202,22 @@ input[type=radio]::after {
   text-shadow: none;
 }
 
-.combat-dock .combatant-portrait .portrait-bar {
+.combat-dock .combatant-portrait .combatant-wrapper .portrait-bar {
   display: none;
+}
+
+.combat-dock .combatant-portrait .combatant-wrapper .tracked-attribute-text-container {
+  color: #fff;
+  font-size: calc(var(--combatant-portrait-size) * 0.17);
+  font-weight: 700;
+  text-shadow: -1px -1px 0 #000, 0 -1px 0 #000, 1px -1px 0 #000, -1px 0 0 #000, 1px 0 0 #000, -1px 1px 0 #000, 0 1px 0 #000, 1px 1px 0 #000, 0 0 2px #000;
+}
+
+.combat-dock .combatant-portrait .combatant-wrapper .portrait-initiative {
+  opacity: 1;
+  font-size: calc(var(--combatant-portrait-size) * 0.18);
+  font-weight: 700;
+  text-shadow: -1px -1px 0 #000, 0 -1px 0 #000, 1px -1px 0 #000, -1px 0 0 #000, 1px 0 0 #000, -1px 1px 0 #000, 0 1px 0 #000, 1px 1px 0 #000, 0 0 2px #000;
 }
 
 @keyframes sdm-dock-roller-glow {
