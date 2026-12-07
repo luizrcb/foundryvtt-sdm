@@ -1,0 +1,180 @@
+<div class="sdm-carousing" data-phase="{{phase}}">
+  <header class="sdm-carousing-head">
+    <div class="sdm-carousing-brand">
+      <i class="fa-solid fa-martini-glass-citrus" inert></i>
+      <div>
+        <h2>{{localize "SDM.Carousing.Title"}}</h2>
+        <span>{{#if open}}{{localize "SDM.Carousing.TableOpen"}}{{else}}{{localize "SDM.Carousing.Solo"}}{{/if}}</span>
+      </div>
+    </div>
+    <div class="sdm-carousing-head-actions">
+      {{#if isGM}}
+        {{#if open}}
+          <button type="button" data-action="closeTable"><i class="fa-solid fa-lock" inert></i> {{localize "SDM.Carousing.CloseTable"}}</button>
+        {{else}}
+          <button type="button" data-action="openTable"><i class="fa-solid fa-lock-open" inert></i> {{localize "SDM.Carousing.OpenTable"}}</button>
+        {{/if}}
+        <button type="button" data-action="openConfig" data-tooltip="{{localize 'SDM.Carousing.Config.Title'}}"><i class="fa-solid fa-gear" inert></i></button>
+      {{/if}}
+    </div>
+  </header>
+
+  {{#if open}}
+  <section class="sdm-carousing-panel sdm-carousing-table">
+    <div class="sdm-carousing-panel-head">
+      <h3>{{localize "SDM.Carousing.TableOpen"}}</h3>
+      {{#if hostName}}<small>{{hostName}}</small>{{/if}}
+    </div>
+    <div class="sdm-carousing-participants">
+      {{#each participants}}
+        <button type="button" class="sdm-carousing-participant {{#if this.active}}is-active{{/if}} {{#if this.done}}is-done{{/if}}" data-action="setActive" data-actor-uuid="{{this.actorUuid}}">
+          <img src="{{this.img}}" alt="{{this.name}}" />
+          <span>{{this.name}}</span>
+          {{#if this.done}}<i class="fa-solid fa-check" inert></i>{{/if}}
+        </button>
+      {{else}}
+        <p class="sdm-muted">{{localize "SDM.Carousing.NoParticipants"}}</p>
+      {{/each}}
+    </div>
+    {{#if isGM}}
+      <div class="sdm-carousing-row sdm-carousing-row-end">
+        <button type="button" data-action="nextCharacter"><i class="fa-solid fa-forward" inert></i> {{localize "SDM.Carousing.Next"}}</button>
+      </div>
+    {{/if}}
+  </section>
+  {{/if}}
+
+  {{#if showWeek}}
+  <div class="sdm-carousing-grid">
+    <section class="sdm-carousing-panel sdm-carousing-week">
+      <div class="sdm-carousing-panel-head">
+        <h3>{{localize "SDM.Carousing.Week"}}</h3>
+      </div>
+
+      <div class="sdm-carousing-row">
+        <label for="sdm-carousing-actor">{{localize "SDM.Carousing.SelectCharacter"}}</label>
+        <select id="sdm-carousing-actor" name="actorUuid" data-carousing-select="actor" {{#unless canAct}}disabled{{/unless}}>
+          <option value="">—</option>
+          {{#each characters}}
+            <option value="{{this.uuid}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+          {{/each}}
+        </select>
+      </div>
+
+      <div class="sdm-carousing-row">
+        <label for="sdm-carousing-table">{{localize "SDM.Carousing.SelectTable"}}</label>
+        {{#if isGM}}
+          <select id="sdm-carousing-table" name="tableId" data-carousing-select="table">
+            {{#each tables}}
+              <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+            {{/each}}
+          </select>
+        {{else}}
+          <span class="sdm-carousing-table-name">{{tableName}}</span>
+        {{/if}}
+      </div>
+
+      {{#if noTable}}
+        <p class="sdm-carousing-warn"><i class="fa-solid fa-triangle-exclamation" inert></i> {{localize "SDM.Carousing.NoTable"}}</p>
+      {{else if tableMissing}}
+        <p class="sdm-carousing-warn"><i class="fa-solid fa-triangle-exclamation" inert></i> {{localize "SDM.Carousing.MissingTable"}}</p>
+      {{/if}}
+
+      {{#if activeActor}}
+        <div class="sdm-carousing-active">
+          <img src="{{activeActor.img}}" alt="{{activeActor.name}}" />
+          <div>
+            <strong>{{activeActor.name}}</strong>
+            {{#if waitingFor}}<span>{{waitingFor}}</span>{{/if}}
+          </div>
+        </div>
+      {{else}}
+        <p class="sdm-muted">{{localize "SDM.Carousing.NoCharacters"}}</p>
+      {{/if}}
+
+      <div class="sdm-carousing-cost">
+        {{#if cost}}
+          <div class="sdm-carousing-cost-value"><span class="sdm-money-sign">{{localize "SDM.CashSymbol"}}</span>{{cost}}</div>
+          <div class="sdm-carousing-chain">{{costChainText}} × {{costPerDie}}</div>
+          <div class="sdm-carousing-meta">{{localize "SDM.Carousing.Purse"}}: {{purse}}</div>
+        {{else}}
+          <button type="button" class="sdm-primary" data-action="startWeek" {{#unless canStartWeek}}disabled{{/unless}}>
+            <i class="fa-solid fa-dice" inert></i> {{localize "SDM.Carousing.StartWeek"}}
+          </button>
+        {{/if}}
+      </div>
+
+      {{#if cost}}
+        <div class="sdm-carousing-actions">
+          {{#if checkTotal}}
+            <div class="sdm-carousing-check">
+              <span>{{localize "SDM.Carousing.Check"}}</span>
+              <strong>{{checkTotal}}</strong>
+              {{#if checkPenalty}}<small class="sdm-carousing-penalty">{{checkPenalty}}</small>{{/if}}
+            </div>
+            <button type="button" data-action="useHeroDice" {{#unless canHeroDice}}disabled{{/unless}}>
+              <i class="fa-solid fa-dice-d6" inert></i> {{localize "SDM.Carousing.UseHeroDice"}}
+            </button>
+            <button type="button" class="sdm-primary" data-action="settle" {{#unless canSettle}}disabled{{/unless}}>
+              <i class="fa-solid fa-martini-glass" inert></i> {{localize "SDM.Carousing.Carouse"}}
+            </button>
+          {{else}}
+            <button type="button" class="sdm-primary" data-action="rollCheck" {{#unless canRollCheck}}disabled{{/unless}}>
+              <i class="fa-solid fa-dice-d20" inert></i> {{localize "SDM.Carousing.RollCheck"}}
+            </button>
+          {{/if}}
+        </div>
+      {{/if}}
+
+      {{#if result}}
+        <div class="sdm-carousing-result">
+          <h4>{{localize "SDM.Carousing.Result"}} — {{result.tableName}}</h4>
+          <p class="sdm-carousing-result-meta">
+            {{localize "SDM.Carousing.CashPaid"}}: {{localize "SDM.CashSymbol"}}{{result.cash}} ·
+            {{localize "SDM.Carousing.DebtAdded"}}: {{localize "SDM.CashSymbol"}}{{result.debt}} ·
+            +{{result.xp}} XP
+          </p>
+          {{#each result.entries}}
+            <div class="sdm-carousing-entry">
+              {{#if this.name}}<h5>{{this.name}}</h5>{{/if}}
+              {{{this.html}}}
+            </div>
+          {{else}}
+            <p class="sdm-muted">{{localize "SDM.Carousing.NoEntry"}}</p>
+          {{/each}}
+          {{#if result.gameLine}}<p class="sdm-carousing-result-game">{{result.gameLine}}</p>{{/if}}
+          <button type="button" data-action="newWeek" {{#unless canAct}}disabled{{/unless}}>{{localize "SDM.Carousing.NewWeek"}}</button>
+        </div>
+      {{/if}}
+    </section>
+
+    <section class="sdm-carousing-panel sdm-carousing-game-panel">
+      <div class="sdm-carousing-panel-head">
+        <h3>{{localize "SDM.Carousing.PlayWeek"}}</h3>
+      </div>
+      <div class="sdm-carousing-games">
+        {{#each gameOptions}}
+          <button type="button" class="sdm-carousing-game-tab {{#if this.selected}}is-active{{/if}}" data-action="selectGame" data-game="{{this.id}}" {{#unless @root.canGame}}disabled{{/unless}}>
+            <i class="{{this.icon}}" inert></i> <span>{{this.label}}</span>
+          </button>
+        {{/each}}
+      </div>
+      <p class="sdm-carousing-flavor">{{gameFlavor}}</p>
+      {{#if cost}}
+        {{#if gameView}}
+          {{#if (eq game "high-low")}}{{> "systems/sdm/templates/app/carousing/games/high-low.hbs" gameView}}{{/if}}
+          {{#if (eq game "slots")}}{{> "systems/sdm/templates/app/carousing/games/slots.hbs" gameView}}{{/if}}
+          {{#if (eq game "roulette")}}{{> "systems/sdm/templates/app/carousing/games/roulette.hbs" gameView}}{{/if}}
+          {{#if (eq game "blackjack")}}{{> "systems/sdm/templates/app/carousing/games/blackjack.hbs" gameView}}{{/if}}
+          {{#if (eq game "video-poker")}}{{> "systems/sdm/templates/app/carousing/games/video-poker.hbs" gameView}}{{/if}}
+          {{#if (eq game "mines")}}{{> "systems/sdm/templates/app/carousing/games/mines.hbs" gameView}}{{/if}}
+        {{/if}}
+      {{else}}
+        <p class="sdm-muted">{{localize "SDM.Carousing.StartFirst"}}</p>
+      {{/if}}
+    </section>
+  </div>
+  {{else}}
+    <p class="sdm-carousing-closed"><i class="fa-solid fa-lock" inert></i> {{localize "SDM.Carousing.TableClosed"}}</p>
+  {{/if}}
+</div>

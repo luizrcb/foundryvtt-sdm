@@ -3310,7 +3310,9 @@ input[type='radio']::after {
 
     .roll-initiative {
       color: #fff;
-      filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 3px #000);
+      opacity: 0.9;
+      text-shadow: 0 0 3px rgba(0, 0, 0, 0.9);
+      filter: none;
     }
   }
 

@@ -3251,7 +3251,9 @@ input[type=radio]::after {
 
 .combat-dock .combatant-portrait .combatant-wrapper .roll-initiative {
   color: #fff;
-  filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 3px #000);
+  opacity: 0.9;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.9);
+  filter: none;
 }
 
 .combat-dock .combatant-portrait:hover .combatant-wrapper .combatant-buttons, .combat-dock .combatant-portrait.hovered .combatant-wrapper .combatant-buttons {

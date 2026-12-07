@@ -1,0 +1,38 @@
+<div class="sdm-carousing-game sdm-carousing-highlow">
+  <div class="sdm-carousing-game-top">
+    <span><i class="fa-solid fa-coins" inert></i> {{localize "SDM.Carousing.Game.Chips"}}: <b>{{chips}}</b></span>
+    <span>{{localize "SDM.Carousing.Game.Multiplier"}}: <b>{{multiplier}}</b></span>
+    <span>{{localize "SDM.Carousing.Game.Potential"}}: <b>{{potential}}</b></span>
+  </div>
+
+  <div class="sdm-carousing-road">
+    <div class="sdm-card-face {{currentCard.color}}">
+      <span class="sdm-card-rank">{{currentCard.rank}}</span>
+      <span class="sdm-card-suit">{{currentCard.symbol}}</span>
+    </div>
+    <div class="sdm-carousing-road-line"></div>
+    <div class="sdm-carousing-road-next">{{localize "SDM.Carousing.Game.Next"}} ×{{nextMultiplier}}</div>
+  </div>
+
+  {{#if message}}<p class="sdm-carousing-message">{{message}}</p>{{/if}}
+
+  <div class="sdm-carousing-actions">
+    {{#if canGuess}}
+      <button type="button" data-action="gameAction" data-game-action="guess" data-guess="higher" {{#unless @root.canAct}}disabled{{/unless}}>
+        <i class="fa-solid fa-arrow-up" inert></i> {{localize "SDM.Carousing.Game.Higher"}}
+      </button>
+      <button type="button" data-action="gameAction" data-game-action="guess" data-guess="lower" {{#unless @root.canAct}}disabled{{/unless}}>
+        <i class="fa-solid fa-arrow-down" inert></i> {{localize "SDM.Carousing.Game.Lower"}}
+      </button>
+      {{#if canCashOut}}
+        <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="cashout" {{#unless @root.canAct}}disabled{{/unless}}>
+          <i class="fa-solid fa-sack-dollar" inert></i> {{localize "SDM.Carousing.Game.CashOut"}}
+        </button>
+      {{/if}}
+    {{else}}
+      <button type="button" class="sdm-primary" data-action="resetGame" {{#unless @root.canAct}}disabled{{/unless}}>
+        <i class="fa-solid fa-rotate" inert></i> {{localize "SDM.Carousing.Game.PlayAgain"}}
+      </button>
+    {{/if}}
+  </div>
+</div>

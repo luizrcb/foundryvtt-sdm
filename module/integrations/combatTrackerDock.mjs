@@ -149,6 +149,18 @@ function decoratePortrait(portrait) {
     element.append(plate);
   }
 
+  // The roll die is a thin white outline at half opacity; a blur behind it fills the glyph and
+  // turns it into a dark blob, so it stays white with only a soft shadow
+  const roll = element.querySelector('.combatant-wrapper .roll-initiative');
+  if (roll) {
+    Object.assign(roll.style, {
+      color: '#fff',
+      opacity: '0.9',
+      textShadow: '0 0 3px rgba(0, 0, 0, 0.9)',
+      filter: 'none'
+    });
+  }
+
   // The module fades the hover controls to 70% over the art; they become light discs with a dark
   // glyph here, at full strength
   element.querySelectorAll('.combatant-wrapper .combatant-buttons i').forEach(button =>
