@@ -3249,16 +3249,18 @@ input[type='radio']::after {
     }
 
     // The module's own initiative: white text at 75% with a 5px black shadow, over a white die at
-    // half opacity. No shadow: the white is inverted against whatever is behind it, so it reads on
-    // a pale hood and a dark shirt alike
+    // half opacity. No shadow and no die: one larger, bolder number that inverts against whatever
+    // is behind it, so it reads on a pale hood and a dark shirt alike
     .portrait-initiative {
       opacity: 1;
       text-shadow: none;
       mix-blend-mode: difference;
+      font-size: calc(var(--combatant-portrait-size) * 0.2);
+      font-weight: 800;
     }
 
     .portrait-initiative i {
-      opacity: 0.3;
+      display: none;
     }
 
     // The hover controls were white on the art with no backing, then faded to 70% by the module:

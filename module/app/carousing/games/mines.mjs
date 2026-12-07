@@ -33,7 +33,7 @@ const multiplierFor = safe => (safe > 0 ? LADDER[Math.min(safe - 1, LADDER.lengt
 
 export const Mines = {
   id: 'mines',
-  labelKey: 'SDM.Carousing.Game.Mines',
+  labelKey: 'SDM.Carousing.GameLabel.Mines',
   flavorKey: 'SDM.Carousing.Game.MinesFlavor',
   icon: 'fa-solid fa-virus',
 

@@ -54,7 +54,7 @@ const rankLabel = key => $l10n(`SDM.Carousing.Game.Poker.Rank.${key}`);
 
 export const VideoPoker = {
   id: 'video-poker',
-  labelKey: 'SDM.Carousing.Game.VideoPoker',
+  labelKey: 'SDM.Carousing.GameLabel.VideoPoker',
   flavorKey: 'SDM.Carousing.Game.VideoPokerFlavor',
   icon: 'fa-solid fa-display',
 

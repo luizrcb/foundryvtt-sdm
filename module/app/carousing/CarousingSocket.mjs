@@ -198,7 +198,9 @@ export class CarousingSocket {
           });
         }
         const patch = { participants };
-        if (!state.activeActorUuid) Object.assign(patch, this._setActive(joined.uuid, participants));
+        if (!state.open || !state.activeActorUuid) {
+          Object.assign(patch, this._setActive(joined.uuid, participants));
+        }
         this.state.update(patch);
         return;
       }
