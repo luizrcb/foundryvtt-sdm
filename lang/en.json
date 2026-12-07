@@ -2457,6 +2457,7 @@
   "SDM.ItemFeature.vital": "vital",
   "SDM.ItemFeature.vitalAbbr": "vital",
   "SDM.ItemFeature.vitalDescription": "vital: this weapon drains the user of 1 life (or more) each time it is used",
+  "SDM.ItemFeature.ValueHint": "A number or a formula (1d4, @level, @actor.level).",
   "SDM.ItemFeature.void": "void",
   "SDM.ItemFeature.voidAbbr": "void",
   "SDM.ItemFeature.voidDescription": "void: keeps occupants safe in the terrible void outside the envelope of Heaven.",

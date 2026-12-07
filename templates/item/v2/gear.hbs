@@ -477,13 +477,13 @@
     {{#if (has system.features 'draining')}}
     <label class="v2-field">
       <span class="v2-label">{{localize 'SDM.ItemFeature.draining'}}</span>
-      <input type="text" name="system.draining.value" value="{{system.draining.value}}" data-dtype="Number" data-tooltip="{{localize 'SDM.ItemFeature.drainingDescription'}}" />
+      <input type="text" name="system.draining.value" value="{{system.draining.value}}" data-tooltip="{{localize 'SDM.ItemFeature.drainingDescription'}} {{localize 'SDM.ItemFeature.ValueHint'}}" />
     </label>
     {{/if}}
     {{#if (has system.features 'vital')}}
     <label class="v2-field">
       <span class="v2-label">{{localize 'SDM.ItemFeature.vital'}}</span>
-      <input type="text" name="system.vital.value" value="{{system.vital.value}}" data-dtype="Number" data-tooltip="{{localize 'SDM.ItemFeature.vitalDescription'}}" />
+      <input type="text" name="system.vital.value" value="{{system.vital.value}}" data-tooltip="{{localize 'SDM.ItemFeature.vitalDescription'}} {{localize 'SDM.ItemFeature.ValueHint'}}" />
     </label>
     {{/if}}
     {{#if (sdmIsLight item)}}
