@@ -3275,15 +3275,31 @@ input[type='radio']::after {
         0 0 2px #000;
     }
 
-    // The hover controls and the pass arrow take the theme's text colour with no shadow, which
-    // disappears on a pale portrait: white glyphs with the same outline as the values
+    // The initiative number sits on the module's own die icon at half opacity, both white: the
+    // number is there but the die behind it washes it out
+    .portrait-initiative i {
+      opacity: 0.25;
+    }
+
+    // Outline alone does not carry an icon over busy art: each hover control gets a small dark
+    // disc of its own (the values keep their outline)
     .combatant-buttons,
     .portrait-pass {
       color: #fff;
+    }
 
-      i {
-        filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 2px #000);
-      }
+    .combatant-buttons i {
+      display: inline-flex;
+      width: 1.8em;
+      height: 1.8em;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.65);
+    }
+
+    .portrait-pass i {
+      filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 2px #000);
     }
 
     .roll-initiative {

@@ -3220,12 +3220,25 @@ input[type=radio]::after {
   text-shadow: -1px -1px 0 #000, 0 -1px 0 #000, 1px -1px 0 #000, -1px 0 0 #000, 1px 0 0 #000, -1px 1px 0 #000, 0 1px 0 #000, 1px 1px 0 #000, 0 0 2px #000;
 }
 
+.combat-dock .combatant-portrait .combatant-wrapper .portrait-initiative i {
+  opacity: 0.25;
+}
+
 .combat-dock .combatant-portrait .combatant-wrapper .combatant-buttons,
 .combat-dock .combatant-portrait .combatant-wrapper .portrait-pass {
   color: #fff;
 }
 
-.combat-dock .combatant-portrait .combatant-wrapper .combatant-buttons i,
+.combat-dock .combatant-portrait .combatant-wrapper .combatant-buttons i {
+  display: inline-flex;
+  width: 1.8em;
+  height: 1.8em;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+}
+
 .combat-dock .combatant-portrait .combatant-wrapper .portrait-pass i {
   filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 2px #000);
 }
