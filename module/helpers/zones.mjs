@@ -17,6 +17,7 @@
  */
 
 import { ActorType, GearType, ItemType, RollMode } from './constants.mjs';
+import { bondPartner } from './bonds.mjs';
 import { UnarmedDamageItem } from './itemUtils.mjs';
 import { meleeMode, meleeModeName } from './damage.mjs';
 import { bindingLabel, currentBinding, registerKeybindingSetting } from './keybindingSettings.mjs';
@@ -1031,8 +1032,9 @@ function drawZones(token) {
 
 /**
  * Hold to show (keybinding): the zones of the user's single selected token, else of their main
- * character's token on this scene; released, they go (a token whose zones were turned on from the
- * Token HUD keeps them).
+ * character's token on this scene, else of the one paired with it (a weapon and its bearer: the
+ * bearer shows them when the weapon itself is not on the scene); released, they go (a token whose
+ * zones were turned on from the Token HUD keeps them).
  */
 const held = new Set();
 
@@ -1040,8 +1042,12 @@ function heldZonesToken() {
   const controlled = canvas.tokens?.controlled ?? [];
   if (controlled.length === 1) return controlled[0];
   if (controlled.length > 1) return null;
+  const character = game.user?.character;
+  if (!character) return null;
   // Tokens on the canvas (this scene) only
-  return game.user.character?.getActiveTokens?.()?.find(token => token.document?.parent === canvas.scene) ?? null;
+  const onScene = actor =>
+    actor?.getActiveTokens?.()?.find(token => token.document?.parent === canvas.scene) ?? null;
+  return onScene(character) ?? onScene(bondPartner(character));
 }
 
 function showHeldZones() {
