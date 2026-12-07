@@ -4111,10 +4111,15 @@ a.sdm-proto-link {
   color: rgb(122, 79, 181);
 }
 
-// A weapon and its bearer (helpers/bonds.mjs): the mirrored form's link to the weapon
+// A weapon and its bearer (helpers/bonds.mjs): the mirrored form's link to the weapon; the copies
+// faded while the weapon itself is out on the grid (they are not readied then)
 .sdm-bond-source {
   margin-left: 4px;
   cursor: pointer;
+}
+
+.sdm-bond-away {
+  opacity: 0.45;
 }
 
 .sdm-form-tab {
