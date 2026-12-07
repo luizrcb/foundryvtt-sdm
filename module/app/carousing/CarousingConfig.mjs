@@ -88,6 +88,11 @@ export default class CarousingConfig extends HandlebarsApplicationMixin(Applicat
     });
   }
 
+  _onClose(options) {
+    super._onClose?.(options);
+    if (CarousingConfig._instance === this) CarousingConfig._instance = null;
+  }
+
   static #onAdd() {
     const row = cleanTable({
       name: $l10n('SDM.Carousing.Config.NewTable'),

@@ -95,7 +95,7 @@
       <div class="sdm-carousing-cost">
         {{#if cost}}
           <div class="sdm-carousing-cost-value"><span class="sdm-money-sign">{{localize "SDM.CashSymbol"}}</span>{{cost}}</div>
-          <div class="sdm-carousing-chain">{{costChainText}} × {{costPerDie}}</div>
+          <div class="sdm-carousing-chain">({{costChainText}}) × {{costPerDie}}</div>
           <div class="sdm-carousing-meta">{{localize "SDM.Carousing.Purse"}}: {{purse}}</div>
         {{else}}
           <button type="button" class="sdm-primary" data-action="startWeek" {{#unless canStartWeek}}disabled{{/unless}}>

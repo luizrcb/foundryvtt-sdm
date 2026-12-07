@@ -3212,6 +3212,16 @@ input[type=radio]::after {
   text-shadow: none;
 }
 
+.combat-dock .combatant-portrait .combatant-wrapper .portrait-initiative {
+  opacity: 1;
+  text-shadow: none;
+  mix-blend-mode: difference;
+}
+
+.combat-dock .combatant-portrait .combatant-wrapper .portrait-initiative i {
+  opacity: 0.3;
+}
+
 .combat-dock .combatant-portrait .combatant-wrapper .combatant-buttons i {
   display: inline-flex;
   width: 1.7em;
