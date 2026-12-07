@@ -701,6 +701,15 @@ $v2-wide: 1100px;
     }
   }
 
+  // Money going out (expense, debt): red, with the minus before the cash symbol
+  .v2-money-cell.is-outflow {
+    .v2-label,
+    .sdm-money-sign,
+    input[type='text'] {
+      color: var(--v2-danger);
+    }
+  }
+
   // ---------- Abilities ----------
   .v2-abilities {
     display: grid;
