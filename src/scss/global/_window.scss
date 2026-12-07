@@ -3225,6 +3225,11 @@ input[type='radio']::after {
     }
   }
 
+  // The module's "Portrait Bar" washes the whole portrait in red (#e62121 at half opacity) while its
+  // resource drops. The system has its own resource display and none of its fields feed this bar.
+  .portrait-bar {
+    display: none;
+  }
 }
 
 @keyframes sdm-dock-roller-ring {
