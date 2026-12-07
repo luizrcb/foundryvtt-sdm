@@ -167,6 +167,7 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
   _onClose(options) {
     super._onClose?.(options);
     this._state?.offChange(this._onStateChange);
+    if (CarousingApp._instance === this) CarousingApp._instance = null;
   }
 
   #onSelectChange(event) {
@@ -256,6 +257,10 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
     const actor = state.activeActorUuid ? fromUuidSync(state.activeActorUuid) : null;
     if (!(actor instanceof Actor)) {
       ui.notifications.warn($l10n('SDM.Carousing.Error.NoActor'));
+      return;
+    }
+    if (!state.cost) {
+      ui.notifications.warn($l10n('SDM.Carousing.Error.NoCost'));
       return;
     }
     const row = this.#row(state);
