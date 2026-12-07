@@ -7741,6 +7741,12 @@ a.sdm-proto-link.warn {
   opacity: 1;
 }
 
+.application.sheet.sdm.sheet-v2 .v2-money-cell.is-outflow .v2-label,
+.application.sheet.sdm.sheet-v2 .v2-money-cell.is-outflow .sdm-money-sign,
+.application.sheet.sdm.sheet-v2 .v2-money-cell.is-outflow input[type=text] {
+  color: var(--v2-danger);
+}
+
 .application.sheet.sdm.sheet-v2 .v2-abilities {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
