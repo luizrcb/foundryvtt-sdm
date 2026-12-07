@@ -83,7 +83,8 @@
     ],
     "use": {
       "life": "1d6+1",
-      "ability": "1d6+1"
+      "ability": "1d6+1",
+      "self": true
     }
   },
   "effects": [],

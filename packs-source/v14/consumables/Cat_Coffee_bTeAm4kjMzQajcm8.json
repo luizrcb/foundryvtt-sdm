@@ -92,7 +92,8 @@
       "duration": {
         "value": null,
         "units": ""
-      }
+      },
+      "self": true
     }
   },
   "effects": [],

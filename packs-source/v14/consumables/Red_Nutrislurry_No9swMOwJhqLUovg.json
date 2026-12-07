@@ -81,7 +81,8 @@
       "rest"
     ],
     "use": {
-      "rest": true
+      "rest": true,
+      "self": true
     }
   },
   "effects": [],

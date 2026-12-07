@@ -82,7 +82,8 @@
     ],
     "use": {
       "life": "",
-      "ability": ""
+      "ability": "",
+      "self": true
     }
   },
   "effects": [
