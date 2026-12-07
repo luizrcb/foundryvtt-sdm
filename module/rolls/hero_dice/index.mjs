@@ -29,7 +29,9 @@ export async function _promptHeroOptions(actor, bonusHeroDice = 0, extraDice = 0
 }
 
 export async function handleHeroDice(event, message, flags) {
-  const actor = game.user?.character || canvas?.tokens?.controlled[0]?.actor;
+  // The token selected (the one being played), else the assigned character (a paired weapon and
+  // its bearer: selecting the bearer spends from its pool first)
+  const actor = canvas?.tokens?.controlled[0]?.actor || game.user?.character;
   // Its button goes once the dice are changed (the result card keeps its own): kept across the dialog
   const button = event?.currentTarget ?? null;
 
@@ -77,7 +79,7 @@ export async function handleHeroDice(event, message, flags) {
 
   if (heroicDiceQty > maxDice) return;
 
-  // The weapon spends its own dice first; the rest comes from the bearer's pool
+  // The spender's own dice first; the rest comes from the partner's pool
   const ownAvailable =
     Math.max(0, Number(actor.system.hero_dice.value) || 0) +
     (actor.system.tourist_dice?.enabled ? Math.max(0, Number(actor.system.tourist_dice.value) || 0) : 0);
