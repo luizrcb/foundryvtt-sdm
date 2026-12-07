@@ -84,8 +84,8 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
     const row = this.#row(state);
     const table = row ? await resolveTableRow(row) : null;
     const canAct = isGM || !state.open || !state.activeUserId || state.activeUserId === game.user.id;
-    const game = GAMES[state.game] ?? GAMES[GAME_IDS[0]] ?? null;
-    const gameView = game && state.gameState ? game.view(state.gameState) : null;
+    const gameModule = GAMES[state.game] ?? GAMES[GAME_IDS[0]] ?? null;
+    const gameView = gameModule && state.gameState ? gameModule.view(state.gameState) : null;
     if (gameView) gameView.canAct = canAct;
     const characters = game.actors
       .filter(actor => actor.type === 'character' && (isGM || actor.isOwner))
@@ -144,7 +144,7 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
       icon: GAMES[id].icon,
       selected: id === state.game
     }));
-    context.gameFlavor = game ? $l10n(game.flavorKey) : '';
+    context.gameFlavor = gameModule ? $l10n(gameModule.flavorKey) : '';
     context.gameView = gameView;
     context.canStartWeek = canAct && !!activeActor && !!table && state.cost === 0;
     context.canRollCheck = canAct && !!activeActor && !!table && state.cost > 0 && state.checkTotal === null;
@@ -346,5 +346,6 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
       penalty: state.checkPenalty,
       ability: state.checkAbility
     });
+    this._lastRoll = null;
   }
 }

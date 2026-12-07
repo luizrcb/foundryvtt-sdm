@@ -105,25 +105,27 @@
       </div>
 
       {{#if cost}}
-        <div class="sdm-carousing-actions">
-          {{#if checkTotal}}
-            <div class="sdm-carousing-check">
-              <span>{{localize "SDM.Carousing.Check"}}</span>
-              <strong>{{checkTotal}}</strong>
-              {{#if checkPenalty}}<small class="sdm-carousing-penalty">{{checkPenalty}}</small>{{/if}}
-            </div>
-            <button type="button" data-action="useHeroDice" {{#unless canHeroDice}}disabled{{/unless}}>
-              <i class="fa-solid fa-dice-d6" inert></i> {{localize "SDM.Carousing.UseHeroDice"}}
-            </button>
-            <button type="button" class="sdm-primary" data-action="settle" {{#unless canSettle}}disabled{{/unless}}>
-              <i class="fa-solid fa-martini-glass" inert></i> {{localize "SDM.Carousing.Carouse"}}
-            </button>
-          {{else}}
-            <button type="button" class="sdm-primary" data-action="rollCheck" {{#unless canRollCheck}}disabled{{/unless}}>
-              <i class="fa-solid fa-dice-d20" inert></i> {{localize "SDM.Carousing.RollCheck"}}
-            </button>
-          {{/if}}
-        </div>
+        {{#unless result}}
+          <div class="sdm-carousing-actions">
+            {{#if checkTotal}}
+              <div class="sdm-carousing-check">
+                <span>{{localize "SDM.Carousing.Check"}}</span>
+                <strong>{{checkTotal}}</strong>
+                {{#if checkPenalty}}<small class="sdm-carousing-penalty">{{checkPenalty}}</small>{{/if}}
+              </div>
+              <button type="button" data-action="useHeroDice" {{#unless canHeroDice}}disabled{{/unless}}>
+                <i class="fa-solid fa-dice-d6" inert></i> {{localize "SDM.Carousing.UseHeroDice"}}
+              </button>
+              <button type="button" class="sdm-primary" data-action="settle" {{#unless canSettle}}disabled{{/unless}}>
+                <i class="fa-solid fa-martini-glass" inert></i> {{localize "SDM.Carousing.Carouse"}}
+              </button>
+            {{else}}
+              <button type="button" class="sdm-primary" data-action="rollCheck" {{#unless canRollCheck}}disabled{{/unless}}>
+                <i class="fa-solid fa-dice-d20" inert></i> {{localize "SDM.Carousing.RollCheck"}}
+              </button>
+            {{/if}}
+          </div>
+        {{/unless}}
       {{/if}}
 
       {{#if result}}

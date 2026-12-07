@@ -136,7 +136,7 @@ function decoratePortrait(portrait) {
       left: 'calc(var(--combatant-portrait-size) * 0.04)',
       zIndex: '4',
       color: '#fff',
-      mixBlendMode: 'difference',
+      webkitTextStroke: '1px #000',
       fontSize: 'calc(var(--combatant-portrait-size) * 0.2)',
       fontWeight: '800',
       lineHeight: '1',
