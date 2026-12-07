@@ -5,15 +5,24 @@
  * setting ("Measure to targets (hold)"), stored in Configure Controls like the other hold keys.
  */
 import { registerKeybindingSetting } from './keybindingSettings.mjs';
+import { bondPartner } from './bonds.mjs';
 
 let layer = null; // PIXI.Container on canvas.interface
 let active = false; // the key is held
 
-/** The token measured from: the selected one, else the main character's on this scene. */
+/**
+ * The token measured from: the selected one, else the main character's on this scene, else the
+ * token of the one paired with it (a weapon and its bearer: the bearer measures when the weapon
+ * itself is not on the scene).
+ */
 function sourceToken() {
   const controlled = canvas.tokens?.controlled ?? [];
   if (controlled.length) return controlled[0];
-  return game.user?.character?.getActiveTokens?.()?.find(token => token.document?.parent === canvas.scene) ?? null;
+  const character = game.user?.character;
+  if (!character) return null;
+  const onScene = actor =>
+    actor?.getActiveTokens?.()?.find(token => token.document?.parent === canvas.scene) ?? null;
+  return onScene(character) ?? onScene(bondPartner(character));
 }
 
 function targetTokens(source) {
