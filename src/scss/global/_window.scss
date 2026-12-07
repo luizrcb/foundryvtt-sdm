@@ -3857,6 +3857,8 @@ a.sdm-proto-link {
   border: 1px solid var(--sdm-c-border, rgba(0, 0, 0, 0.25));
   border-radius: 10px;
   font-size: var(--font-size-12);
+  // The book's features are written in lower case
+  text-transform: lowercase;
 }
 .sdm-features-picker {
   display: flex;
@@ -3893,6 +3895,8 @@ a.sdm-proto-link {
   display: flex;
   align-items: center;
   gap: 6px;
+  // The book's features are written in lower case
+  text-transform: lowercase;
 }
 .sdm-feature-option.sdm-feature-missing {
   display: none;
