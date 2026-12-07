@@ -309,6 +309,24 @@
           </div>
           {{/if}}
 
+          {{#if (has system.features 'draining')}}
+          <div class='resource'>
+            <label class='resource-label' for="system.draining.value">{{localize 'SDM.ItemFeature.draining'}}</label>
+            <div class='resource-content'>
+              <input type='text' name="system.draining.value" value="{{system.draining.value}}" data-dtype='Number' data-tooltip="{{localize 'SDM.ItemFeature.drainingDescription'}}"/>
+            </div>
+          </div>
+          {{/if}}
+
+          {{#if (has system.features 'vital')}}
+          <div class='resource'>
+            <label class='resource-label' for="system.vital.value">{{localize 'SDM.ItemFeature.vital'}}</label>
+            <div class='resource-content'>
+              <input type='text' name="system.vital.value" value="{{system.vital.value}}" data-dtype='Number' data-tooltip="{{localize 'SDM.ItemFeature.vitalDescription'}}"/>
+            </div>
+          </div>
+          {{/if}}
+
           {{#if (has system.features 'consumable')}}
           <div class='resource'>
             <label class='resource-label' for="system.use.life">{{localize 'SDM.Use.Life'}}</label>
@@ -360,6 +378,10 @@
           <div class='resource' data-tooltip="{{localize 'SDM.Use.SelfHint'}}">
             <label class='resource-label'>{{localize 'SDM.Use.SelfLabel'}}</label>
             <div class='resource-content'><input type='checkbox' name="system.use.self" {{checked system.use.self}} /></div>
+          </div>
+          <div class='resource' data-tooltip="{{localize 'SDM.Use.RequiresTargetHint'}}">
+            <label class='resource-label'>{{localize 'SDM.Use.RequiresTargetLabel'}}</label>
+            <div class='resource-content'><input type='checkbox' name="system.use.requires_target" {{checked system.use.requires_target}} /></div>
           </div>
           <div class='resource' data-tooltip="{{localize 'SDM.Use.KeepHint'}}">
             <label class='resource-label'>{{localize 'SDM.Use.KeepLabel'}}</label>

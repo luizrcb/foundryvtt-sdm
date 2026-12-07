@@ -474,6 +474,18 @@
       <input type="text" name="system.resistant.value" value="{{system.resistant.value}}" data-tooltip="{{localize 'SDM.ItemFeature.resistantDescription'}}" />
     </label>
     {{/if}}
+    {{#if (has system.features 'draining')}}
+    <label class="v2-field">
+      <span class="v2-label">{{localize 'SDM.ItemFeature.draining'}}</span>
+      <input type="text" name="system.draining.value" value="{{system.draining.value}}" data-dtype="Number" data-tooltip="{{localize 'SDM.ItemFeature.drainingDescription'}}" />
+    </label>
+    {{/if}}
+    {{#if (has system.features 'vital')}}
+    <label class="v2-field">
+      <span class="v2-label">{{localize 'SDM.ItemFeature.vital'}}</span>
+      <input type="text" name="system.vital.value" value="{{system.vital.value}}" data-dtype="Number" data-tooltip="{{localize 'SDM.ItemFeature.vitalDescription'}}" />
+    </label>
+    {{/if}}
     {{#if (sdmIsLight item)}}
     <label class="v2-field">
       <span class="v2-label">{{localize 'SDM.Light.Label'}}</span>
@@ -563,6 +575,10 @@
     <label class="v2-field v2-check" data-tooltip="{{localize 'SDM.Use.SelfHint'}}">
       <input type="checkbox" name="system.use.self" {{checked system.use.self}} />
       <span class="v2-label">{{localize 'SDM.Use.SelfLabel'}}</span>
+    </label>
+    <label class="v2-field v2-check" data-tooltip="{{localize 'SDM.Use.RequiresTargetHint'}}">
+      <input type="checkbox" name="system.use.requires_target" {{checked system.use.requires_target}} />
+      <span class="v2-label">{{localize 'SDM.Use.RequiresTargetLabel'}}</span>
     </label>
     <label class="v2-field v2-check" data-tooltip="{{localize 'SDM.Use.KeepHint'}}">
       <input type="checkbox" name="system.use.keep" {{checked system.use.keep}} />
