@@ -3201,16 +3201,16 @@ input[type=radio]::after {
 
 @keyframes sdm-dock-roller-glow {
   0%, 100% {
-    box-shadow: inset 0 0 0 2px var(--sdm-init-color), 0 0 4px 1px var(--sdm-init-color);
+    box-shadow: inset 0 0 0 3px var(--sdm-init-color), inset 0 0 10px 2px var(--sdm-init-color), 0 0 0 2px var(--sdm-init-color);
   }
   50% {
-    box-shadow: inset 0 0 0 2px var(--sdm-init-color), 0 0 10px 3px var(--sdm-init-color);
+    box-shadow: inset 0 0 0 3px var(--sdm-init-color), inset 0 0 28px 8px var(--sdm-init-color), 0 0 0 2px var(--sdm-init-color), 0 0 20px 8px var(--sdm-init-color);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .combat-dock .combatant-portrait.sdm-dock-roller {
     animation: none;
-    box-shadow: inset 0 0 0 2px var(--sdm-init-color), 0 0 8px 2px var(--sdm-init-color);
+    box-shadow: inset 0 0 0 3px var(--sdm-init-color), inset 0 0 22px 6px var(--sdm-init-color), 0 0 0 2px var(--sdm-init-color);
   }
 }
 .sdm-dock-group-tip {
