@@ -156,38 +156,26 @@ function patchPortraitClass(dock) {
   dock.CombatantPortrait = SdmCombatantPortrait;
 }
 
-/** Replaces the carousel class with one that carries the Group Initiative button. */
-function patchDockClass(dock) {
-  const Base = dock?.CombatDock;
-  if (!Base || Base.__sdmGroupButton) return;
-
-  class SdmCombatDock extends Base {
-    _onRender(context, options) {
-      super._onRender(context, options);
-      try {
-        addGroupInitiativeButton(this.element);
-      } catch (error) {
-        console.error('SDM | The carousel could not take the group initiative button', error);
-      }
-    }
+/**
+ * The carousel is never subclassed: it derives its app id and template path from its class name.
+ * Its render is caught here instead, and the button goes in beside its own controls.
+ */
+function onRenderApplication(app) {
+  const Base = CONFIG.combatTrackerDock?.CombatDock;
+  if (!Base || !(app instanceof Base)) return;
+  try {
+    addGroupInitiativeButton(app.element);
+  } catch (error) {
+    console.error('SDM | The carousel could not take the group initiative button', error);
   }
-
-  SdmCombatDock.__sdmGroupButton = true;
-  dock.CombatDock = SdmCombatDock;
 }
 
-function patchClasses() {
-  const dock = CONFIG.combatTrackerDock;
-  if (!dock) return;
-  patchPortraitClass(dock);
-  patchDockClass(dock);
-}
-
-/** Called at init. The carousel builds its own classes, so they are patched once it is ready. */
+/** Called at init. The carousel builds its portraits itself, so the class is patched once it is ready. */
 export function setupCombatTrackerDock() {
-  Hooks.once(`${MODULE_ID}-init`, patchClasses);
+  Hooks.once(`${MODULE_ID}-init`, patchPortraitClass);
   // The module may have been initialised before the system
-  if (CONFIG.combatTrackerDock) patchClasses();
+  if (CONFIG.combatTrackerDock) patchPortraitClass(CONFIG.combatTrackerDock);
   // And once more before the first encounter is drawn
-  Hooks.once('ready', patchClasses);
+  Hooks.once('ready', () => patchPortraitClass(CONFIG.combatTrackerDock));
+  Hooks.on('renderApplicationV2', onRenderApplication);
 }
