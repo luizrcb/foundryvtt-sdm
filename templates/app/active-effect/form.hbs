@@ -46,13 +46,14 @@
     </div>
     {{/if}}
   </fieldset>
-  {{#unless formCreature}}
   <fieldset class="sdm-form-stats" data-tooltip="{{localize 'SDM.Form.StatsHint'}}">
     <legend>{{localize 'SDM.Form.Stats'}}</legend>
+    {{#unless formCreature}}
     <div class="form-group">
       <label>{{localize 'SDM.Form.ValuesLabel'}}</label>
       <select name="system.form.values" data-tooltip="{{localize 'SDM.Form.ValuesHint'}}">{{selectOptions formValues selected=form.values localize=true}}</select>
     </div>
+    {{/unless}}
     <div class="form-group">
       <label>{{localize 'SDM.FieldDefense'}}</label>
       <input type="text" name="system.form.defense" value="{{form.defense}}" data-dtype="String" />
@@ -61,14 +62,17 @@
         <option value=""></option>
         {{selectOptions formSpeeds selected=form.speed localize=true}}
       </select>
+      <label>{{localize 'SDM.FieldBonus'}}</label>
+      <input type="text" name="system.form.bonus" value="{{form.bonus}}" data-dtype="String" />
     </div>
+    {{#unless formCreature}}
     <div class="sdm-form-abilities">
       {{#each formAbilities}}
       <label>{{localize this.label}} <input type="text" name="system.form.abilities.{{this.key}}" value="{{this.value}}" data-dtype="String" /></label>
       {{/each}}
     </div>
+    {{/unless}}
   </fieldset>
-  {{/unless}}
   <fieldset>
     <legend>{{localize 'SDM.Form.Grants'}}</legend>
     <div class="sdm-form-grants" data-tooltip="{{localize 'SDM.Form.GrantsHint'}}">

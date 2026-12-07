@@ -142,11 +142,14 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
         portrait: new fields.BooleanField({ required: true, initial: false }),
         // Becomes a creature: an NPC's look, and its attacks and traits when Grants is empty
         creature: new fields.StringField({ required: true, blank: true, initial: '' }),
-        // Without an NPC: the form's own defense and ability scores as numbers or formulas (@rank, @level…)
-        // (blank: unchanged). Values: set them, or add them as a difference to the actor's.
+        // Without an NPC: the form's own defense, speed, attack bonus (NPCs) and ability scores as numbers
+        // or formulas (@rank, @level…) (blank: unchanged). With the NPC it becomes: blank takes its own.
+        // Values: set them, or add them as a difference to the actor's.
         values: new fields.StringField({ required: true, blank: false, initial: 'set', choices: ['set', 'add'] }),
         defense: new fields.StringField({ required: true, blank: true, initial: '' }),
         speed: new fields.NumberField({ required: true, nullable: true, integer: true, initial: null }),
+        // The NPC's attack bonus in the form (NPCs)
+        bonus: new fields.StringField({ required: true, blank: true, initial: '' }),
         abilities: new fields.SchemaField(
           Object.fromEntries(
             Object.keys(CONFIG.SDM.abilities).map(key => [key, new fields.StringField({ required: true, blank: true, initial: '' })])
