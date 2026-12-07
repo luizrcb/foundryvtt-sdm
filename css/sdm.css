@@ -3221,7 +3221,7 @@ input[type=radio]::after {
 }
 
 .combat-dock .combatant-portrait .combatant-wrapper .portrait-initiative i {
-  opacity: 0.25;
+  display: none;
 }
 
 .combat-dock .combatant-portrait .combatant-wrapper .combatant-buttons,
