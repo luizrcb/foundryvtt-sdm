@@ -3742,6 +3742,8 @@
   "SDM.SaveDifficulty.TargetHint": "O alvo exato da salvaguarda",
   "SDM.Condition.charging.Name": "Investindo",
   "SDM.Condition.charging.Hint": "Avançou contra uma criatura próxima: seu ataque recebe um bônus, e os ataques contra ela também, até o próximo turno dela.",
+  "SDM.Condition.sprint.Name": "Correndo",
+  "SDM.Condition.sprint.Hint": "Move o mais rápido que pode: uma zona a mais por rodada. Obstáculos podem derrubá-lo e inimigos por perto podem atacar de graça.",
   "SDM.Condition.careless.Name": "Descuidado",
   "SDM.Condition.careless.Hint": "Ataca sem se preocupar com a própria segurança: bônus no ataque; se o inimigo sobreviver, ganha um contra-ataque livre.",
   "SDM.Condition.furious.Name": "Furioso",

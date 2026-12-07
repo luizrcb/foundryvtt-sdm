@@ -56,8 +56,10 @@ export const CONDITIONS = [
   C('seeInvisible', 'icons/svg/eye.svg'),
   // Declared actions (the book's Actions): what a combatant is doing until its next turn. They only
   // suggest a bonus or penalty in the roll dialogs (preselected, changeable), with or without the
-  // automation; put on during a combat they end at the start of its next turn
+  // automation; put on during a combat they end at the start of its next turn. Sprint is a zone more
+  // a round (zones.mjs), also with or without the automation
   C('charging', 'icons/svg/jump.svg', { tactical: true }),
+  C('sprint', 'icons/svg/wingfoot.svg', { tactical: true }),
   C('careless', 'icons/svg/sword.svg', { tactical: true }),
   C('furious', 'icons/svg/lightning.svg', { tactical: true }),
   C('defending', 'icons/svg/shield.svg', { tactical: true }),
@@ -289,7 +291,7 @@ function onPreCreateTactical(effect, data, options, userId) {
 }
 
 function onPreCreateEffect(effect, data, options, userId) {
-  if (userId !== game.user.id || !automated()) return;
+  if (userId !== game.user.id) return;
   const actor = effect.parent;
   if (!(actor instanceof Actor)) return;
   const statuses = new Set(data.statuses ?? []);
@@ -297,18 +299,24 @@ function onPreCreateEffect(effect, data, options, userId) {
   const defenseKey = 'system.defense_bonus';
   const changes = [...(effect.system?.changes ?? [])];
   const add = value => changes.push({ key: defenseKey, value: `${value}`, type: 'add', phase: 'initial', priority: null });
-  if (statuses.has('corrode')) add(-1);
-  if (statuses.has('slowed')) {
-    add(-2);
-    // Half movement: one step slower on the speed scale (zones per round, see zones.mjs)
-    changes.push({ key: 'system.speed', value: '-1', type: 'add', phase: 'initial', priority: null });
-  }
   const update = {};
-  if (changes.length !== (effect.system?.changes ?? []).length) update['system.changes'] = changes;
-  // Stunned (loses the next turn), blinded and confused (one round): 1 round unless set otherwise
-  if (['stun', 'blind', 'confused'].some(id => statuses.has(id)) && !data.duration?.value) {
-    update.duration = { value: 1, units: 'rounds', expiry: 'turnEnd' };
+  // A declared action's own rule, with or without the automation: Sprint is one zone more a round
+  if (statuses.has('sprint') && !changes.some(change => change.key === 'system.speed')) {
+    changes.push({ key: 'system.speed', value: '1', type: 'add', phase: 'initial', priority: null });
   }
+  if (automated()) {
+    if (statuses.has('corrode')) add(-1);
+    if (statuses.has('slowed')) {
+      add(-2);
+      // Half movement: one step slower on the speed scale (zones per round, see zones.mjs)
+      changes.push({ key: 'system.speed', value: '-1', type: 'add', phase: 'initial', priority: null });
+    }
+    // Stunned (loses the next turn), blinded and confused (one round): 1 round unless set otherwise
+    if (['stun', 'blind', 'confused'].some(id => statuses.has(id)) && !data.duration?.value) {
+      update.duration = { value: 1, units: 'rounds', expiry: 'turnEnd' };
+    }
+  }
+  if (changes.length !== (effect.system?.changes ?? []).length) update['system.changes'] = changes;
   if (Object.keys(update).length) effect.updateSource(update);
 }
 
