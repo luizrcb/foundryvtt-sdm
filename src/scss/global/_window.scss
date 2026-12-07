@@ -3274,6 +3274,22 @@ input[type='radio']::after {
         1px 1px 0 #000,
         0 0 2px #000;
     }
+
+    // The hover controls and the pass arrow take the theme's text colour with no shadow, which
+    // disappears on a pale portrait: white glyphs with the same outline as the values
+    .combatant-buttons,
+    .portrait-pass {
+      color: #fff;
+
+      i {
+        filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 2px #000);
+      }
+    }
+
+    .roll-initiative {
+      color: #fff;
+      filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 2px #000);
+    }
   }
 }
 
