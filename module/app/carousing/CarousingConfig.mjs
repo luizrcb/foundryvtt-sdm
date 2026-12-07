@@ -53,12 +53,13 @@ export default class CarousingConfig extends HandlebarsApplicationMixin(Applicat
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     const list = await tableChoices();
+    const validUuids = new Set(list.map(table => table.uuid));
     const choices = {
       '': $l10n('SDM.Carousing.Config.NoTable'),
       ...Object.fromEntries(list.map(table => [table.uuid, table.label]))
     };
     for (const row of this.state.tables) {
-      if (row.uuid && !(row.uuid in choices)) {
+      if (row.uuid && !validUuids.has(row.uuid)) {
         choices[row.uuid] = `${row.name || row.uuid} (${$l10n('SDM.Carousing.Config.Missing')})`;
       }
     }
@@ -71,7 +72,7 @@ export default class CarousingConfig extends HandlebarsApplicationMixin(Applicat
       ...table,
       index,
       path: `tables.${index}`,
-      valid: !table.uuid || !!choices[table.uuid] && !choices[table.uuid].endsWith(`(${$l10n('SDM.Carousing.Config.Missing')})`)
+      valid: !table.uuid || validUuids.has(table.uuid)
     }));
     context.defaultId = this.state.defaultId;
     return context;

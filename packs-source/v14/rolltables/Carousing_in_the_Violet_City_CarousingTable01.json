@@ -1,0 +1,365 @@
+{
+  "name": "Carousing in the Violet City—Fun, Fun, Fun",
+  "description": "<p>Roll d20 + Charisma. Use hero dice and charisma to roll 20+.</p>",
+  "formula": "1d20",
+  "img": "icons/consumables/drinks/alcohol-jug-spirits-brown.webp",
+  "results": [
+    {
+      "range": [
+        1,
+        1
+      ],
+      "description": "Kicked out of town as a dirty dog. No xp gained and a “reputation.” Also, a case of canine cooties or lycanthropy.",
+      "_id": "9jYg7SjjPvttfbfM",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!CarousingTable01.9jYg7SjjPvttfbfM"
+    },
+    {
+      "range": [
+        2,
+        2
+      ],
+      "description": "The odd fruits were odder than usual. Roll d6: grow an extra (1) ear, (2) nose, (3) winkle, (4) pearl, (5) tentacle, (6) cat.",
+      "_id": "LZuPjII4OoaQmzBi",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!CarousingTable01.LZuPjII4OoaQmzBi"
+    },
+    {
+      "range": [
+        3,
+        3
+      ],
+      "description": "Addicted to cat snip (€50/week). Going without makes a person disagreeable and unappealing. Cure takes 1d6 weeks (€100/week).",
+      "_id": "nnpy3MPNZEPFqzi0",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!CarousingTable01.nnpy3MPNZEPFqzi0"
+    },
+    {
+      "range": [
+        4,
+        4
+      ],
+      "description": "That cheap black light lotus? You now phosphoresce in ultraviolet light. UV creatures have an advantage against you.",
+      "_id": "OZUrNsPqPdQ1Og7Y",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!CarousingTable01.OZUrNsPqPdQ1Og7Y"
+    },
+    {
+      "range": [
+        5,
+        5
+      ],
+      "description": "Ingested a magic cat spirit and became a cat pet. Your hero is enthralled by your new character: a horned cat named Twinklestar (L1, feline). The ambitious sixteen-year-old cat seeks the Rat Rod of Immor[t]ality. Powers: Purr of Power. Spells: Hold Portal. Weaknesses: dogs, balls of yarn, thunder.",
+      "_id": "N8gKkgboxhQGTa3V",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!CarousingTable01.N8gKkgboxhQGTa3V"
+    },
+    {
+      "range": [
+        6,
+        6
+      ],
+      "description": "Got into a staring match with an Eyebiter. Lost an eye.",
+      "_id": "yR208OzQek3f3W20",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!CarousingTable01.yR208OzQek3f3W20"
+    },
+    {
+      "range": [
+        7,
+        7
+      ],
+      "description": "Found the anthropic fighting pits. Reduced to ½ Life. Succeed testing Strength to win €1d4 x 100.",
+      "_id": "GSQYFQPPlauFuy31",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!CarousingTable01.GSQYFQPPlauFuy31"
+    },
+    {
+      "range": [
+        8,
+        8
+      ],
+      "description": "Met Herrie Tree (L3, wannabe doctor), a local cad, necroambulist and procurer of fine work-corpses for the CAT construction company. Loan shark to the corpse-to-be. Fancy a body-snatching gig?",
+      "_id": "Njf72dLqLJ3pKO5R",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!CarousingTable01.Njf72dLqLJ3pKO5R"
+    },
+    {
+      "range": [
+        9,
+        10
+      ],
+      "description": "The party was as it should be. Awake weak with a hangover.",
+      "_id": "vZYXfjY81tQeUzsY",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!CarousingTable01.vZYXfjY81tQeUzsY"
+    },
+    {
+      "range": [
+        11,
+        12
+      ],
+      "description": "Your table dancing routine is the talk of the Townships.",
+      "_id": "iiN1yhEcDNSl2u3J",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!CarousingTable01.iiN1yhEcDNSl2u3J"
+    },
+    {
+      "range": [
+        13,
+        13
+      ],
+      "description": "Wake with a bag of strangled cats drained of blood, a hundred ominous pieces of silver (€100), and a sense of foreboding. Hours later (roll d6) an (1) inn, (2) cat house, (3) opera shack, (4) general store, (5) political café, or (6) mansion collapses in a whisper of necrotic decay.",
+      "_id": "JjVcPPljSIdTPziM",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!CarousingTable01.JjVcPPljSIdTPziM"
+    },
+    {
+      "range": [
+        14,
+        19
+      ],
+      "description": "You’re known as a good sort in the Township fleshpots.",
+      "_id": "kn8JrH6vQKUwbNrV",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!CarousingTable01.kn8JrH6vQKUwbNrV"
+    },
+    {
+      "range": [
+        20,
+        24
+      ],
+      "description": "Acquired a whole cart of bananas (8 sacks at €50/sack). And a surprisingly intelligent ape named Ananas (L1, accountant).",
+      "_id": "5x5AYUYjPyCLSdU0",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!CarousingTable01.5x5AYUYjPyCLSdU0"
+    },
+    {
+      "range": [
+        25,
+        999
+      ],
+      "description": "Wake with a splitting headache. Touching your forehead you discover a new, invisible third eye. Your aura is permanently amplified. Perhaps you have even found some wisdom.",
+      "_id": "c6vlcOhpRsIXH6qE",
+      "type": "text",
+      "name": "",
+      "img": null,
+      "weight": 1,
+      "drawn": false,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "lastModifiedBy": null
+      },
+      "_key": "!tables.results!CarousingTable01.c6vlcOhpRsIXH6qE"
+    }
+  ],
+  "replacement": true,
+  "displayRoll": true,
+  "folder": null,
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "createdTime": 1796680000000,
+    "modifiedTime": 1796680000000,
+    "lastModifiedBy": null
+  },
+  "ownership": {
+    "default": 0
+  },
+  "_id": "CarousingTable01",
+  "sort": 100000,
+  "_key": "!tables!CarousingTable01"
+}

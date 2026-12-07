@@ -1,0 +1,57 @@
+<div class="sdm-carousing-game sdm-carousing-blackjack">
+  <div class="sdm-carousing-game-top">
+    <span><i class="fa-solid fa-coins" inert></i> {{localize "SDM.Carousing.Game.Chips"}}: <b>{{chips}}</b></span>
+    <span>{{localize "SDM.Carousing.Game.Bet"}}: <b>{{bet}}</b></span>
+  </div>
+
+  <div class="sdm-bj-table">
+    <div class="sdm-bj-hand">
+      <h4>{{localize "SDM.Carousing.Game.Dealer"}} <span>{{dealerTotal}}</span></h4>
+      <div class="sdm-bj-cards">
+        {{#each dealerCards}}
+          {{#if this.hidden}}
+            <div class="sdm-card-face is-back"></div>
+          {{else}}
+            <div class="sdm-card-face {{this.color}}">
+              <span class="sdm-card-rank">{{this.rank}}</span>
+              <span class="sdm-card-suit">{{this.symbol}}</span>
+            </div>
+          {{/if}}
+        {{/each}}
+      </div>
+    </div>
+
+    <div class="sdm-bj-hand">
+      <h4>{{localize "SDM.Carousing.Game.You"}} <span>{{playerTotal}}</span></h4>
+      <div class="sdm-bj-cards">
+        {{#each playerCards}}
+          <div class="sdm-card-face {{this.color}}">
+            <span class="sdm-card-rank">{{this.rank}}</span>
+            <span class="sdm-card-suit">{{this.symbol}}</span>
+          </div>
+        {{/each}}
+      </div>
+    </div>
+  </div>
+
+  {{#if message}}<p class="sdm-carousing-message">{{message}}</p>{{/if}}
+
+  <div class="sdm-carousing-actions">
+    {{#if canDeal}}
+      <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="deal" {{#unless @root.canAct}}disabled{{/unless}}>
+        <i class="fa-solid fa-bolt" inert></i> {{localize "SDM.Carousing.Game.Deal"}}
+      </button>
+    {{/if}}
+    {{#if canHit}}
+      <button type="button" data-action="gameAction" data-game-action="hit" {{#unless @root.canAct}}disabled{{/unless}}>{{localize "SDM.Carousing.Game.Hit"}}</button>
+    {{/if}}
+    {{#if canStand}}
+      <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="stand" {{#unless @root.canAct}}disabled{{/unless}}>{{localize "SDM.Carousing.Game.Stand"}}</button>
+    {{/if}}
+    {{#if (eq phase "result")}}
+      <button type="button" class="sdm-primary" data-action="resetGame" {{#unless @root.canAct}}disabled{{/unless}}>
+        <i class="fa-solid fa-rotate" inert></i> {{localize "SDM.Carousing.Game.PlayAgain"}}
+      </button>
+    {{/if}}
+  </div>
+</div>

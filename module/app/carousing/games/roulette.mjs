@@ -12,7 +12,6 @@ const ODDS = { exact: 23, symbol: 5, color: 2, omen: 3 };
 const symbolLabel = key => $l10n(`SDM.Carousing.Game.RouletteSymbol.${key}`);
 const colorLabel = key => $l10n(`SDM.Carousing.Game.RouletteColor.${key}`);
 const omenLabel = key => $l10n(`SDM.Carousing.Game.RouletteOmen.${key}`);
-const typeLabel = key => $l10n(`SDM.Carousing.Game.${key.charAt(0).toUpperCase()}${key.slice(1)}`);
 
 const POCKETS = Array.from({ length: 24 }, (_, index) => ({
   index: index + 1,

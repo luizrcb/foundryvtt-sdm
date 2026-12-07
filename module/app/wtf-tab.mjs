@@ -6,6 +6,7 @@ import { GroupCheckDialog } from './group-check/index.mjs';
 import ContentImporter from './content-importer.mjs';
 import TableCountersConfig from './table-counters-config.mjs';
 import WorldTriggersConfig from './world-triggers-config.mjs';
+import { openCarousing } from './carousing/index.mjs';
 import { currentWeather, setWeather, weatherChoices, weatherPickerOn } from '../integrations/fxmaster.mjs';
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -28,6 +29,7 @@ export default class WtfTab extends HandlebarsApplicationMixin(AbstractSidebarTa
       tableCounters: () => TableCountersConfig.open(),
       worldTriggers: () => WorldTriggersConfig.open(),
       drawArea: () => drawArea(),
+      carousing: () => openCarousing(),
       diceOracles: () => game.sdm.api.player.diceOracles()
     }
   };
