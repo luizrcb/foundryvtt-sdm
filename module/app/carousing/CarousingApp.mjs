@@ -290,11 +290,14 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
     let HeroDiceEngine;
     let HeroDiceUI;
     try {
-      [{ _promptHeroOptions }, { HeroDiceEngine }, { HeroDiceUI }] = await Promise.all([
+      const modules = await Promise.all([
         import('../../rolls/hero_dice/index.mjs'),
         import('../../rolls/hero_dice/core/HeroDiceEngine.mjs'),
         import('../../rolls/hero_dice/ui/HeroDiceUi.mjs')
       ]);
+      _promptHeroOptions = modules[0]._promptHeroOptions;
+      HeroDiceEngine = modules[1].HeroDiceEngine;
+      HeroDiceUI = modules[2].HeroDiceUI;
     } catch (error) {
       console.error('SDM | Hero dice modules failed', error);
       return;

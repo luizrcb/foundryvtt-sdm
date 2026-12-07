@@ -1,0 +1,47 @@
+<div class="sdm-carousing-card">
+  <header class="sdm-carousing-card-head">
+    {{#if actorImg}}<img src="{{actorImg}}" alt="{{actorName}}" />{{/if}}
+    <div>
+      <h3>{{localize "SDM.Carousing.Title"}}</h3>
+      <span>{{actorName}}{{#if tableName}} · {{tableName}}{{/if}}</span>
+    </div>
+  </header>
+
+  <div class="sdm-carousing-card-rows">
+    <div class="sdm-carousing-card-cost">
+      <span>{{localize "SDM.Carousing.Card.Cost"}}</span>
+      <b>{{localize "SDM.CashSymbol"}}{{cost}}</b>
+      <small>{{costChainText}} × {{costPerDie}}</small>
+    </div>
+    <div>
+      <span>{{localize "SDM.Carousing.Card.Cash"}}</span>
+      <b>{{localize "SDM.CashSymbol"}}{{cash}}</b>
+    </div>
+    <div class="{{#if debt}}is-warn{{/if}}">
+      <span>{{localize "SDM.Carousing.Card.Debt"}}</span>
+      <b>{{localize "SDM.CashSymbol"}}{{debt}}</b>
+    </div>
+    <div>
+      <span>{{localize "SDM.Carousing.Card.XP"}}</span>
+      <b>+{{xp}}</b>
+    </div>
+    <div>
+      <span>{{localize "SDM.Carousing.Card.Roll"}}</span>
+      <b>{{total}}{{#if penalty}} <small class="sdm-carousing-card-penalty">{{penalty}}</small>{{/if}}</b>
+    </div>
+  </div>
+
+  <div class="sdm-carousing-card-result">
+    {{#each entries}}
+      <div class="sdm-carousing-card-entry">
+        {{#if this.name}}<h4>{{this.name}}</h4>{{/if}}
+        {{#if this.img}}<img src="{{this.img}}" alt="" />{{/if}}
+        <div>{{{this.html}}}</div>
+      </div>
+    {{else}}
+      <p class="sdm-muted">{{localize "SDM.Carousing.NoEntry"}}</p>
+    {{/each}}
+  </div>
+
+  {{#if gameLine}}<footer class="sdm-carousing-card-foot">{{gameLine}}</footer>{{/if}}
+</div>

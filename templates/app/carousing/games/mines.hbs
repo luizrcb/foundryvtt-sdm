@@ -1,0 +1,40 @@
+<div class="sdm-carousing-game sdm-carousing-mines">
+  <div class="sdm-carousing-game-top">
+    <span><i class="fa-solid fa-coins" inert></i> {{localize "SDM.Carousing.Game.Chips"}}: <b>{{chips}}</b></span>
+    <span>{{localize "SDM.Carousing.Game.Multiplier"}}: <b>{{multiplier}}</b></span>
+    <span>{{localize "SDM.Carousing.Game.NextMultiplier"}}: <b>{{nextMultiplier}}</b></span>
+    <span>{{localize "SDM.Carousing.Game.Cysts"}}: <b>{{minesLeft}}</b></span>
+  </div>
+
+  <div class="sdm-mines-grid">
+    {{#each cells}}
+      <button type="button" class="sdm-mine-cell {{#if this.revealed}}is-revealed{{/if}} {{#if this.showMine}}is-mine{{/if}}" data-action="gameAction" data-game-action="reveal" data-index="{{this.index}}" {{#unless @root.gameView.canReveal}}disabled{{/unless}}>
+        {{#if this.showMine}}
+          <i class="fa-solid fa-virus" inert></i>
+        {{else if this.revealed}}
+          <i class="fa-solid fa-gem" inert></i>
+        {{/if}}
+      </button>
+    {{/each}}
+  </div>
+
+  {{#if message}}<p class="sdm-carousing-message">{{message}}</p>{{/if}}
+
+  <div class="sdm-carousing-actions">
+    {{#if canStart}}
+      <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="start" {{#unless @root.canAct}}disabled{{/unless}}>
+        <i class="fa-solid fa-scalpel" inert></i> {{localize "SDM.Carousing.Game.Start"}}
+      </button>
+    {{/if}}
+    {{#if canCashOut}}
+      <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="cashout" {{#unless @root.canAct}}disabled{{/unless}}>
+        <i class="fa-solid fa-sack-dollar" inert></i> {{localize "SDM.Carousing.Game.CashOut"}}
+      </button>
+    {{/if}}
+    {{#if (eq phase "result")}}
+      <button type="button" class="sdm-primary" data-action="resetGame" {{#unless @root.canAct}}disabled{{/unless}}>
+        <i class="fa-solid fa-rotate" inert></i> {{localize "SDM.Carousing.Game.PlayAgain"}}
+      </button>
+    {{/if}}
+  </div>
+</div>

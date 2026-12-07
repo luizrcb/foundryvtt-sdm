@@ -1,0 +1,26 @@
+<div class="sdm-carousing-game sdm-carousing-slots">
+  <div class="sdm-carousing-game-top">
+    <span><i class="fa-solid fa-coins" inert></i> {{localize "SDM.Carousing.Game.Chips"}}: <b>{{chips}}</b></span>
+    <span>{{localize "SDM.Carousing.Game.Bet"}}: <b>{{bet}}</b></span>
+  </div>
+
+  <div class="sdm-slots" data-spin="{{spinId}}">
+    {{#each reels}}
+      <div class="sdm-slot-reel">
+        <i class="{{this.icon}}" inert></i>
+        <span>{{this.label}}</span>
+      </div>
+    {{/each}}
+  </div>
+
+  {{#if message}}<p class="sdm-carousing-message">{{message}}</p>{{/if}}
+
+  <div class="sdm-carousing-actions">
+    <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="spin" {{#unless @root.canAct}}disabled{{/unless}}>
+      <i class="fa-solid fa-lever" inert></i> {{localize "SDM.Carousing.Game.Spin"}}
+    </button>
+    <button type="button" data-action="resetGame" {{#unless @root.canAct}}disabled{{/unless}}>
+      <i class="fa-solid fa-rotate" inert></i> {{localize "SDM.Carousing.Game.PlayAgain"}}
+    </button>
+  </div>
+</div>

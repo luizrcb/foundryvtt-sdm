@@ -6,6 +6,8 @@ import {
   registerGroupCheckSettings,
   setupGroupCheckSocket
 } from './app/group-check/index.mjs';
+import { registerCarousingSettings } from './app/carousing/settings.mjs';
+import { setupCarousingSocket } from './app/carousing/CarousingSocket.mjs';
 
 import { SDMActiveEffectData } from './app/active-effect-data.mjs';
 
@@ -881,6 +883,7 @@ Hooks.once('init', function () {
   registerFxMasterSettings();
   registerSDMGMSettingMenus();
   registerGroupCheckSettings();
+  registerCarousingSettings();
   registerTableCounterSettings();
   setupMapEditor();
 
@@ -924,6 +927,7 @@ Hooks.once('init', function () {
   setupRideStats();
   setupSettingsSocket();
   setupGroupCheckSocket();
+  setupCarousingSocket();
   setupCaravanTokenControls();
   setupInvestXp();
   setupCounters();

@@ -16,7 +16,7 @@ export async function giveExperience(params) {
       sourceActor?.type === ActorType.CHARACTER && bondRole(sourceActor) === 'bearer'
         ? (bondPartner(sourceActor) ?? sourceActor)
         : sourceActor;
-    const { amount, displayChatSummary = true } = params;
+    const { amount, displayChatSummary = true, updateOptions = {}, notify = true } = params;
     const numericAmount = Number(amount);
     if (isNaN(numericAmount) || numericAmount <= 0) {
       console.error('Invalid XP amount');
@@ -30,7 +30,7 @@ export async function giveExperience(params) {
     const after = Math.max(0, before + numericAmount);
     if (after === before) return;
 
-    await actor.update({ [xpField]: String(after) });
+    await actor.update({ [xpField]: String(after) }, updateOptions);
 
     if (displayChatSummary) {
       const xpChanges = [
@@ -69,7 +69,7 @@ export async function giveExperience(params) {
       });
     }
 
-    ui.notifications.info(`Granted ${numericAmount} XP to ${actor.name}.`);
+    if (notify) ui.notifications.info(`Granted ${numericAmount} XP to ${actor.name}.`);
     return;
   }
 

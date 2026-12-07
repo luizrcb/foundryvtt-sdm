@@ -3182,11 +3182,10 @@ input[type='radio']::after {
     animation: sdm-dock-roller-glow 1.4s ease-in-out infinite;
   }
 
-  // Its dice turn and glow like a hovered one, for as long as the group waits
+  // Its dice turn like a hovered one, for as long as the group waits
   &.sdm-dock-roller .roll-initiative {
     opacity: 1;
     cursor: pointer;
-    text-shadow: 0 0 5px;
     animation: sdm-dock-roll-spin 1s ease-in-out infinite;
   }
 
@@ -3212,7 +3211,7 @@ input[type='radio']::after {
       padding: 0 0.25em;
       border-radius: 999px;
       background: rgba(0, 0, 0, 0.6);
-      text-shadow: 0 0 2px black;
+      text-shadow: none;
     }
   }
 
@@ -3240,53 +3239,28 @@ input[type='radio']::after {
       display: none;
     }
 
-    // The module paints its values straight over the art: the resource in green, but the "/max"
-    // and the initiative in a pale grey that vanishes on a light portrait. Both get a solid black
-    // outline (no background of their own) so they read on pale and dark art alike.
+    // The module paints its values straight over the art: the resource in green, the "/max" in a
+    // pale grey. No shadow: the "/max" is white and both are a size larger and bold.
     .tracked-attribute-text-container {
       color: #fff;
       font-size: calc(var(--combatant-portrait-size) * 0.17);
       font-weight: 700;
-      text-shadow:
-        -1px -1px 0 #000,
-        0 -1px 0 #000,
-        1px -1px 0 #000,
-        -1px 0 0 #000,
-        1px 0 0 #000,
-        -1px 1px 0 #000,
-        0 1px 0 #000,
-        1px 1px 0 #000,
-        0 0 2px #000;
-    }
-
-    .portrait-initiative {
-      opacity: 1;
-      font-size: calc(var(--combatant-portrait-size) * 0.18);
-      font-weight: 700;
-      text-shadow:
-        -1px -1px 0 #000,
-        0 -1px 0 #000,
-        1px -1px 0 #000,
-        -1px 0 0 #000,
-        1px 0 0 #000,
-        -1px 1px 0 #000,
-        0 1px 0 #000,
-        1px 1px 0 #000,
-        0 0 2px #000;
+      text-shadow: none;
     }
 
     // The module drew the initiative on its own die icon, both white, so only a grey die showed
     // through. The icon goes; the number sits on a small dark plate of its own
-    .portrait-initiative i {
-      display: none !important;
-    }
-
     .portrait-initiative {
       opacity: 1 !important;
       border-radius: 5px;
       background: rgba(0, 0, 0, 0.72);
+      font-size: calc(var(--combatant-portrait-size) * 0.18);
       font-weight: 700;
-      text-shadow: 0 1px 2px #000;
+      text-shadow: none;
+    }
+
+    .portrait-initiative i {
+      display: none !important;
     }
 
     // The hover controls were white on the art with no backing, then faded to 70% by the module:
@@ -3305,13 +3279,13 @@ input[type='radio']::after {
 
     .portrait-pass i {
       color: #fff;
-      filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 3px #000);
+      filter: none;
     }
 
     .roll-initiative {
       color: #fff;
       opacity: 0.9;
-      text-shadow: 0 0 3px rgba(0, 0, 0, 0.9);
+      text-shadow: none;
       filter: none;
     }
   }

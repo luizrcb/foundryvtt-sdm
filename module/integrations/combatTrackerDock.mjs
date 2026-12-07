@@ -156,7 +156,7 @@ function decoratePortrait(portrait) {
     Object.assign(roll.style, {
       color: '#fff',
       opacity: '0.9',
-      textShadow: '0 0 3px rgba(0, 0, 0, 0.9)',
+      textShadow: 'none',
       filter: 'none'
     });
   }
