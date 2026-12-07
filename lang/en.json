@@ -3786,6 +3786,8 @@
   "SDM.SaveDifficulty.TargetHint": "The exact save target",
   "SDM.Condition.charging.Name": "Charging",
   "SDM.Condition.charging.Hint": "Rushed a nearby creature: its attack gets a bonus, and attacks against it too, until its next turn.",
+  "SDM.Condition.sprint.Name": "Sprinting",
+  "SDM.Condition.sprint.Hint": "Moving as fast as it can: one zone more a round. Obstacles may trip it, and enemies about may get a free attack.",
   "SDM.Condition.careless.Name": "Careless",
   "SDM.Condition.careless.Hint": "Attacks with no regard for its safety: a bonus on its attack; if the enemy survives it gets a free counterattack.",
   "SDM.Condition.furious.Name": "Furious",
