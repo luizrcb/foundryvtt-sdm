@@ -804,13 +804,22 @@ function describeEnemies(doc, enemies) {
   return text;
 }
 
+/** True when a move from where the token stands ends farther than nearby (the short zone). */
+function movedBeyondNearby(doc, to) {
+  const start = centerOf(doc);
+  const end = centerOf(doc, to.x, to.y);
+  const distance = (canvas.grid.measurePath([start, end])?.distance ?? 0) * metersPerUnit();
+  return distance > sceneZoneLimits().short;
+}
+
 // Enemies already noted this turn, per moving token: "combat.round.turn.token" → Set of enemy ids
 const noted = new Map();
 
 /**
  * Optional (off by default): on the moving token's own turn, a note whispered to the Referee that the
  * enemies it moved away from may make a free attack if it disengaged carelessly; once per enemy per
- * turn. The ruler warns the player before the move (see the token ruler below).
+ * turn. Disengaging (as far as nearby) provokes nothing; fleeing notes the free attack's bonus. The
+ * ruler warns the player before the move (see the token ruler below).
  */
 function onPreUpdateToken(doc, changes, options, userId) {
   if (userId !== game.user.id || !('x' in changes || 'y' in changes)) return;
@@ -818,7 +827,10 @@ function onPreUpdateToken(doc, changes, options, userId) {
   const combat = game.combat;
   if (!combat?.started || combat.combatant?.tokenId !== doc.id) return;
   const destination = { x: changes.x ?? doc.x, y: changes.y ?? doc.y };
-  const enemies = enemiesLeft(doc, doc, destination);
+  // Disengage: a careful retreat, guarding against counterattacks — but only as far as nearby
+  const statuses = doc.actor?.statuses ?? new Set();
+  const disengaging = !statuses.has('flee') && statuses.has('disengage') && !movedBeyondNearby(doc, destination);
+  const enemies = disengaging ? [] : enemiesLeft(doc, doc, destination);
   // Closing in on an adversary with reach: it strikes first (noted once per turn too)
   const reach = reachEntered(doc, doc, destination);
   const key = `${combat.id}.${combat.round}.${combat.turn}.${doc.id}`;
@@ -842,23 +854,31 @@ function onPreUpdateToken(doc, changes, options, userId) {
   ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ token: doc }),
     whisper: game.users.filter(user => user.isGM).map(user => user.id),
-    content: `<p><i class="fa-solid fa-person-running"></i> ${esc(game.i18n.format('SDM.Zones.FreeAttack', { name: doc.name, enemies: describeEnemies(doc, fresh) }))}</p>`
+    content: `<p><i class="fa-solid fa-person-running"></i> ${esc(game.i18n.format(statuses.has('flee') ? 'SDM.Zones.FreeAttackFlee' : 'SDM.Zones.FreeAttack', { name: doc.name, enemies: describeEnemies(doc, fresh) }))}</p>`
   });
 }
 
 /**
  * The ruler's warning at a waypoint of the move being planned: going there from where the token
  * stands leaves an enemy's close zone. Waypoints already walked this turn (stage "passed") get none.
+ * A disengaging token provokes nothing while it stays nearby; farther than that it is fleeing.
  */
 function freeAttackWarning(token, waypoint) {
   if (!setting('freeAttackRulerWarning', true) || !token?.document || !waypoint) return '';
   if (waypoint.stage === 'passed' || !Number.isFinite(waypoint.x) || !Number.isFinite(waypoint.y)) return '';
   const doc = token.document;
   if (waypoint.x === doc.x && waypoint.y === doc.y) return '';
+  const statuses = doc.actor?.statuses ?? new Set();
+  if (statuses.has('disengage') && !statuses.has('flee')) {
+    if (!movedBeyondNearby(doc, waypoint)) return '';
+    return game.i18n.localize('SDM.Zones.DisengageFar');
+  }
   const enemies = enemiesLeft(doc, doc, waypoint);
   const reach = reachEntered(doc, doc, waypoint);
   return [
-    enemies.length ? game.i18n.format('SDM.Zones.RulerWarning', { enemies: describeEnemies(doc, enemies) }) : '',
+    enemies.length
+      ? game.i18n.format(statuses.has('flee') ? 'SDM.Zones.RulerWarningFlee' : 'SDM.Zones.RulerWarning', { enemies: describeEnemies(doc, enemies) })
+      : '',
     reach.length ? game.i18n.format('SDM.Zones.RulerReach', { enemies: describeEnemies(doc, reach) }) : ''
   ]
     .filter(Boolean)
