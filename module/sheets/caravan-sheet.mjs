@@ -27,7 +27,7 @@ import { pullMultiplier, vehiclePullMode } from '../helpers/transportUtils.mjs';
 import { openItemTransferDialog } from '../items/transfer.mjs';
 import { bindNumberInputs, unformatNumberInputs, reformatNumberInputs } from '../helpers/numberFormat.mjs';
 import { getCompactMode, setCompactMode } from '../helpers/sheetPrefs.mjs';
-import { bondPartner, bondRole } from '../helpers/bonds.mjs';
+import { bondPartner, bondRole, isBondMirror } from '../helpers/bonds.mjs';
 import { petMarkOf } from '../helpers/petVisuals.mjs';
 
 const { api, sheets } = foundry.applications;
@@ -253,8 +253,8 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
 
     let totalCrewWeight = 0;
     let totalCrewCash = 0;
-    // A weapon character rides with its bearer: when both are in the crew its weight is already
-    // the bearer's (the bearer carries the weapon's form), so it is not counted twice
+    // Who is in the crew: a bearer only takes the weapon's gear out of its own weight when the
+    // weapon itself rides along, on its own row
     const crewIds = new Set(Object.values(crew ?? {}).map(entry => entry?.id).filter(Boolean));
 
     if (crew) {
@@ -295,17 +295,28 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
               }
             }
           }
+
+          // The weapon's gear rides on its bearer (the mirrored items): when the weapon itself is
+          // in the crew that weight is counted on the weapon's own row, so it comes out of the
+          // bearer's here — the same way a pet item comes out of its owner when the pet is in the crew
+          const weapon = bondRole(crewMember) === 'bearer' ? bondPartner(crewMember) : null;
+          if (weapon && crewIds.has(weapon.uuid)) {
+            const mirrorWeight = crewMember.items
+              .filter(item => isBondMirror(item) && item.type === ItemType.GEAR)
+              .reduce((sum, mirror) => {
+                const { value = 1, unit = SizeUnit.CASH } = mirror.system?.size ?? {};
+                const quantity = mirror.system?.quantity ?? 1;
+                return sum + convertToCash(value * quantity, unit);
+              }, 0);
+            member.totalWeight = Math.max(member.totalWeight - mirrorWeight, 0);
+          }
         }
 
         member.totalWeightInStones = Math.ceil(
           convertSizeUnit(member.totalWeight, SizeUnit.CASH, SizeUnit.STONES)
         );
 
-        // The bearer carries the weapon's form; the weapon actor adds no weight of its own here
-        const carriedByBearer =
-          bondRole(crewMember) === 'weapon' && crewIds.has(crewMember?.flags?.sdm?.bond?.partner);
-
-        if (countCrewWeight && !carriedByBearer) {
+        if (countCrewWeight) {
           totalCrewWeight += member.totalWeight;
         }
 
