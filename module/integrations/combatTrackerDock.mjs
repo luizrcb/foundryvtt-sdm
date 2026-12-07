@@ -1,4 +1,4 @@
-import { $fmt } from '../helpers/globalUtils.mjs';
+import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
 import { GROUP_KEYS, groupKeyOfCombatant } from '../helpers/initiativeGroups.mjs';
 import { petMarkOf } from '../helpers/petVisuals.mjs';
 import {
@@ -12,7 +12,8 @@ import {
  * The Carousel Combat Tracker ("combat-tracker-dock") draws one portrait per combatant. The system
  * gives those portraits its group marks: the group's colour edge, its size and state as badges, and
  * the pet paw. A carousel has no room for group bands, so the group's name, size and status go to
- * the portrait tooltip instead, and only the chosen roller keeps the dice button.
+ * the portrait tooltip instead, and only the chosen roller keeps the dice button. Its controls also
+ * get the system's Group Initiative button, next to Roll All.
  */
 
 const MODULE_ID = 'combat-tracker-dock';
@@ -112,9 +113,30 @@ function decoratePortrait(portrait) {
   }
 }
 
+/** The system's Group Initiative button, beside the module's own roll controls. */
+function addGroupInitiativeButton(element) {
+  if (!game.user.isGM || !element) return;
+  const controls = element.querySelector('.buttons-container.left');
+  if (!controls || controls.querySelector('.sdm-dock-group')) return;
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'icon ui-control fa-solid fa-people-group sdm-dock-group';
+  button.dataset.tooltip = 'SDM.GMGroupInitiative';
+  button.setAttribute('aria-label', $l10n('SDM.GMGroupInitiative'));
+  button.addEventListener('click', async event => {
+    event.preventDefault();
+    event.stopPropagation();
+    await game.sdm.api.gm.groupInitiative();
+  });
+
+  const rollAll = controls.querySelector('[data-action="roll-all"]');
+  if (rollAll) rollAll.before(button);
+  else controls.append(button);
+}
+
 /** Replaces the module's portrait class with one that adds the system's marks after each render. */
-function patchPortraitClass() {
-  const dock = CONFIG.combatTrackerDock;
+function patchPortraitClass(dock) {
   const Base = dock?.CombatantPortrait;
   if (!Base || Base.__sdmGroupMarks) return;
 
@@ -134,11 +156,38 @@ function patchPortraitClass() {
   dock.CombatantPortrait = SdmCombatantPortrait;
 }
 
-/** Called at init. Portraits are made by the module, so it has to be patched once it is ready. */
+/** Replaces the carousel class with one that carries the Group Initiative button. */
+function patchDockClass(dock) {
+  const Base = dock?.CombatDock;
+  if (!Base || Base.__sdmGroupButton) return;
+
+  class SdmCombatDock extends Base {
+    _onRender(context, options) {
+      super._onRender(context, options);
+      try {
+        addGroupInitiativeButton(this.element);
+      } catch (error) {
+        console.error('SDM | The carousel could not take the group initiative button', error);
+      }
+    }
+  }
+
+  SdmCombatDock.__sdmGroupButton = true;
+  dock.CombatDock = SdmCombatDock;
+}
+
+function patchClasses() {
+  const dock = CONFIG.combatTrackerDock;
+  if (!dock) return;
+  patchPortraitClass(dock);
+  patchDockClass(dock);
+}
+
+/** Called at init. The carousel builds its own classes, so they are patched once it is ready. */
 export function setupCombatTrackerDock() {
-  Hooks.once(`${MODULE_ID}-init`, patchPortraitClass);
+  Hooks.once(`${MODULE_ID}-init`, patchClasses);
   // The module may have been initialised before the system
-  if (CONFIG.combatTrackerDock) patchPortraitClass();
+  if (CONFIG.combatTrackerDock) patchClasses();
   // And once more before the first encounter is drawn
-  Hooks.once('ready', patchPortraitClass);
+  Hooks.once('ready', patchClasses);
 }
