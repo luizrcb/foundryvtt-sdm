@@ -729,6 +729,7 @@ function reachEntered(doc, from, to) {
   for (const other of doc.parent.tokens) {
     if (other === doc || other.disposition === doc.disposition || (other.hidden && !game.user.isGM)) continue;
     if (!hasReach(other.actor) || !canAct(other.actor)) continue;
+    if (flying(doc) && !flying(other)) continue;
     if (combat.combatants.find(c => c.tokenId === other.id)?.isDefeated) continue;
     const before = unitsBetween(doc, start, other, centerOf(other)) * perUnit;
     const after = unitsBetween(doc, end, other, centerOf(other)) * perUnit;
@@ -777,7 +778,7 @@ function enemiesLeft(doc, from, to) {
     const statuses = other.actor?.statuses ?? new Set();
     if (OUT_OF_FIGHT.some(id => statuses.has(id))) continue;
     if (combat.combatants.find(c => c.tokenId === other.id)?.isDefeated) continue;
-    if (doc.actor?.statuses?.has('fly') && !statuses.has('fly')) continue;
+    if (flying(doc) && !flying(other)) continue;
     const before = unitsBetween(doc, start, other, centerOf(other)) * perUnit;
     const after = unitsBetween(doc, end, other, centerOf(other)) * perUnit;
     if (before <= limits.close && after > limits.close) {
@@ -804,13 +805,58 @@ function describeEnemies(doc, enemies) {
   return text;
 }
 
-/** True when a careful retreat (Disengage) ends farther than the token's speed covers in a round. */
-function movedBeyondItsSpeed(doc, to) {
+/** Whether a token is flying: the fly condition, or the movement action the token's HUD picks. */
+function flying(doc) {
+  return !!doc?.actor?.statuses?.has?.('fly') || doc?.movementAction === 'fly';
+}
+
+/**
+ * A move's cost so far, in the world unit: the path's own, terrain and the movement action included
+ * (climbing and difficult terrain cost more; a teleport costs nothing). Falls back to the distance.
+ */
+function costOf(measurement) {
+  return (Number(measurement?.cost ?? measurement?.distance) || 0) * metersPerUnit();
+}
+
+/** The cost of a planned move (its waypoints, else the straight line to its destination), in the world unit. */
+function moveCost(doc, waypoints, destination) {
+  if (Array.isArray(waypoints) && waypoints.length) {
+    try {
+      return costOf(doc.measureMovementPath(waypoints));
+    } catch {
+      /* measure it by the straight line */
+    }
+  }
   const start = centerOf(doc);
-  const end = centerOf(doc, to.x, to.y);
-  const distance = (canvas.grid.measurePath([start, end])?.distance ?? 0) * metersPerUnit();
+  const end = centerOf(doc, destination.x, destination.y);
+  return (canvas.grid.measurePath([start, end])?.distance ?? 0) * metersPerUnit();
+}
+
+/** The points of a move: where the token stands, then its waypoints (or just the destination). */
+function movePoints(doc, waypoints, destination) {
+  const points = [{ x: doc.x, y: doc.y }];
+  if (Array.isArray(waypoints) && waypoints.length) {
+    for (const waypoint of waypoints) points.push({ x: waypoint.x, y: waypoint.y });
+  } else points.push({ x: destination.x, y: destination.y });
+  // A waypoint on the spot makes no segment
+  return points.filter((point, index) => index === 0 || point.x !== points[index - 1].x || point.y !== points[index - 1].y);
+}
+
+/** What a finder (enemies left, reach entered) finds along each segment of a move, each token once. */
+function foundAlong(points, find) {
+  const found = new Map();
+  for (let i = 1; i < points.length; i++) {
+    for (const entry of find(points[i - 1], points[i])) {
+      if (!found.has(entry.token.id)) found.set(entry.token.id, entry);
+    }
+  }
+  return [...found.values()];
+}
+
+/** True when a move of that cost takes more than the token's speed in a round (a careful retreat does not). */
+function beyondItsSpeed(doc, cost) {
   const speed = Number(doc.actor?.system?.speed) || 0;
-  return zonesForDistance(distance) > zonesPerRound(speed) + 1e-9;
+  return zonesForDistance(cost) > zonesPerRound(speed) + 1e-9;
 }
 
 // Enemies already noted this turn, per moving token: "combat.round.turn.token" → Set of enemy ids
@@ -828,12 +874,20 @@ function onPreUpdateToken(doc, changes, options, userId) {
   const combat = game.combat;
   if (!combat?.started || combat.combatant?.tokenId !== doc.id) return;
   const destination = { x: changes.x ?? doc.x, y: changes.y ?? doc.y };
+  // The move's waypoints (Foundry v14 keeps them, with their movement actions): a blink or a
+  // teleport is not something an enemy can reach into
+  const waypoints = options?.movement?.[doc.id]?.waypoints;
+  const actions = CONFIG.Token.movement?.actions ?? {};
+  if (Array.isArray(waypoints) && waypoints.some(waypoint => actions[waypoint.action]?.teleport)) return;
+  const points = movePoints(doc, waypoints, destination);
   // Disengage: a careful retreat, guarding against counterattacks — as far as its speed in a round
   const statuses = doc.actor?.statuses ?? new Set();
-  const disengaging = !statuses.has('flee') && statuses.has('disengage') && !movedBeyondItsSpeed(doc, destination);
-  const enemies = disengaging ? [] : enemiesLeft(doc, doc, destination);
+  const disengaging =
+    !statuses.has('flee') && statuses.has('disengage') && !beyondItsSpeed(doc, moveCost(doc, waypoints, destination));
+  // The enemies along the way, not only those at the end (moving away and back counts too)
+  const enemies = disengaging ? [] : foundAlong(points, (from, to) => enemiesLeft(doc, from, to));
   // Closing in on an adversary with reach: it strikes first (noted once per turn too)
-  const reach = reachEntered(doc, doc, destination);
+  const reach = foundAlong(points, (from, to) => reachEntered(doc, from, to));
   const key = `${combat.id}.${combat.round}.${combat.turn}.${doc.id}`;
   if (!noted.has(key)) {
     noted.clear();
@@ -860,8 +914,8 @@ function onPreUpdateToken(doc, changes, options, userId) {
 }
 
 /**
- * The ruler's warning at a waypoint of the move being planned: going there from where the token
- * stands leaves an enemy's close zone. Waypoints already walked this turn (stage "passed") get none.
+ * The ruler's warning at a waypoint of the move being planned: going there leaves an enemy's close
+ * zone. Waypoints already walked this turn (stage "passed") get none, and neither do teleports.
  * A disengaging token provokes nothing while it stays within its speed; farther than that it is fleeing.
  */
 function freeAttackWarning(token, waypoint) {
@@ -869,13 +923,16 @@ function freeAttackWarning(token, waypoint) {
   if (waypoint.stage === 'passed' || !Number.isFinite(waypoint.x) || !Number.isFinite(waypoint.y)) return '';
   const doc = token.document;
   if (waypoint.x === doc.x && waypoint.y === doc.y) return '';
+  if (waypoint.unreachable || waypoint.actionConfig?.teleport) return '';
   const statuses = doc.actor?.statuses ?? new Set();
   if (statuses.has('disengage') && !statuses.has('flee')) {
-    if (!movedBeyondItsSpeed(doc, waypoint)) return '';
+    if (!beyondItsSpeed(doc, costOf(waypoint.measurement))) return '';
     return game.i18n.localize('SDM.Zones.DisengageFar');
   }
-  const enemies = enemiesLeft(doc, doc, waypoint);
-  const reach = reachEntered(doc, doc, waypoint);
+  // The segment walked into this waypoint, its cost and terrain included
+  const from = waypoint.previous ?? { x: doc.x, y: doc.y };
+  const enemies = enemiesLeft(doc, from, waypoint);
+  const reach = reachEntered(doc, from, waypoint);
   return [
     enemies.length
       ? game.i18n.format(statuses.has('flee') ? 'SDM.Zones.RulerWarningFlee' : 'SDM.Zones.RulerWarning', { enemies: describeEnemies(doc, enemies) })
@@ -892,12 +949,16 @@ function freeAttackWarning(token, waypoint) {
 
 const RULER_COLORS = [0x3fb950, 0x3fb950, 0xd29922, 0xf85149];
 
-/** Color by the rounds the move takes at the token's speed: this round, next round, 3+ (a chase). */
+/**
+ * Color by the rounds the move takes at the token's speed: this round, next round, 3+ (a chase).
+ * The movement's own cost is used, terrain and the action included (climbing costs more); a teleport
+ * costs nothing and keeps its own color.
+ */
 function zoneStyle(token, waypoint, style) {
   if (!style || !setting('zoneRuler', true) || !token?.actor || !zonesActive(token.scene)) return style;
-  const units = Number(waypoint?.measurement?.distance) || 0;
+  if (waypoint?.actionConfig?.teleport) return style;
   // Proportional within zones: a slow token covers half of what a normal one does in a round
-  const rounds = roundsForDistance(units * metersPerUnit(), token.actor.system?.speed);
+  const rounds = roundsForDistance(costOf(waypoint?.measurement), token.actor.system?.speed);
   return { ...style, color: RULER_COLORS[Math.min(rounds, 3)] };
 }
 
