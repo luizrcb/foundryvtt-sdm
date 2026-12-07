@@ -117,7 +117,7 @@ async function onTempLifeEffectGone(effect, userId) {
  * turns temporary life on and raises its maximum by the amount; the current temporary life rises by
  * the same amount. When the effect ends the maximum drops back and the rest is capped. Doses stack.
  */
-async function grantTemporaryLife(actor, { amount, name, img, origin, duration }) {
+export async function grantTemporaryLife(actor, { amount, name, img, origin, duration }) {
   if (!actor.system.temporary_life || !('enabled' in actor.system.temporary_life)) return;
   const data = {
     name: $fmt('SDM.Use.TempLifeEffect', { item: name ?? '' }),
