@@ -961,6 +961,7 @@ SDM.weaponFeatures = [
   { value: 'concealed', label: 'SDM.ItemFeature.concealed' },
   { value: 'corrupting', label: 'SDM.ItemFeature.corrupting' },
   { value: 'deathly', label: 'SDM.ItemFeature.deathly' },
+  { value: 'draining', label: 'SDM.ItemFeature.draining' },
   { value: 'entangling', label: 'SDM.ItemFeature.entangling' },
   { value: 'fantascience', label: 'SDM.ItemFeature.fantascience' },
   { value: 'fearsome', label: 'SDM.ItemFeature.fearsome' },

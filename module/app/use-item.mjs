@@ -139,13 +139,13 @@ async function grantTemporaryLife(actor, { amount, name, img, origin, duration }
   await actor.update({ 'system.temporary_life.value': value });
 }
 
-function getTargets(actor) {
+function getTargets(actor, { requireOther = false } = {}) {
   const fromTokens = tokens => [...new Set([...tokens].map(token => token.actor).filter(Boolean))];
   const targeted = fromTokens(game.user.targets ?? []);
-  if (targeted.length) return targeted;
+  if (targeted.length) return requireOther ? targeted.filter(target => target !== actor) : targeted;
   const selected = fromTokens(canvas?.tokens?.controlled ?? []);
-  if (selected.length) return selected;
-  return [actor];
+  if (selected.length) return requireOther ? selected.filter(target => target !== actor) : selected;
+  return requireOther ? [] : [actor];
 }
 
 /**
@@ -668,6 +668,7 @@ export function describeUse(item) {
   if (hasUseActions(use.actions)) always.push($l10n('SDM.Use.Tip.Actions'));
   if (use.purge) always.push($l10n('SDM.Use.ChatPurge'));
   if (use.self) always.push($l10n('SDM.Use.SelfLabel'));
+  if (use.requires_target && !use.self) always.push($l10n('SDM.Use.RequiresTargetLabel'));
   if (use.keep) always.push($l10n('SDM.Use.KeepLabel'));
   if (use.replenishes) always.push($fmt('SDM.Use.ChatReplenish', { item: $l10n(`SDM.Use.Replenishes.${use.replenishes}`) }));
   if (use.overdose?.status || use.overdose?.effect) always.push($l10n('SDM.Use.Tip.Overdose'));
@@ -714,7 +715,19 @@ export async function useItem(item) {
     if (!placed) return;
     areaTargets = [...new Set(placed.tokens.map(token => token.actor).filter(Boolean))];
   }
-  const baseTargets = areaTargets ?? (item.system.use?.self ? [actor] : getTargets(actor));
+  // Never on the user: needs another token targeted (or selected), and the user is left out
+  const requireOther = !!item.system.use?.requires_target && !item.system.use?.self;
+  const baseTargets = areaTargets
+    ? requireOther
+      ? areaTargets.filter(target => target !== actor)
+      : areaTargets
+    : item.system.use?.self
+      ? [actor]
+      : getTargets(actor, { requireOther });
+  if (requireOther && !baseTargets.length) {
+    ui.notifications.warn($fmt('SDM.Use.NeedsTarget', { item: item.name }));
+    return;
+  }
   const targets = targetsForUse(item, baseTargets);
   // Meant for the targets with one of its tags: nobody left, nothing is used
   if (baseTargets.length && !targets.length) return;

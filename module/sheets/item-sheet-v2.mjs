@@ -6,7 +6,7 @@ import { isUnarmedDamageItem } from '../helpers/itemUtils.mjs';
 import { isWeaponForm } from '../helpers/bonds.mjs';
 
 // Consumables have their own card (what Use does)
-const FEATURE_VALUE_FIELDS = ['area', 'range', 'flare', 'pocket', 'replenish', 'resistant'];
+const FEATURE_VALUE_FIELDS = ['area', 'range', 'flare', 'pocket', 'replenish', 'resistant', 'draining', 'vital'];
 
 /**
  * Alternative item sheet (same look as the new actor sheets).

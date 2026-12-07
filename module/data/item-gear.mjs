@@ -162,6 +162,9 @@ export default class SdmGear extends SdmItemBase {
       keep: new fields.BooleanField({ required: true, initial: false }),
       // On the user only (a glove, a stimulant): its targets are the user, whoever is targeted
       self: new fields.BooleanField({ required: true, initial: false }),
+      // Never on the user: needs another token targeted (or selected) and always leaves the user
+      // out of its targets (a poison that only makes sense on someone else)
+      requires_target: new fields.BooleanField({ required: true, initial: false }),
       // A single-use replenisher: Use recharges one item that is running low or run out, picked then,
       // of a kind (any; small: 1 stone or less; a weapon; a machine)
       replenishes: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'any', 'small', 'weapon', 'machine', 'light'] }),

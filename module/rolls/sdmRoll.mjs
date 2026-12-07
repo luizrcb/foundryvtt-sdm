@@ -30,6 +30,8 @@ import { awardNat20HeroDie } from '../helpers/heroDieOnNat20.mjs';
  */
 const USE_PAID_FLAG = 'usePaidByAttack';
 const USE_PAID_WINDOW = 30 * 60 * 1000;
+/** Set on a vital weapon when its attack took the life: the damage that follows is the same use. */
+const VITAL_PAID_FLAG = 'vitalPaidByAttack';
 
 /**
  * One use of an item with replenish (usage roll; running low: the last use, no roll). Nothing when
@@ -72,6 +74,27 @@ function spendsQuantity(item) {
   const features = system.features;
   if (!features?.has?.('consumable') || features.has('charges') || getUsesCounter(item)) return false;
   return system.type === 'weapon' || !!features.has('weapon');
+}
+
+/**
+ * Vital: the weapon takes `vital.value` life from its user each time it is used. An attack made with
+ * it is the use; the damage that follows within a while isn't another one (a mark, as replenish's).
+ * A damage roll of its own is a use too. Returns true when the life was taken now.
+ */
+async function spendVitalUse(item, { attack = false } = {}) {
+  if (!item?.actor || !item.actor.items?.has(item.id)) return false;
+  const paid = item.getFlag?.('sdm', VITAL_PAID_FLAG);
+  if (paid) {
+    await item.unsetFlag('sdm', VITAL_PAID_FLAG);
+    // The attack already paid for this use
+    if (!attack && Date.now() - Number(paid) < USE_PAID_WINDOW) return false;
+  }
+  if (!item.system?.features?.has?.('vital')) return false;
+  const amount = Math.max(0, Math.round(Number(item.system?.vital?.value) || 0));
+  if (!amount) return false;
+  await changeLifeOf(item.actor, amount, { reason: item.name });
+  if (attack && item.actor?.items?.has(item.id)) await item.setFlag('sdm', VITAL_PAID_FLAG, Date.now());
+  return true;
 }
 
 export default class SDMRoll {
@@ -606,6 +629,15 @@ export default class SDMRoll {
         await this.actor.applyDamage(drainingAmount, -1, true, true);
       }
     }
+
+    // Vital: the weapon takes life from its user each time it is used. The attack is the use; a
+    // damage roll of its own is one too (the damage that follows the attack is the same use)
+    const vitalItem = isAttack
+      ? (this.attackItem?.id ? this.actor?.items?.get(this.attackItem.id) : null)
+      : isDamage
+        ? this.item
+        : null;
+    if (vitalItem) await spendVitalUse(vitalItem, { attack: isAttack });
 
     // Replenish: one usage roll per use of the item. An attack made with it is the use (rolled
     // with the attack); the damage or power that follows that attack doesn't roll again, and isn't

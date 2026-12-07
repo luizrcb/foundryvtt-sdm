@@ -197,6 +197,17 @@ export default class SdmItemBase extends foundry.abstract.TypeDataModel {
       })
     });
 
+    // Vital: life the weapon takes from its user each time it is used (1 by default)
+    schema.vital = new fields.SchemaField({
+      value: new fields.NumberField({
+        required: true,
+        nullable: false,
+        integer: true,
+        initial: 1,
+        min: 0
+      })
+    });
+
     schema.resistant = new fields.SchemaField({
       value: new fields.StringField({
         required: true,
