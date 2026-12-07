@@ -57,9 +57,12 @@ export const CONDITIONS = [
   // Declared actions (the book's Actions): what a combatant is doing until its next turn. They only
   // suggest a bonus or penalty in the roll dialogs (preselected, changeable), with or without the
   // automation; put on during a combat they end at the start of its next turn. Sprint is a zone more
-  // a round (zones.mjs), also with or without the automation
+  // a round (zones.mjs), also with or without the automation; Disengage and Flee change what a move
+  // provokes (a careful retreat against a free attack)
   C('charging', 'icons/svg/jump.svg', { tactical: true }),
   C('sprint', 'icons/svg/wingfoot.svg', { tactical: true }),
+  C('disengage', 'icons/svg/walk.svg', { tactical: true }),
+  C('flee', 'icons/svg/direction.svg', { tactical: true }),
   C('careless', 'icons/svg/sword.svg', { tactical: true }),
   C('furious', 'icons/svg/lightning.svg', { tactical: true }),
   C('defending', 'icons/svg/shield.svg', { tactical: true }),
