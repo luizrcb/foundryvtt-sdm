@@ -16,6 +16,7 @@
  * - sdm.deploy / sdm.recall { item, actor, token }
  * - sdm.lightLeft / sdm.lightPickedUp { item, token, light }
  * - sdm.noosphereEnter / sdm.noosphereLeave { tokens, scene, level }
+ * - sdm.formTake / sdm.formEnd { tokens, actor, form }
  * - sdm.summon { tokens, actor, item, raised }
  * - sdm.dismiss { tokens, raised }
  */

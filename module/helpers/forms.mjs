@@ -3,6 +3,7 @@ import { $fmt, $l10n } from './globalUtils.mjs';
 import { ActorType, GearType, ItemType } from './constants.mjs';
 import { VISION_SENSES } from './vision.mjs';
 import { getUsesCounter, spendUsesUpdate } from './itemUses.mjs';
+import { announce } from '../integrations/systemHooks.mjs';
 
 /**
  * Shapeshifting: a form is an effect marked Form (its Form tab) that changes what a creature is while
@@ -99,6 +100,11 @@ export function currentForm(actor) {
 function actorTokens(actor) {
   if (actor.isToken) return actor.token ? [actor.token] : [];
   return game.scenes.contents.flatMap(scene => scene.tokens.filter(token => token.actorLink && token.actorId === actor.id));
+}
+
+/** The actor's tokens on the viewed scene (the ones a form's look and its sound are about). */
+function formTokens(actor) {
+  return actorTokens(actor).filter(token => token.parent === canvas?.scene);
 }
 
 /** The creature the form makes its user into (an NPC dropped on it), or null. */
@@ -329,6 +335,7 @@ async function startForm(effect) {
 
   actorUpdate[`flags.sdm.${ACTIVE_FLAG}`] = { effect: effect.uuid, name: effect.name, img: look.img || effect.img, saved, numbers, endsAtZero: !!form.endsAtZero && tempLife > 0 };
   await actor.update(actorUpdate, { sdmForm: true });
+  announce('formTake', { tokens: formTokens(actor), actor, form: effect.name });
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<p><i class="fa-solid fa-paw"></i> ${$fmt('SDM.Form.Started', { actor: esc(saved.prototype?.name || actor.name), form: esc(effect.name) })}${tempLife ? ` ${esc($fmt('SDM.Form.TempLife', { amount: tempLife }))}` : ''}</p>`
@@ -452,6 +459,7 @@ async function endForm(actor) {
   await actor.update(update, { sdmForm: true });
   const temp = actor.system?.temporary_life;
   if (temp && (Number(temp.value) || 0) > (Number(temp.max) || 0)) await actor.update({ 'system.temporary_life.value': Math.max(Number(temp.max) || 0, 0) });
+  announce('formEnd', { tokens: formTokens(actor), actor, form: active.name ?? '' });
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<p><i class="fa-solid fa-paw"></i> ${$fmt('SDM.Form.Ended', { actor: esc(actor.name), form: esc(active.name ?? '') })}</p>`
