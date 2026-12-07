@@ -3233,10 +3233,47 @@ input[type='radio']::after {
     }
   }
 
-  // The module's "Portrait Bar" washes the whole portrait in red (#e62121 at half opacity) while its
-  // resource drops. The system has its own resource display and none of its fields feed this bar.
-  .portrait-bar {
-    display: none;
+  .combatant-wrapper {
+    // The module's "Portrait Bar" washes the whole portrait in red (#e62121 at half opacity) while
+    // its resource drops. The system has its own resource display and no field feeds this bar.
+    .portrait-bar {
+      display: none;
+    }
+
+    // The module paints its values straight over the art: the resource in green, but the "/max"
+    // and the initiative in a pale grey that vanishes on a light portrait. Both get a solid black
+    // outline (no background of their own) so they read on pale and dark art alike.
+    .tracked-attribute-text-container {
+      color: #fff;
+      font-size: calc(var(--combatant-portrait-size) * 0.17);
+      font-weight: 700;
+      text-shadow:
+        -1px -1px 0 #000,
+        0 -1px 0 #000,
+        1px -1px 0 #000,
+        -1px 0 0 #000,
+        1px 0 0 #000,
+        -1px 1px 0 #000,
+        0 1px 0 #000,
+        1px 1px 0 #000,
+        0 0 2px #000;
+    }
+
+    .portrait-initiative {
+      opacity: 1;
+      font-size: calc(var(--combatant-portrait-size) * 0.18);
+      font-weight: 700;
+      text-shadow:
+        -1px -1px 0 #000,
+        0 -1px 0 #000,
+        1px -1px 0 #000,
+        -1px 0 0 #000,
+        1px 0 0 #000,
+        -1px 1px 0 #000,
+        0 1px 0 #000,
+        1px 1px 0 #000,
+        0 0 2px #000;
+    }
   }
 }
 
