@@ -117,11 +117,34 @@ function decoratePortrait(portrait) {
     element.dataset.tooltip += groupTooltipLine(combat, group, members, entry);
   }
 
-  // The initiative is the module's own again; a plate from an older render is swept away and its
-  // display restored, since the card does not always rebuild the whole portrait
+  // The module's initiative is white text with a black shadow over a half-transparent white die;
+  // on the art that is a grey smudge. Its computed value is drawn again here as one number, no
+  // shadow, no die, inverting against whatever is behind it, applied inline so nothing overrides it
   element.querySelectorAll(':scope > .sdm-dock-initiative').forEach(plate => plate.remove());
   const moduleInitiative = element.querySelector('.portrait-initiative');
-  if (moduleInitiative) moduleInitiative.style.display = '';
+  const initiative = moduleInitiative
+    ?.querySelector('.portrait-initiative-text')
+    ?.textContent?.trim();
+  if (moduleInitiative) moduleInitiative.style.display = 'none';
+  if (initiative) {
+    const number = document.createElement('span');
+    number.className = 'sdm-dock-initiative';
+    number.textContent = initiative;
+    Object.assign(number.style, {
+      position: 'absolute',
+      top: 'calc(var(--combatant-portrait-size) * 0.04)',
+      left: 'calc(var(--combatant-portrait-size) * 0.04)',
+      zIndex: '4',
+      color: '#fff',
+      mixBlendMode: 'difference',
+      fontSize: 'calc(var(--combatant-portrait-size) * 0.2)',
+      fontWeight: '800',
+      lineHeight: '1',
+      textShadow: 'none',
+      pointerEvents: 'none'
+    });
+    element.append(number);
+  }
 
   // The roll die is a thin white outline at half opacity; a blur behind it fills the glyph and
   // turns it into a dark blob, so it stays white with only a soft shadow
