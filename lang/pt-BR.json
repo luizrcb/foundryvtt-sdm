@@ -5091,5 +5091,7 @@
   "SDM.Carousing.Game.Roulette.Odds": "Exata {exact}:1 · Símbolo {symbol}:1 · Cor {color}:1 · Presságio {omen}:1",
   "SDM.Carousing.Game.Plays": "Jogadas",
   "SDM.Carousing.Game.Done": "As jogadas da semana acabaram. Role Carisma e feche a conta.",
-  "SDM.Carousing.Game.Cost": "Custo"
+  "SDM.Carousing.Game.Cost": "Custo",
+  "SDM.Carousing.Game.Slots.Spinning": "Os rolos estão girando…",
+  "SDM.Carousing.Error.Spinning": "Espere os rolos pararem."
 }

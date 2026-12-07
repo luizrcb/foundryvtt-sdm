@@ -57,6 +57,7 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
   _lastRollActor = '';
   _lastRollCost = 0;
   _lastCheckSource = '';
+  _spinTicker = null;
 
   get socket() {
     return CarousingSocket.getInstance();
@@ -183,7 +184,12 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
     context.canRollCheck =
       canAct && !!activeActor && tableReady && state.cost > 0 && state.checkTotal === null;
     context.canSettle =
-      canAct && !!activeActor && tableReady && state.checkTotal !== null && state.phase !== 'result';
+      canAct &&
+      !!activeActor &&
+      tableReady &&
+      state.checkTotal !== null &&
+      state.phase !== 'result' &&
+      state.gameState?.phase !== 'spinning';
     context.canHeroDice =
       canAct &&
       !!this._lastRoll &&
@@ -214,6 +220,7 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
         this._lastSoundId = sound.id;
         CarousingAudio.play(sound.key);
       }
+      this.#syncSpinTicker();
       if (this.rendered) this.render();
     };
     this._state.onChange(this._onStateChange);
@@ -222,12 +229,32 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
     this._boundUnlock = () => CarousingAudio.unlock();
     this.element.addEventListener('pointerdown', this._boundUnlock);
     this.socket.hello();
+    this.#syncSpinTicker();
   }
 
   _onClose(options) {
     super._onClose?.(options);
+    this.#stopSpinTicker();
     this._state?.offChange(this._onStateChange);
     if (CarousingApp._instance === this) CarousingApp._instance = null;
+  }
+
+  #syncSpinTicker() {
+    const spinning =
+      this.session.game === 'slots' &&
+      this.session.phase !== 'result' &&
+      this.session.gameState?.phase === 'spinning';
+    if (spinning && !this._spinTicker) {
+      this._spinTicker = setInterval(() => CarousingAudio.play('reel'), 150);
+    } else if (!spinning) {
+      this.#stopSpinTicker();
+    }
+  }
+
+  #stopSpinTicker() {
+    if (!this._spinTicker) return;
+    clearInterval(this._spinTicker);
+    this._spinTicker = null;
   }
 
   #onSelectChange(event) {
