@@ -1,11 +1,9 @@
 <div class="sdm-carousing-game sdm-carousing-slots {{#if payout}}is-win{{/if}}">
   <div class="sdm-carousing-game-top">
     <span><i class="fa-solid fa-coins" inert></i> {{localize "SDM.Carousing.Game.Chips"}}: <b>{{chips}}</b></span>
-    <span>{{localize "SDM.Carousing.Game.Bet"}}: <b>{{bet}}</b></span>
+    <span>{{localize "SDM.Carousing.Game.Cost"}}: <b>{{playCost}}</b></span>
     <span>{{localize "SDM.Carousing.Game.Payout"}}: <b>{{payout}}</b></span>
   </div>
-
-  {{#if canBet}}{{> "systems/sdm/templates/app/carousing/games/bet.hbs"}}{{/if}}
 
   <div class="sdm-slots" data-spin="{{spinId}}">
     {{#each reels}}
@@ -19,6 +17,7 @@
   {{#if message}}<p class="sdm-carousing-message">{{message}}</p>{{/if}}
   <p class="sdm-game-paytable">{{paytableText}}</p>
 
+  {{#unless done}}
   <div class="sdm-carousing-actions">
     <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="spin" {{#unless canAct}}disabled{{/unless}} {{#unless canSpin}}disabled{{/unless}}>
       <i class="fa-solid fa-hand-pointer" inert></i> {{localize "SDM.Carousing.Game.Spin"}}
@@ -27,4 +26,5 @@
       <i class="fa-solid fa-rotate" inert></i> {{localize "SDM.Carousing.Game.PlayAgain"}}
     </button>
   </div>
+  {{/unless}}
 </div>

@@ -1,9 +1,9 @@
 /**
- * Flesh-Mines: a pulsating 5×5 patch of the flesh forest. Every safe cut raises the multiplier;
- * a cyst or bone trap takes the stake. Cash out before the flesh notices you.
+ * Flesh-Mines: a pulsating 5×5 patch of the flesh forest. Every board costs ten chips; each safe
+ * cut raises the multiplier, and a cyst or bone trap takes the stake. Cash out before it bursts.
  */
 import { $fmt } from '../../../helpers/globalUtils.mjs';
-import { betOptions, clampBet, withBet } from './common.mjs';
+import { PLAY_COST } from './common.mjs';
 
 const SIZE = 5;
 const MINES = 5;
@@ -39,12 +39,11 @@ export const Mines = {
   helpKey: 'SDM.Carousing.Game.Help.Mines',
   icon: 'fa-solid fa-virus',
 
-  start({ purse, bet = 1 }) {
+  start({ purse, chips = purse }) {
     const safePurse = Math.max(1, Math.trunc(Number(purse) || 1));
     return {
       purse: safePurse,
-      chips: safePurse,
-      bet: clampBet(safePurse, bet),
+      chips: Math.max(0, Math.trunc(Number(chips ?? safePurse) || 0)),
       size: SIZE,
       cells: emptyCells(),
       phase: 'ready',
@@ -54,6 +53,7 @@ export const Mines = {
       messageKey: '',
       messageData: {},
       soundKey: '',
+      started: false,
       played: false
     };
   },
@@ -71,32 +71,23 @@ export const Mines = {
       multiplier: Number(state.multiplier) || 1,
       nextMultiplier: multiplierFor(Math.min(safeCount + 1, SAFE)),
       minesLeft: MINES,
-      betOptions: betOptions(state.chips),
-      canBet: state.phase === 'ready',
-      canStart: state.phase === 'ready' && state.chips >= state.bet,
+      canStart: state.phase === 'ready' && state.chips >= PLAY_COST,
       canReveal: state.phase === 'playing',
       canCashOut: state.phase === 'playing' && safeCount > 0,
+      status: state.phase === 'ready' ? 'start' : state.phase === 'playing' ? 'playing' : 'done',
       message: state.messageKey ? $fmt(state.messageKey, state.messageData ?? {}) : ''
     };
   },
 
   action(state, action, payload = {}) {
-    if (action === 'bet') {
-      const next = copy(state);
-      if (next.phase !== 'ready') return next;
-      withBet(next, payload.amount);
-      next.soundKey = 'chip';
-      return next;
-    }
-
     if (action === 'start') {
       const next = copy(state);
-      if (next.phase !== 'ready' || next.chips < next.bet) {
+      if (next.phase !== 'ready' || next.chips < PLAY_COST) {
         message(next, 'SDM.Carousing.Game.NoChips');
         next.soundKey = 'click';
         return next;
       }
-      next.chips -= next.bet;
+      next.chips -= PLAY_COST;
       next.cells = placeMines(emptyCells());
       next.phase = 'playing';
       next.safeCount = 0;
@@ -106,6 +97,7 @@ export const Mines = {
       next.messageKey = '';
       next.messageData = {};
       next.soundKey = 'click';
+      next.started = true;
       return next;
     }
 
@@ -133,7 +125,7 @@ export const Mines = {
     if (action === 'cashout') {
       const next = copy(state);
       if (next.phase !== 'playing' || !next.safeCount) return next;
-      const payout = Math.round(next.bet * next.multiplier);
+      const payout = Math.round(PLAY_COST * next.multiplier);
       next.chips += payout;
       next.payout = payout;
       next.phase = 'result';

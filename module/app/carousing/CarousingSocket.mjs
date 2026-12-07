@@ -21,6 +21,16 @@ import {
 
 const CHANNEL = 'system.sdm.carousing';
 
+/** The action that starts one play, per game. The whole week gets only a few of these. */
+const STARTS_PLAY = {
+  'high-low': 'start',
+  slots: 'spin',
+  roulette: 'spin',
+  blackjack: 'deal',
+  'video-poker': 'deal',
+  mines: 'start'
+};
+
 const resetWeek = () => ({
   cost: 0,
   costChain: [],
@@ -34,7 +44,9 @@ const resetWeek = () => ({
   checkSource: '',
   heroUsed: false,
   result: null,
-  lastGame: null
+  lastGame: null,
+  plays: 0,
+  maxPlays: 3
 });
 
 export class CarousingSocket {
@@ -312,7 +324,7 @@ export class CarousingSocket {
         if (!game) return;
         this.state.update({
           game: game.id,
-          gameState: state.cost ? game.start({ purse: state.purse, bet: state.gameState?.bet }) : null,
+          gameState: state.cost ? game.start({ purse: state.purse, chips: state.gameState?.chips ?? state.purse }) : null,
           sound: this._nextSound('click')
         });
         return;
@@ -327,7 +339,7 @@ export class CarousingSocket {
         const { cost, chain, diceTotal } = await rollCost(row.costPerDie);
         const purse = carousingPurse(cost);
         const game = GAMES[state.game] ?? GAMES[Object.keys(GAMES)[0]];
-        const gameState = game ? game.start({ purse }) : null;
+        const gameState = game ? game.start({ purse, chips: purse }) : null;
         this.state.update({
           tableId: row.id,
           cost,
@@ -344,6 +356,7 @@ export class CarousingSocket {
           heroUsed: false,
           result: null,
           lastGame: null,
+          plays: 0,
           sound: this._nextSound('dice')
         });
         return;
@@ -470,10 +483,16 @@ export class CarousingSocket {
 
       case 'resetGame': {
         if (!this._canControl(state, user)) return this._notify(userId, 'SDM.Carousing.Error.NotYourTurn');
+        if (state.phase === 'result' || state.result) {
+          return this._notify(userId, 'SDM.Carousing.Game.Done');
+        }
+        if ((Number(state.plays) || 0) >= (Number(state.maxPlays) || 3)) {
+          return this._notify(userId, 'SDM.Carousing.Game.Done');
+        }
         const game = GAMES[state.game];
         if (!game) return;
         this.state.update({
-          gameState: game.start({ purse: state.purse, bet: state.gameState?.bet }),
+          gameState: game.start({ purse: state.purse, chips: state.gameState?.chips ?? state.purse }),
           sound: this._nextSound('click')
         });
         return;
@@ -481,12 +500,24 @@ export class CarousingSocket {
 
       case 'gameAction': {
         if (!this._canControl(state, user)) return this._notify(userId, 'SDM.Carousing.Error.NotYourTurn');
+        if (state.phase === 'result' || state.result) {
+          return this._notify(userId, 'SDM.Carousing.Game.Done');
+        }
         const game = GAMES[state.game];
         if (!game) return;
-        const current = state.gameState ?? game.start({ purse: state.purse });
-        const next = game.action(current, `${payload.action ?? ''}`, payload);
+        const action = `${payload.action ?? ''}`;
+        const plays = Number(state.plays) || 0;
+        const maxPlays = Number(state.maxPlays) || 3;
+        if (STARTS_PLAY[state.game] === action && plays >= maxPlays) {
+          return this._notify(userId, 'SDM.Carousing.Game.Done');
+        }
+        const current = state.gameState ?? game.start({ purse: state.purse, chips: state.purse });
+        const next = game.action(current, action, payload);
+        const started = !!next?.started;
+        if (started) next.started = false;
         this.state.update({
           gameState: next,
+          plays: plays + (started ? 1 : 0),
           sound: this._nextSound(next?.soundKey || 'click')
         });
         return;

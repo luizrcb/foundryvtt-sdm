@@ -22,6 +22,8 @@ const defaultState = () => ({
   heroUsed: false,
   result: null,
   lastGame: null,
+  plays: 0,
+  maxPlays: 3,
   sound: { id: 0, key: '' }
 });
 

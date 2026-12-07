@@ -1,12 +1,10 @@
 <div class="sdm-carousing-game sdm-carousing-highlow {{#if (eq phase "cashout")}}is-win{{/if}}">
   <div class="sdm-carousing-game-top">
     <span><i class="fa-solid fa-coins" inert></i> {{localize "SDM.Carousing.Game.Chips"}}: <b>{{chips}}</b></span>
-    <span>{{localize "SDM.Carousing.Game.Bet"}}: <b>{{bet}}</b></span>
+    <span>{{localize "SDM.Carousing.Game.Cost"}}: <b>{{playCost}}</b></span>
     <span>{{localize "SDM.Carousing.Game.Multiplier"}}: <b>{{multiplier}}</b></span>
     <span>{{localize "SDM.Carousing.Game.Potential"}}: <b>{{potential}}</b></span>
   </div>
-
-  {{#if canBet}}{{> "systems/sdm/templates/app/carousing/games/bet.hbs"}}{{/if}}
 
   <div class="sdm-carousing-road">
     <div class="sdm-card-face {{currentCard.color}}">
@@ -19,9 +17,10 @@
 
   {{#if message}}<p class="sdm-carousing-message">{{message}}</p>{{/if}}
 
+  {{#unless done}}
   <div class="sdm-carousing-actions">
-    {{#if canBet}}
-      <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="start" {{#unless canStart}}disabled{{/unless}}>
+    {{#if (eq status "start")}}
+      <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="start" {{#unless canAct}}disabled{{/unless}} {{#unless canStart}}disabled{{/unless}}>
         <i class="fa-solid fa-play" inert></i> {{localize "SDM.Carousing.Game.StartRun"}}
       </button>
     {{else if canGuess}}
@@ -42,4 +41,5 @@
       </button>
     {{/if}}
   </div>
+  {{/unless}}
 </div>
