@@ -1,5 +1,4 @@
-@layer carousing {
-  .sdm-carousing-app {
+.sdm-carousing-app {
     --caro-void: #100817;
     --caro-panel: rgba(28, 14, 43, 0.94);
     --caro-panel-soft: rgba(48, 24, 70, 0.7);
@@ -423,6 +422,58 @@
     font-style: italic;
   }
 
+  .sdm-carousing-help {
+    margin: 0 0 8px;
+    padding: 4px 6px;
+    border: 1px dashed rgba(198, 107, 255, 0.25);
+    border-radius: 5px;
+    color: var(--caro-muted);
+    font-size: 11px;
+  }
+
+  .sdm-carousing-help summary {
+    color: var(--caro-cyan);
+    cursor: pointer;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .sdm-carousing-help p {
+    margin: 4px 0 0;
+    line-height: 1.4;
+  }
+
+  .sdm-game-bet {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 7px;
+  }
+
+  .sdm-game-bet label {
+    color: var(--caro-muted);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .sdm-game-bet select {
+    min-width: 60px;
+  }
+
+  .sdm-game-paytable {
+    margin: 4px 0 0;
+    color: var(--caro-muted);
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
+  .sdm-carousing-game.is-win {
+    border-color: rgba(255, 159, 26, 0.75);
+    box-shadow: 0 0 18px rgba(255, 159, 26, 0.28), inset 0 0 18px rgba(255, 159, 26, 0.08);
+  }
+
   .sdm-carousing-game {
     padding: 8px;
     border: 1px solid rgba(198, 107, 255, 0.25);
@@ -468,6 +519,7 @@
     color: #1a0d22;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
     font-family: var(--sdm-font-primary, serif);
+    animation: sdm-carousing-card-in 180ms ease-out;
   }
 
   .sdm-card-face.red {
@@ -594,13 +646,10 @@
     inset: 0;
     border-radius: 50%;
     border: 6px solid rgba(198, 107, 255, 0.7);
-    background: conic-gradient(
+    background: repeating-conic-gradient(
+      from -7.5deg,
       #4f2a6d 0deg 15deg,
-      #1b0d28 15deg 30deg,
-      #6a345f 30deg 45deg,
-      #1b0d28 45deg 60deg,
-      #2a5b63 60deg 75deg,
-      #1b0d28 75deg 90deg
+      #1b0d28 15deg 30deg
     );
     box-shadow: 0 0 24px rgba(198, 107, 255, 0.35), inset 0 0 30px rgba(0, 0, 0, 0.8);
     animation: sdm-carousing-wheel 1100ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -621,7 +670,7 @@
     font-size: 8px;
     color: #f7edff;
     background: rgba(10, 5, 18, 0.7);
-    transform: rotate(calc(var(--i) * 15deg)) translateY(-93px);
+    transform: rotate(calc((var(--i) - 1) * 15deg)) translateY(-93px);
   }
 
   .sdm-roulette-sector.color-violet {
@@ -660,18 +709,14 @@
 
   .sdm-roulette-bet-row {
     display: grid;
-    grid-template-columns: 70px minmax(0, 1fr) 58px auto;
+    grid-template-columns: 70px minmax(0, 1fr) auto;
     align-items: center;
     gap: 5px;
   }
 
-  .sdm-roulette-bet-row:nth-child(2),
-  .sdm-roulette-bet-row:nth-child(3) {
-    grid-template-columns: 70px minmax(0, 1fr) auto;
-  }
-
-  .sdm-roulette-bet-row:nth-child(4) {
-    grid-template-columns: 70px 70px auto;
+  .sdm-roulette-amount-row {
+    grid-template-columns: 70px 80px;
+    margin-bottom: 3px;
   }
 
   .sdm-roulette-bet-row label {
@@ -689,11 +734,28 @@
   }
 
   .sdm-roulette-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
     padding: 2px 6px;
     border: 1px solid var(--caro-acid);
     border-radius: 999px;
     color: var(--caro-acid);
     font-size: 10px;
+  }
+
+  .sdm-roulette-chip button {
+    padding: 0 2px;
+    border: 0;
+    background: transparent;
+    color: var(--caro-rose);
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  .sdm-roulette-chip button:hover:not(:disabled) {
+    box-shadow: none;
+    color: var(--caro-text);
   }
 
   @keyframes sdm-carousing-wheel {
@@ -1011,10 +1073,36 @@
     font-style: italic;
   }
 
+  @keyframes sdm-carousing-card-in {
+    from {
+      transform: translateY(-6px) scale(0.96);
+      opacity: 0.35;
+    }
+    to {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes sdm-carousing-win {
+    0%,
+    100% {
+      box-shadow: 0 0 10px rgba(255, 159, 26, 0.2);
+    }
+    50% {
+      box-shadow: 0 0 22px rgba(255, 159, 26, 0.55);
+    }
+  }
+
+  .sdm-carousing-game.is-win {
+    animation: sdm-carousing-win 900ms ease-out;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .sdm-slot-reel,
-    .sdm-roulette-wheel {
+    .sdm-roulette-wheel,
+    .sdm-card-face,
+    .sdm-carousing-game.is-win {
       animation: none;
     }
   }
-}

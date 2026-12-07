@@ -18,8 +18,11 @@ const defaultState = () => ({
   checkTotal: null,
   checkPenalty: 0,
   checkAbility: 'cha',
+  checkSource: '',
+  heroUsed: false,
   result: null,
-  lastGame: null
+  lastGame: null,
+  sound: { id: 0, key: '' }
 });
 
 const clone = value => (value == null ? value : foundry.utils.deepClone(value));
@@ -64,7 +67,8 @@ export class CarousingState {
       costChain: Array.isArray(raw.costChain) ? [...raw.costChain] : [],
       gameState: clone(raw.gameState),
       result: clone(raw.result),
-      lastGame: clone(raw.lastGame)
+      lastGame: clone(raw.lastGame),
+      sound: raw.sound ? { ...raw.sound } : { id: 0, key: '' }
     };
     this.emit();
   }

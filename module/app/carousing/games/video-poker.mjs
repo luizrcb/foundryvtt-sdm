@@ -3,6 +3,7 @@
  * and the old terminal pays the hand. The evaluator covers every standard combination.
  */
 import { $fmt, $l10n } from '../../../helpers/globalUtils.mjs';
+import { betOptions, clampBet, withBet } from './common.mjs';
 import { cardView, createDeck, draw, pokerRank } from './deck.mjs';
 
 const PAYTABLE = {
@@ -17,6 +18,8 @@ const PAYTABLE = {
   jacks: 1,
   none: 0
 };
+
+const POKER_BETS = [1, 2, 3, 4, 5];
 
 const message = (state, key, data = {}) => {
   state.messageKey = key;
@@ -33,7 +36,13 @@ export function evaluateHand(cards = []) {
   const groups = [...counts.values()].sort((a, b) => b - a);
   const flush = suits.length === 5 && suits.every(suit => suit === suits[0]);
   const unique = [...new Set(ranks)].sort((a, b) => a - b);
-  const wheel = unique.length === 5 && unique[0] === 2 && unique[1] === 3 && unique[2] === 4 && unique[3] === 5 && unique[4] === 14;
+  const wheel =
+    unique.length === 5 &&
+    unique[0] === 2 &&
+    unique[1] === 3 &&
+    unique[2] === 4 &&
+    unique[3] === 5 &&
+    unique[4] === 14;
   const straight = unique.length === 5 && (unique[4] - unique[0] === 4 || wheel);
   const royal = flush && unique.length === 5 && unique[0] === 10 && unique[4] === 14;
 
@@ -56,13 +65,15 @@ export const VideoPoker = {
   id: 'video-poker',
   labelKey: 'SDM.Carousing.GameLabel.VideoPoker',
   flavorKey: 'SDM.Carousing.Game.VideoPokerFlavor',
+  helpKey: 'SDM.Carousing.Game.Help.VideoPoker',
   icon: 'fa-solid fa-display',
 
-  start({ purse }) {
+  start({ purse, bet = 1 }) {
+    const safePurse = Math.max(1, Math.trunc(Number(purse) || 1));
     return {
-      purse,
-      chips: purse,
-      bet: 1,
+      purse: safePurse,
+      chips: safePurse,
+      bet: clampBet(safePurse, bet, POKER_BETS),
       deck: createDeck(),
       hand: [],
       holds: [],
@@ -71,6 +82,7 @@ export const VideoPoker = {
       rank: 'none',
       messageKey: '',
       messageData: {},
+      soundKey: '',
       played: false
     };
   },
@@ -84,18 +96,33 @@ export const VideoPoker = {
         held: !!state.holds?.[index]
       })),
       rankLabel: rankLabel(state.rank ?? 'none'),
-      message: state.messageKey ? $fmt(state.messageKey, state.messageData ?? {}) : '',
+      betOptions: betOptions(state.chips, POKER_BETS),
+      canBet: state.phase === 'deal',
       canDeal: state.phase === 'deal' && state.chips >= state.bet,
       canHold: state.phase === 'draw',
-      canDraw: state.phase === 'draw'
+      canDraw: state.phase === 'draw',
+      paytableText: Object.entries(PAYTABLE)
+        .filter(([, pay]) => pay > 0)
+        .map(([rank, pay]) => `${rankLabel(rank)} ${pay}`)
+        .join(' · '),
+      message: state.messageKey ? $fmt(state.messageKey, state.messageData ?? {}) : ''
     };
   },
 
   action(state, action, payload = {}) {
+    if (action === 'bet') {
+      const next = copy(state);
+      if (next.phase !== 'deal') return next;
+      withBet(next, payload.amount, POKER_BETS);
+      next.soundKey = 'chip';
+      return next;
+    }
+
     if (action === 'deal') {
       const next = copy(state);
       if (next.phase !== 'deal' || next.chips < next.bet) {
         message(next, 'SDM.Carousing.Game.NoChips');
+        next.soundKey = 'click';
         return next;
       }
       next.chips -= next.bet;
@@ -108,6 +135,7 @@ export const VideoPoker = {
       next.played = true;
       next.messageKey = '';
       next.messageData = {};
+      next.soundKey = 'card';
       return next;
     }
 
@@ -117,6 +145,7 @@ export const VideoPoker = {
       const index = Math.trunc(Number(payload.index));
       if (index < 0 || index >= next.hand.length) return next;
       next.holds[index] = !next.holds[index];
+      next.soundKey = 'click';
       return next;
     }
 
@@ -134,6 +163,7 @@ export const VideoPoker = {
         rank: rankLabel(next.rank),
         payout: next.payout
       });
+      next.soundKey = next.payout > 0 ? 'win' : 'lose';
       return next;
     }
 

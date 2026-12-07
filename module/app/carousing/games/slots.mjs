@@ -3,6 +3,7 @@
  * animate on the render that carries it.
  */
 import { $fmt, $l10n } from '../../../helpers/globalUtils.mjs';
+import { betOptions, clampBet, withBet } from './common.mjs';
 
 const SYMBOLS = [
   { key: 'sack', icon: 'fa-solid fa-sack', pay: 5 },
@@ -12,9 +13,10 @@ const SYMBOLS = [
   { key: 'skull', icon: 'fa-solid fa-skull', pay: 50 }
 ];
 
+const symbolLabel = key => $l10n(`SDM.Carousing.Game.SlotSymbol.${key}`);
 const symbolView = index => {
   const symbol = SYMBOLS[index] ?? SYMBOLS[0];
-  return { ...symbol, label: $l10n(`SDM.Carousing.Game.SlotSymbol.${symbol.key}`) };
+  return { ...symbol, label: symbolLabel(symbol.key) };
 };
 
 const message = (state, key, data = {}) => {
@@ -28,18 +30,21 @@ export const Slots = {
   id: 'slots',
   labelKey: 'SDM.Carousing.GameLabel.Slots',
   flavorKey: 'SDM.Carousing.Game.SlotsFlavor',
+  helpKey: 'SDM.Carousing.Game.Help.Slots',
   icon: 'fa-solid fa-dice',
 
-  start({ purse }) {
+  start({ purse, bet = 1 }) {
+    const safePurse = Math.max(1, Math.trunc(Number(purse) || 1));
     return {
-      purse,
-      chips: purse,
-      bet: 1,
+      purse: safePurse,
+      chips: safePurse,
+      bet: clampBet(safePurse, bet),
       reels: [],
       phase: 'idle',
       payout: 0,
       messageKey: '',
       messageData: {},
+      soundKey: '',
       played: false,
       spinId: 0
     };
@@ -49,16 +54,27 @@ export const Slots = {
     return {
       ...state,
       reels: (state.reels ?? []).map(symbolView),
-      message: state.messageKey ? $fmt(state.messageKey, state.messageData ?? {}) : '',
-      canSpin: state.chips >= state.bet
+      betOptions: betOptions(state.chips),
+      canBet: true,
+      canSpin: state.chips >= state.bet,
+      paytableText: `${SYMBOLS.map(symbol => `${symbolLabel(symbol.key)} ${symbol.pay}`).join(' · ')} · ${$l10n('SDM.Carousing.Game.Slots.Pair')}`,
+      message: state.messageKey ? $fmt(state.messageKey, state.messageData ?? {}) : ''
     };
   },
 
-  action(state, action) {
+  action(state, action, payload = {}) {
+    if (action === 'bet') {
+      const next = copy(state);
+      withBet(next, payload.amount);
+      next.soundKey = 'chip';
+      return next;
+    }
+
     if (action !== 'spin') return state;
     const next = copy(state);
     if (next.chips < next.bet) {
       message(next, 'SDM.Carousing.Game.NoChips');
+      next.soundKey = 'click';
       return next;
     }
     next.chips -= next.bet;
@@ -71,10 +87,12 @@ export const Slots = {
     else if (a === b || a === c || b === c) payout = 1;
     next.payout = payout;
     next.chips += payout;
+    next.bet = clampBet(next.chips, next.bet);
     next.phase = payout > 0 ? 'result' : 'idle';
     message(next, payout > 0 ? 'SDM.Carousing.Game.Slots.Win' : 'SDM.Carousing.Game.Slots.Lose', {
       payout
     });
+    next.soundKey = payout > 0 ? 'win' : 'spin';
     return next;
   }
 };

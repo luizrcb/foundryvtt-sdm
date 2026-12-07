@@ -1,0 +1,8 @@
+<div class="sdm-game-bet">
+  <label>{{localize "SDM.Carousing.Game.Bet"}}</label>
+  <select name="gameBet" data-carousing-select="gameBet" {{#unless canBet}}disabled{{/unless}} {{#unless canAct}}disabled{{/unless}}>
+    {{#each betOptions}}
+      <option value="{{this}}" {{#if (eq this ../bet)}}selected{{/if}}>{{this}}</option>
+    {{/each}}
+  </select>
+</div>

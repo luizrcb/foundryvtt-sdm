@@ -19,7 +19,7 @@ export const DEFAULT_TABLE = Object.freeze({
   debtPenalty: -2
 });
 
-const abilityIsValid = ability => ability === '' || !!CONFIG.SDM.abilities?.[ability];
+const abilityIsValid = ability => ability === '' || !!CONFIG.SDM?.abilities?.[ability];
 
 export function cleanTable(raw = {}) {
   const rawAbility = `${raw.ability ?? 'cha'}`;

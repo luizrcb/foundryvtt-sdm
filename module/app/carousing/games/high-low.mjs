@@ -1,8 +1,9 @@
 /**
- * Caravan Crash (High-Low): the caravan crosses the prairie one card at a time. Guess whether the
- * next card is higher or lower; cash out before the road turns. The deck never repeats a card.
+ * Caravan Crash (High-Low): the caravan crosses the prairie one card at a time. Choose a bet and
+ * start the run, then guess whether the next card is higher or lower; cash out before the road turns.
  */
 import { $fmt } from '../../../helpers/globalUtils.mjs';
+import { betOptions, clampBet, withBet } from './common.mjs';
 import { cardView, createDeck, draw } from './deck.mjs';
 
 const MULTIPLIERS = [1.2, 1.5, 2, 3, 4.5, 6, 8, 12, 18, 25];
@@ -21,22 +22,25 @@ export const HighLow = {
   id: 'high-low',
   labelKey: 'SDM.Carousing.GameLabel.HighLow',
   flavorKey: 'SDM.Carousing.Game.HighLowFlavor',
+  helpKey: 'SDM.Carousing.Game.Help.HighLow',
   icon: 'fa-solid fa-road',
 
-  start({ purse }) {
+  start({ purse, bet = 1 }) {
     const deck = createDeck();
+    const safePurse = Math.max(1, Math.trunc(Number(purse) || 1));
     return {
-      purse,
-      chips: Math.max(0, purse - 1),
-      bet: 1,
+      purse: safePurse,
+      chips: safePurse,
+      bet: clampBet(safePurse, bet),
       deck,
       current: draw(deck),
       next: null,
       streak: 0,
       multiplier: 1,
-      phase: 'guess',
+      phase: 'bet',
       messageKey: '',
       messageData: {},
+      soundKey: '',
       played: false
     };
   },
@@ -49,6 +53,9 @@ export const HighLow = {
       multiplier: state.multiplier,
       nextMultiplier: nextMultiplier(state.streak),
       potential: state.streak ? Math.round(state.bet * state.multiplier) : 0,
+      betOptions: betOptions(state.chips),
+      canBet: state.phase === 'bet',
+      canStart: state.phase === 'bet' && state.chips >= state.bet,
       canGuess: state.phase === 'guess',
       canCashOut: state.phase === 'guess' && state.streak > 0,
       message: state.messageKey ? $fmt(state.messageKey, state.messageData ?? {}) : ''
@@ -56,6 +63,28 @@ export const HighLow = {
   },
 
   action(state, action, payload = {}) {
+    if (action === 'bet') {
+      const next = copy(state);
+      if (next.phase !== 'bet') return next;
+      withBet(next, payload.amount);
+      next.messageKey = '';
+      next.messageData = {};
+      next.soundKey = 'chip';
+      return next;
+    }
+
+    if (action === 'start') {
+      const next = copy(state);
+      if (next.phase !== 'bet' || next.chips < next.bet) return next;
+      next.chips -= next.bet;
+      next.phase = 'guess';
+      next.played = true;
+      next.messageKey = '';
+      next.messageData = {};
+      next.soundKey = 'card';
+      return next;
+    }
+
     if (action === 'guess') {
       const next = copy(state);
       if (next.phase !== 'guess') return next;
@@ -69,6 +98,7 @@ export const HighLow = {
       const revealedOrder = Number(revealed.order) || 0;
       if (revealedOrder === currentOrder) {
         message(next, 'SDM.Carousing.Game.HighLow.Tie');
+        next.soundKey = 'card';
       } else if (
         (payload.guess === 'higher' && revealedOrder > currentOrder) ||
         (payload.guess === 'lower' && revealedOrder < currentOrder)
@@ -79,9 +109,11 @@ export const HighLow = {
           card: cardView(revealed).label,
           multiplier: next.multiplier
         });
+        next.soundKey = 'card';
       } else {
         next.phase = 'bust';
         message(next, 'SDM.Carousing.Game.HighLow.Wrong', { card: cardView(revealed).label });
+        next.soundKey = 'lose';
       }
       next.current = revealed;
       next.next = null;
@@ -95,6 +127,7 @@ export const HighLow = {
       next.chips += payout;
       next.phase = 'cashout';
       message(next, 'SDM.Carousing.Game.HighLow.CashOut', { payout });
+      next.soundKey = 'cashout';
       return next;
     }
 

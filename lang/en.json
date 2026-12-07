@@ -5066,5 +5066,22 @@
   "SDM.Carousing.Game.SlotSymbol.cat": "Telepathic Cat",
   "SDM.Carousing.Game.SlotSymbol.mushroom": "Glowing Mushroom",
   "SDM.Carousing.Game.SlotSymbol.crystal": "Energy Crystal",
-  "SDM.Carousing.Game.SlotSymbol.skull": "Vome Skull"
+  "SDM.Carousing.Game.SlotSymbol.skull": "Vome Skull",
+  "SDM.Carousing.Error.Roll": "The roll failed.",
+  "SDM.Carousing.Config.NewFailed": "The table could not be created.",
+  "SDM.Carousing.Config.SaveFailed": "The tables could not be saved.",
+  "SDM.Carousing.SoundOn": "Turn sounds on",
+  "SDM.Carousing.SoundOff": "Turn sounds off",
+  "SDM.Carousing.Game.HowToPlay": "How it plays",
+  "SDM.Carousing.Game.StartRun": "Start the run",
+  "SDM.Carousing.Game.RemoveBet": "Remove this bet",
+  "SDM.Carousing.Game.Help.HighLow": "Choose a bet and start the run. Guess higher or lower; cash out before the road turns. Ties change nothing.",
+  "SDM.Carousing.Game.Help.Slots": "Every spin costs the bet. Three matching symbols pay; a pair returns the bet.",
+  "SDM.Carousing.Game.Help.Roulette": "Put chips on a symbol, colour, omen or exact pocket, then spin. Every bet settles at once.",
+  "SDM.Carousing.Game.Help.Blackjack": "Deal, then hit or stand. Beat the dealer without passing 21. Blackjack pays 3:2; the dealer stands on 17.",
+  "SDM.Carousing.Game.Help.VideoPoker": "Hold the cards you want, then draw once. Jacks or better pays.",
+  "SDM.Carousing.Game.Help.Mines": "Every safe cut raises the multiplier. Cash out before a cyst bursts and takes the stake.",
+  "SDM.Carousing.Game.Slots.Pair": "Pair returns the bet",
+  "SDM.Carousing.Game.Blackjack.Rules": "Blackjack pays 3:2. Dealer stands on 17.",
+  "SDM.Carousing.Game.Roulette.Odds": "Exact {exact}:1 · Symbol {symbol}:1 · Colour {color}:1 · Omen {omen}:1"
 }

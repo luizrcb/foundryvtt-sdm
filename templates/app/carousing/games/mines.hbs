@@ -1,10 +1,14 @@
-<div class="sdm-carousing-game sdm-carousing-mines">
+<div class="sdm-carousing-game sdm-carousing-mines {{#if payout}}is-win{{/if}}">
   <div class="sdm-carousing-game-top">
     <span><i class="fa-solid fa-coins" inert></i> {{localize "SDM.Carousing.Game.Chips"}}: <b>{{chips}}</b></span>
+    <span>{{localize "SDM.Carousing.Game.Bet"}}: <b>{{bet}}</b></span>
     <span>{{localize "SDM.Carousing.Game.Multiplier"}}: <b>{{multiplier}}</b></span>
     <span>{{localize "SDM.Carousing.Game.NextMultiplier"}}: <b>{{nextMultiplier}}</b></span>
     <span>{{localize "SDM.Carousing.Game.Cysts"}}: <b>{{minesLeft}}</b></span>
+    <span>{{localize "SDM.Carousing.Game.Payout"}}: <b>{{payout}}</b></span>
   </div>
+
+  {{#if canBet}}{{> "systems/sdm/templates/app/carousing/games/bet.hbs"}}{{/if}}
 
   <div class="sdm-mines-grid">
     {{#each cells}}
@@ -35,6 +39,13 @@
       <button type="button" class="sdm-primary" data-action="resetGame" {{#unless canAct}}disabled{{/unless}}>
         <i class="fa-solid fa-rotate" inert></i> {{localize "SDM.Carousing.Game.PlayAgain"}}
       </button>
+    {{/if}}
+    {{#if (eq phase "ready")}}
+      {{#unless canStart}}
+        <button type="button" data-action="resetGame" {{#unless canAct}}disabled{{/unless}}>
+          <i class="fa-solid fa-rotate" inert></i> {{localize "SDM.Carousing.Game.PlayAgain"}}
+        </button>
+      {{/unless}}
     {{/if}}
   </div>
 </div>

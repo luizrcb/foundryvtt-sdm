@@ -30,6 +30,9 @@ const resetWeek = () => ({
   phase: 'idle',
   checkTotal: null,
   checkPenalty: 0,
+  checkAbility: 'cha',
+  checkSource: '',
+  heroUsed: false,
   result: null,
   lastGame: null
 });
@@ -47,6 +50,35 @@ export class CarousingSocket {
     this._applyingRemote = false;
     this.state.onChange(() => this._broadcastState());
     game.socket.on(CHANNEL, message => this._onMessage(message));
+    Hooks.on('createChatMessage', message => this._onChatMessage(message));
+  }
+
+  /** A hero dice result made from a carousing check keeps the shared total in step. */
+  _onChatMessage(message) {
+    if (!message?.getFlag?.('sdm', 'isHeroResult')) return;
+    const carousing = message.getFlag('sdm', 'heroFlags')?.sdm?.carousing;
+    if (!carousing) return;
+    const actor = message.actor;
+    const state = this.state.data;
+    if (!actor || actor.uuid !== state.activeActorUuid) return;
+    if (state.phase === 'result' || state.result) return;
+    const source = message.getFlag('sdm', 'heroOf') ?? '';
+    if (source && state.checkSource && source !== state.checkSource) return;
+    const total = message.rolls?.[0]?.total;
+    if (!Number.isFinite(Number(total))) return;
+    if (this.isHost()) {
+      this.state.update({ checkTotal: Math.trunc(Number(total)), phase: 'check', heroUsed: true });
+      return;
+    }
+    if (game.user.id === state.activeUserId) {
+      this.request('setCheck', {
+        total: Math.trunc(Number(total)),
+        penalty: state.checkPenalty,
+        ability: state.checkAbility,
+        source: state.checkSource,
+        hero: true
+      });
+    }
   }
 
   isSolo() {
@@ -60,9 +92,19 @@ export class CarousingSocket {
   }
 
   request(action, payload = {}) {
-    if (this.isHost()) return this._handle({ action, payload, userId: game.user.id });
+    if (this.isHost()) {
+      return this._handle({ action, payload, userId: game.user.id }).catch(error => {
+        console.error('SDM | Carousing action failed', error);
+        this._notify(game.user.id, 'SDM.Carousing.Error.Settle');
+      });
+    }
     game.socket.emit(CHANNEL, { action, payload, userId: game.user.id });
     return Promise.resolve();
+  }
+
+  /** Ask the host for the current table (a client that opens the app after the table started). */
+  hello() {
+    if (!this.isHost()) game.socket.emit(CHANNEL, { action: 'hello', userId: game.user.id });
   }
 
   _broadcastState() {
@@ -75,8 +117,11 @@ export class CarousingSocket {
     if (message.action === 'state') {
       if (this.isHost()) return;
       this._applyingRemote = true;
-      this.state.replaceState(message.state ?? {});
-      this._applyingRemote = false;
+      try {
+        this.state.replaceState(message.state ?? {});
+      } finally {
+        this._applyingRemote = false;
+      }
       return;
     }
     if (message.action === 'error') {
@@ -119,12 +164,18 @@ export class CarousingSocket {
 
   _canControl(state, user) {
     if (user.isGM) return true;
-    if (!state.open) return true;
+    // A closed table is the Referee's private week (or a GM-less solo week).
+    if (!state.open) return !game.users.activeGM;
     return !state.activeUserId || state.activeUserId === user.id;
   }
 
   _participant(state, actorUuid) {
     return (state.participants ?? []).find(participant => participant.actorUuid === actorUuid) ?? null;
+  }
+
+  /** Every broadcast carries the sound of the action; clients play it if they have the app open. */
+  _nextSound(key = 'click') {
+    return { id: (Number(this.state.data.sound?.id) || 0) + 1, key };
   }
 
   _setActive(actorUuid, participants) {
@@ -137,6 +188,7 @@ export class CarousingSocket {
       participants: clean,
       activeActorUuid: participant.actorUuid,
       activeUserId: participant.userId,
+      sound: this._nextSound('click'),
       ...resetWeek()
     };
   }
@@ -148,9 +200,15 @@ export class CarousingSocket {
     const row = this._row(state);
 
     switch (action) {
+      case 'hello': {
+        if (!this.isHost()) return;
+        this._broadcastState();
+        return;
+      }
+
       case 'open': {
         if (!user.isGM) return this._notify(userId, 'SDM.Carousing.Error.RefereeOnly');
-        this.state.update({ open: true, hostId: game.user.id });
+        this.state.update({ open: true, hostId: game.user.id, sound: this._nextSound('click') });
         return;
       }
 
@@ -162,6 +220,7 @@ export class CarousingSocket {
           activeActorUuid: '',
           activeUserId: '',
           participants: [],
+          sound: this._nextSound('click'),
           ...resetWeek()
         });
         return;
@@ -198,8 +257,10 @@ export class CarousingSocket {
           });
         }
         const patch = { participants };
-        if (!state.open || !state.activeActorUuid) {
+        if (!state.open || !state.activeActorUuid || user.isGM || state.activeUserId === user.id) {
           Object.assign(patch, this._setActive(joined.uuid, participants));
+        } else {
+          patch.sound = this._nextSound('click');
         }
         this.state.update(patch);
         return;
@@ -213,7 +274,7 @@ export class CarousingSocket {
           return;
         }
         const participants = (state.participants ?? []).filter(entry => entry.actorUuid !== leaving.uuid);
-        const patch = { participants };
+        const patch = { participants, sound: this._nextSound('click') };
         if (state.activeActorUuid === leaving.uuid) {
           Object.assign(patch, {
             activeActorUuid: '',
@@ -237,7 +298,11 @@ export class CarousingSocket {
         if (!user.isGM) return this._notify(userId, 'SDM.Carousing.Error.RefereeOnly');
         const { tables } = carousingConfig();
         if (!tables.some(table => table.id === payload.tableId && table.uuid)) return;
-        this.state.update({ tableId: payload.tableId, ...resetWeek() });
+        this.state.update({
+          tableId: payload.tableId,
+          sound: this._nextSound('click'),
+          ...resetWeek()
+        });
         return;
       }
 
@@ -247,7 +312,8 @@ export class CarousingSocket {
         if (!game) return;
         this.state.update({
           game: game.id,
-          gameState: state.cost ? game.start({ purse: state.purse }) : null
+          gameState: state.cost ? game.start({ purse: state.purse, bet: state.gameState?.bet }) : null,
+          sound: this._nextSound('click')
         });
         return;
       }
@@ -274,20 +340,26 @@ export class CarousingSocket {
           checkTotal: null,
           checkPenalty: 0,
           checkAbility: row.ability,
+          checkSource: '',
+          heroUsed: false,
           result: null,
-          lastGame: null
+          lastGame: null,
+          sound: this._nextSound('dice')
         });
         return;
       }
 
       case 'setCheck': {
         if (!this._canControl(state, user)) return this._notify(userId, 'SDM.Carousing.Error.NotYourTurn');
+        if (state.phase === 'result' || state.result) return;
         const total = Number(payload.total);
         if (!Number.isFinite(total)) return;
         this.state.update({
           checkTotal: Math.trunc(total),
           checkPenalty: Math.trunc(Number(payload.penalty) || 0),
           checkAbility: `${payload.ability ?? ''}`,
+          checkSource: `${payload.source ?? ''}`,
+          heroUsed: !!payload.hero || !!state.heroUsed,
           phase: 'check'
         });
         return;
@@ -343,7 +415,8 @@ export class CarousingSocket {
           participants,
           result,
           phase: 'result',
-          lastGame: state.gameState?.played ? { id: state.game, chips: state.gameState.chips } : null
+          lastGame: state.gameState?.played ? { id: state.game, chips: state.gameState.chips } : null,
+          sound: this._nextSound('cashout')
         });
 
         const { renderTemplate } = foundry.applications.handlebars;
@@ -376,7 +449,11 @@ export class CarousingSocket {
         const participants = (state.participants ?? []).map(participant =>
           participant.actorUuid === state.activeActorUuid ? { ...participant, done: false } : participant
         );
-        this.state.update({ participants, ...resetWeek() });
+        this.state.update({
+          participants,
+          sound: this._nextSound('click'),
+          ...resetWeek()
+        });
         return;
       }
 
@@ -385,6 +462,7 @@ export class CarousingSocket {
         this.state.update({
           activeActorUuid: '',
           activeUserId: '',
+          sound: this._nextSound('click'),
           ...resetWeek()
         });
         return;
@@ -394,7 +472,10 @@ export class CarousingSocket {
         if (!this._canControl(state, user)) return this._notify(userId, 'SDM.Carousing.Error.NotYourTurn');
         const game = GAMES[state.game];
         if (!game) return;
-        this.state.update({ gameState: game.start({ purse: state.purse }) });
+        this.state.update({
+          gameState: game.start({ purse: state.purse, bet: state.gameState?.bet }),
+          sound: this._nextSound('click')
+        });
         return;
       }
 
@@ -404,7 +485,10 @@ export class CarousingSocket {
         if (!game) return;
         const current = state.gameState ?? game.start({ purse: state.purse });
         const next = game.action(current, `${payload.action ?? ''}`, payload);
-        this.state.update({ gameState: next });
+        this.state.update({
+          gameState: next,
+          sound: this._nextSound(next?.soundKey || 'click')
+        });
         return;
       }
 
