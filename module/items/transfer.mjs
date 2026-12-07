@@ -6,6 +6,7 @@ import {
   SizeUnit
 } from '../helpers/constants.mjs';
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
+import { isWeaponForm } from '../helpers/bonds.mjs';
 import { getSlotsTaken } from '../helpers/itemUtils.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 
@@ -484,6 +485,11 @@ export async function openItemTransferDialog(item, sourceActor) {
   // A mirror of the weapon, and the bearer link item, belong to the pairing: not traded
   if (item?.getFlag?.('sdm', 'bondMirror') || item?.getFlag?.('sdm', 'bondPet')) {
     ui.notifications.warn($l10n('SDM.Bond.NotTransferable'));
+    return;
+  }
+  // The weapon character's body (its form): not traded either
+  if (isWeaponForm(item)) {
+    ui.notifications.warn($l10n('SDM.WeaponForm.NotTransferable'));
     return;
   }
   const isNPCSource = sourceActor.type === ActorType.NPC;

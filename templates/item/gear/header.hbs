@@ -13,6 +13,7 @@
         (ne system.type 'container')
         (ne system.size.unit 'cash')
         (not (sdmIsUnarmed item))
+        (not @root.isWeaponForm)
       )}}
       <div class="align-center mb-10 mr-10 rollable" {{#if system.readied}}
         data-tooltip="{{localize 'SDM.ItemReadied' }}" {{else}} data-tooltip="{{localize 'SDM.ItemNotReadied'}}" {{/if}}

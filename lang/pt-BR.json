@@ -3311,6 +3311,7 @@
   "SDM.WeaponForm.Ask": "Qual item é o corpo (a forma) de {name}?",
   "SDM.WeaponForm.Label": "Forma",
   "SDM.WeaponForm.Confirm": "Definir a forma",
+  "SDM.WeaponForm.NotTransferable": "A forma da arma não pode ser transferida.",
   "SDM.WeaponForm.None": "{name} não tem um item de arma para ser sua forma.",
   "SDM.Bond.MirrorStays": "{item} vem da arma: fica enquanto estiverem ligados.",
   "SDM.Bond.NotTransferable": "Este item vem do vínculo: não pode ser transferido.",
