@@ -1674,6 +1674,7 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
    */
   _getEmbeddedDocument(target) {
     const docRow = target.closest('li[data-document-class]');
+    if (!docRow) return;
     if (docRow.dataset.documentClass === 'Item') {
       return this.actor.items.get(docRow.dataset.itemId);
     } else if (docRow.dataset.documentClass === 'ActiveEffect') {
