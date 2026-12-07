@@ -31,6 +31,12 @@ export function bondPartner(actor) {
   return partner instanceof Actor && partner !== actor ? partner : null;
 }
 
+/** The weapon is out on the grid: its token is on this scene (the bearer's copies wait). */
+function weaponOnScene(actor) {
+  const weapon = bondRole(actor) === 'bearer' ? bondPartner(actor) : null;
+  return !!weapon && !!canvas?.scene?.tokens?.some(token => token.actorId === weapon.id);
+}
+
 /** Open a sheet, or close/minimize it when already open (the core's character sheet toggle). */
 function toggleActorSheet(actor) {
   const sheet = actor?.sheet;
@@ -200,6 +206,18 @@ export function applyBondPlayerXp(actor) {
   const weapon = bondPartner(actor);
   if (!weapon) return;
   actor.system.player_experience = `${weapon.system?.player_experience ?? '0'}`;
+}
+
+/**
+ * Data preparation: the weapon is out on the grid (its token on this scene), so the bearer's copies
+ * of its gear (the mirrors) wait — faded on the sheet and not readied: they no longer take slots,
+ * weigh on the bearer or are used from here while the weapon itself is on the map.
+ */
+export function applyBondMirrorAway(actor) {
+  if (!weaponOnScene(actor)) return;
+  for (const item of actor.items) {
+    if (item.type === ItemType.GEAR && isBondMirror(item)) item.system.readied = false;
+  }
 }
 
 /**
@@ -500,9 +518,13 @@ function onRenderActorSheet(app, html) {
     partner.sheet?.render(true);
   });
   (root.querySelector('.window-content') ?? root).prepend(banner);
+  // The weapon out on the grid: its copies wait (faded, as they are not readied)
+  const mirrorAway = weaponOnScene(actor);
   for (const row of root.querySelectorAll('[data-item-id]')) {
     const item = actor.items.get(row.dataset.itemId);
-    if (!isBondMirror(item) || row.querySelector('.sdm-bond-source')) continue;
+    if (!isBondMirror(item)) continue;
+    if (mirrorAway && item.type === ItemType.GEAR) row.classList.add('sdm-bond-away');
+    if (row.querySelector('.sdm-bond-source')) continue;
     const mark = document.createElement('a');
     mark.className = 'sdm-bond-source';
     mark.dataset.tooltip = $fmt('SDM.Bond.From', { name: partner.name });
@@ -560,9 +582,35 @@ function onRenderTokenHUD(hud, html) {
   (root.querySelector('.col.right') ?? root).append(button);
 }
 
+/** The weapon's token came or went: the bearer's numbers and sheet follow (its copies wait). */
+function refreshBondBearer(actor) {
+  const bearer = bondRole(actor) === 'weapon' ? bondPartner(actor) : null;
+  if (!bearer) return;
+  bearer.reset();
+  if (bearer.sheet?.rendered) bearer.sheet.render(false);
+}
+
+/** A token went down or came off the grid. */
+function onTokenChanged(tokenDoc) {
+  const actor = tokenDoc?.baseActor ?? tokenDoc?.actor;
+  if (actor) refreshBondBearer(actor);
+}
+
+/** Another scene: what is on the grid changed for every bearer. */
+function onBondCanvasReady() {
+  for (const actor of game.actors ?? []) {
+    if (bondRole(actor) !== 'bearer') continue;
+    actor.reset();
+    if (actor.sheet?.rendered) actor.sheet.render(false);
+  }
+}
+
 export function setupBonds() {
   Hooks.on('renderActorSheetV2', onRenderActorSheet);
   Hooks.on('renderTokenHUD', onRenderTokenHUD);
+  Hooks.on('createToken', onTokenChanged);
+  Hooks.on('deleteToken', onTokenChanged);
+  Hooks.on('canvasReady', onBondCanvasReady);
   Hooks.on('deleteActor', onDeleteActor);
   Hooks.on('preDeleteActor', onPreDeleteActor);
   Hooks.on('updateActor', onUpdateActor);

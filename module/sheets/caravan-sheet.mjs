@@ -298,11 +298,13 @@ export class SdmCaravanSheet extends api.HandlebarsApplicationMixin(sheets.Actor
 
           // The weapon's gear rides on its bearer (the mirrored items): when the weapon itself is
           // in the crew that weight is counted on the weapon's own row, so it comes out of the
-          // bearer's here — the same way a pet item comes out of its owner when the pet is in the crew
+          // bearer's here — the same way a pet item comes out of its owner when the pet is in the crew.
+          // A mirror already put aside (the weapon's token is out on the grid) takes no slots, so
+          // there is nothing to take out.
           const weapon = bondRole(crewMember) === 'bearer' ? bondPartner(crewMember) : null;
           if (weapon && crewIds.has(weapon.uuid)) {
             const mirrorWeight = crewMember.items
-              .filter(item => isBondMirror(item) && item.type === ItemType.GEAR)
+              .filter(item => isBondMirror(item) && item.type === ItemType.GEAR && item.system?.readied)
               .reduce((sum, mirror) => {
                 const { value = 1, unit = SizeUnit.CASH } = mirror.system?.size ?? {};
                 const quantity = mirror.system?.quantity ?? 1;

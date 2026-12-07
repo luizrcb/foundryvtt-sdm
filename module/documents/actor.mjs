@@ -1,6 +1,6 @@
 import { applyNpcProfile, getNpcProfile } from '../helpers/npcVariability.mjs';
 import { applyFormAbilities, applyFormNumbers, dismissForm, itemFormOn, itemForms, takeItemForm } from '../helpers/forms.mjs';
-import { applyBondAbilities, applyBondPlayerXp, redirectBorrowed, redirectPlayerXp } from '../helpers/bonds.mjs';
+import { applyBondAbilities, applyBondMirrorAway, applyBondPlayerXp, redirectBorrowed, redirectPlayerXp } from '../helpers/bonds.mjs';
 import { featureEnabled } from '../helpers/features.mjs';
 import { canLeaveLight, isLightSource, isLit, leaveLight, lightBlockedReason, lightItem, putOutLight } from '../helpers/lights.mjs';
 import { blockedReason, isDormantEffect, showsUse, useItem } from '../app/use-item.mjs';
@@ -2137,6 +2137,8 @@ export class SdmActor extends Actor {
     // A weapon and its bearer: the abilities each lacks are the other's, and one Player XP pool
     if (this.type === ActorType.CHARACTER) applyBondAbilities(this);
     if (this.type === ActorType.CHARACTER) applyBondPlayerXp(this);
+    // The weapon out on the grid: the bearer's copies of its gear wait (not readied)
+    if (this.type === ActorType.CHARACTER) applyBondMirrorAway(this);
     if (this.type === ActorType.CHARACTER) this._prepareCharacterData();
     if (this.type === ActorType.NPC) this._prepareNpcData();
     if (this.type === ActorType.CARAVAN) this._prepareCaravanData();

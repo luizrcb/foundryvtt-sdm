@@ -4051,6 +4051,10 @@ a.sdm-proto-link.warn {
   cursor: pointer;
 }
 
+.sdm-bond-away {
+  opacity: 0.45;
+}
+
 .sdm-form-tab .sdm-form-grants {
   display: flex;
   flex-wrap: wrap;
