@@ -173,6 +173,9 @@
           <p>{{gameHelp}}</p>
         </details>
       {{/if}}
+      {{#if gameView}}
+        <div class="sdm-carousing-game-limit">{{localize "SDM.Carousing.Game.Plays"}}: {{gameView.plays}} / {{gameView.maxPlays}}</div>
+      {{/if}}
       {{#if cost}}
         {{#if gameView}}
           {{#if (eq game "high-low")}}{{> "systems/sdm/templates/app/carousing/games/high-low.hbs" gameView}}{{/if}}
@@ -181,6 +184,23 @@
           {{#if (eq game "blackjack")}}{{> "systems/sdm/templates/app/carousing/games/blackjack.hbs" gameView}}{{/if}}
           {{#if (eq game "video-poker")}}{{> "systems/sdm/templates/app/carousing/games/video-poker.hbs" gameView}}{{/if}}
           {{#if (eq game "mines")}}{{> "systems/sdm/templates/app/carousing/games/mines.hbs" gameView}}{{/if}}
+          {{#if gameView.done}}
+            {{#unless result}}
+            <div class="sdm-carousing-game-done">
+              <p>{{localize "SDM.Carousing.Game.Done"}}</p>
+              <div class="sdm-carousing-actions">
+                {{#if checkTotal}}
+                  <button type="button" class="sdm-primary" data-action="settle" {{#unless canSettle}}disabled{{/unless}}>
+                    <i class="fa-solid fa-martini-glass" inert></i> {{localize "SDM.Carousing.Carouse"}}
+                  </button>
+                {{else}}
+                  <button type="button" class="sdm-primary" data-action="rollCheck" {{#unless canRollCheck}}disabled{{/unless}}>
+                    <i class="fa-solid fa-dice-d20" inert></i> {{localize "SDM.Carousing.RollCheck"}}
+                  </button>
+                {{/if}}
+              </div>
+            </div>
+          {{/if}}
         {{/if}}
       {{else}}
         <p class="sdm-muted">{{localize "SDM.Carousing.StartFirst"}}</p>

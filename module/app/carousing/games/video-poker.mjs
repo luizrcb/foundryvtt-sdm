@@ -1,9 +1,9 @@
 /**
- * Video Poker: five-card draw, Jacks or Better. Hold the plates you want to keep, draw the rest,
- * and the old terminal pays the hand. The evaluator covers every standard combination.
+ * Video Poker: five-card draw, Jacks or Better. Every deal costs ten chips. Hold the plates you
+ * want to keep, draw the rest, and the old terminal pays the hand.
  */
 import { $fmt, $l10n } from '../../../helpers/globalUtils.mjs';
-import { betOptions, clampBet, withBet } from './common.mjs';
+import { PLAY_COST } from './common.mjs';
 import { cardView, createDeck, draw, pokerRank } from './deck.mjs';
 
 const PAYTABLE = {
@@ -18,8 +18,6 @@ const PAYTABLE = {
   jacks: 1,
   none: 0
 };
-
-const POKER_BETS = [1, 2, 3, 4, 5];
 
 const message = (state, key, data = {}) => {
   state.messageKey = key;
@@ -68,12 +66,11 @@ export const VideoPoker = {
   helpKey: 'SDM.Carousing.Game.Help.VideoPoker',
   icon: 'fa-solid fa-display',
 
-  start({ purse, bet = 1 }) {
+  start({ purse, chips = purse }) {
     const safePurse = Math.max(1, Math.trunc(Number(purse) || 1));
     return {
       purse: safePurse,
-      chips: safePurse,
-      bet: clampBet(safePurse, bet, POKER_BETS),
+      chips: Math.max(0, Math.trunc(Number(chips ?? safePurse) || 0)),
       deck: createDeck(),
       hand: [],
       holds: [],
@@ -83,6 +80,7 @@ export const VideoPoker = {
       messageKey: '',
       messageData: {},
       soundKey: '',
+      started: false,
       played: false
     };
   },
@@ -96,36 +94,27 @@ export const VideoPoker = {
         held: !!state.holds?.[index]
       })),
       rankLabel: rankLabel(state.rank ?? 'none'),
-      betOptions: betOptions(state.chips, POKER_BETS),
-      canBet: state.phase === 'deal',
-      canDeal: state.phase === 'deal' && state.chips >= state.bet,
+      canDeal: state.phase === 'deal' && state.chips >= PLAY_COST,
       canHold: state.phase === 'draw',
       canDraw: state.phase === 'draw',
+      status: state.phase === 'deal' ? 'start' : state.phase === 'draw' ? 'playing' : 'done',
       paytableText: Object.entries(PAYTABLE)
         .filter(([, pay]) => pay > 0)
-        .map(([rank, pay]) => `${rankLabel(rank)} ${pay}`)
+        .map(([rank, pay]) => `${rankLabel(rank)} ×${pay}`)
         .join(' · '),
       message: state.messageKey ? $fmt(state.messageKey, state.messageData ?? {}) : ''
     };
   },
 
   action(state, action, payload = {}) {
-    if (action === 'bet') {
-      const next = copy(state);
-      if (next.phase !== 'deal') return next;
-      withBet(next, payload.amount, POKER_BETS);
-      next.soundKey = 'chip';
-      return next;
-    }
-
     if (action === 'deal') {
       const next = copy(state);
-      if (next.phase !== 'deal' || next.chips < next.bet) {
+      if (next.phase !== 'deal' || next.chips < PLAY_COST) {
         message(next, 'SDM.Carousing.Game.NoChips');
         next.soundKey = 'click';
         return next;
       }
-      next.chips -= next.bet;
+      next.chips -= PLAY_COST;
       next.deck = createDeck();
       next.hand = Array.from({ length: 5 }, () => draw(next.deck)).filter(Boolean);
       next.holds = [false, false, false, false, false];
@@ -136,6 +125,7 @@ export const VideoPoker = {
       next.messageKey = '';
       next.messageData = {};
       next.soundKey = 'card';
+      next.started = true;
       return next;
     }
 
@@ -155,7 +145,7 @@ export const VideoPoker = {
       next.hand = next.hand.map((card, index) => (next.holds[index] ? card : draw(next.deck)));
       next.hand = next.hand.filter(Boolean);
       next.rank = evaluateHand(next.hand);
-      next.payout = (PAYTABLE[next.rank] ?? 0) * next.bet;
+      next.payout = (PAYTABLE[next.rank] ?? 0) * PLAY_COST;
       next.chips += next.payout;
       next.phase = 'result';
       next.holds = [false, false, false, false, false];

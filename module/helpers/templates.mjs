@@ -59,7 +59,6 @@ const templatesToLoad = [
   $$('compendium/browser-entry'),
   $$('compendium/browser-footer'),
   $$('app/map-editor'),
-  $$('app/carousing/games/bet'),
   $$('app/carousing/games/high-low'),
   $$('app/carousing/games/slots'),
   $$('app/carousing/games/roulette'),

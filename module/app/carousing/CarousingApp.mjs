@@ -10,6 +10,7 @@ import { CarousingAudio } from './CarousingAudio.mjs';
 import CarousingConfig from './CarousingConfig.mjs';
 import { CarousingSocket } from './CarousingSocket.mjs';
 import { CarousingState } from './CarousingState.mjs';
+import { PLAY_COST } from './games/common.mjs';
 import { GAME_IDS, GAMES } from './games/index.mjs';
 import { carousingConfig, costChainText, debtPenaltyFor, resolveTableRow } from './rules.mjs';
 
@@ -95,7 +96,22 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
     const gameModule = GAMES[state.game] ?? GAMES[GAME_IDS[0]] ?? null;
     const activeGameId = gameModule?.id ?? state.game;
     const gameView = gameModule && state.gameState ? gameModule.view(state.gameState) : null;
-    if (gameView) gameView.canAct = canAct;
+    const plays = Number(state.plays) || 0;
+    const maxPlays = Number(state.maxPlays) || 3;
+    const chips = Number(gameView?.chips ?? 0);
+    const exhausted = plays >= maxPlays || chips < PLAY_COST;
+    if (gameView) {
+      gameView.canAct = canAct;
+      gameView.plays = plays;
+      gameView.maxPlays = maxPlays;
+      gameView.playCost = PLAY_COST;
+      gameView.done = state.phase === 'result' || (exhausted && gameView.status !== 'playing');
+      if (exhausted) {
+        gameView.canStart = false;
+        gameView.canDeal = false;
+        gameView.canSpin = false;
+      }
+    }
     const characters = game.actors
       .filter(actor => actor.type === 'character' && (isGM || actor.isOwner))
       .map(actor => ({
@@ -176,7 +192,15 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
       !state.heroUsed &&
       state.checkTotal !== null &&
       state.phase !== 'result';
-    context.canGame = canAct && state.cost > 0;
+    context.plays = plays;
+    context.maxPlays = maxPlays;
+    context.canGame =
+      canAct &&
+      state.cost > 0 &&
+      state.phase !== 'result' &&
+      plays < maxPlays &&
+      chips >= PLAY_COST &&
+      gameView?.status !== 'playing';
     return context;
   }
 
@@ -217,13 +241,6 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
     if (select.dataset.carousingSelect === 'table') {
       if (!game.user.isGM) return;
       this.socket.request('setTable', { tableId: select.value });
-      return;
-    }
-    if (select.dataset.carousingSelect === 'gameBet') {
-      this.socket.request('gameAction', {
-        action: 'bet',
-        amount: Math.max(1, Math.trunc(Number(select.value) || 1))
-      });
     }
   }
 
@@ -287,16 +304,7 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
     if (!payload.action) return;
     if (target.dataset.guess) payload.guess = target.dataset.guess;
     if (target.dataset.index !== undefined) payload.index = Number(target.dataset.index);
-    if (target.dataset.betType) payload.type = target.dataset.betType;
-    if (target.dataset.betKey) payload.key = target.dataset.betKey;
-    if (target.dataset.keyInput) {
-      payload.key = this.element.querySelector(`[name="${target.dataset.keyInput}"]`)?.value ?? payload.key;
-    }
-    if (target.dataset.amountInput) {
-      const input = this.element.querySelector(`[name="${target.dataset.amountInput}"]`);
-      payload.amount = Math.max(1, Math.trunc(Number(input?.value) || 1));
-    }
-    if (target.dataset.amount !== undefined) payload.amount = Number(target.dataset.amount);
+    if (target.dataset.color) payload.color = target.dataset.color;
     this.socket.request('gameAction', payload);
   }
 

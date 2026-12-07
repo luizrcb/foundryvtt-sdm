@@ -1,12 +1,13 @@
 /**
- * Caravan Crash (High-Low): the caravan crosses the prairie one card at a time. Choose a bet and
- * start the run, then guess whether the next card is higher or lower; cash out before the road turns.
+ * Caravan Crash (High-Low): the caravan crosses the prairie one card at a time. Every run costs the
+ * same ten chips; guess whether the next card is higher or lower and cash out before the road turns.
  */
 import { $fmt } from '../../../helpers/globalUtils.mjs';
-import { betOptions, clampBet, withBet } from './common.mjs';
+import { PLAY_COST } from './common.mjs';
 import { cardView, createDeck, draw } from './deck.mjs';
 
 const MULTIPLIERS = [1.2, 1.5, 2, 3, 4.5, 6, 8, 12, 18, 25];
+const MAX_GUESSES = 5;
 const message = (state, key, data = {}) => {
   state.messageKey = key;
   state.messageData = data;
@@ -25,13 +26,12 @@ export const HighLow = {
   helpKey: 'SDM.Carousing.Game.Help.HighLow',
   icon: 'fa-solid fa-road',
 
-  start({ purse, bet = 1 }) {
-    const deck = createDeck();
+  start({ purse, chips = purse }) {
     const safePurse = Math.max(1, Math.trunc(Number(purse) || 1));
+    const deck = createDeck();
     return {
       purse: safePurse,
-      chips: safePurse,
-      bet: clampBet(safePurse, bet),
+      chips: Math.max(0, Math.trunc(Number(chips ?? safePurse) || 0)),
       deck,
       current: draw(deck),
       next: null,
@@ -41,6 +41,7 @@ export const HighLow = {
       messageKey: '',
       messageData: {},
       soundKey: '',
+      started: false,
       played: false
     };
   },
@@ -52,36 +53,31 @@ export const HighLow = {
       nextCard: cardView(state.next),
       multiplier: state.multiplier,
       nextMultiplier: nextMultiplier(state.streak),
-      potential: state.streak ? Math.round(state.bet * state.multiplier) : 0,
-      betOptions: betOptions(state.chips),
-      canBet: state.phase === 'bet',
-      canStart: state.phase === 'bet' && state.chips >= state.bet,
+      potential: state.streak ? Math.round(PLAY_COST * state.multiplier) : 0,
+      canStart: state.phase === 'bet' && state.chips >= PLAY_COST,
       canGuess: state.phase === 'guess',
       canCashOut: state.phase === 'guess' && state.streak > 0,
+      status: state.phase === 'bet' ? 'start' : state.phase === 'guess' ? 'playing' : 'done',
       message: state.messageKey ? $fmt(state.messageKey, state.messageData ?? {}) : ''
     };
   },
 
   action(state, action, payload = {}) {
-    if (action === 'bet') {
-      const next = copy(state);
-      if (next.phase !== 'bet') return next;
-      withBet(next, payload.amount);
-      next.messageKey = '';
-      next.messageData = {};
-      next.soundKey = 'chip';
-      return next;
-    }
-
     if (action === 'start') {
       const next = copy(state);
-      if (next.phase !== 'bet' || next.chips < next.bet) return next;
-      next.chips -= next.bet;
+      if (next.phase !== 'bet') return next;
+      if (next.chips < PLAY_COST) {
+        message(next, 'SDM.Carousing.Game.NoChips');
+        next.soundKey = 'click';
+        return next;
+      }
+      next.chips -= PLAY_COST;
       next.phase = 'guess';
       next.played = true;
       next.messageKey = '';
       next.messageData = {};
       next.soundKey = 'card';
+      next.started = true;
       return next;
     }
 
@@ -110,6 +106,13 @@ export const HighLow = {
           multiplier: next.multiplier
         });
         next.soundKey = 'card';
+        if (next.streak >= MAX_GUESSES) {
+          const payout = Math.round(PLAY_COST * next.multiplier);
+          next.chips += payout;
+          next.phase = 'cashout';
+          message(next, 'SDM.Carousing.Game.HighLow.CashOut', { payout });
+          next.soundKey = 'cashout';
+        }
       } else {
         next.phase = 'bust';
         message(next, 'SDM.Carousing.Game.HighLow.Wrong', { card: cardView(revealed).label });
@@ -123,7 +126,7 @@ export const HighLow = {
     if (action === 'cashout') {
       const next = copy(state);
       if (next.phase !== 'guess' || next.streak < 1) return next;
-      const payout = Math.round(next.bet * next.multiplier);
+      const payout = Math.round(PLAY_COST * next.multiplier);
       next.chips += payout;
       next.phase = 'cashout';
       message(next, 'SDM.Carousing.Game.HighLow.CashOut', { payout });

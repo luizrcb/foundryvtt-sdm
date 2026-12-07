@@ -1,11 +1,9 @@
 <div class="sdm-carousing-game sdm-carousing-poker {{#if payout}}is-win{{/if}}">
   <div class="sdm-carousing-game-top">
     <span><i class="fa-solid fa-coins" inert></i> {{localize "SDM.Carousing.Game.Chips"}}: <b>{{chips}}</b></span>
-    <span>{{localize "SDM.Carousing.Game.Bet"}}: <b>{{bet}}</b></span>
+    <span>{{localize "SDM.Carousing.Game.Cost"}}: <b>{{playCost}}</b></span>
     <span>{{localize "SDM.Carousing.Game.Payout"}}: <b>{{payout}}</b></span>
   </div>
-
-  {{#if canBet}}{{> "systems/sdm/templates/app/carousing/games/bet.hbs"}}{{/if}}
 
   <div class="sdm-poker-hand">
     {{#each hand}}
@@ -26,6 +24,7 @@
   {{#if message}}<p class="sdm-carousing-message">{{message}}</p>{{/if}}
   <p class="sdm-game-paytable">{{paytableText}}</p>
 
+  {{#unless done}}
   <div class="sdm-carousing-actions">
     {{#if canDeal}}
       <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="deal" {{#unless canAct}}disabled{{/unless}}>
@@ -50,6 +49,7 @@
       {{/unless}}
     {{/if}}
   </div>
+  {{/unless}}
 
   <div class="sdm-poker-rank">{{rankLabel}}</div>
 </div>
