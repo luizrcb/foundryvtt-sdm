@@ -3248,21 +3248,6 @@ input[type='radio']::after {
       text-shadow: none;
     }
 
-    // The module drew the initiative on its own die icon, both white, so only a grey die showed
-    // through. The icon goes; the number sits on a small dark plate of its own
-    .portrait-initiative {
-      opacity: 1 !important;
-      border-radius: 5px;
-      background: rgba(0, 0, 0, 0.72);
-      font-size: calc(var(--combatant-portrait-size) * 0.18);
-      font-weight: 700;
-      text-shadow: none;
-    }
-
-    .portrait-initiative i {
-      display: none !important;
-    }
-
     // The hover controls were white on the art with no backing, then faded to 70% by the module:
     // a light disc with the glyph in dark ink reads on any portrait
     .combatant-buttons i {

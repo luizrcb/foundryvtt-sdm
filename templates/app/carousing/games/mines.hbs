@@ -8,7 +8,7 @@
 
   <div class="sdm-mines-grid">
     {{#each cells}}
-      <button type="button" class="sdm-mine-cell {{#if this.revealed}}is-revealed{{/if}} {{#if this.showMine}}is-mine{{/if}}" data-action="gameAction" data-game-action="reveal" data-index="{{this.index}}" {{#unless @root.gameView.canReveal}}disabled{{/unless}}>
+      <button type="button" class="sdm-mine-cell {{#if this.revealed}}is-revealed{{/if}} {{#if this.showMine}}is-mine{{/if}}" data-action="gameAction" data-game-action="reveal" data-index="{{this.index}}" {{#unless ../canReveal}}disabled{{/unless}}>
         {{#if this.showMine}}
           <i class="fa-solid fa-virus" inert></i>
         {{else if this.revealed}}
@@ -22,17 +22,17 @@
 
   <div class="sdm-carousing-actions">
     {{#if canStart}}
-      <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="start" {{#unless @root.canAct}}disabled{{/unless}}>
+      <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="start" {{#unless canAct}}disabled{{/unless}}>
         <i class="fa-solid fa-scalpel" inert></i> {{localize "SDM.Carousing.Game.Start"}}
       </button>
     {{/if}}
     {{#if canCashOut}}
-      <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="cashout" {{#unless @root.canAct}}disabled{{/unless}}>
+      <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="cashout" {{#unless canAct}}disabled{{/unless}}>
         <i class="fa-solid fa-sack-dollar" inert></i> {{localize "SDM.Carousing.Game.CashOut"}}
       </button>
     {{/if}}
     {{#if (eq phase "result")}}
-      <button type="button" class="sdm-primary" data-action="resetGame" {{#unless @root.canAct}}disabled{{/unless}}>
+      <button type="button" class="sdm-primary" data-action="resetGame" {{#unless canAct}}disabled{{/unless}}>
         <i class="fa-solid fa-rotate" inert></i> {{localize "SDM.Carousing.Game.PlayAgain"}}
       </button>
     {{/if}}

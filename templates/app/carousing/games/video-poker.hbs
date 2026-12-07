@@ -13,7 +13,7 @@
           <span class="sdm-card-suit">{{this.symbol}}</span>
         </div>
         {{#if ../canHold}}
-          <button type="button" data-action="gameAction" data-game-action="hold" data-index="{{this.index}}" {{#unless @root.canAct}}disabled{{/unless}}>
+          <button type="button" data-action="gameAction" data-game-action="hold" data-index="{{this.index}}" {{#unless ../canAct}}disabled{{/unless}}>
             {{#if this.held}}{{localize "SDM.Carousing.Game.Unhold"}}{{else}}{{localize "SDM.Carousing.Game.Hold"}}{{/if}}
           </button>
         {{/if}}
@@ -25,17 +25,17 @@
 
   <div class="sdm-carousing-actions">
     {{#if canDeal}}
-      <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="deal" {{#unless @root.canAct}}disabled{{/unless}}>
+      <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="deal" {{#unless canAct}}disabled{{/unless}}>
         <i class="fa-solid fa-display" inert></i> {{localize "SDM.Carousing.Game.Deal"}}
       </button>
     {{/if}}
     {{#if canDraw}}
-      <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="draw" {{#unless @root.canAct}}disabled{{/unless}}>
+      <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="draw" {{#unless canAct}}disabled{{/unless}}>
         <i class="fa-solid fa-rotate" inert></i> {{localize "SDM.Carousing.Game.Draw"}}
       </button>
     {{/if}}
     {{#if (eq phase "result")}}
-      <button type="button" class="sdm-primary" data-action="resetGame" {{#unless @root.canAct}}disabled{{/unless}}>
+      <button type="button" class="sdm-primary" data-action="resetGame" {{#unless canAct}}disabled{{/unless}}>
         <i class="fa-solid fa-rotate" inert></i> {{localize "SDM.Carousing.Game.PlayAgain"}}
       </button>
     {{/if}}

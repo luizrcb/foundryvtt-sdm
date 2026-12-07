@@ -117,37 +117,11 @@ function decoratePortrait(portrait) {
     element.dataset.tooltip += groupTooltipLine(combat, group, members, entry);
   }
 
-  // The module draws the initiative as white text over its own die icon, and both wash out on the
-  // art. Its own computed value (whatever visibility rule applied) is drawn here instead, on a
-  // small plate the system owns, so the module's styling cannot hide it again.
+  // The initiative is the module's own again; a plate from an older render is swept away and its
+  // display restored, since the card does not always rebuild the whole portrait
   element.querySelectorAll(':scope > .sdm-dock-initiative').forEach(plate => plate.remove());
   const moduleInitiative = element.querySelector('.portrait-initiative');
-  const initiative = moduleInitiative
-    ?.querySelector('.portrait-initiative-text')
-    ?.textContent?.trim();
-  if (moduleInitiative) moduleInitiative.style.display = 'none';
-  if (initiative) {
-    const plate = document.createElement('span');
-    plate.className = 'sdm-dock-initiative';
-    plate.textContent = initiative;
-    Object.assign(plate.style, {
-      position: 'absolute',
-      top: 'calc(var(--combatant-portrait-size) * 0.04)',
-      left: 'calc(var(--combatant-portrait-size) * 0.04)',
-      zIndex: '4',
-      minWidth: '1.7em',
-      padding: '0 0.35em',
-      borderRadius: '5px',
-      background: 'rgba(0, 0, 0, 0.72)',
-      color: '#fff',
-      fontSize: 'calc(var(--combatant-portrait-size) * 0.15)',
-      fontWeight: '700',
-      lineHeight: '1.5',
-      textAlign: 'center',
-      pointerEvents: 'none'
-    });
-    element.append(plate);
-  }
+  if (moduleInitiative) moduleInitiative.style.display = '';
 
   // The roll die is a thin white outline at half opacity; a blur behind it fills the glyph and
   // turns it into a dark blob, so it stays white with only a soft shadow

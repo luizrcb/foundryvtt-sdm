@@ -38,18 +38,18 @@
 
   <div class="sdm-carousing-actions">
     {{#if canDeal}}
-      <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="deal" {{#unless @root.canAct}}disabled{{/unless}}>
+      <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="deal" {{#unless canAct}}disabled{{/unless}}>
         <i class="fa-solid fa-bolt" inert></i> {{localize "SDM.Carousing.Game.Deal"}}
       </button>
     {{/if}}
     {{#if canHit}}
-      <button type="button" data-action="gameAction" data-game-action="hit" {{#unless @root.canAct}}disabled{{/unless}}>{{localize "SDM.Carousing.Game.Hit"}}</button>
+      <button type="button" data-action="gameAction" data-game-action="hit" {{#unless canAct}}disabled{{/unless}}>{{localize "SDM.Carousing.Game.Hit"}}</button>
     {{/if}}
     {{#if canStand}}
-      <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="stand" {{#unless @root.canAct}}disabled{{/unless}}>{{localize "SDM.Carousing.Game.Stand"}}</button>
+      <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="stand" {{#unless canAct}}disabled{{/unless}}>{{localize "SDM.Carousing.Game.Stand"}}</button>
     {{/if}}
     {{#if (eq phase "result")}}
-      <button type="button" class="sdm-primary" data-action="resetGame" {{#unless @root.canAct}}disabled{{/unless}}>
+      <button type="button" class="sdm-primary" data-action="resetGame" {{#unless canAct}}disabled{{/unless}}>
         <i class="fa-solid fa-rotate" inert></i> {{localize "SDM.Carousing.Game.PlayAgain"}}
       </button>
     {{/if}}
