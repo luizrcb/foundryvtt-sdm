@@ -1,0 +1,70 @@
+<div class="sdm-carousing-config-body">
+  <p class="sdm-muted">{{localize "SDM.Carousing.Config.Hint"}}</p>
+
+  <div class="sdm-carousing-config-list">
+    {{#each tables}}
+      <div class="sdm-carousing-config-row" data-index="{{this.index}}">
+        <div class="sdm-carousing-config-main">
+          <div class="form-group">
+            <label>{{localize "SDM.Carousing.Config.Table"}}</label>
+            <div class="form-fields">
+              <select name="tables.{{this.index}}.uuid" data-rerender>
+                {{selectOptions @root.tableChoices selected=this.uuid}}
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>{{localize "SDM.Carousing.Config.Name"}}</label>
+            <div class="form-fields">
+              <input type="text" name="tables.{{this.index}}.name" value="{{this.name}}" placeholder="{{localize 'SDM.Carousing.Config.NamePlaceholder'}}" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>{{localize "SDM.Carousing.Config.Ability"}}</label>
+            <div class="form-fields">
+              <select name="tables.{{this.index}}.ability">
+                {{selectOptions @root.abilityChoices selected=this.ability}}
+              </select>
+            </div>
+          </div>
+          <div class="form-group form-group-inline">
+            <label>{{localize "SDM.Carousing.Config.Cost"}}</label>
+            <div class="form-fields">
+              <input type="number" name="tables.{{this.index}}.costPerDie" value="{{this.costPerDie}}" min="1" step="1" />
+            </div>
+            <label>{{localize "SDM.Carousing.Config.Penalty"}}</label>
+            <div class="form-fields">
+              <input type="number" name="tables.{{this.index}}.debtPenalty" value="{{this.debtPenalty}}" step="1" />
+            </div>
+          </div>
+        </div>
+        <div class="sdm-carousing-config-side">
+          <label class="sdm-carousing-config-default">
+            <input type="radio" name="defaultId" value="{{this.id}}" {{checked (eq @root.defaultId this.id)}} />
+            {{localize "SDM.Carousing.Config.Default"}}
+          </label>
+          {{#if this.uuid}}
+            <button type="button" data-action="openTable" data-uuid="{{this.uuid}}" data-tooltip="{{localize 'SDM.Carousing.Config.Open'}}">
+              <i class="fa-solid fa-up-right-from-square" inert></i>
+            </button>
+          {{/if}}
+          <button type="button" data-action="remove" data-index="{{this.index}}" data-tooltip="{{localize 'SDM.Carousing.Config.Remove'}}">
+            <i class="fa-solid fa-trash" inert></i>
+          </button>
+        </div>
+        {{#unless this.valid}}
+          <p class="sdm-carousing-warn"><i class="fa-solid fa-triangle-exclamation" inert></i> {{localize "SDM.Carousing.Config.Missing"}}</p>
+        {{/unless}}
+      </div>
+    {{else}}
+      <p class="sdm-muted">{{localize "SDM.Carousing.Config.Empty"}}</p>
+    {{/each}}
+  </div>
+
+  <footer class="sdm-carousing-config-actions">
+    <button type="button" data-action="add"><i class="fa-solid fa-plus" inert></i> {{localize "SDM.Carousing.Config.Add"}}</button>
+    <button type="button" data-action="newTable"><i class="fa-solid fa-table" inert></i> {{localize "SDM.Carousing.Config.New"}}</button>
+    <button type="button" data-action="refresh"><i class="fa-solid fa-rotate" inert></i> {{localize "SDM.Carousing.Config.Refresh"}}</button>
+    <button type="button" class="sdm-primary" data-action="save"><i class="fa-solid fa-floppy-disk" inert></i> {{localize "SDM.Carousing.Config.Save"}}</button>
+  </footer>
+</div>
