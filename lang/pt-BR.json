@@ -5093,5 +5093,16 @@
   "SDM.Carousing.Game.Done": "As jogadas da semana acabaram. Role Carisma e feche a conta.",
   "SDM.Carousing.Game.Cost": "Custo",
   "SDM.Carousing.Game.Slots.Spinning": "Os rolos estão girando…",
-  "SDM.Carousing.Error.Spinning": "Espere os rolos pararem."
+  "SDM.Carousing.Error.Spinning": "Espere os rolos pararem.",
+  "SDM.Carousing.Config.BuiltinHint": "O exemplo embutido está sempre disponível no app.",
+  "SDM.Carousing.Default.Name": "Uma Semana de Farra",
+  "SDM.Carousing.Default.1": "Uma briga encontra você antes da semana acabar. Perca 1 de vida e acorde numa cela; o Mediador define a multa.",
+  "SDM.Carousing.Default.2-3": "Você acorda com ressaca, um sapato faltando e nenhuma lembrança dos últimos dois dias. Nada além disso.",
+  "SDM.Carousing.Default.4-5": "Você acorda com uma tatuagem nova. É um mapa, um nome ou um aviso; o Mediador decide qual.",
+  "SDM.Carousing.Default.6-8": "Você faz um amigo nas cozinhas ou nos estábulos. Ele compartilhará um boato ou uma refeição quando você voltar.",
+  "SDM.Carousing.Default.9-12": "Uma boa semana. Você acorda fraco, mas contente, com uma história que vale a pena contar.",
+  "SDM.Carousing.Default.13-16": "Você ganha um prêmio estranho num jogo de fundo de sala. O Mediador lhe dá um item menor ou €1d6×10.",
+  "SDM.Carousing.Default.17-19": "Um credor marca seu nome. Adicione €1d6×50 à sua dívida.",
+  "SDM.Carousing.Default.20-24": "Sua reputação cresce. Ganhe um contato, uma oferta de trabalho ou um favor grátis neste assentamento.",
+  "SDM.Carousing.Default.25": "Um momento de clareza estranha. Ganhe um dado heroico ou uma pista, a critério do Mediador."
 }

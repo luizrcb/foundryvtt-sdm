@@ -77,9 +77,7 @@
         {{/if}}
       </div>
 
-      {{#if noTable}}
-        <p class="sdm-carousing-warn"><i class="fa-solid fa-triangle-exclamation" inert></i> {{localize "SDM.Carousing.NoTable"}}</p>
-      {{else if tableMissing}}
+      {{#if tableMissing}}
         <p class="sdm-carousing-warn"><i class="fa-solid fa-triangle-exclamation" inert></i> {{localize "SDM.Carousing.MissingTable"}}</p>
       {{/if}}
 

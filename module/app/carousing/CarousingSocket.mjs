@@ -8,6 +8,7 @@ import { createChatMessage } from '../../helpers/chatUtils.mjs';
 import { templatePath } from '../../helpers/templates.mjs';
 import { giveExperience } from '../../macros/gm/giveExperience.mjs';
 import { CarousingState } from './CarousingState.mjs';
+import { BUILTIN_TABLE_ID, builtInCarousingTable } from './default-table.mjs';
 import { GAMES } from './games/index.mjs';
 import {
   carousingConfig,
@@ -163,9 +164,16 @@ export class CarousingSocket {
   }
 
   _row(state) {
+    const builtIn = builtInCarousingTable();
+    if (state.tableId === builtIn.id) return builtIn;
     const { tables, defaultId } = carousingConfig();
     const valid = tables.filter(table => !!table.uuid);
-    return valid.find(table => table.id === state.tableId) ?? valid.find(table => table.id === defaultId) ?? valid[0] ?? null;
+    return (
+      valid.find(table => table.id === state.tableId) ??
+      valid.find(table => table.id === defaultId) ??
+      valid[0] ??
+      builtIn
+    );
   }
 
   _ownerId(actor) {
@@ -335,7 +343,9 @@ export class CarousingSocket {
         if (!user.isGM) return this._notify(userId, 'SDM.Carousing.Error.RefereeOnly');
         this._clearSpinTimer();
         const { tables } = carousingConfig();
-        if (!tables.some(table => table.id === payload.tableId && table.uuid)) return;
+        if (payload.tableId !== BUILTIN_TABLE_ID && !tables.some(table => table.id === payload.tableId && table.uuid)) {
+          return;
+        }
         this.state.update({
           tableId: payload.tableId,
           sound: this._nextSound('click'),
