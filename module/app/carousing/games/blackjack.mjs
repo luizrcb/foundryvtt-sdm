@@ -3,6 +3,7 @@
  * relics worth 1 or 11; the dealer draws to 17. No split or double in this version.
  */
 import { $fmt } from '../../../helpers/globalUtils.mjs';
+import { betOptions, clampBet, withBet } from './common.mjs';
 import { cardView, createDeck, draw, handValue, isBlackjack } from './deck.mjs';
 
 const message = (state, key, data = {}) => {
@@ -21,36 +22,46 @@ function settle(state) {
   const player = handValue(state.player).total;
   const dealer = handValue(state.dealer).total;
   let payout = 0;
+  let sound = 'lose';
   if (player > 21) {
     message(state, 'SDM.Carousing.Game.Blackjack.Bust');
+    sound = 'bust';
+  } else if (isBlackjack(state.dealer) && !isBlackjack(state.player)) {
+    message(state, 'SDM.Carousing.Game.Blackjack.Lose');
   } else if (isBlackjack(state.player) && !isBlackjack(state.dealer)) {
     payout = Math.round(state.bet * 2.5);
     message(state, 'SDM.Carousing.Game.Blackjack.BlackjackWin', { payout });
+    sound = 'blackjack';
   } else if (dealer > 21 || player > dealer) {
     payout = state.bet * 2;
     message(state, 'SDM.Carousing.Game.Blackjack.Win', { payout });
+    sound = 'win';
   } else if (player === dealer) {
     payout = state.bet;
     message(state, 'SDM.Carousing.Game.Blackjack.Push', { payout });
+    sound = 'push';
   } else {
     message(state, 'SDM.Carousing.Game.Blackjack.Lose');
   }
   state.payout = payout;
   state.chips += payout;
   state.phase = 'result';
+  state.soundKey = sound;
 }
 
 export const Blackjack = {
   id: 'blackjack',
   labelKey: 'SDM.Carousing.GameLabel.Blackjack',
   flavorKey: 'SDM.Carousing.Game.BlackjackFlavor',
+  helpKey: 'SDM.Carousing.Game.Help.Blackjack',
   icon: 'fa-solid fa-bolt',
 
-  start({ purse }) {
+  start({ purse, bet = 1 }) {
+    const safePurse = Math.max(1, Math.trunc(Number(purse) || 1));
     return {
-      purse,
-      chips: purse,
-      bet: 1,
+      purse: safePurse,
+      chips: safePurse,
+      bet: clampBet(safePurse, bet),
       deck: createDeck(),
       player: [],
       dealer: [],
@@ -59,6 +70,7 @@ export const Blackjack = {
       payout: 0,
       messageKey: '',
       messageData: {},
+      soundKey: '',
       played: false
     };
   },
@@ -76,17 +88,28 @@ export const Blackjack = {
       playerTotal: player,
       dealerTotal: state.hideDealer ? '?' : dealer,
       message: state.messageKey ? $fmt(state.messageKey, state.messageData ?? {}) : '',
+      betOptions: betOptions(state.chips),
+      canBet: state.phase === 'bet',
       canDeal: state.phase === 'bet' && state.chips >= state.bet,
       canHit: state.phase === 'player',
       canStand: state.phase === 'player'
     };
   },
 
-  action(state, action) {
+  action(state, action, payload = {}) {
+    if (action === 'bet') {
+      const next = copy(state);
+      if (next.phase !== 'bet') return next;
+      withBet(next, payload.amount);
+      next.soundKey = 'chip';
+      return next;
+    }
+
     if (action === 'deal') {
       const next = copy(state);
       if (next.phase !== 'bet' || next.chips < next.bet) {
         message(next, 'SDM.Carousing.Game.NoChips');
+        next.soundKey = 'click';
         return next;
       }
       next.chips -= next.bet;
@@ -99,6 +122,7 @@ export const Blackjack = {
       next.messageKey = '';
       next.messageData = {};
       next.phase = 'player';
+      next.soundKey = 'card';
       if (isBlackjack(next.player) || isBlackjack(next.dealer)) settle(next);
       return next;
     }
@@ -110,6 +134,7 @@ export const Blackjack = {
       const card = draw(next.deck);
       if (card) next.player.push(card);
       next.played = true;
+      next.soundKey = 'card';
       if (handValue(next.player).total > 21) settle(next);
       else if (handValue(next.player).total === 21) {
         while (handValue(next.dealer).total < 17) {

@@ -4,10 +4,13 @@
       <i class="fa-solid fa-martini-glass-citrus" inert></i>
       <div>
         <h2>{{localize "SDM.Carousing.Title"}}</h2>
-        <span>{{#if open}}{{localize "SDM.Carousing.TableOpen"}}{{else}}{{localize "SDM.Carousing.Solo"}}{{/if}}</span>
+        <span>{{tableStateLabel}}</span>
       </div>
     </div>
     <div class="sdm-carousing-head-actions">
+      <button type="button" data-action="toggleSound" data-tooltip="{{#if soundsOn}}{{localize 'SDM.Carousing.SoundOff'}}{{else}}{{localize 'SDM.Carousing.SoundOn'}}{{/if}}">
+        <i class="fa-solid {{#if soundsOn}}fa-volume-high{{else}}fa-volume-xmark{{/if}}" inert></i>
+      </button>
       {{#if isGM}}
         {{#if open}}
           <button type="button" data-action="closeTable"><i class="fa-solid fa-lock" inert></i> {{localize "SDM.Carousing.CloseTable"}}</button>
@@ -66,7 +69,7 @@
         {{#if isGM}}
           <select id="sdm-carousing-table" name="tableId" data-carousing-select="table">
             {{#each tables}}
-              <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+              <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
             {{/each}}
           </select>
         {{else}}
@@ -89,7 +92,9 @@
           </div>
         </div>
       {{else}}
-        <p class="sdm-muted">{{localize "SDM.Carousing.NoCharacters"}}</p>
+        <p class="sdm-muted">
+          {{#if noCharacters}}{{localize "SDM.Carousing.NoCharacters"}}{{else}}{{localize "SDM.Carousing.Error.NoActor"}}{{/if}}
+        </p>
       {{/if}}
 
       <div class="sdm-carousing-cost">
@@ -162,6 +167,12 @@
         {{/each}}
       </div>
       <p class="sdm-carousing-flavor">{{gameFlavor}}</p>
+      {{#if gameHelp}}
+        <details class="sdm-carousing-help">
+          <summary>{{localize "SDM.Carousing.Game.HowToPlay"}}</summary>
+          <p>{{gameHelp}}</p>
+        </details>
+      {{/if}}
       {{#if cost}}
         {{#if gameView}}
           {{#if (eq game "high-low")}}{{> "systems/sdm/templates/app/carousing/games/high-low.hbs" gameView}}{{/if}}

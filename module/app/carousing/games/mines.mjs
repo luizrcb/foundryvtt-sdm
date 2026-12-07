@@ -3,6 +3,7 @@
  * a cyst or bone trap takes the stake. Cash out before the flesh notices you.
  */
 import { $fmt } from '../../../helpers/globalUtils.mjs';
+import { betOptions, clampBet, withBet } from './common.mjs';
 
 const SIZE = 5;
 const MINES = 5;
@@ -35,13 +36,15 @@ export const Mines = {
   id: 'mines',
   labelKey: 'SDM.Carousing.GameLabel.Mines',
   flavorKey: 'SDM.Carousing.Game.MinesFlavor',
+  helpKey: 'SDM.Carousing.Game.Help.Mines',
   icon: 'fa-solid fa-virus',
 
-  start({ purse }) {
+  start({ purse, bet = 1 }) {
+    const safePurse = Math.max(1, Math.trunc(Number(purse) || 1));
     return {
-      purse,
-      chips: purse,
-      bet: 1,
+      purse: safePurse,
+      chips: safePurse,
+      bet: clampBet(safePurse, bet),
       size: SIZE,
       cells: emptyCells(),
       phase: 'ready',
@@ -50,6 +53,7 @@ export const Mines = {
       payout: 0,
       messageKey: '',
       messageData: {},
+      soundKey: '',
       played: false
     };
   },
@@ -67,6 +71,8 @@ export const Mines = {
       multiplier: Number(state.multiplier) || 1,
       nextMultiplier: multiplierFor(Math.min(safeCount + 1, SAFE)),
       minesLeft: MINES,
+      betOptions: betOptions(state.chips),
+      canBet: state.phase === 'ready',
       canStart: state.phase === 'ready' && state.chips >= state.bet,
       canReveal: state.phase === 'playing',
       canCashOut: state.phase === 'playing' && safeCount > 0,
@@ -75,10 +81,19 @@ export const Mines = {
   },
 
   action(state, action, payload = {}) {
+    if (action === 'bet') {
+      const next = copy(state);
+      if (next.phase !== 'ready') return next;
+      withBet(next, payload.amount);
+      next.soundKey = 'chip';
+      return next;
+    }
+
     if (action === 'start') {
       const next = copy(state);
       if (next.phase !== 'ready' || next.chips < next.bet) {
         message(next, 'SDM.Carousing.Game.NoChips');
+        next.soundKey = 'click';
         return next;
       }
       next.chips -= next.bet;
@@ -90,6 +105,7 @@ export const Mines = {
       next.played = true;
       next.messageKey = '';
       next.messageData = {};
+      next.soundKey = 'click';
       return next;
     }
 
@@ -103,12 +119,14 @@ export const Mines = {
       if (cell.mine) {
         next.phase = 'result';
         message(next, 'SDM.Carousing.Game.Mines.Bust');
+        next.soundKey = 'mine';
         return next;
       }
       cell.revealed = true;
       next.safeCount = (Number(next.safeCount) || 0) + 1;
       next.multiplier = multiplierFor(next.safeCount);
       message(next, 'SDM.Carousing.Game.Mines.Safe', { multiplier: next.multiplier });
+      next.soundKey = 'safe';
       return next;
     }
 
@@ -120,6 +138,7 @@ export const Mines = {
       next.payout = payout;
       next.phase = 'result';
       message(next, 'SDM.Carousing.Game.Mines.CashOut', { payout });
+      next.soundKey = 'cashout';
       return next;
     }
 

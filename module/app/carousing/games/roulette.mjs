@@ -7,7 +7,7 @@ import { $fmt, $l10n } from '../../../helpers/globalUtils.mjs';
 const SYMBOLS = ['salt', 'sulphur', 'mercury', 'gold', 'lead', 'antimony'];
 const COLORS = ['violet', 'black', 'rainbow'];
 const OMENS = ['hunger', 'discovery', 'mutation', 'silence', 'plenty', 'rot'];
-const ODDS = { exact: 23, symbol: 5, color: 2, omen: 3 };
+const ODDS = { exact: 23, symbol: 5, color: 2, omen: 5 };
 
 const symbolLabel = key => $l10n(`SDM.Carousing.Game.RouletteSymbol.${key}`);
 const colorLabel = key => $l10n(`SDM.Carousing.Game.RouletteColor.${key}`);
@@ -17,7 +17,7 @@ const POCKETS = Array.from({ length: 24 }, (_, index) => ({
   index: index + 1,
   symbol: SYMBOLS[index % SYMBOLS.length],
   color: COLORS[index % COLORS.length],
-  omen: index % 4 === 0 ? OMENS[index / 4] : ''
+  omen: OMENS[index % OMENS.length]
 }));
 
 const message = (state, key, data = {}) => {
@@ -40,12 +40,14 @@ export const Roulette = {
   id: 'roulette',
   labelKey: 'SDM.Carousing.GameLabel.Roulette',
   flavorKey: 'SDM.Carousing.Game.RouletteFlavor',
+  helpKey: 'SDM.Carousing.Game.Help.Roulette',
   icon: 'fa-solid fa-circle-notch',
 
   start({ purse }) {
+    const safePurse = Math.max(1, Math.trunc(Number(purse) || 1));
     return {
-      purse,
-      chips: purse,
+      purse: safePurse,
+      chips: safePurse,
       bets: [],
       phase: 'betting',
       pocket: null,
@@ -75,10 +77,11 @@ export const Roulette = {
         colorLabel: colorLabel(pocket.color),
         omenLabel: pocket.omen ? omenLabel(pocket.omen) : ''
       })),
-      bets: (state.bets ?? []).map(bet => ({ ...bet, label: betLabel(bet) })),
+      bets: (state.bets ?? []).map((bet, index) => ({ ...bet, index, label: betLabel(bet) })),
       totalBet: totalBet(state.bets),
       wheelAngle: angle,
       canSpin: totalBet(state.bets) > 0 && totalBet(state.bets) <= state.chips,
+      oddsText: $fmt('SDM.Carousing.Game.Roulette.Odds', ODDS),
       message: state.messageKey ? $fmt(state.messageKey, state.messageData ?? {}) : '',
       symbolChoices: SYMBOLS.map(key => ({ key, label: symbolLabel(key) })),
       colorChoices: COLORS.map(key => ({ key, label: colorLabel(key) })),
@@ -112,6 +115,18 @@ export const Roulette = {
       next.played = true;
       next.messageKey = '';
       next.messageData = {};
+      next.soundKey = 'chip';
+      return next;
+    }
+
+    if (action === 'removeBet') {
+      const next = copy(state);
+      if (next.phase !== 'betting') return next;
+      const index = Math.trunc(Number(payload.index));
+      if (index >= 0 && index < next.bets.length) next.bets.splice(index, 1);
+      next.messageKey = '';
+      next.messageData = {};
+      next.soundKey = 'click';
       return next;
     }
 
@@ -120,6 +135,7 @@ export const Roulette = {
       next.bets = [];
       next.messageKey = '';
       next.messageData = {};
+      next.soundKey = 'click';
       return next;
     }
 
@@ -129,10 +145,12 @@ export const Roulette = {
       const stake = totalBet(next.bets);
       if (!stake) {
         message(next, 'SDM.Carousing.Game.Roulette.NoBet');
+        next.soundKey = 'click';
         return next;
       }
       if (stake > next.chips) {
         message(next, 'SDM.Carousing.Game.NotEnoughChips');
+        next.soundKey = 'click';
         return next;
       }
       next.chips -= stake;
@@ -154,6 +172,7 @@ export const Roulette = {
       message(next, payout > 0 ? 'SDM.Carousing.Game.Roulette.Win' : 'SDM.Carousing.Game.Roulette.Lose', {
         payout
       });
+      next.soundKey = payout > 0 ? 'win' : 'roulette';
       return next;
     }
 

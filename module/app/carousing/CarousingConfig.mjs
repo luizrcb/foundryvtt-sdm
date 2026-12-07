@@ -115,20 +115,28 @@ export default class CarousingConfig extends HandlebarsApplicationMixin(Applicat
   }
 
   static async #onNewTable() {
-    const table = await RollTable.create({ name: $l10n('SDM.Carousing.Config.NewTable'), formula: '1d20' });
-    if (!table) return;
-    const row = cleanTable({
-      uuid: table.uuid,
-      name: table.name,
-      ability: 'cha',
-      costPerDie: 100,
-      debtPenalty: -2
-    });
-    this.state.tables.push(row);
-    this.state.defaultId ||= row.id;
-    tableChoicesCache = null;
-    table.sheet.render(true);
-    this.render();
+    try {
+      const table = await RollTable.create({
+        name: $l10n('SDM.Carousing.Config.NewTable'),
+        formula: '1d20'
+      });
+      if (!table) return;
+      const row = cleanTable({
+        uuid: table.uuid,
+        name: table.name,
+        ability: 'cha',
+        costPerDie: 100,
+        debtPenalty: -2
+      });
+      this.state.tables.push(row);
+      this.state.defaultId ||= row.id;
+      tableChoicesCache = null;
+      table.sheet?.render?.(true);
+      this.render();
+    } catch (error) {
+      console.error('SDM | Carousing table creation failed', error);
+      ui.notifications.error($l10n('SDM.Carousing.Config.NewFailed'));
+    }
   }
 
   static #onRefresh() {
@@ -148,11 +156,16 @@ export default class CarousingConfig extends HandlebarsApplicationMixin(Applicat
   }
 
   static async #onSave() {
-    await saveCarousingConfig(this.state.tables, this.state.defaultId);
-    ui.notifications.info($l10n('SDM.Carousing.Config.Saved'));
-    const config = carousingConfig();
-    this.state = { tables: config.tables, defaultId: config.defaultId };
-    this.render();
+    try {
+      await saveCarousingConfig(this.state.tables, this.state.defaultId);
+      ui.notifications.info($l10n('SDM.Carousing.Config.Saved'));
+      const config = carousingConfig();
+      this.state = { tables: config.tables, defaultId: config.defaultId };
+      this.render();
+    } catch (error) {
+      console.error('SDM | Carousing tables save failed', error);
+      ui.notifications.error($l10n('SDM.Carousing.Config.SaveFailed'));
+    }
   }
 }
 

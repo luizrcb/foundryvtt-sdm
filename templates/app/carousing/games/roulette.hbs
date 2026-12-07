@@ -1,7 +1,8 @@
-<div class="sdm-carousing-game sdm-carousing-roulette">
+<div class="sdm-carousing-game sdm-carousing-roulette {{#if payout}}is-win{{/if}}">
   <div class="sdm-carousing-game-top">
     <span><i class="fa-solid fa-coins" inert></i> {{localize "SDM.Carousing.Game.Chips"}}: <b>{{chips}}</b></span>
     <span>{{localize "SDM.Carousing.Game.TotalBet"}}: <b>{{totalBet}}</b></span>
+    <span>{{localize "SDM.Carousing.Game.Payout"}}: <b>{{payout}}</b></span>
   </div>
 
   <div class="sdm-roulette">
@@ -22,15 +23,19 @@
   {{/if}}
 
   {{#if message}}<p class="sdm-carousing-message">{{message}}</p>{{/if}}
+  <p class="sdm-game-paytable">{{oddsText}}</p>
 
   {{#if (ne phase "result")}}
     <div class="sdm-roulette-bet-grid">
+      <div class="sdm-roulette-bet-row sdm-roulette-amount-row">
+        <label>{{localize "SDM.Carousing.Game.Bet"}}</label>
+        <input type="number" name="rouletteBet" value="1" min="1" max="{{chips}}" step="1" aria-label="{{localize 'SDM.Carousing.Game.Bet'}}" />
+      </div>
       <div class="sdm-roulette-bet-row">
         <label>{{localize "SDM.Carousing.Game.Symbol"}}</label>
         <select name="rouletteSymbol">
           {{#each symbolChoices}}<option value="{{this.key}}">{{this.label}}</option>{{/each}}
         </select>
-        <input type="number" name="rouletteBet" value="1" min="1" step="1" aria-label="{{localize 'SDM.Carousing.Game.Bet'}}" />
         <button type="button" data-action="gameAction" data-game-action="bet" data-bet-type="symbol" data-key-input="rouletteSymbol" data-amount-input="rouletteBet" {{#unless canAct}}disabled{{/unless}}>
           {{localize "SDM.Carousing.Game.PlaceBet"}}
         </button>
@@ -64,7 +69,10 @@
 
     <div class="sdm-roulette-placed">
       {{#each bets}}
-        <span class="sdm-roulette-chip">{{this.label}} · {{this.amount}}</span>
+        <span class="sdm-roulette-chip">
+          {{this.label}} · {{this.amount}}
+          <button type="button" data-action="gameAction" data-game-action="removeBet" data-index="{{this.index}}" data-tooltip="{{localize 'SDM.Carousing.Game.RemoveBet'}}">×</button>
+        </span>
       {{/each}}
     </div>
 
@@ -72,6 +80,9 @@
       <button type="button" data-action="gameAction" data-game-action="clear" {{#unless canAct}}disabled{{/unless}}>{{localize "SDM.Carousing.Game.ClearBets"}}</button>
       <button type="button" class="sdm-primary" data-action="gameAction" data-game-action="spin" {{#unless canSpin}}disabled{{/unless}}>
         <i class="fa-solid fa-circle-notch" inert></i> {{localize "SDM.Carousing.Game.SpinTheWheel"}}
+      </button>
+      <button type="button" data-action="resetGame" {{#unless canAct}}disabled{{/unless}}>
+        <i class="fa-solid fa-rotate" inert></i> {{localize "SDM.Carousing.Game.PlayAgain"}}
       </button>
     </div>
   {{else}}

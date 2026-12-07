@@ -6,6 +6,7 @@ import { $fmt, $l10n } from '../../helpers/globalUtils.mjs';
 import { RollType } from '../../helpers/constants.mjs';
 import { templatePath } from '../../helpers/templates.mjs';
 import SDMRoll from '../../rolls/sdmRoll.mjs';
+import { CarousingAudio } from './CarousingAudio.mjs';
 import CarousingConfig from './CarousingConfig.mjs';
 import { CarousingSocket } from './CarousingSocket.mjs';
 import { CarousingState } from './CarousingState.mjs';
@@ -26,6 +27,7 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
       openTable: CarousingApp.#onOpenTable,
       closeTable: CarousingApp.#onCloseTable,
       openConfig: CarousingApp.#onOpenConfig,
+      toggleSound: CarousingApp.#onToggleSound,
       startWeek: CarousingApp.#onStartWeek,
       rollCheck: CarousingApp.#onRollCheck,
       useHeroDice: CarousingApp.#onUseHeroDice,
@@ -53,6 +55,7 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
   _lastTotal = null;
   _lastRollActor = '';
   _lastRollCost = 0;
+  _lastCheckSource = '';
 
   get socket() {
     return CarousingSocket.getInstance();
@@ -83,8 +86,14 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
     const tables = config.tables.filter(table => !!table.uuid);
     const row = this.#row(state);
     const table = row ? await resolveTableRow(row) : null;
-    const canAct = isGM || !state.open || !state.activeUserId || state.activeUserId === game.user.id;
+    const tableReady = this.socket.isHost() ? !!table : !!row;
+    const canAct = isGM
+      ? true
+      : state.open
+        ? !state.activeUserId || state.activeUserId === game.user.id
+        : !game.users.activeGM;
     const gameModule = GAMES[state.game] ?? GAMES[GAME_IDS[0]] ?? null;
+    const activeGameId = gameModule?.id ?? state.game;
     const gameView = gameModule && state.gameState ? gameModule.view(state.gameState) : null;
     if (gameView) gameView.canAct = canAct;
     const characters = game.actors
@@ -106,7 +115,13 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
     context.isGM = isGM;
     context.isSolo = isSolo;
     context.isHost = this.socket.isHost();
+    context.soundsOn = CarousingAudio.enabled();
     context.open = state.open;
+    context.tableStateLabel = state.open
+      ? $l10n('SDM.Carousing.TableOpen')
+      : isGM || isSolo
+        ? $l10n('SDM.Carousing.Solo')
+        : $l10n('SDM.Carousing.TableClosed');
     context.hostName = state.hostId ? game.users.get(state.hostId)?.name ?? '' : '';
     context.showWeek = isGM || state.open || isSolo;
     context.canAct = canAct;
@@ -123,11 +138,12 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
     context.participants = participants;
     context.tables = tables.map(entry => ({
       ...entry,
+      label: entry.name || entry.uuid,
       selected: entry.id === row?.id
     }));
     context.selectedTableId = row?.id ?? '';
-    context.tableName = row?.name || table?.name || '';
-    context.tableMissing = !noTable && !table;
+    context.tableName = row?.name || table?.name || row?.uuid || '';
+    context.tableMissing = !noTable && !table && this.socket.isHost();
     context.noTable = noTable;
     context.cost = state.cost;
     context.costChainText = costChainText(state.costChain);
@@ -137,24 +153,27 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
     context.checkTotal = state.checkTotal;
     context.checkPenalty = state.checkPenalty;
     context.result = state.result;
-    context.game = state.game;
+    context.game = activeGameId;
     context.gameOptions = GAME_IDS.map(id => ({
       id,
       label: $l10n(GAMES[id].labelKey),
       icon: GAMES[id].icon,
-      selected: id === state.game
+      selected: id === activeGameId
     }));
     context.gameFlavor = gameModule ? $l10n(gameModule.flavorKey) : '';
+    context.gameHelp = gameModule ? $l10n(gameModule.helpKey) : '';
     context.gameView = gameView;
-    context.canStartWeek = canAct && !!activeActor && !!table && state.cost === 0;
-    context.canRollCheck = canAct && !!activeActor && !!table && state.cost > 0 && state.checkTotal === null;
+    context.canStartWeek = canAct && !!activeActor && tableReady && state.cost === 0;
+    context.canRollCheck =
+      canAct && !!activeActor && tableReady && state.cost > 0 && state.checkTotal === null;
     context.canSettle =
-      canAct && !!activeActor && !!table && state.checkTotal !== null && state.phase !== 'result';
+      canAct && !!activeActor && tableReady && state.checkTotal !== null && state.phase !== 'result';
     context.canHeroDice =
       canAct &&
       !!this._lastRoll &&
       this._lastRollActor === state.activeActorUuid &&
       this._lastRollCost === state.cost &&
+      !state.heroUsed &&
       state.checkTotal !== null &&
       state.phase !== 'result';
     context.canGame = canAct && state.cost > 0;
@@ -164,12 +183,21 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
   _onFirstRender(context, options) {
     super._onFirstRender?.(context, options);
     this._state = CarousingState.getInstance();
+    this._lastSoundId = Number(this.session.sound?.id) || 0;
     this._onStateChange = () => {
+      const sound = this.session.sound;
+      if (sound?.id && sound.id !== this._lastSoundId) {
+        this._lastSoundId = sound.id;
+        CarousingAudio.play(sound.key);
+      }
       if (this.rendered) this.render();
     };
     this._state.onChange(this._onStateChange);
     this._boundSelect = this.#onSelectChange.bind(this);
     this.element.addEventListener('change', this._boundSelect);
+    this._boundUnlock = () => CarousingAudio.unlock();
+    this.element.addEventListener('pointerdown', this._boundUnlock);
+    this.socket.hello();
   }
 
   _onClose(options) {
@@ -189,6 +217,13 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
     if (select.dataset.carousingSelect === 'table') {
       if (!game.user.isGM) return;
       this.socket.request('setTable', { tableId: select.value });
+      return;
+    }
+    if (select.dataset.carousingSelect === 'gameBet') {
+      this.socket.request('gameAction', {
+        action: 'bet',
+        amount: Math.max(1, Math.trunc(Number(select.value) || 1))
+      });
     }
   }
 
@@ -202,6 +237,11 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
 
   static #onOpenConfig() {
     CarousingConfig.open();
+  }
+
+  static async #onToggleSound() {
+    await CarousingAudio.toggle();
+    this.render();
   }
 
   static #onStartWeek() {
@@ -277,6 +317,7 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
       return;
     }
     const penalty = debtPenaltyFor(actor, state.cost, row.debtPenalty);
+    const checkId = foundry.utils.randomID();
     const sdmRoll = new SDMRoll({
       actor,
       type: RollType.ABILITY,
@@ -284,24 +325,33 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
       ability: row.ability || '',
       modifier: penalty ? `${penalty}` : '',
       explodingDice: true,
-      extraFlags: { sdm: { noHeroDice: true, carousing: true } }
+      extraFlags: { sdm: { noHeroDice: true, carousing: { id: checkId } } }
     });
-    await sdmRoll.evaluate();
+    try {
+      await sdmRoll.evaluate();
+    } catch (error) {
+      console.error('SDM | Carousing check failed', error);
+      ui.notifications.error($l10n('SDM.Carousing.Error.Roll'));
+      return;
+    }
     this._lastRoll = sdmRoll.roll;
     this._lastTotal = sdmRoll.roll.total;
     this._lastRollActor = actor.uuid;
     this._lastRollCost = state.cost;
+    this._lastCheckSource = checkId;
     this.socket.request('setCheck', {
       total: sdmRoll.roll.total,
       penalty,
-      ability: row.ability || ''
+      ability: row.ability || '',
+      source: checkId
     });
   }
 
   async #useHeroDice() {
     const state = this.session;
     const actor = state.activeActorUuid ? fromUuidSync(state.activeActorUuid) : null;
-    if (!(actor instanceof Actor) || !this._lastRoll) return;
+    if (!(actor instanceof Actor) || !this._lastRoll || state.heroUsed) return;
+    if (this._lastRollActor !== state.activeActorUuid || this._lastRollCost !== state.cost) return;
     let _promptHeroOptions;
     let HeroDiceEngine;
     let HeroDiceUI;
@@ -332,19 +382,45 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
     const { heroicQty = 0, heroMode = 'increase' } = options;
     const quantity = parseInt(heroicQty || 0, 10);
     if (quantity > maxDice) return;
-    const result = await HeroDiceEngine.process(this._lastRoll, quantity, bonusHDPool, actor, {
-      mode: heroMode
-    });
+    let result;
+    try {
+      result = await HeroDiceEngine.process(this._lastRoll, quantity, bonusHDPool, actor, {
+        mode: heroMode
+      });
+    } catch (error) {
+      console.error('SDM | Carousing hero dice failed', error);
+      ui.notifications.error($l10n('SDM.Carousing.Error.Roll'));
+      return;
+    }
     if (bonusHDPool > 0) {
       const { requestSettingUpdate } = await import('../../settingsSocket.mjs');
       await requestSettingUpdate('bonusHeroDicePool', 0);
     }
-    await HeroDiceUI.renderResultToChat(result, actor, {}, bonusHDPool, heroMode);
+    try {
+      await HeroDiceUI.renderResultToChat(
+        result,
+        actor,
+        {
+          sdm: {
+            carousing: { id: this._lastCheckSource },
+            sourceMessage: this._lastCheckSource
+          }
+        },
+        bonusHDPool,
+        heroMode
+      );
+    } catch (error) {
+      console.error('SDM | Carousing hero dice card failed', error);
+      ui.notifications.error($l10n('SDM.Carousing.Error.Roll'));
+      return;
+    }
     this._lastTotal = result.total;
     this.socket.request('setCheck', {
       total: result.total,
       penalty: state.checkPenalty,
-      ability: state.checkAbility
+      ability: state.checkAbility,
+      source: this._lastCheckSource,
+      hero: true
     });
     this._lastRoll = null;
   }

@@ -5071,5 +5071,22 @@
   "SDM.Carousing.Game.SlotSymbol.cat": "Gato Telepata",
   "SDM.Carousing.Game.SlotSymbol.mushroom": "Cogumelo Brilhante",
   "SDM.Carousing.Game.SlotSymbol.crystal": "Cristal de Energia",
-  "SDM.Carousing.Game.SlotSymbol.skull": "Crânio de Vome"
+  "SDM.Carousing.Game.SlotSymbol.skull": "Crânio de Vome",
+  "SDM.Carousing.Error.Roll": "A rolagem falhou.",
+  "SDM.Carousing.Config.NewFailed": "Não foi possível criar a tabela.",
+  "SDM.Carousing.Config.SaveFailed": "Não foi possível salvar as tabelas.",
+  "SDM.Carousing.SoundOn": "Ligar os sons",
+  "SDM.Carousing.SoundOff": "Desligar os sons",
+  "SDM.Carousing.Game.HowToPlay": "Como jogar",
+  "SDM.Carousing.Game.StartRun": "Começar a viagem",
+  "SDM.Carousing.Game.RemoveBet": "Remover esta aposta",
+  "SDM.Carousing.Game.Help.HighLow": "Escolha uma aposta e comece a viagem. Diga se a próxima carta é maior ou menor; saque antes que a estrada vire. Empates não mudam nada.",
+  "SDM.Carousing.Game.Help.Slots": "Cada giro custa a aposta. Três símbolos iguais pagam; um par devolve a aposta.",
+  "SDM.Carousing.Game.Help.Roulette": "Coloque fichas em um símbolo, cor, presságio ou casa exata e gire. Todas as apostas são resolvidas de uma vez.",
+  "SDM.Carousing.Game.Help.Blackjack": "Distribua, depois peça ou pare. Vença a banca sem passar de 21. Blackjack paga 3:2; a banca para em 17.",
+  "SDM.Carousing.Game.Help.VideoPoker": "Segure as cartas que quiser e troque o resto uma vez. Valete ou melhor paga.",
+  "SDM.Carousing.Game.Help.Mines": "Cada corte seguro aumenta o multiplicador. Saque antes que um cisto estoure e leve a aposta.",
+  "SDM.Carousing.Game.Slots.Pair": "Par devolve a aposta",
+  "SDM.Carousing.Game.Blackjack.Rules": "Blackjack paga 3:2. A banca para em 17.",
+  "SDM.Carousing.Game.Roulette.Odds": "Exata {exact}:1 · Símbolo {symbol}:1 · Cor {color}:1 · Presságio {omen}:1"
 }
