@@ -3275,10 +3275,10 @@ input[type='radio']::after {
         0 0 2px #000;
     }
 
-    // The initiative number sits on the module's own die icon at half opacity, both white: the
-    // number is there but the die behind it washes it out
+    // The initiative number sat on the module's own die icon, both white: the grey die behind it
+    // is what made the number unreadable. No icon, just the white number
     .portrait-initiative i {
-      opacity: 0.25;
+      display: none;
     }
 
     // The hover controls are white already, but the module fades them to 70% over the art, where
