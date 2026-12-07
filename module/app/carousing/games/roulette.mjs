@@ -57,10 +57,18 @@ export const Roulette = {
   },
 
   view(state) {
-    const selected = state.pocket;
+    const selected = state.pocket
+      ? {
+          ...state.pocket,
+          symbolLabel: symbolLabel(state.pocket.symbol),
+          colorLabel: colorLabel(state.pocket.color),
+          omenLabel: state.pocket.omen ? omenLabel(state.pocket.omen) : ''
+        }
+      : null;
     const angle = selected ? -((selected.index - 1) * (360 / POCKETS.length)) : 0;
     return {
       ...state,
+      pocket: selected,
       pockets: POCKETS.map(pocket => ({
         ...pocket,
         symbolLabel: symbolLabel(pocket.symbol),

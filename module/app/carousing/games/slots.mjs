@@ -35,7 +35,7 @@ export const Slots = {
       purse,
       chips: purse,
       bet: 1,
-      reels: [0, 0, 0],
+      reels: [],
       phase: 'idle',
       payout: 0,
       messageKey: '',
