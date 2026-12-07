@@ -3163,6 +3163,95 @@ input[type='radio']::after {
   }
 }
 
+// Carousel Combat Tracker (combat-tracker-dock): the system's group marks on its portraits
+.combat-dock .combatant-portrait {
+  // The group's colour edge, the same stripe the core tracker rows carry
+  &[class*='sdm-init-']::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 2;
+    width: 4px;
+    border-bottom-left-radius: var(--combatant-portrait-border-radius, 0);
+    background: var(--sdm-init-color);
+    pointer-events: none;
+  }
+
+  // The chosen roller of a waiting group
+  &.sdm-dock-roller {
+    animation: sdm-dock-roller-ring 1.4s ease-in-out infinite;
+  }
+
+  .sdm-dock-badges {
+    position: absolute;
+    top: calc(var(--combatant-portrait-size) * 0.04);
+    right: calc(var(--combatant-portrait-size) * 0.04);
+    z-index: 4;
+    display: flex;
+    gap: calc(var(--combatant-portrait-size) * 0.02);
+    align-items: center;
+    color: #f0f0f0;
+    font-size: calc(var(--combatant-portrait-size) * 0.12);
+    pointer-events: none;
+
+    i,
+    span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.7em;
+      height: 1.7em;
+      padding: 0 0.25em;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.6);
+      text-shadow: 0 0 2px black;
+    }
+  }
+
+  .sdm-dock-pet {
+    color: #e0a83a;
+  }
+
+  .sdm-dock-count {
+    background: var(--sdm-init-color);
+    text-shadow: 0 0 3px black, 0 0 3px black;
+  }
+}
+
+@keyframes sdm-dock-roller-ring {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 3px transparent;
+  }
+
+  50% {
+    box-shadow: inset 0 0 0 3px var(--sdm-init-color);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .combat-dock .combatant-portrait.sdm-dock-roller {
+    animation: none;
+    box-shadow: inset 0 0 0 3px var(--sdm-init-color);
+  }
+}
+
+// The group's line in the carousel tooltip
+.sdm-dock-group-tip {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  margin-top: 0.3rem;
+
+  .sdm-dock-chip {
+    flex: 0 0 auto;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--sdm-init-color);
+  }
+}
+
 // The player's own waiting state, above the hotbar; the tracker may be closed
 .sdm-pending-banner {
   position: fixed;
