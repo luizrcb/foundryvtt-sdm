@@ -6,20 +6,16 @@ import { $l10n, safeEvaluate } from '../../helpers/globalUtils.mjs';
 import { removeCashFromActor } from '../../macros/gm/giveCash.mjs';
 import { CAROUSING_SETTING } from './settings.mjs';
 
-export const BUILTIN_TABLE_ID = 'violet-city';
-export const BUILTIN_TABLE_UUID = 'Compendium.sdm.rolltables.RollTable.CarousingTable01';
-
-/** The table of the example in the rules. It lives in the RollTable compendium; the GM may remove it. */
-export const DEFAULT_TABLE = Object.freeze({
-  id: BUILTIN_TABLE_ID,
-  uuid: BUILTIN_TABLE_UUID,
-  name: 'Carousing in the Violet City',
-  ability: 'cha',
-  costPerDie: 100,
-  debtPenalty: -2
-});
+// The old built-in lived in the Rollable Tables compendium. It is gone; settings that still point
+// at it are migrated to the code example on read.
+const LEGACY_BUILTIN_ID = 'violet-city';
+const LEGACY_BUILTIN_UUID = 'Compendium.sdm.rolltables.RollTable.CarousingTable01';
 
 const abilityIsValid = ability => ability === '' || !!CONFIG.SDM?.abilities?.[ability];
+
+function isLegacyBuiltin(table) {
+  return table?.id === LEGACY_BUILTIN_ID || table?.uuid === LEGACY_BUILTIN_UUID;
+}
 
 export function cleanTable(raw = {}) {
   const rawAbility = `${raw.ability ?? 'cha'}`;
@@ -44,9 +40,9 @@ export function carousingConfig() {
     raw = {};
   }
   const seeded = !!raw.seeded;
-  let tables = Array.isArray(raw.tables) ? raw.tables.map(cleanTable) : [];
-  // Never saved: the built-in table is the default. Once the Referee saves, their list is the truth.
-  if (!seeded && !tables.length) tables = [cleanTable(DEFAULT_TABLE)];
+  const tables = (Array.isArray(raw.tables) ? raw.tables.map(cleanTable) : []).filter(
+    table => !isLegacyBuiltin(table)
+  );
   const defaultId = tables.some(table => table.id === raw.defaultId) ? raw.defaultId : tables[0]?.id ?? '';
   return { seeded, tables, defaultId };
 }
@@ -57,7 +53,9 @@ export function carousingTables() {
 }
 
 export async function saveCarousingConfig(tables, defaultId) {
-  const cleaned = (Array.isArray(tables) ? tables : []).map(cleanTable);
+  const cleaned = (Array.isArray(tables) ? tables : [])
+    .map(cleanTable)
+    .filter(table => !isLegacyBuiltin(table));
   const id = cleaned.some(table => table.id === defaultId) ? defaultId : cleaned[0]?.id ?? '';
   await game.settings.set('sdm', CAROUSING_SETTING, { seeded: true, tables: cleaned, defaultId: id });
 }
@@ -71,6 +69,7 @@ export function defaultTable(tables, defaultId) {
 }
 
 export async function resolveTableRow(row) {
+  if (row?.virtual) return row;
   if (!row?.uuid) return null;
   try {
     const document = await fromUuid(row.uuid);

@@ -8,6 +8,7 @@ import { templatePath } from '../../helpers/templates.mjs';
 import SDMRoll from '../../rolls/sdmRoll.mjs';
 import { CarousingAudio } from './CarousingAudio.mjs';
 import CarousingConfig from './CarousingConfig.mjs';
+import { builtInCarousingTable } from './default-table.mjs';
 import { CarousingSocket } from './CarousingSocket.mjs';
 import { CarousingState } from './CarousingState.mjs';
 import { PLAY_COST } from './games/common.mjs';
@@ -68,13 +69,15 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
   }
 
   #row(state = this.session) {
+    const builtIn = builtInCarousingTable();
+    if (state.tableId === builtIn.id) return builtIn;
     const { tables, defaultId } = carousingConfig();
     const valid = tables.filter(table => !!table.uuid);
     return (
       valid.find(table => table.id === state.tableId) ??
       valid.find(table => table.id === defaultId) ??
       valid[0] ??
-      null
+      builtIn
     );
   }
 
@@ -86,6 +89,7 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
     const activeActor = state.activeActorUuid ? fromUuidSync(state.activeActorUuid) : null;
     const config = carousingConfig();
     const tables = config.tables.filter(table => !!table.uuid);
+    const builtIn = builtInCarousingTable();
     const row = this.#row(state);
     const table = row ? await resolveTableRow(row) : null;
     const tableReady = this.socket.isHost() ? !!table : !!row;
@@ -127,7 +131,6 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
       done: !!participant.done
     }));
     const waitingUser = state.activeUserId ? game.users.get(state.activeUserId) : null;
-    const noTable = tables.length === 0;
 
     context.isGM = isGM;
     context.isSolo = isSolo;
@@ -153,15 +156,17 @@ export default class CarousingApp extends HandlebarsApplicationMixin(Application
       ? { uuid: activeActor.uuid, name: activeActor.name, img: activeActor.img }
       : null;
     context.participants = participants;
-    context.tables = tables.map(entry => ({
-      ...entry,
-      label: entry.name || entry.uuid,
-      selected: entry.id === row?.id
-    }));
+    context.tables = [
+      { ...builtIn, label: builtIn.name, selected: row?.id === builtIn.id },
+      ...tables.map(entry => ({
+        ...entry,
+        label: entry.name || entry.uuid,
+        selected: entry.id === row?.id
+      }))
+    ];
     context.selectedTableId = row?.id ?? '';
     context.tableName = row?.name || table?.name || row?.uuid || '';
-    context.tableMissing = !noTable && !table && this.socket.isHost();
-    context.noTable = noTable;
+    context.tableMissing = !table && this.socket.isHost();
     context.cost = state.cost;
     context.costChainText = costChainText(state.costChain);
     context.costDiceTotal = state.costDiceTotal;

@@ -5088,5 +5088,16 @@
   "SDM.Carousing.Game.Done": "The week's play is done. Roll Charisma and settle.",
   "SDM.Carousing.Game.Cost": "Cost",
   "SDM.Carousing.Game.Slots.Spinning": "The reels are spinning…",
-  "SDM.Carousing.Error.Spinning": "Wait for the reels to stop."
+  "SDM.Carousing.Error.Spinning": "Wait for the reels to stop.",
+  "SDM.Carousing.Config.BuiltinHint": "The built-in example is always available in the app.",
+  "SDM.Carousing.Default.Name": "A Week of Carousing",
+  "SDM.Carousing.Default.1": "A brawl finds you before the week ends. Lose 1 life and wake in a holding cell; the Referee sets the fine.",
+  "SDM.Carousing.Default.2-3": "You wake with a hangover, a missing shoe, and no memory of the last two days. Nothing else.",
+  "SDM.Carousing.Default.4-5": "You wake with a new tattoo. It is a map, a name, or a warning; the Referee decides which.",
+  "SDM.Carousing.Default.6-8": "You make a friend in the kitchens or the stables. They will share a rumor or a meal when you return.",
+  "SDM.Carousing.Default.9-12": "A good week. You wake weak but content, with a story worth retelling.",
+  "SDM.Carousing.Default.13-16": "You win a strange prize in a back-room game. The Referee gives you a minor item or €1d6×10.",
+  "SDM.Carousing.Default.17-19": "A creditor marks your name. Add €1d6×50 to your debt.",
+  "SDM.Carousing.Default.20-24": "Your reputation grows. Gain a contact, a job offer, or a free favor in this settlement.",
+  "SDM.Carousing.Default.25": "A moment of strange clarity. Gain a hero die or a lead, at the Referee’s discretion."
 }
