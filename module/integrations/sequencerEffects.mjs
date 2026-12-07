@@ -650,6 +650,16 @@ function onNoosphere({ tokens = [] } = {}, direction = 'enter') {
   });
 }
 
+/** Taking or leaving a form: a shapeshifting cast at the token. */
+function onForm({ tokens = [] } = {}, take = true) {
+  const token = tokens[0];
+  if (!token || !soundOn() || intensity() === 'off') return;
+  playSound(take ? MOMENT_SOUNDS.formTake : MOMENT_SOUNDS.formEnd, {
+    token,
+    fallbacks: ['psfx.casting.generic.001']
+  });
+}
+
 /** A creature summoned or raised: a cast / necrotic impact at the new token. */
 function onSummon({ tokens = [], raised = false } = {}) {
   const token = tokens[0];
@@ -918,6 +928,8 @@ export function setupSequencerEffects() {
   Hooks.on('sdm.areaPlaced', onAreaPlaced);
   Hooks.on('sdm.noosphereEnter', payload => onNoosphere(payload, 'enter'));
   Hooks.on('sdm.noosphereLeave', payload => onNoosphere(payload, 'leave'));
+  Hooks.on('sdm.formTake', payload => onForm(payload, true));
+  Hooks.on('sdm.formEnd', payload => onForm(payload, false));
   Hooks.on('sdm.summon', onSummon);
   Hooks.on('sdm.dismiss', onDismiss);
   Hooks.on('sdm.attack', onAttackSound);
