@@ -47,7 +47,7 @@ export default class SdmItemBase extends foundry.abstract.TypeDataModel {
       integer: true,
       initial: null,
       min: 0,
-      max: 5
+      max: 99
     });
 
     schema.categories = new fields.SetField(
