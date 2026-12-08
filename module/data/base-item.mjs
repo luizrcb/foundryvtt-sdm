@@ -326,14 +326,14 @@ export default class SdmItemBase extends foundry.abstract.TypeDataModel {
   prepareBaseData() {
     // Unarmed Damage never takes a hand; otherwise no number given by hand (an effect's change comes
     // later): the one its type and features give
-    if (isUnarmedDamageItem(this.parent) || this.hands === null) {
+    if (isUnarmedDamageItem(this.parent) || this.features?.has?.('natural') || this.hands === null) {
       this.hands = defaultHandsFor(this.parent?.type, this, this.parent);
     }
   }
 
   /** Hands it takes while readied, its own number or the one its type and features give. */
   get hands_taken() {
-    if (isUnarmedDamageItem(this.parent)) return 0;
+    if (isUnarmedDamageItem(this.parent) || this.features?.has?.('natural')) return 0;
     return Number.isFinite(this.hands)
       ? Math.max(0, Math.trunc(this.hands))
       : defaultHandsFor(this.parent?.type, this, this.parent);
