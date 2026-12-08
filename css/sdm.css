@@ -13026,6 +13026,16 @@ a.sdm-proto-link.warn {
   font-size: 0.9em;
   opacity: 0.8;
 }
+.sdm .sdm-hands-tag {
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  opacity: 0.7;
+}
 .sdm .sources {
   display: flex;
   flex-direction: row;

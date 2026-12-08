@@ -115,8 +115,12 @@
         <span class="mr-3" data-tooltip="{{toSacks item.system.slots_taken false}} {{ifThen (gt (toSacks item.system.slots_taken false) 1) (localize 'SDM.UnitSacks') (localize 'SDM.UnitSack')}}">[{{toSacks item.system.slots_taken}}]</span>
       {{/if}}
 
-      {{#if (and item.system.readied (gt item.system.hands_taken 1))}}
+      {{#if (gt item.system.hands_taken 1)}}
+        {{#if item.system.readied}}
         <span class="mr-3 sdm-hands-taken" data-tooltip="{{localize 'SDM.HandsTakenHint'}}">[{{item.system.hands_taken}}<i class="fa-solid fa-hand"></i>]</span>
+        {{else}}
+        <span class="mr-3 sdm-hands-tag" data-tooltip="{{localize 'SDM.HandsTakenHint'}}">{{item.system.hands_taken}}{{localize 'SDM.HandsAbbr'}}</span>
+        {{/if}}
       {{/if}}
 
       {{#if (eq item.system.size.unit 'cash')}}{{localeNumber item.system.quantity}}{{/if}}
