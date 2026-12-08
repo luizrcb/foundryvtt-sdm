@@ -3748,7 +3748,7 @@
   "SDM.Condition.surprised.Name": "Surprised",
   "SDM.Condition.surprised.Hint": "Caught off guard: loses its first turn; attacks against it have advantage until then.",
   "SDM.Condition.charmed.Name": "Charmed",
-  "SDM.Condition.charmed.Hint": "Won't attack the charmer or let others attack them; takes their words as reasonable. Ends if the charmer harms it.",
+  "SDM.Condition.charmed.Hint": "Won't attack the charmer; takes their words as reasonable. Ends if the charmer harms it.",
   "SDM.Condition.controlled.Name": "Controlled",
   "SDM.Condition.controlled.Hint": "Charmed or commanded: acts as someone else orders.",
   "SDM.Condition.seeInvisible.Name": "Sees invisible",
