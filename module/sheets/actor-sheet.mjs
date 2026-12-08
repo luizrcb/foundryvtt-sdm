@@ -447,9 +447,12 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     const rollModeWith = itemId => {
       const entry = attackEntries.find(e => e.id === itemId);
       const featureMode = featureRollAdvice(this.actor, entry, targetActor).mode;
+      // No item feature and no hands over the limit: nothing to add (combineRollModes would return
+      // NORMAL and cancel the conditions' mode if both were null)
+      const extraMode = featureMode || handsMode ? combineRollModes(featureMode, handsMode) : null;
       return combineRollModes(
         combineRollModes(combineRollModes(baseRollMode, conditionMode), attackRangeRollMode(this.actor, entry, attack)),
-        combineRollModes(featureMode, handsMode)
+        extraMode
       );
     };
     const selectedRollMode = isAttack
