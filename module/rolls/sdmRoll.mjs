@@ -10,6 +10,7 @@ import { rollAmount } from '../helpers/formulas.mjs';
 import { itemEffectSource } from '../helpers/visualThemes.mjs';
 import { planeAbility } from '../helpers/noosphere.mjs';
 import { hidesFoeDefense } from '../helpers/attackVisibility.mjs';
+import { jadeDefenseBonus } from '../helpers/gearDefense.mjs';
 import { damageKindOfRoll, damageTypeInSentence, minimumOf, resolveDamage } from '../helpers/damage.mjs';
 import { bondDamageMultiplier, bondItemBonus } from '../helpers/bonds.mjs';
 import { actorTriggers, attackTriggers, damageTriggers, itemRollTriggers, renderTriggers, runTriggerActions } from './triggers.mjs';
@@ -282,7 +283,9 @@ export default class SDMRoll {
       // NPCs too: their mental and social defenses are the typed one plus those bonuses
       const { icon, property } = attackMapping[this.attackTarget] ?? attackMapping[AttackTarget.PHYSICAL];
 
-      const targetDefense = this.targetActor?.system[property] ?? this.targetActor?.system?.defense ?? 0;
+      const targetDefense =
+        (this.targetActor?.system[property] ?? this.targetActor?.system?.defense ?? 0) +
+        jadeDefenseBonus(this.targetActor, this.actor);
       const targetResistances = this.targetActor?.resistances || [];
 
       const attackResult = this.roll.total;

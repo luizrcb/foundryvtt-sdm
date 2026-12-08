@@ -615,6 +615,20 @@ export async function applyItemEffectToTargets(item, effectId, actor, { self = f
   if (!silent) await conditionLine(actor, targets, effects[0].name, false);
 }
 
+/**
+ * Put an effect (its data) on these actors: here when the user owns them, else by the active
+ * Referee's game. Used by the attack card's feature buttons (subdual, mercy).
+ */
+export async function applyEffectToTargets(effectData, targets = []) {
+  for (const target of targets) {
+    if (!target) continue;
+    const payload = { actorUuid: target.uuid, restores: [], effects: [effectData] };
+    if (target.isOwner) await applyToActor(payload);
+    else if (game.users.activeGM) game.socket.emit(CHANNEL, { action: APPLY_ACTION, payload });
+    else ui.notifications.warn($l10n('SDM.ErrorNoActiveGM'));
+  }
+}
+
 /** The item's effects, as temporary effects of the target (removed by hand). */
 function effectsToCopy(item) {
   // A trait's passive effects (transferred) stay on its bearer; its Use gives the others

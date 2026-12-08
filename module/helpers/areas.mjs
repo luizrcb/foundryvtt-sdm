@@ -9,6 +9,7 @@ import { buildChanges, getLightPreset, lightConfig } from './lights.mjs';
 import { bandForMeters, metersForWorldUnits, metersPerUnit, sceneUnitsForMeters, sceneZoneLimits, worldUnit, worldUnitsForMeters, ZONE_BANDS } from './zones.mjs';
 import { deleteEffects } from './deleteEffects.mjs';
 import { hidesFoeDefense } from './attackVisibility.mjs';
+import { jadeDefenseBonus } from './gearDefense.mjs';
 import { damageKindOfItem, damageTypeChoices, damageTypeLabel, minimumOf, resolveDamage } from './damage.mjs';
 import { itemEffectSource } from './visualThemes.mjs';
 import { hasAnyTag } from './tags.mjs';
@@ -1434,9 +1435,14 @@ export function areaApplyButtonsHtml(shares, { heal = false, total = 0, source =
 export function areaAttackHits(card) {
   if (card?.mode !== 'attack' || card.save) return [];
   const field = DEFENSE_FIELD[card.attackTarget] ?? 'defense';
+  const attacker = card.actor ? fromUuidSync(card.actor) : null;
   return (card.inside ?? [])
     .map(uuid => fromUuidSync(uuid)?.actor)
-    .filter(actor => actor && outcomeFor(Number(card.total) || 0, Number(actor.system?.[field] ?? actor.system?.defense) || 0, card.isNat1, card.isNat20).hit);
+    .filter(actor => {
+      if (!actor) return false;
+      const defense = (Number(actor.system?.[field] ?? actor.system?.defense) || 0) + jadeDefenseBonus(actor, attacker);
+      return outcomeFor(Number(card.total) || 0, defense, card.isNat1, card.isNat20).hit;
+    });
 }
 
 function outcomeFor(total, defense, isNat1, isNat20) {
@@ -1580,7 +1586,8 @@ export function areaBlock(state) {
       const target = token.actor;
       // NPCs too: their mental and social defenses are the typed one plus those bonuses
       const field = DEFENSE_FIELD[state.attackTarget] ?? 'defense';
-      const defense = Number(target.system?.[field] ?? target.system?.defense) || 0;
+      const defense =
+        (Number(target.system?.[field] ?? target.system?.defense) || 0) + jadeDefenseBonus(target, attacker);
       const result = outcomeFor(total, defense, state.isNat1, state.isNat20);
       const hiddenDefense = hidesFoeDefense(attacker, target);
       if (result.hit) hits.push(token);
