@@ -28,6 +28,7 @@ export const REST_CLEARS = [
   'blind',
   'deaf',
   'fear',
+  'charmed',
   'prone',
   'sleep',
   'unconscious',

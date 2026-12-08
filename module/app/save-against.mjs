@@ -17,7 +17,7 @@ import { cardHeader, cardTag, cardWrap } from '../rolls/ui/cardParts.mjs';
 
 const CHANNEL = 'system.sdm';
 const ROLL_ACTION = 'sdmSaveAgainstRoll';
-const MIND = ['mad', 'fear', 'confused', 'sleep'];
+const MIND = ['mad', 'fear', 'confused', 'sleep', 'charmed'];
 const ABILITIES = ['str', 'end', 'agi', 'cha', 'aur', 'tho'];
 // A save's difficulty moves its target (very easy −4, easy −2, hard +2, very hard +4; standard: the
 // actor's save target) or sets it: a number ("14") is the exact target

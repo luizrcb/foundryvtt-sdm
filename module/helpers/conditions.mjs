@@ -10,10 +10,12 @@ import { noteLifeSource } from '../integrations/systemHooks.mjs';
  * round; entangling: immobilized; fearsome: morale test; petrifying; slumber; mad; heat: catches fire),
  * the defeat roll (knocked out until the end of the fight; lose the next turn), items, traits, powers —
  * with short summaries (common tabletop conventions where the texts say nothing). The list and the summaries (Token HUD and effects panel hover) are system
- * rules. The automation (world setting "Automate conditions", off by default) adds:
+ * rules. `charmed` is the system's own (the book has no charm rules): the emotional kin of `controlled`,
+ * for a love philter or an enchantment — it won't attack the charmer, and it ends if the charmer harms
+ * it. The automation (world setting "Automate conditions", off by default) adds:
  *  - start of turn: bleeding loses 1 life, burning 1d4; stunned, paralyzed, unconscious, asleep and
  *    petrified lose the turn, and so does surprised (its first turn: then it's over); grabbed is
- *    reminded to save, frightened to test morale (chat notes);
+ *    reminded to save, frightened to test morale, charmed is reminded of its bond (chat notes);
  *  - a hidden attacker is seen once it attacks (hidden comes off);
  *  - stunned, blinded and confused last 1 round; asleep wakes up when hurt; the defeat roll knocks out
  *    (7: until the end of the fight) or stuns (8–11: loses the next turn);
@@ -52,6 +54,7 @@ export const CONDITIONS = [
   // Own icon: the core hooded figures are taken (mad) or black, and look alike once darkened on sheets
   C('hidden', 'systems/sdm/assets/icons/conditions/hidden.svg'),
   C('surprised', 'systems/sdm/assets/icons/conditions/surprised.svg'),
+  C('charmed', 'systems/sdm/assets/icons/conditions/charmed.svg'),
   C('controlled', 'icons/svg/aura.svg'),
   C('seeInvisible', 'icons/svg/eye.svg'),
   // Declared actions (the book's Actions): what a combatant is doing until its next turn. They only
@@ -355,6 +358,7 @@ async function onCombatTurn(combat, changed) {
   else {
     if (has(actor, 'restrain')) await note(actor, 'SDM.Condition.restrain.Turn');
     if (has(actor, 'fear')) await note(actor, 'SDM.Condition.fear.Turn');
+    if (has(actor, 'charmed')) await note(actor, 'SDM.Condition.charmed.Turn');
   }
 }
 
