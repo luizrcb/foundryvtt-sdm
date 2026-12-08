@@ -46,6 +46,12 @@
     </div>
     {{/if}}
   </fieldset>
+  <fieldset>
+    <legend>{{localize 'SDM.Form.Tags'}}</legend>
+    <div class="form-group" data-tooltip="{{localize 'SDM.Form.TagsHint'}}">
+      {{> ($$ "parts/tag-chips") tags=formTags path="system.form.tags" edit=editable}}
+    </div>
+  </fieldset>
   <fieldset class="sdm-form-stats" data-tooltip="{{localize 'SDM.Form.StatsHint'}}">
     <legend>{{localize 'SDM.Form.Stats'}}</legend>
     {{#unless formCreature}}

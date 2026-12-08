@@ -5,7 +5,7 @@ import { featureEnabled } from '../helpers/features.mjs';
 import { bindTriggerDrops, triggerEditorContext } from '../sheets/item-sheet.mjs';
 import { visionModeChoices, visionSenseChoices } from '../helpers/vision.mjs';
 import { damageTypeChoices } from '../helpers/damage.mjs';
-import { tagAxes } from '../helpers/tags.mjs';
+import { bindTagInputs, setTag, tagAxes, tagChips } from '../helpers/tags.mjs';
 import { grantableFromCreature } from '../helpers/forms.mjs';
 
 const { ActiveEffectConfig } = foundry.applications.sheets;
@@ -19,7 +19,8 @@ export default class SdmActiveEffectConfig14 extends ActiveEffectConfig {
     form: { closeOnSubmit: false, submitOnClose: true, submitOnChange: true },
     actions: {
       addTrigger: SdmActiveEffectConfig14.#onAddTrigger,
-      removeTrigger: SdmActiveEffectConfig14.#onRemoveTrigger
+      removeTrigger: SdmActiveEffectConfig14.#onRemoveTrigger,
+      removeTag: SdmActiveEffectConfig14.#onRemoveTag
     }
   };
 
@@ -111,6 +112,13 @@ export default class SdmActiveEffectConfig14 extends ActiveEffectConfig {
     await this.document.update({ 'system.triggers': triggers });
   }
 
+  /** A tag chip's ×: the tag goes off the form's list. */
+  static async #onRemoveTag(event, target) {
+    event.preventDefault();
+    event.stopPropagation();
+    await setTag(this.document, target.closest('.sdm-tags')?.dataset.path, target.dataset.tag, true);
+  }
+
   async _preparePartContext(partId, context, options) {
     context = await super._preparePartContext(partId, context, options);
     if (partId === 'triggers') {
@@ -149,6 +157,7 @@ export default class SdmActiveEffectConfig14 extends ActiveEffectConfig {
       Object.assign(context, {
         tab: context.tabs?.form,
         form,
+        formTags: tagChips(form.tags),
         formCounters,
         formGrants: (form.grants ?? []).map(named),
         // Becoming a creature with no Grants list: its attacks and traits, each one ticked to be granted
@@ -213,6 +222,8 @@ export default class SdmActiveEffectConfig14 extends ActiveEffectConfig {
     // Mod triggers: drops on the Table and Summon fields
     bindTriggerDrops(this.element);
     this.#bindFormDrops();
+    // Tag chips (the form's tags): Enter adds one, × removes it
+    bindTagInputs(this.element, this.document);
   }
 
   /** Form tab: items dropped on Grants join it, an NPC dropped on Creature becomes it; × removes them. */

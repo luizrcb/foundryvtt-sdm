@@ -1,6 +1,7 @@
 /**
- * Creature tags (SDM.creatureTags): what an actor is — machine, animal, vampire… — written on it or
- * granted by its traits. A consumable's Use may be limited to the targets with one of its tags.
+ * Creature tags (SDM.creatureTags): what an actor is — machine, animal, vampire… — written on it,
+ * granted by its traits or by the form it is in. A consumable's Use may be limited to the targets with
+ * one of its tags.
  */
 import { $l10n } from './globalUtils.mjs';
 
@@ -44,9 +45,11 @@ export function normalizeTag(text) {
   return typed.replace(/\s+/g, '-');
 }
 
-/** What the actor is: its own tags and those of its traits (burdens and the rest give none). */
+/** What the actor is: its own tags, those of its traits (burdens and the rest give none) and the form's. */
 export function tagsOf(actor) {
   const tags = new Set(actor?.system?.tags ?? []);
+  // The form it is in (helpers/forms.mjs), while it lasts
+  for (const tag of actor?.flags?.sdm?.form?.tags ?? []) tags.add(tag);
   for (const item of actor?.items ?? []) {
     if (item.type !== 'trait') continue;
     for (const tag of item.system?.tags ?? []) tags.add(tag);
@@ -75,7 +78,15 @@ export function hasAnyTag(actor, tags = []) {
 
 /** The paths a sheet may write tags to: the actor's or trait's own, a consumable's targets, an item's
  * damage-against and a trigger's targets (inside the triggers list). */
-const TAG_PATHS = ['system.tags', 'system.use.tags', 'system.use.except_tags', 'system.damage_vs.tags', 'system.area.tags', 'system.power.area_tags'];
+const TAG_PATHS = [
+  'system.tags',
+  'system.use.tags',
+  'system.use.except_tags',
+  'system.damage_vs.tags',
+  'system.area.tags',
+  'system.power.area_tags',
+  'system.form.tags'
+];
 const isTagPath = path =>
   TAG_PATHS.includes(path) || /^system\.triggers\.\d+\.target_tags$/.test(path) || /^system\.powers\.\d+\.area_tags$/.test(path);
 
