@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Incapacitated: a stilled figure, a pause over it (white like the core status icons) -->
+  <g fill="#fff">
+    <rect x="205" y="18" width="36" height="94" rx="14"/>
+    <rect x="271" y="18" width="36" height="94" rx="14"/>
+    <circle cx="256" cy="286" r="112"/>
+    <path d="M116 512c0-74 62-128 140-128s140 54 140 128z"/>
+  </g>
+</svg>

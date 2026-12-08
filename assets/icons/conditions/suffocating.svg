@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Suffocating: lungs, crossed out (white like the core status icons; the slash is cut out) -->
+  <defs>
+    <mask id="cut">
+      <rect width="512" height="512" fill="#fff"/>
+      <path d="M84 92l344 344" fill="none" stroke="#000" stroke-width="46" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <g fill="#fff" mask="url(#cut)">
+    <path d="M232 54h48v128h-48z"/>
+    <path d="M224 166c-16-6-52 0-78 34-34 44-42 118-26 164 12 34 44 48 70 38 24-10 34-36 34-68V166z"/>
+    <path d="M288 166c16-6 52 0 78 34 34 44 42 118 26 164-12 34-44 48-70 38-24-10-34-36-34-68V166z"/>
+  </g>
+</svg>

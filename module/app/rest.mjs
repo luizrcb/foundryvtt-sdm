@@ -35,6 +35,7 @@ export const REST_CLEARS = [
   'restrain',
   'bleeding',
   'burning',
+  'suffocating',
   'poison',
   'hidden',
   'surprised'
