@@ -143,8 +143,11 @@ function profileAdjective(profile) {
   );
   const keys = PROFILE_ADJECTIVES[profile?.archetype] ?? [];
   const pool = keys
-    .map(key => game.i18n.localize(`${prefix}.${key}`))
-    .filter(value => value && value !== `${prefix}.${key}`);
+    .map(key => {
+      const value = game.i18n.localize(`${prefix}.${key}`);
+      return value && value !== `${prefix}.${key}` ? value : null;
+    })
+    .filter(Boolean);
   const choices = pool.length ? pool : all;
   return choices.length ? choices[Math.floor(CONFIG.Dice.randomUniform() * choices.length)] : '';
 }
