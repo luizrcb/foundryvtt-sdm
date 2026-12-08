@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Suffocating: lungs, crossed out (white like the core status icons; the slash is black,
-       as on the core blinded/deafened icons) -->
+  <!-- Suffocating: lungs, crossed out (white like the core status icons; the slash is white, from the
+       top right, with a dark gap around it, as on the blinded and deafened icons) -->
   <g fill="#fff">
     <path d="M226 30h60v132h-60z"/>
     <path d="M226 152c-22-6-64 8-94 48-32 46-50 112-40 164 8 42 44 74 84 72 34-2 52-30 52-70z"/>
     <path d="M286 152c22-6 64 8 94 48 32 46 50 112 40 164-8 42-44 74-84 72-34-2-52-30-52-70z"/>
   </g>
-  <path d="M58 72l396 380" fill="none" stroke="#000" stroke-width="50" stroke-linecap="round"/>
+  <path d="M462 46L50 458" fill="none" stroke="#000" stroke-width="72" stroke-linecap="round"/>
+  <path d="M462 46L50 458" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round"/>
 </svg>
