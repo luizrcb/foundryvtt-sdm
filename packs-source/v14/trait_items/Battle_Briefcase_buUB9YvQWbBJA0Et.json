@@ -78,7 +78,8 @@
       "manager",
       "defense",
       "security"
-    ]
+    ],
+    "hands": 1
   },
   "effects": [],
   "sort": 0,

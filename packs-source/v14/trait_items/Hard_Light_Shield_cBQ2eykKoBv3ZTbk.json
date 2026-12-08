@@ -80,7 +80,8 @@
     "default_ability": "",
     "categories": [
       "soldier"
-    ]
+    ],
+    "hands": 1
   },
   "effects": [
     {
