@@ -10,6 +10,14 @@ export function isUnarmedDamageItem(item) {
   );
 }
 
+/**
+ * An attack made without a held weapon: Unarmed Damage, or a natural weapon (the `natural` feature:
+ * a bite, a claw, a tail). Spiked armor hurts it, and the triggers that watch unarmed attacks see it.
+ */
+export function isUnarmedAttackItem(item) {
+  return isUnarmedDamageItem(item) || !!item?.system?.features?.has?.('natural');
+}
+
 /** Gear that holds a list of powers: a power album, or gear with the album feature (e.g. the Projector mod). */
 export function hasPowerAlbum(item) {
   if (item?.type !== ItemType.GEAR) return false;

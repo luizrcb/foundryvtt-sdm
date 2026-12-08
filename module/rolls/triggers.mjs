@@ -9,7 +9,7 @@ import { hasAnyTag } from '../helpers/tags.mjs';
 import { bondPartner, isBondMirror, isMirroredOn } from '../helpers/bonds.mjs';
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
 import { pickItemOfKind, putEffectsOnItem } from '../helpers/itemEffects.mjs';
-import { hasPowerAlbum, UnarmedDamageItem } from '../helpers/itemUtils.mjs';
+import { hasPowerAlbum, isUnarmedAttackItem } from '../helpers/itemUtils.mjs';
 import { payCost, resourceLabel } from './boost.mjs';
 import { numberValue, resolveFormula, rollAmount } from '../helpers/formulas.mjs';
 import { isLightSource, isLit, lightItem, putOutLight, toggleLight } from '../helpers/lights.mjs';
@@ -182,9 +182,6 @@ function albumPowerMatches(chosen, name) {
   return `${current?.name ?? ''}`.trim().toLowerCase() === `${name}`.trim().toLowerCase();
 }
 
-const isUnarmedItem = item =>
-  item?._stats?.compendiumSource === UnarmedDamageItem || item?.getFlag?.('sdm', 'fromCompendium') === UnarmedDamageItem;
-
 /**
  * Does an attack made with `chosen` (null: none chosen, "—") fire this trigger held by `holder`?
  * From "this item" (the default): on a weapon / power, only an attack made with it (or with none
@@ -198,7 +195,7 @@ function attackFromMatches(holder, trigger, chosen) {
     case 'item':
       return !!chosen && !!trigger.from_item && getItemIdentifier(chosen) === trigger.from_item;
     case 'unarmed':
-      return !!chosen && isUnarmedItem(chosen);
+      return !!chosen && isUnarmedAttackItem(chosen);
     default:
       return isAttackGear(holder) ? !chosen || chosen.id === holder.id : true;
   }
