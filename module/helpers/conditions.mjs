@@ -10,12 +10,14 @@ import { noteLifeSource } from '../integrations/systemHooks.mjs';
  * round; entangling: immobilized; fearsome: morale test; petrifying; slumber; mad; heat: catches fire),
  * the defeat roll (knocked out until the end of the fight; lose the next turn), items, traits, powers —
  * with short summaries (common tabletop conventions where the texts say nothing). The list and the summaries (Token HUD and effects panel hover) are system
- * rules. `charmed` is the system's own (the book has no charm rules): the emotional kin of `controlled`,
- * for a love philter or an enchantment — it won't attack the charmer, and it ends if the charmer harms
- * it. The automation (world setting "Automate conditions", off by default) adds:
- *  - start of turn: bleeding loses 1 life, burning 1d4; stunned, paralyzed, unconscious, asleep and
- *    petrified lose the turn, and so does surprised (its first turn: then it's over); grabbed is
- *    reminded to save, frightened to test morale, charmed is reminded of its bond (chat notes);
+ * rules. `charmed`, `incapacitated` and `suffocating` are the system's own (the book has none): the
+ * first the emotional kin of `controlled` (a love philter or an enchantment — it won't attack the
+ * charmer, and it ends if the charmer harms it); the others as D&D has them (can't act; no air). The
+ * automation (world setting "Automate conditions", off by default) adds:
+ *  - start of turn: bleeding loses 1 life, burning and suffocating 1d4; stunned, paralyzed,
+ *    unconscious, asleep, incapacitated and petrified lose the turn, and so does surprised (its first
+ *    turn: then it's over); grabbed is reminded to save, frightened to test morale, charmed is
+ *    reminded of its bond (chat notes);
  *  - a hidden attacker is seen once it attacks (hidden comes off);
  *  - stunned, blinded and confused last 1 round; asleep wakes up when hurt; the defeat roll knocks out
  *    (7: until the end of the fight) or stuns (8–11: loses the next turn);
@@ -29,6 +31,7 @@ const C = (id, img, extra = {}) => ({ id, img, name: `SDM.Condition.${id}.Name`,
 export const CONDITIONS = [
   C('dead', 'icons/svg/skull.svg'),
   C('unconscious', 'icons/svg/unconscious.svg'),
+  C('incapacitated', 'systems/sdm/assets/icons/conditions/incapacitated.svg'),
   C('sleep', 'icons/svg/sleep.svg'),
   C('stun', 'icons/svg/daze.svg'),
   C('paralysis', 'icons/svg/paralysis.svg'),
@@ -47,6 +50,7 @@ export const CONDITIONS = [
   C('poison', 'icons/svg/poison.svg'),
   C('bleeding', 'icons/svg/blood.svg'),
   C('burning', 'icons/svg/fire.svg'),
+  C('suffocating', 'systems/sdm/assets/icons/conditions/suffocating.svg'),
   C('corrode', 'icons/svg/acid.svg'),
   C('fly', 'icons/svg/wing.svg'),
   // From the compendium texts: stealth (hide, unseen), "can't be surprised", mind control, and what
@@ -351,7 +355,15 @@ async function onCombatTurn(combat, changed) {
     await actor.applyDamage(roll.total, 1, false, true);
     await note(actor, 'SDM.Condition.burning.Turn', { amount: roll.total });
   }
-  const lost = ['stun', 'paralysis', 'unconscious', 'sleep', 'petrified', 'surprised'].find(id => has(actor, id));
+  // No air: the same toll as fire, over the void
+  if (has(actor, 'suffocating')) {
+    const roll = await new Roll('1d4').evaluate();
+    await showSideDice(roll);
+    noteLifeSource(actor, { name: 'suffocating', theme: 'void' });
+    await actor.applyDamage(roll.total, 1, false, true);
+    await note(actor, 'SDM.Condition.suffocating.Turn', { amount: roll.total });
+  }
+  const lost = ['stun', 'paralysis', 'unconscious', 'sleep', 'petrified', 'incapacitated', 'surprised'].find(id => has(actor, id));
   if (lost) await note(actor, 'SDM.Condition.LosesTurn', { condition: game.i18n.localize(`SDM.Condition.${lost}.Name`) });
   // Surprised: only its first turn is lost
   if (has(actor, 'surprised')) await actor.toggleStatusEffect('surprised', { active: false });
