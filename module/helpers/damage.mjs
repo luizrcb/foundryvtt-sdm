@@ -150,6 +150,8 @@ export function collectResistances(actor, { hazard = false } = {}) {
     // Older items: the "resistant" feature and its value (a type or a group) are half damage
     const legacy = `${item.system?.resistant?.value ?? ''}`.trim();
     if (legacy && legacy !== '#') add({ half: [legacy] }, item.name);
+    // Environmental gear: half damage from acid and toxins while it is readied
+    if (item.system?.features?.has?.('environmental')) add({ half: ['acid', 'poison'] }, item.name);
   }
   for (const effect of actor?.allApplicableEffects?.() ?? []) {
     if (!effect.active) continue;

@@ -66,6 +66,7 @@ import { setupAnimatedItems } from './helpers/animatedItems.mjs';
 import { setupItemEffects } from './helpers/itemEffects.mjs';
 import { getLightItems, getLitEffect, isLightSource, isLit, lightItem, putOutLight, setupLights, toggleLight } from './helpers/lights.mjs';
 import { setupSkillGrants } from './helpers/skillGrants.mjs';
+import { setupImplants } from './helpers/implants.mjs';
 import { setupBonds } from './helpers/bonds.mjs';
 import { setupAfterDeath } from './helpers/afterDeath.mjs';
 import { restActor, setupRest } from './app/rest.mjs';
@@ -955,6 +956,7 @@ Hooks.once('init', function () {
   setupAnimatedItems();
   setupLights();
   setupSkillGrants();
+  setupImplants();
   setupBonds();
   setupAfterDeath();
   setupItemEffects();

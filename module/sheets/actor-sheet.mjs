@@ -416,6 +416,13 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         }
       }
     }
+    // Cavalry: double damage while the declared action "charging" is on
+    if (isDamage && item?.system?.features?.has?.('cavalry') && this.actor.statuses?.has?.('charging')) {
+      const current = Number(`${suggestedMultiplier ?? ''}`.replace('*', '')) || 1;
+      const next = `*${current * 2}`;
+      if (next in damageMultiplierFor(this.actor, item)) suggestedMultiplier = next;
+      tacticalNotes.push($l10n('SDM.AttackFeature.Cavalry'));
+    }
     // Attacks aren't tied to an item: pick the weapon, power or album power it is made with (the
     // attack's favorite, else a suggestion), or none — then it works as before. A chosen item gives the
     // range warning and the roll's title, and out of range by one zone suggests disadvantage.

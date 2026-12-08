@@ -6,6 +6,9 @@
       <strong><a class="sdm-collapse-toggle" data-tooltip="{{localize 'SDM.Collapse'}}"><i class="fa-solid fa-chevron-down" inert></i></a> {{localize 'SDM.Trigger.Title'}} <span class="sdm-section-count">({{system.triggers.length}})</span></strong>
       {{#if @root.editable}}<a data-action="addTrigger"><i class="fa-solid fa-plus"></i> {{localize 'SDM.Trigger.New'}}</a>{{/if}}
     </header>
+    {{#if (and item (has item.system.features 'attune') (not item.system.is_hallmark))}}
+    <p class="sdm-trigger-note"><i class="fa-solid fa-lock"></i> {{localize 'SDM.Trigger.Attune'}}</p>
+    {{/if}}
     {{#each system.triggers as |trigger index|}}
     <div class="sdm-trigger">
     <div class="sdm-counter-row">

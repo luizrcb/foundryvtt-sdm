@@ -511,6 +511,8 @@ async function payTriggerCost(item, trigger, actor) {
  * so a mod's "on hit" works on whatever item it is put on.
  */
 export function itemTriggers(item) {
+  // An attuned item's special abilities (its triggers) wait until it becomes a hallmark
+  if (item?.system?.features?.has?.('attune') && !item.system?.is_hallmark) return [];
   const own = item?.system?.triggers ?? [];
   const mods = (item?.effects?.contents ?? [])
     // Mods, and effects put on the item (oil on a blade, Imbue Edge): their triggers join the item's
