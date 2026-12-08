@@ -27,7 +27,8 @@
     "description": "<p>Natural weapon. Carefully dried and preserved, it smolders: the target catches fire (save). It is flammable itself: fire burns it twice as well (the Referee decides).</p>",
     "type": "weapon",
     "features": [
-      "heat"
+      "heat",
+      "natural"
     ],
     "categories": [
       "burn",

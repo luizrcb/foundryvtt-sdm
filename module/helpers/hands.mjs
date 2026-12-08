@@ -13,8 +13,9 @@ const featureSet = features => (features instanceof Set ? features : new Set(fea
 
 /**
  * Hands an item takes while readied, from its type and features alone: Unarmed Damage never takes
- * one (current and older copies), `hands_free` and `implant` 0, `two_handed` 2, a weapon (or the
- * weapon feature) 1 — a worn weapon (a mask, a crown, slippers) 0 — and anything else 0.
+ * one (current and older copies), a natural weapon (a bite, a claw, a tail) neither, `hands_free`
+ * and `implant` 0, `two_handed` 2, a weapon 1, and everything else (armor, wards, gear, traits…)
+ * 0. The field itself is not edited on the sheet: features and effects change it.
  * @param {string} docType  The item's document type ('gear', 'trait'…)
  * @param {object} system   Its system data
  * @param {object} [item]   The item itself, to recognize Unarmed Damage
@@ -24,14 +25,9 @@ export function defaultHandsFor(docType, system, item = null) {
   if (docType !== ItemType.GEAR) return 0;
   if (isUnarmedDamageItem(item)) return 0;
   const features = featureSet(system?.features);
-  if (features.has('hands_free') || features.has('implant')) return 0;
+  if (features.has('natural') || features.has('hands_free') || features.has('implant')) return 0;
   if (features.has('two_handed')) return 2;
-  if (system?.type === GearType.WEAPON || features.has('weapon')) {
-    // Worn weapons (a mask, a crown, a pair of slippers) take no hand
-    if (system?.type === GearType.WARD && ['trinket', 'wearable'].includes(system?.ward?.type)) return 0;
-    return 1;
-  }
-  return 0;
+  return system?.type === GearType.WEAPON ? 1 : 0;
 }
 
 /**
@@ -40,8 +36,8 @@ export function defaultHandsFor(docType, system, item = null) {
  * @returns {number}
  */
 export function handsTaken(item) {
-  // Unarmed Damage never takes a hand, whatever it says (current and older copies)
-  if (isUnarmedDamageItem(item)) return 0;
+  // Unarmed Damage and natural weapons never take a hand, whatever the item says
+  if (isUnarmedDamageItem(item) || featureSet(item?.system?.features).has('natural')) return 0;
   const own = item?.system?.hands;
   if (Number.isFinite(own)) return Math.max(0, Math.trunc(own));
   return defaultHandsFor(item?.type, item?.system, item);

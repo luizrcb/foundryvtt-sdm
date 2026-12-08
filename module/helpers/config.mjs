@@ -973,6 +973,7 @@ SDM.weaponFeatures = [
   { value: 'intravenous', label: 'SDM.ItemFeature.intravenous' },
   { value: 'mad', label: 'SDM.ItemFeature.mad' },
   { value: 'mercy', label: 'SDM.ItemFeature.mercy' },
+  { value: 'natural', label: 'SDM.ItemFeature.natural' },
   { value: 'necrotic', label: 'SDM.ItemFeature.necrotic' },
   { value: 'oldtech', label: 'SDM.ItemFeature.oldtech' },
   { value: 'petrifying', label: 'SDM.ItemFeature.petrifying' },

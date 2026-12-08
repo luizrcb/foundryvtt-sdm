@@ -32,7 +32,8 @@
       "unit": "soaps"
     },
     "features": [
-      "area"
+      "area",
+      "natural"
     ],
     "type": "weapon",
     "weapon": {

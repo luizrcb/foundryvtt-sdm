@@ -26,7 +26,9 @@
   "system": {
     "description": "<p>Natural weapon. Actually a rotting vome: a wound from it infects the target (poisoned, save).</p>",
     "type": "weapon",
-    "features": [],
+    "features": [
+      "natural"
+    ],
     "categories": [
       "poison",
       "attack"
