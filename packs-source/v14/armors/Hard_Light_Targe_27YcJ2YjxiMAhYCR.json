@@ -92,7 +92,8 @@
         "counter": "",
         "counter_step": "1"
       }
-    ]
+    ],
+    "hands": 1
   },
   "effects": [
     {
