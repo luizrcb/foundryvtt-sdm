@@ -10,7 +10,7 @@
       <div class="grid grid-4col">
         <div class="grid-span-1">
           <label for="name" class='resource-label sdm-npc-name-label'>
-            {{localize 'SDM.FieldName'}} {{> ($$ "actor/proto-link")}}{{#if @root.npcProfile}}<span class="sdm-npc-profile" data-tooltip="{{@root.npcProfile.hint}}">{{@root.npcProfile.label}}</span>{{/if}}
+            {{localize 'SDM.FieldName'}} {{> ($$ "actor/proto-link")}}{{#if @root.npcProfile}}<span class="sdm-npc-profile" data-tooltip="{{@root.npcProfile.hint}}">· {{@root.npcProfile.label}}</span>{{/if}}
           </label>
           <input name='name' type='text' value='{{actor.name}}' placeholder='Name' />
 {{> ($$ "actor/counter-chips")}}
