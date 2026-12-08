@@ -89,12 +89,16 @@ export async function saveAgainst(target, info) {
     return game.socket.emit(CHANNEL, { action: ROLL_ACTION, payload: { actorUuid: target.uuid, ability: ActorType.NPC, info: data } });
   }
   const suggested = info.ability || suggestedSaveAbility(info.status);
-  const buttons = ABILITIES.map(
-    key =>
-      `<button type="button" data-action="sdmSaveAgainst" data-ability="${key}"${key === suggested ? ' class="suggested"' : ''}>${esc(
-        game.i18n.localize(CONFIG.SDM.abilityAbbreviations?.[key] ?? CONFIG.SDM.abilities[key])
-      )}${key === suggested ? ' ★' : ''}</button>`
-  ).join('');
+  // Each ability's own color, as on its roll card (CONFIG.SDM.abilityColors)
+  const abilityColor = key => CONFIG.SDM.abilityColors?.[CONFIG.SDM.abilitiesKeys?.indexOf(key)] ?? '';
+  const buttons = ABILITIES.map(key => {
+    const color = abilityColor(key);
+    const classes = ['sdm-save-ability', color ? `sdm-ability-${color}` : '', key === suggested ? 'suggested' : ''].filter(Boolean).join(' ');
+    return (
+      `<button type="button" class="${classes}" data-action="sdmSaveAgainst" data-ability="${key}">` +
+      `${esc(game.i18n.localize(CONFIG.SDM.abilityAbbreviations?.[key] ?? CONFIG.SDM.abilities[key]))}${key === suggested ? ' ★' : ''}</button>`
+    );
+  }).join('');
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor: target }),
     content: cardWrap(
