@@ -23,6 +23,8 @@ import { noteLifeSource } from '../integrations/systemHooks.mjs';
  *    (7: until the end of the fight) or stuns (8–11: loses the next turn);
  *  - corroded −1 defense, slowed −2 defense and −1 speed; weakened halves damage dealt (noted on the roll);
  *  - advantage / disadvantage preselected in the roll dialog (see conditionRollMode).
+ * A selected `deaf` token silences this client while it is selected (Foundry's global mute — music,
+ * ambience and interface — restored when it is released), with or without the automation.
  * Foundry's ids are kept (stun, prone, poison…), so items using them keep working.
  */
 
@@ -558,6 +560,44 @@ async function onAttackMessage(message, options, userId) {
   if (has(actor, 'hidden') && actor.isOwner) await actor.toggleStatusEffect('hidden', { active: false });
 }
 
+/* -------------------------------------------- */
+/*  Deaf: the selected token silences the client */
+/* -------------------------------------------- */
+
+/**
+ * A selected deaf token silences this client while it is selected: Foundry's global mute, which zeroes
+ * music, ambience and interface and restores the user's own volumes when it goes off. Any selected
+ * token is enough (the Referee too). A mute set by hand is left alone, and unmuting by hand while the
+ * token is selected is respected until the selection changes.
+ */
+let mutedByDeaf = false;
+let releasedByPlayer = false;
+
+function deafSelected() {
+  return (canvas?.tokens?.controlled ?? []).some(token => token.actor?.statuses?.has?.('deaf'));
+}
+
+function syncDeafMute() {
+  if (!game.audio) return;
+  const deaf = deafSelected();
+  if (!deaf) {
+    if (mutedByDeaf) game.audio.globalMute = false;
+    mutedByDeaf = false;
+    releasedByPlayer = false;
+    return;
+  }
+  // Unmuted by hand while the token is selected: leave it so until the selection changes
+  if (mutedByDeaf && !game.audio.globalMute) {
+    mutedByDeaf = false;
+    releasedByPlayer = true;
+  }
+  if (releasedByPlayer) return;
+  if (!game.audio.globalMute) {
+    game.audio.globalMute = true;
+    mutedByDeaf = true;
+  }
+}
+
 export function setupConditions() {
   Hooks.on('createChatMessage', onAttackMessage);
   // Sees invisible also gives the token Foundry's See Invisibility (invisible tokens show on the map)
@@ -581,4 +621,10 @@ export function setupConditions() {
   Hooks.on('renderTokenHUD', onRenderTokenHUD);
   Hooks.on('deleteCombat', onCombatEnded);
   Hooks.on('deleteCombat', clearExpiredConditions);
+  // A selected deaf token silences this client while it is selected
+  Hooks.on('controlToken', syncDeafMute);
+  Hooks.on('canvasReady', syncDeafMute);
+  Hooks.on('createActiveEffect', syncDeafMute);
+  Hooks.on('updateActiveEffect', syncDeafMute);
+  Hooks.on('deleteActiveEffect', syncDeafMute);
 }
