@@ -8,8 +8,8 @@
  */
 
 const OWN_FLAG = 'ownVision';
-// Extra senses an effect can give (Foundry's detection modes)
-export const VISION_SENSES = ['feelTremor', 'senseInvisibility', 'seeAll', 'senseAll'];
+// Extra senses an effect can give (Foundry's detection modes, plus the system's: canvas/detectionModes)
+export const VISION_SENSES = ['feelTremor', 'senseInvisibility', 'seeAll', 'senseAll', 'echolocation', 'thermalVision'];
 // The Noosphere's senses (helpers/noosphere.mjs): the other plane's tokens, anywhere in range
 export const PLANE_SENSES = ['seesNoosphere', 'seesMaterial'];
 // The vision modes offered (blindness is the Blind condition's)
@@ -33,7 +33,10 @@ export function visionSenseChoices() {
 }
 
 // Senses that perceive the invisible and the hidden (feeling tremors doesn't: flying or still creatures)
-const PERCEIVES_UNSEEN = ['senseInvisibility', 'seeAll', 'senseAll'];
+const PERCEIVES_UNSEEN = ['senseInvisibility', 'seeAll', 'senseAll', 'echolocation', 'thermalVision'];
+// Echolocation is hearing, and thermal vision needs looking: a deaf or blind creature has them off
+const senseOff = (actor, id) =>
+  (id === 'echolocation' && actor?.statuses?.has?.('deaf')) || (id === 'thermalVision' && actor?.statuses?.has?.('blind'));
 
 /** The actor's token on the scene in view (a linked actor: its first one there), or null. */
 function tokenOnCanvas(actor) {
@@ -51,11 +54,11 @@ export function perceivesUnseen(viewer, other) {
   for (const effect of viewer.allApplicableEffects?.() ?? []) {
     if (!effect.active || !givesVision(effect)) continue;
     const vision = effect.system.vision;
-    if (!PERCEIVES_UNSEEN.some(id => vision.senses?.[id])) continue;
+    if (!PERCEIVES_UNSEEN.some(id => vision.senses?.[id] && !senseOff(viewer, id))) continue;
     reaches.push({ spaces: vision.range ?? null });
   }
   const formVision = viewer.flags?.sdm?.form?.numbers?.vision;
-  if (formVision?.senses?.some(id => PERCEIVES_UNSEEN.includes(id))) reaches.push({ units: Number(formVision.range) || null });
+  if (formVision?.senses?.some(id => PERCEIVES_UNSEEN.includes(id) && !senseOff(viewer, id))) reaches.push({ units: Number(formVision.range) || null });
   if (!reaches.length) return false;
 
   const a = tokenOnCanvas(viewer);
