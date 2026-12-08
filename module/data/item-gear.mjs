@@ -115,8 +115,8 @@ export default class SdmGear extends SdmItemBase {
       multiplier: new fields.NumberField({ required: true, nullable: false, integer: true, initial: 2, min: 1 })
     });
 
-    // Consumables (feature "consumable"): what "Use" restores (formulas) on its targets;
-    // its effects are copied onto them (and do not apply while it is only carried)
+    // Consumables (feature "consumable"): what "Use" restores (formulas) on its targets; the effects it
+    // sends out are the ones its actions name (and it does not apply them while it is only carried)
     schema.use = new fields.SchemaField({
       life: new fields.StringField({ required: true, blank: true, initial: '' }),
       ability: new fields.StringField({ required: true, blank: true, initial: '' }),

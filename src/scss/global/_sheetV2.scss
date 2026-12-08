@@ -1791,6 +1791,12 @@ $v2-wide: 1100px;
           width: auto;
           min-width: 0;
         }
+        // An action's effects: several at once (a list, not a single choice)
+        > select[multiple] {
+          min-height: 4.5em;
+          align-self: flex-start;
+          padding: 2px;
+        }
         > input {
           min-width: 0;
         }

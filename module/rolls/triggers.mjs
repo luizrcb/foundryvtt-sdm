@@ -383,6 +383,13 @@ function withOvercharge(trigger, overcharged) {
   return changed ?? trigger;
 }
 
+/** The effects an action copies: its list, or the older single one. */
+function triggerEffectIds(trigger) {
+  const ids = [...(trigger?.effects ?? [])].filter(Boolean);
+  if (!ids.length && trigger?.effect) ids.push(trigger.effect);
+  return ids;
+}
+
 // `targets`: the roll's own target (a damage roll from the card of an attack that hit it), used instead
 // of the user's targeted tokens, which may have changed or be empty by then
 async function runActions(fired, { actor, targets = null } = {}) {
@@ -399,14 +406,18 @@ async function runActions(fired, { actor, targets = null } = {}) {
         const table = await fromUuid(trigger.table);
         if (table?.documentName === 'RollTable') await table.draw();
       }
-      if (trigger.effect && trigger.effect_target === 'item') {
-        await effectOnItemAction(item, actor ?? item.actor, trigger, targets);
-      } else if (trigger.effect) {
-        await applyItemEffectToTargets(item, trigger.effect, actor ?? item.actor, {
-          self: trigger.effect_target === 'self',
-          targets: trigger.effect_target === 'self' ? null : targets,
-          save: trigger.effect_save ? { ability: trigger.effect_save_ability ?? '', difficulty: saveDifficultyValue(trigger.effect_save_difficulty, trigger.effect_save_target), source: item.name } : null
-        });
+      // The effects it copies: one or more (the older single `effect` still reads)
+      for (const effectId of triggerEffectIds(trigger)) {
+        if (trigger.effect_target === 'item') {
+          await effectOnItemAction(item, actor ?? item.actor, trigger, targets, effectId);
+        } else {
+          await applyItemEffectToTargets(item, effectId, actor ?? item.actor, {
+            self: trigger.effect_target === 'self',
+            targets: trigger.effect_target === 'self' ? null : targets,
+            duration: durationData(trigger.effect_duration, trigger.effect_duration_units),
+            save: trigger.effect_save ? { ability: trigger.effect_save_ability ?? '', difficulty: saveDifficultyValue(trigger.effect_save_difficulty, trigger.effect_save_target), source: item.name } : null
+          });
+        }
       }
       if (trigger.status) {
         await applyStatusToTargets(trigger.status, actor ?? item.actor, {
@@ -831,7 +842,7 @@ async function statusDuration(trigger, item, actor) {
 }
 
 /** Put one of the holder's effects on an item (it changes that item), for a time or until removed. */
-async function effectOnItemAction(holder, actor, trigger, targets = null) {
+async function effectOnItemAction(holder, actor, trigger, targets = null, effectId = '') {
   const which = trigger.effect_item || '@self';
   let target;
   if (which === '@pick' || which === '@pickWeapon') {
@@ -843,7 +854,7 @@ async function effectOnItemAction(holder, actor, trigger, targets = null) {
     target = resolveTriggerItem(holder, actor, which, item => item?.type === ItemType.GEAR);
     if (!target) return missingItem(holder, which);
   }
-  const effect = holder.effects?.get?.(trigger.effect);
+  const effect = holder.effects?.get?.(effectId || trigger.effect);
   if (!effect) return;
   const data = effect.toObject();
   data.origin = holder.uuid;
@@ -988,8 +999,8 @@ function actionSummary(item, trigger) {
     const removing = trigger.status_mode === 'remove';
     parts.push(`${removing ? '− ' : ''}${name}${!removing && trigger.status_save ? save : ''}`);
   }
-  if (trigger.effect) {
-    const effect = item.effects?.get?.(trigger.effect);
+  for (const id of triggerEffectIds(trigger)) {
+    const effect = item.effects?.get?.(id);
     if (effect) parts.push(`${effect.name}${trigger.effect_save ? save : ''}`);
   }
   if (trigger.summon || trigger.summon_raise) parts.push(game.i18n.localize('SDM.Trigger.Summon'));
@@ -1002,7 +1013,8 @@ function actionSummary(item, trigger) {
  * none: the row gets a button to apply them to the tokens targeted later.
  */
 function targetActionButton(item, trigger) {
-  const onTargets = (trigger.status && trigger.status_target !== 'self') || (trigger.effect && trigger.effect_target === 'targets');
+  const effectIds = triggerEffectIds(trigger);
+  const onTargets = (trigger.status && trigger.status_target !== 'self') || (effectIds.length && trigger.effect_target === 'targets');
   if (!onTargets || !item?.uuid) return '';
   const index = itemTriggers(item).indexOf(trigger);
   if (index < 0) return '';
@@ -1011,7 +1023,7 @@ function targetActionButton(item, trigger) {
     const status = CONFIG.statusEffects.find(effect => effect.id === trigger.status);
     names.push(`${trigger.status_mode === 'remove' ? '− ' : ''}${status ? game.i18n.localize(status.name) : trigger.status}`);
   }
-  if (trigger.effect && trigger.effect_target === 'targets') names.push(item.effects?.get?.(trigger.effect)?.name ?? '');
+  if (effectIds.length && trigger.effect_target === 'targets') names.push(...effectIds.map(id => item.effects?.get?.(id)?.name ?? ''));
   const label = game.i18n.format('SDM.Trigger.ApplyToTargets', { what: names.filter(Boolean).join(', ') });
   return (
     `<button type="button" class="sdm-trigger-apply" data-action="sdmTriggerApply" data-item-uuid="${esc(item.uuid)}" data-index="${index}">` +
@@ -1052,11 +1064,14 @@ export function bindTriggerApply(message, html) {
       const targets = [...new Set([...(game.user.targets ?? [])].map(token => token.actor).filter(Boolean))];
       if (!targets.length) return ui.notifications.info(game.i18n.localize('SDM.Trigger.ApplyNoTarget'));
       const actor = ChatMessage.getSpeakerActor?.(message.speaker) ?? item.actor;
-      if (trigger.effect && trigger.effect_target === 'targets') {
-        await applyItemEffectToTargets(item, trigger.effect, actor, {
-          targets,
-          save: trigger.effect_save ? { ability: trigger.effect_save_ability ?? '', difficulty: saveDifficultyValue(trigger.effect_save_difficulty, trigger.effect_save_target), source: item.name } : null
-        });
+      if (triggerEffectIds(trigger).length && trigger.effect_target === 'targets') {
+        for (const effectId of triggerEffectIds(trigger)) {
+          await applyItemEffectToTargets(item, effectId, actor, {
+            targets,
+            duration: durationData(trigger.effect_duration, trigger.effect_duration_units),
+            save: trigger.effect_save ? { ability: trigger.effect_save_ability ?? '', difficulty: saveDifficultyValue(trigger.effect_save_difficulty, trigger.effect_save_target), source: item.name } : null
+          });
+        }
       }
       if (trigger.status && trigger.status_target !== 'self') {
         await applyStatusToTargets(trigger.status, actor, {

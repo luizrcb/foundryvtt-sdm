@@ -34,6 +34,7 @@ import { templatePath } from '../helpers/templates.mjs';
 import { damageTypeLabel } from '../helpers/damage.mjs';
 import { isBondMirror, isWeaponForm } from '../helpers/bonds.mjs';
 import { applyUsesResources } from '../helpers/itemUses.mjs';
+import { migrateItemEffectsData } from '../helpers/effects.mjs';
 import { renderUsageResult } from '../rolls/ui/renderResults.mjs';
 import { DEFAULT_MAX_POWERS } from '../settings.mjs';
 
@@ -62,6 +63,17 @@ function vesselChargesPatch(features, chargesMax) {
 }
 
 export class SdmItem extends Item {
+  /**
+   * Older data: an action's single `effect` moves into its `effects` list (triggers, the Use actions,
+   * a mod's triggers), and a Use that relied on copying every effect of the item names the one it
+   * had (see migrateItemEffectsData).
+   */
+  static migrateData(source, options) {
+    const data = super.migrateData(source, options) ?? source;
+    migrateItemEffectsData(data);
+    return data;
+  }
+
   static getDefaultArtwork(itemData) {
     // The item's kind, then its subtype (a weapon is a sword, an armor a shield, a skill…)
     let icon = DEFAULT_GEAR_ICON;
