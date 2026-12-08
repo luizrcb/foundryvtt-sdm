@@ -16,7 +16,8 @@
     },
     "features": [
       "area",
-      "oldtech"
+      "oldtech",
+      "two_handed"
     ],
     "attributes": {
       "initiative": "",

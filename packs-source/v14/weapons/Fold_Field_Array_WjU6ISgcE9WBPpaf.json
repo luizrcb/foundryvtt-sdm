@@ -17,7 +17,8 @@
     "features": [
       "area",
       "oldtech",
-      "replenish"
+      "replenish",
+      "two_handed"
     ],
     "attributes": {
       "initiative": "",
