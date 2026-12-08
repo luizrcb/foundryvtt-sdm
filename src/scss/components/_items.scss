@@ -887,3 +887,26 @@ li.item {
   white-space: nowrap;
   flex: 0 0 auto;
 }
+
+// Hands: those the readied gear takes, of the actor's (helpers/hands.mjs). Compact, in the items
+// header; red when more is readied than the actor has
+.sdm-hands {
+  white-space: nowrap;
+  flex: 0 0 auto;
+
+  &.is-over {
+    color: var(--sdm-cond-danger, #9b2c22);
+    font-weight: 600;
+  }
+}
+
+.sdm-hands-input {
+  width: 2.2em;
+  height: 1.4em;
+  padding: 0 0.15em;
+  text-align: center;
+}
+
+.sdm-hands-taken {
+  white-space: nowrap;
+}

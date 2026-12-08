@@ -495,7 +495,7 @@ export function attackItems(actor, attack = '') {
   // What the item rolls: a weapon's damage (one-handed / two-handed when versatile), a power's roll
   const weaponRoll = item => {
     const damage = item.system?.weapon?.damage ?? {};
-    const versatile = item.system?.weapon?.versatile || has(item, 'versatile');
+    const versatile = !has(item, 'two_handed') && (item.system?.weapon?.versatile || has(item, 'versatile'));
     return [damage.base, versatile ? damage.versatile : ''].filter(Boolean).join(' / ');
   };
   for (const item of actor?.items ?? []) {

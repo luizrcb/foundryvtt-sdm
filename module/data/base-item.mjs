@@ -3,6 +3,7 @@ import { VISUAL_THEMES } from '../helpers/visualThemes.mjs';
 import { defineCountersField } from './counters-field.mjs';
 import { $l10n } from '../helpers/globalUtils.mjs';
 import { getSlotsTaken } from '../helpers/itemUtils.mjs';
+import { defaultHandsFor } from '../helpers/hands.mjs';
 import HallmarkBaseDataModel from './hallmark-base-data.mjs';
 import ItemSizeDataModel from './item-size.mjs';
 import NPCBaseDataModel from './npc-base-data.mjs';
@@ -37,6 +38,17 @@ export default class SdmItemBase extends foundry.abstract.TypeDataModel {
     const schema = {};
     // also known as equipped
     schema.readied = new fields.BooleanField({ initial: false });
+
+    // Hands it takes while readied (2: two-handed, 1: a weapon, 0: worn gear). Empty: the one its
+    // type and features give (helpers/hands.mjs); set by hand or an effect (a one-handed mod).
+    schema.hands = new fields.NumberField({
+      required: false,
+      nullable: true,
+      integer: true,
+      initial: null,
+      min: 0,
+      max: 5
+    });
 
     schema.categories = new fields.SetField(
       new fields.StringField({ required: true, blank: false, nullable: false })
@@ -308,6 +320,19 @@ export default class SdmItemBase extends foundry.abstract.TypeDataModel {
     schema.hallmark = new fields.EmbeddedDataField(HallmarkBaseDataModel);
 
     return schema;
+  }
+
+  /** @inheritDoc */
+  prepareBaseData() {
+    // No number given by hand (an effect's change comes later): the one its type and features give
+    if (this.hands === null) this.hands = defaultHandsFor(this.parent?.type, this);
+  }
+
+  /** Hands it takes while readied, its own number or the one its type and features give. */
+  get hands_taken() {
+    return Number.isFinite(this.hands)
+      ? Math.max(0, Math.trunc(this.hands))
+      : defaultHandsFor(this.parent?.type, this);
   }
 
   get container_taken() {

@@ -192,6 +192,24 @@ export class SdmItem extends Item {
       changes.system.max_powers = ALBUM_FEATURE_MAX_POWERS;
     }
 
+    // Hands: a feature or a type change re-derives them (two-handed: 2, hands free: 0…), unless the
+    // update gives a number of its own (one edited by hand or set by an effect — helpers/hands.mjs)
+    const handsFeatures = changes.system?.features;
+    const handsType = changes.system?.type;
+    if (handsFeatures !== undefined || handsType !== undefined) {
+      const next = new Set(
+        handsFeatures instanceof Set ? handsFeatures : Array.isArray(handsFeatures) ? handsFeatures : this.system.features
+      );
+      const featuresChanged =
+        next.size !== this.system.features.size || [...next].some(feature => !this.system.features.has(feature));
+      const typeChanged = handsType !== undefined && handsType !== this.system.type;
+      if (featuresChanged || typeChanged) {
+        const given = foundry.utils.getProperty(changes, 'system.hands');
+        // A number other than the one already prepared is someone's own: it stays
+        if (given === undefined || Number(given) === Number(this.system.hands)) changes.system.hands = null;
+      }
+    }
+
     // Attributes edited by hand are kept: the table no longer fills them on the first animation
     if (changes.system?.attributes !== undefined && !options[SYNC_OPTION]) {
       foundry.utils.setProperty(changes, 'system.animation.filled', true);
@@ -867,7 +885,7 @@ export class SdmItem extends Item {
 
     let title = `${includeName ? this.getNameTitle() : ''}${includeCost ? this.getCostTitle() : ''}<br/>${$l10n('SDM.Damage')}: ${weaponData?.damage.base}`;
 
-    if (weaponData?.versatile || data.features.has('versatile')) {
+    if (!data.features.has('two_handed') && (weaponData?.versatile || data.features.has('versatile'))) {
       title += `/${weaponData?.damage.versatile}`;
     }
 
