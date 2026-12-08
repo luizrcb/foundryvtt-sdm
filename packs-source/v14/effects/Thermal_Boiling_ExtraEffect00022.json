@@ -1,0 +1,41 @@
+{
+  "folder": "ExtraFolderEffct",
+  "name": "Thermal: Boiling",
+  "_id": "ExtraEffect00022",
+  "img": "icons/creatures/magical/spirit-fire-yellow.webp",
+  "type": "base",
+  "system": {
+    "changes": []
+  },
+  "disabled": false,
+  "start": null,
+  "duration": {
+    "value": null,
+    "units": "seconds",
+    "expiry": null,
+    "expired": false
+  },
+  "description": "<p>It runs hotter than any flesh: boiling white-hot in thermal vision.</p>",
+  "origin": null,
+  "tint": "#ffffff",
+  "transfer": true,
+  "statuses": [],
+  "showIcon": 1,
+  "flags": {
+    "sdm": {
+      "temperature": "boiling"
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "createdTime": 1796700000000,
+    "modifiedTime": 1796700000000,
+    "lastModifiedBy": null
+  },
+  "_key": "!effects!ExtraEffect00022"
+}
