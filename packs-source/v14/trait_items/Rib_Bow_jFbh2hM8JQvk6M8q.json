@@ -17,7 +17,8 @@
       "unit": "stones"
     },
     "features": [
-      "replenish"
+      "replenish",
+      "two_handed"
     ],
     "attributes": {
       "initiative": "",

@@ -14,7 +14,9 @@
       "value": 1,
       "unit": "stones"
     },
-    "features": [],
+    "features": [
+      "two_handed"
+    ],
     "attributes": {
       "initiative": "",
       "level": 0,
