@@ -14,7 +14,7 @@
 import { ActorType, ItemType, RollMode } from '../helpers/constants.mjs';
 import { UnarmedDamageItem } from '../helpers/itemUtils.mjs';
 import { numberValue } from '../helpers/formulas.mjs';
-import { applyStatusToTargets, changeLifeOf } from '../app/use-item.mjs';
+import { applyEffectToTargets, applyStatusToTargets, changeLifeOf, damageAbilityOf } from '../app/use-item.mjs';
 import { clearSplashPreview, showSplashPreview, splashTokens, tieButtons, weaponSplash } from '../helpers/areas.mjs';
 import { saveAgainst, saveDifficultyValue } from '../app/save-against.mjs';
 import { hidesFoeDefense, hidesFoeDefenseForViewer } from '../helpers/attackVisibility.mjs';
@@ -137,6 +137,29 @@ export function attackFeatureHtml({ actor, item, targetActor = null, success = n
         })
       );
     }
+    // Subdual / mercy: a bonus or penalty on the target's defeat roll (only characters have one)
+    for (const [feature, bonus, label] of [
+      ['subdual', 3, 'SDM.AttackFeature.SubdualButton'],
+      ['mercy', -3, 'SDM.AttackFeature.MercyButton']
+    ]) {
+      if (!has(item, feature) || !targetActor.system?.defeat) continue;
+      parts.push(
+        button('sdmFeatureDefeat', 'fa-solid fa-skull', game.i18n.format(label, { target: targetActor.name, bonus: `${bonus > 0 ? '+' : ''}${bonus}` }), {
+          target: targetActor.uuid,
+          bonus: String(bonus),
+          source: item.name
+        })
+      );
+    }
+    // Atrophy: 1 point of ability damage on the target (the user picks which ability)
+    if (has(item, 'atrophy') && targetActor.system?.abilities) {
+      parts.push(
+        button('sdmFeatureAbilityDamage', 'fa-solid fa-hand-holding-droplet', game.i18n.format('SDM.AttackFeature.AbilityDamageButton', { target: targetActor.name }), {
+          target: targetActor.uuid,
+          source: item.name
+        })
+      );
+    }
   }
 
   // Splash: every attack (hit or miss) also hits the creatures next to the target whose defense it
@@ -223,6 +246,43 @@ export function bindAttackFeatures(html) {
       }
     ]);
     ui.notifications.info(game.i18n.format('SDM.AttackFeature.BurdenGiven', { target: actor.name }));
+  });
+
+  // Subdual / mercy: an effect on the target's defeat roll (+3 / −3), until removed
+  on('sdmFeatureDefeat', async ({ target, bonus, source }) => {
+    const actor = await fromUuid(target);
+    if (!actor?.system?.defeat) return;
+    const value = Number(bonus) || 0;
+    if (!value) return;
+    const signed = `${value > 0 ? '+' : ''}${value}`;
+    await applyEffectToTargets(
+      {
+        name: game.i18n.format('SDM.AttackFeature.DefeatEffectName', { item: source, bonus: signed }),
+        img: 'icons/svg/skull.svg',
+        system: {
+          changes: [{ key: 'system.defeat.roll_bonus', type: 'add', value, phase: 'initial', priority: null }]
+        },
+        flags: { sdm: { feature: 'defeatBonus', source } }
+      },
+      [actor]
+    );
+  });
+
+  // Atrophy: 1 point of ability damage (the user picks the ability)
+  on('sdmFeatureAbilityDamage', async ({ target, source }) => {
+    const actor = await fromUuid(target);
+    if (!actor?.system?.abilities) return;
+    const options = Object.entries(CONFIG.SDM.abilities)
+      .map(([key, label]) => `<option value="${key}">${esc(game.i18n.localize(label))}</option>`)
+      .join('');
+    const ability = await foundry.applications.api.DialogV2.prompt({
+      window: { title: source },
+      content: `<p>${esc(game.i18n.localize('SDM.AttackFeature.AbilityDamageChoose'))}</p><select name="ability">${options}</select>`,
+      ok: { label: game.i18n.localize('SDM.AttackFeature.AbilityDamage'), callback: (event, button) => button.form.elements.ability.value },
+      rejectClose: false
+    });
+    if (!ability) return;
+    await damageAbilityOf(actor, ability, 1, source, { permanent: false });
   });
 
   // Splash: roll once, then every creature adjacent to the target's token takes it (through the Referee when not owned)

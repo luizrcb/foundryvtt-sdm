@@ -1,6 +1,8 @@
 import { eventTriggers, fireEventTriggers } from '../rolls/triggers.mjs';
 import { areaAttackHits } from './areas.mjs';
 import { ActorType } from './constants.mjs';
+import { $fmt } from './globalUtils.mjs';
+import { changeLifeOf } from '../app/use-item.mjs';
 
 /**
  * Life events for roll triggers (the Referee's game does the work):
@@ -73,6 +75,31 @@ function nextTo(actor) {
   return [...new Set(near)];
 }
 
+/**
+ * A readied `frag` weapon of the killer: the slain enemy explodes, 1d6 to everyone next to it. The
+ * roll is posted once; each one then takes the damage (the Referee's game applies it).
+ */
+async function fragExplosion(victim, killer) {
+  const frag = killer?.items?.find(
+    item => item.type === 'gear' && item.system?.readied && item.system?.features?.has?.('frag')
+  );
+  if (!frag) return;
+  const targets = nextTo(victim).filter(other => other !== victim);
+  const roll = await new Roll('1d6').evaluate();
+  const esc = foundry.utils.escapeHTML;
+  await roll.toMessage({
+    speaker: ChatMessage.getSpeaker({ actor: killer }),
+    flavor: $fmt('SDM.Frag.Explosion', {
+      victim: esc(victim.name),
+      item: esc(frag.name),
+      targets: targets.map(target => esc(target.name)).join(', ') || '—'
+    })
+  });
+  const amount = Math.max(0, Number(roll.total) || 0);
+  if (!amount) return;
+  for (const target of targets) await changeLifeOf(target, amount, { reason: frag.name });
+}
+
 /** Dead now and not before (or alive again): its death and its killer's kill fire once. */
 async function checkDeath(actor) {
   if (!isActiveGM() || !actor) return;
@@ -83,7 +110,10 @@ async function checkDeath(actor) {
   await actor.setFlag('sdm', DOWN_FLAG, true);
   await fireEventTriggers(eventTriggers(actor, 'death'), actor, { targets: nextTo(actor) });
   const killer = actorOf(actor.getFlag('sdm', ATTACKER_FLAG));
-  if (killer && killer !== actor) await fireEventTriggers(eventTriggers(killer, 'kill'), killer, { targets: [actor] });
+  if (killer && killer !== actor) {
+    await fireEventTriggers(eventTriggers(killer, 'kill'), killer, { targets: [actor] });
+    await fragExplosion(actor, killer);
+  }
 }
 
 const deadStatus = () => CONFIG.specialStatusEffects?.DEFEATED ?? 'dead';
