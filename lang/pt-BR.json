@@ -3704,7 +3704,7 @@
   "SDM.Condition.surprised.Name": "Surpreendido",
   "SDM.Condition.surprised.Hint": "Pego desprevenido: perde o primeiro turno; até lá, ataques contra ele têm vantagem.",
   "SDM.Condition.charmed.Name": "Enfeitiçado",
-  "SDM.Condition.charmed.Hint": "Não ataca o encantador nem deixa que outros o ataquem; aceita suas palavras como razoáveis. Quebra se o encantador o ferir.",
+  "SDM.Condition.charmed.Hint": "Não ataca o encantador; aceita suas palavras como razoáveis. Quebra se o encantador o ferir.",
   "SDM.Condition.controlled.Name": "Controlado",
   "SDM.Condition.controlled.Hint": "Encantado ou comandado: age como outro ordena.",
   "SDM.Condition.seeInvisible.Name": "Vê o invisível",
