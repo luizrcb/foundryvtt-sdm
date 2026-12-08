@@ -21,7 +21,7 @@ export default class SdmActorBase extends foundry.abstract.TypeDataModel {
       integer: true,
       initial: 2,
       min: 0,
-      max: 5,
+      max: 99,
       label: game.i18n.localize('SDM.Hands'),
       hint: game.i18n.localize('SDM.HandsHint')
     });
