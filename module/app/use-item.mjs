@@ -1001,6 +1001,8 @@ function replenishable(item, kind) {
     return cash <= 250;
   }
   if (kind === 'weapon') return system.type === 'weapon' || !!system.features?.has?.('weapon');
+  // A dose: a consumable (a poison, a drug, a philter)
+  if (kind === 'consumable') return item.type === 'gear' && !!system.features?.has?.('consumable');
   if (kind === 'machine') {
     // Vehicles and oldtech, and powered armor (a suit that runs on charges)
     return item.type === 'vehicle' || !!system.features?.has?.('oldtech') || !!system.armor?.powered;

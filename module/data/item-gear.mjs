@@ -167,7 +167,7 @@ export default class SdmGear extends SdmItemBase {
       requires_target: new fields.BooleanField({ required: true, initial: false }),
       // A single-use replenisher: Use recharges one item that is running low or run out, picked then,
       // of a kind (any; small: 1 stone or less; a weapon; a machine)
-      replenishes: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'any', 'small', 'weapon', 'machine', 'light'] }),
+      replenishes: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'any', 'consumable', 'small', 'weapon', 'machine', 'light'] }),
       // Goes on an item (oil on a blade, a charm on armor): its effects change an item picked on Use, of
       // a kind, instead of going on the targets; they last the duration below (blank: the effect's own)
       onto: new fields.StringField({ required: true, blank: true, initial: '', choices: ['', 'any', 'weapon', 'armor', 'machine', 'small'] }),
