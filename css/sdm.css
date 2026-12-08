@@ -2850,6 +2850,7 @@ input[type=radio]::after {
   margin: 0;
   line-height: 24px;
   font-size: 12px;
+  text-transform: uppercase;
 }
 
 .sdm-save-request .sdm-save-request-buttons button.suggested {
@@ -10571,6 +10572,7 @@ a.sdm-proto-link.warn {
 .sdm-card .sdm-save-request-buttons button {
   margin: 0;
   line-height: 24px;
+  text-transform: uppercase;
 }
 
 .sdm-card .sdm-save-difficulty {
