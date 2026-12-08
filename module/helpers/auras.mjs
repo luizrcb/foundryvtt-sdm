@@ -267,6 +267,10 @@ function copyData(effect, sourceActor, sourceName = sourceActor?.name) {
     }
     return c;
   });
+  // Healing each turn goes with it: whoever stands in the area (or in the aura) heals at the start
+  // of its own turn (helpers/turn-heal.mjs)
+  const turnHeal = effect.system?.turnHeal;
+  const heals = `${turnHeal?.formula ?? ''}`.trim();
   return {
     name: effect.name,
     img: effect.img,
@@ -276,7 +280,7 @@ function copyData(effect, sourceActor, sourceName = sourceActor?.name) {
     transfer: false,
     disabled: false,
     statuses: [...(effect.statuses ?? [])],
-    system: { changes, aura: { enabled: false } },
+    system: { changes, aura: { enabled: false }, ...(heals ? { turnHeal: foundry.utils.deepClone(turnHeal) } : {}) },
     flags: { sdm: { [COPY_FLAG]: effect.uuid, [SOURCE_FLAG]: sourceName ?? '' } }
   };
 }
@@ -361,6 +365,8 @@ function copyChanged(existing, data) {
     existing.img !== data.img ||
     JSON.stringify(existing.system.changes.map(c => [c.key, String(c.value), c.type, c.phase])) !==
       JSON.stringify(data.system.changes.map(c => [c.key, String(c.value), c.type, c.phase])) ||
+    `${existing.system.turnHeal?.formula ?? ''}` !== `${data.system.turnHeal?.formula ?? ''}` ||
+    JSON.stringify([...(existing.system.turnHeal?.blockedBy ?? [])]) !== JSON.stringify([...(data.system.turnHeal?.blockedBy ?? [])]) ||
     existing.getFlag('sdm', SOURCE_FLAG) !== data.flags.sdm[SOURCE_FLAG]
   );
 }
@@ -376,7 +382,14 @@ async function syncActorCopies(actor, copies) {
     const current = byOrigin.get(origin);
     if (!current) toCreate.push(data);
     else if (copyChanged(current, data)) {
-      toUpdate.push({ _id: current.id, name: data.name, img: data.img, 'system.changes': data.system.changes, [`flags.sdm.${SOURCE_FLAG}`]: data.flags.sdm[SOURCE_FLAG] });
+      toUpdate.push({
+        _id: current.id,
+        name: data.name,
+        img: data.img,
+        'system.changes': data.system.changes,
+        'system.turnHeal': data.system.turnHeal ?? { formula: '', blockedBy: [] },
+        [`flags.sdm.${SOURCE_FLAG}`]: data.flags.sdm[SOURCE_FLAG]
+      });
     }
   }
   if (toDelete.length) {
