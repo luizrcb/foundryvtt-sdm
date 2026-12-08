@@ -8,9 +8,9 @@
  *    tier with a glow of its own (hot orange/red, cold blue/purple).
  *
  * Both are offered in an effect's Vision tab (helpers/vision.mjs) and in the Token config. The range
- * comes from the effect's vision range (spaces). A temperature can be set by hand with the actor's
- * `flags.sdm.temperature` (boiling, warm, cool, gelid, neutral); otherwise its creature tags say it
- * (the dead run cold, machines have no heat, everything else is warm).
+ * comes from the effect's vision range (spaces). A temperature comes from an active effect ("Thermal: …"
+ * in the Extra folder), else the actor's `flags.sdm.temperature` (boiling, warm, cool, gelid, neutral),
+ * else its creature tags (the dead run cold, machines have no heat, everything else is warm).
  */
 import { tagsOf } from '../helpers/tags.mjs';
 
@@ -67,11 +67,16 @@ const COLD_TAGS = ['undead', 'skeleton', 'zombie', 'vampire', 'ghost', 'spirit',
 const HEATLESS_TAGS = ['machine', 'construct', 'golem', 'automaton', 'robot', 'android', 'synthetic', 'homunculus', 'servitor', 'crystal'];
 
 /**
- * An actor's temperature tier for thermal vision: its `flags.sdm.temperature` when set, else its
- * creature tags (cold for the dead, none for machines, warm for the rest).
+ * An actor's temperature tier for thermal vision: an active effect says it (the "Thermal: …" effects
+ * dragged from the compendium), else its `flags.sdm.temperature`, else its creature tags (cold for the
+ * dead, none for machines, warm for the rest).
  */
 export function temperatureOf(actor) {
   if (!actor) return null;
+  for (const effect of actor.allApplicableEffects?.() ?? []) {
+    const tier = `${effect.getFlag?.('sdm', 'temperature') ?? ''}`.trim();
+    if (effect.active && TEMPERATURES.includes(tier)) return tier;
+  }
   const flagged = `${actor.getFlag?.('sdm', 'temperature') ?? ''}`.trim();
   if (TEMPERATURES.includes(flagged)) return flagged;
   const tags = tagsOf(actor);
