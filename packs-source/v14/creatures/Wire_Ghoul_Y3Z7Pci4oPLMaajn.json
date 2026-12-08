@@ -280,7 +280,49 @@
       "effects": []
     }
   ],
-  "effects": [],
+  "effects": [
+    {
+      "name": "Thermal: Gelid",
+      "_id": "ExtraEffectGelid",
+      "img": "icons/creatures/eyes/icy-cluster-blue.webp",
+      "type": "base",
+      "system": {
+        "changes": []
+      },
+      "disabled": false,
+      "start": null,
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "<p>The cold of the dead: gelid in thermal vision.</p>",
+      "origin": null,
+      "tint": "#ffffff",
+      "transfer": false,
+      "statuses": [],
+      "showIcon": 1,
+      "flags": {
+        "sdm": {
+          "temperature": "gelid"
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "createdTime": 1796700000000,
+        "modifiedTime": 1796700000000,
+        "lastModifiedBy": null
+      },
+      "sort": 0,
+      "_key": "!actors.effects!Y3Z7Pci4oPLMaajn.ExtraEffectGelid"
+    }
+  ],
   "folder": null,
   "ownership": {
     "default": 0

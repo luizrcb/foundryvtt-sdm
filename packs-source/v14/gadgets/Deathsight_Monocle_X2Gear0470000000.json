@@ -99,7 +99,11 @@
             "feelTremor": false,
             "senseInvisibility": false,
             "seeAll": false,
-            "senseAll": true
+            "senseAll": false,
+            "echolocation": false,
+            "thermalVision": true,
+            "seesNoosphere": false,
+            "seesMaterial": false
           }
         }
       },

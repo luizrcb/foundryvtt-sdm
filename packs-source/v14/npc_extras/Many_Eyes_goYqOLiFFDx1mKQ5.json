@@ -34,5 +34,58 @@
       "security"
     ]
   },
-  "effects": []
+  "effects": [
+    {
+      "name": "Dark-Vision",
+      "origin": null,
+      "img": "icons/svg/eye.svg",
+      "_id": "ExtraEffectMany1",
+      "type": "base",
+      "system": {
+        "changes": [],
+        "vision": {
+          "enabled": true,
+          "mode": "darkvision",
+          "range": 12,
+          "senses": {
+            "feelTremor": false,
+            "senseInvisibility": false,
+            "seeAll": false,
+            "senseAll": false,
+            "echolocation": false,
+            "thermalVision": false,
+            "seesNoosphere": false,
+            "seesMaterial": false
+          }
+        }
+      },
+      "disabled": false,
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "createdTime": 1796700000000,
+        "modifiedTime": 1796700000000,
+        "lastModifiedBy": null
+      },
+      "showIcon": 1,
+      "start": null,
+      "_key": "!items.effects!goYqOLiFFDx1mKQ5.ExtraEffectMany1"
+    }
+  ]
 }
