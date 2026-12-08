@@ -1,5 +1,5 @@
 {{! A trigger's actions (or a consumable's Use actions). Params: trigger, index, prefix ("system.triggers.N." / "system.use.actions.") }}
-<details class="sdm-trigger-actions" data-index="{{index}}" {{#if (or trigger.cost_resource trigger.table trigger.effect trigger.wear trigger.counter_scope trigger.counter trigger.cast trigger.use trigger.light trigger.charges_mode trigger.boost_item trigger.status trigger.life_mode trigger.ability_damage trigger.purge trigger.dispel trigger.revive trigger.roll_formula trigger.hero_dice trigger.animate trigger.noosphere trigger.create_item)}}open{{/if}}>
+<details class="sdm-trigger-actions" data-index="{{index}}" {{#if (or trigger.cost_resource trigger.table trigger.effects.length trigger.effect trigger.wear trigger.counter_scope trigger.counter trigger.cast trigger.use trigger.light trigger.charges_mode trigger.boost_item trigger.status trigger.life_mode trigger.ability_damage trigger.purge trigger.dispel trigger.revive trigger.roll_formula trigger.hero_dice trigger.animate trigger.noosphere trigger.create_item)}}open{{/if}}>
   <summary>{{localize 'SDM.Trigger.Actions'}}</summary>
   <div class="sdm-counter-row">
     <label class="{{#if trigger.cost_resource}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.CostHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.Cost'}}</span>
@@ -13,10 +13,10 @@
       {{/if}}</label>
     <label class="{{#if trigger.table}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.TableHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.Table'}}</span>
       <input class="sdm-trigger-table" type="text" name="{{prefix}}table" value="{{trigger.table}}" placeholder="{{localize 'SDM.Trigger.TablePlaceholder'}}" /></label>
-    <label class="{{#if trigger.effect}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.EffectHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.Effect'}}</span>
-      <select name="{{prefix}}effect">{{selectOptions @root.triggerEffects selected=trigger.effect}}</select>
-      {{!-- Details of an action only show once the action is picked --}}
-      {{#if trigger.effect}}
+    <label class="{{#if trigger.effects.length}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.EffectHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.Effect'}}</span>
+      <select name="{{prefix}}effects" multiple>{{selectOptions @root.triggerEffectChoices selected=trigger.effects}}</select>
+      {{!-- Details of an action only show once an effect is picked --}}
+      {{#if trigger.effects.length}}
       <select name="{{prefix}}effect_target">{{selectOptions @root.triggerEffectItemTargets selected=trigger.effect_target localize=true}}</select>
       {{#if (eq trigger.effect_target 'item')}}
       <select name="{{prefix}}effect_item">{{selectOptions @root.triggerEffectItems selected=trigger.effect_item}}</select>

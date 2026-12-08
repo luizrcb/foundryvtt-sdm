@@ -92,7 +92,10 @@ export function defineTriggerSchema() {
       cost_ask: new fields.BooleanField({ required: true, initial: false }),
       // Actions when it fires (all optional)
       table: new fields.StringField({ required: true, blank: true, initial: '' }),
+      // The old single effect of an action (migrated into `effects`)
       effect: new fields.StringField({ required: true, blank: true, initial: '' }),
+      // Effects an action copies (one or more, from the parent item)
+      effects: new fields.ArrayField(new fields.StringField({ required: true, blank: false }), { initial: [] }),
       // Who gets the effect: the targeted tokens, or the one who rolled
       effect_target: new fields.StringField({
         required: true,

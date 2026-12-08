@@ -181,6 +181,8 @@ export default class ContentImporter extends HandlebarsApplicationMixin(Applicat
       const data = batch.map(r => {
         const d = foundry.utils.deepClone(r.data);
         if (folder) d.folder = folder.id;
+        // Effects get their id now: the item's first load names them in the Use actions (helpers/effects.mjs)
+        if (documentName === 'Item') for (const effect of d.effects ?? []) effect._id ??= foundry.utils.randomID();
         return d;
       });
       try {

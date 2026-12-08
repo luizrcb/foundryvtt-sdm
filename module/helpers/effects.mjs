@@ -36,3 +36,70 @@ export function prepareActiveEffectCategories(effects) {
   }
   return categories;
 }
+
+/**
+ * An effect that belongs to the item itself, not to whoever uses it: a mod (or a hallmark upgrade),
+ * an aura, one put on the item by an oil or a trigger, or — unless `changes` is off — one that changes
+ * only the item's own properties (the keys of the effect editor's item list). A Use never passes these
+ * on: it sends out only what its actions name.
+ * Works on an effect document and on its raw source (the item migration).
+ */
+export function effectOwnedByItem(effect, { changes = true } = {}) {
+  const system = effect?.system ?? {};
+  if (system.isItemMod || system.aura?.enabled) return true;
+  if (effect?.flags?.sdm?.onItem ?? effect?.getFlag?.('sdm', 'onItem')) return true;
+  const list = system.changes ?? [];
+  if (!changes || !list.length) return false;
+  const itemKeys = new Set(CONFIG.SDM?.itemPropertiesToActiveEffects ?? []);
+  return list.every(change => itemKeys.has(change.key));
+}
+
+/** Every list of actions in an item's source: its triggers, its Use actions and those of its effects (mods). */
+function actionListsOf(source) {
+  const lists = [];
+  const push = value => {
+    if (Array.isArray(value)) lists.push(value);
+  };
+  push(source?.system?.triggers);
+  if (source?.system?.use?.actions) lists.push([source.system.use.actions]);
+  for (const effect of source?.effects ?? []) push(effect?.system?.triggers);
+  return lists;
+}
+
+/**
+ * Older item data, on load: an action's single `effect` moves into its `effects` list (triggers, the
+ * Use actions, a mod's triggers), and a Use that relied on copying every effect of the item names the
+ * one it had. A Use used to copy them all; now it sends only the ones it names (its actions' Effects,
+ * or an oil's `use.onto`). Auras, mods, effects put on the item and effects that change the item
+ * itself were never what a Use does, and are left out.
+ */
+export function migrateItemEffectsData(source) {
+  for (const list of actionListsOf(source)) {
+    for (const action of list) {
+      if (!action || typeof action !== 'object' || !action.effect) continue;
+      const effects = Array.isArray(action.effects) ? action.effects : [];
+      if (!effects.includes(action.effect)) effects.push(action.effect);
+      action.effects = effects;
+      action.effect = '';
+    }
+  }
+  const system = source?.system ?? {};
+  const use = system.use;
+  if (!use) return;
+  const usable = source.type === 'trait' ? !!use.enabled : (system.features ?? []).includes('consumable');
+  if (!usable || use.onto) return;
+  const actions = use.actions ?? {};
+  if (actions.effect || (actions.effects ?? []).length) return;
+  const effects = (source.effects ?? []).filter(
+    effect => effect && !effect.disabled && !effectOwnedByItem(effect) && !(source.type === 'trait' && effect.transfer)
+  );
+  // Several: no way to know which ones the book meant; the Referee names them in the Use
+  if (effects.length !== 1 || !effects[0]._id) return;
+  use.actions = actions;
+  actions.effects = [effects[0]._id];
+  actions.effect_target = use.self ? 'self' : 'targets';
+  if (Number(use.duration?.value) > 0) {
+    actions.effect_duration = Number(use.duration.value);
+    actions.effect_duration_units = use.duration.units || '';
+  }
+}

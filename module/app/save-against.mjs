@@ -229,7 +229,7 @@ async function reportArea(info, result, previous) {
 async function putOn(actor, info, remove) {
   if (info?.effect?.item) {
     const item = await fromUuid(info.effect.item);
-    if (item) await applyItemEffectToTargets(item, info.effect.id, null, { targets: [actor], remove, silent: true });
+    if (item) await applyItemEffectToTargets(item, info.effect.id, null, { targets: [actor], remove, silent: true, duration: info.duration ?? null });
     return;
   }
   if (info?.status) {

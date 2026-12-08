@@ -206,12 +206,18 @@ export function triggerEditorContext(item, triggers = []) {
         recharge: 'SDM.Trigger.Wear.recharge'
       },
       triggerTargetTags: triggers.map(trigger => tagChips(trigger.target_tags)),
-      // The effect an action copies: the parent item's, or the value already set (a mod in the compendium)
+      // The effects an action copies: the parent item's, or the values already set (a mod in the compendium)
       triggerEffects: Object.fromEntries([
         ['', ''],
         ...parentEffects,
-        ...triggers
-          .map(trigger => trigger.effect)
+        ...[triggers.flatMap(trigger => [trigger.effect, ...(trigger.effects ?? [])])]
+          .filter(id => id && !parentEffects.some(([known]) => known === id))
+          .map(id => [id, id])
+      ]),
+      // The same choices for the effects' multiple select (no empty entry)
+      triggerEffectChoices: Object.fromEntries([
+        ...parentEffects,
+        ...[triggers.flatMap(trigger => [trigger.effect, ...(trigger.effects ?? [])])]
           .filter(id => id && !parentEffects.some(([known]) => known === id))
           .map(id => [id, id])
       ]),

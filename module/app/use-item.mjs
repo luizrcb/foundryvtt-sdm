@@ -8,6 +8,7 @@ import { lastChargeUpdate } from '../helpers/itemUtils.mjs';
 import { counterMax, counterReset } from '../helpers/counters.mjs';
 import { canRefillUses, getUsesCounter, spendUsesUpdate, usesLeft } from '../helpers/itemUses.mjs';
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
+import { effectOwnedByItem } from '../helpers/effects.mjs';
 import { deleteEffects } from '../helpers/deleteEffects.mjs';
 import { getItemIdentifier } from '../helpers/effectReferences.mjs';
 import { pickItemOfKind, putEffectsOnItem } from '../helpers/itemEffects.mjs';
@@ -17,11 +18,14 @@ import { announce, noteLifeSource, regionOf, tokenDocumentOf } from '../integrat
 
 /**
  * Using consumables (gear with the consumable feature) (separate from the caravan's Consume Supply).
- * "Use" restores life or an ability point (rolled formulas) and copies the item's effects onto
- * the targets as temporary effects (removed by hand), then spends the item:
+ * "Use" restores life or an ability point (rolled formulas) and sends effects to its targets, then
+ * spends the item:
  *  - replenish: the usage roll (charges are left alone),
  *  - charges: one charge (at 0 the item has run out),
  *  - otherwise one of its quantity (the item is removed at 0).
+ * Effects are never copied by themselves: only the ones a Use action names (its Effect, with the
+ * targets, a save and a duration) or, for an oil, the item's own effects on the item picked then
+ * (`use.onto`). Auras, mods and effects that change the item itself stay on it.
  * Targets: the targeted tokens, else the selected ones, else the user's own character.
  * Actors the user does not own are changed by the active Referee.
  */
@@ -49,14 +53,14 @@ export function isUsable(item) {
   return isConsumable(item) || isTraitUse(item);
 }
 
-/** Use would do nothing: no restoring, harm, cures, rest, purge, recharge, item, table, actions or effects to copy. */
+/** Use would do nothing: no restoring, harm, cures, rest, purge, recharge, item, table or actions (its effects alone are not a Use). */
 function useDoesNothing(item) {
   const use = item.system?.use ?? {};
   const filled = value => !!`${value ?? ''}`.trim();
   if (['life', 'ability', 'temp_life', 'harm', 'replenishes', 'onto', 'table'].some(key => filled(use[key]))) return false;
   if (use.cures?.length || use.rest || use.purge || use.overdose?.status || use.overdose?.effect) return false;
   if (hasUseActions(use.actions)) return false;
-  return !item.effects?.size;
+  return true;
 }
 
 /**
@@ -82,7 +86,6 @@ function useReachesArea(item) {
   // On the user only, or on an item picked then: the tokens inside aren't touched by the Use
   if (use.self || use.onto) return false;
   if (`${use.harm ?? ''}`.trim() || area.save || area.linger) return true;
-  if (effectsToCopy(item).length) return true;
   if (['life', 'ability', 'temp_life'].some(key => `${use[key] ?? ''}`.trim()) || use.cures?.length) return true;
   return hasUseActions(use.actions);
 }
@@ -193,17 +196,16 @@ function abilityLabel(use) {
 
 /**
  * What this use does, picked with checkboxes when there is more than one option: restore life,
- * restore an ability (which one), grant temporary life, apply the item's effects (Black Light
- * Lotus: smoke it to heal, apply it for the charisma, or both). Only the first option starts ticked.
- * Harm and the roll table are not options: they always happen.
- * Returns { life, ability, abilityKey, tempLife, effects } (booleans), or null when closed.
+ * restore an ability (which one), grant temporary life (Black Light Lotus: smoke it to heal, or for
+ * the charisma). Only the first option starts ticked. Harm and the roll table are not options: they
+ * always happen, and the effects are the ones the Use actions name (not a choice).
+ * Returns { life, ability, abilityKey, tempLife } (booleans), or null when closed.
  */
-async function chooseUse(use, effects) {
+async function chooseUse(use) {
   const hasLife = !!use.life?.trim();
   const hasAbility = !!use.ability?.trim();
   const hasTemp = !!use.temp_life?.trim();
-  const hasEffects = effects.length > 0;
-  const count = hasLife + hasAbility + hasTemp + hasEffects;
+  const count = hasLife + hasAbility + hasTemp;
   const abilityFull = isFullRestore(use.ability);
   if (count <= 1) {
     return {
@@ -211,12 +213,11 @@ async function chooseUse(use, effects) {
       ability: hasAbility,
       abilityKey: null,
       tempLife: hasTemp,
-      effects: hasEffects,
       askAbility: hasAbility && !abilityFull
     };
   }
 
-  const first = hasLife ? 'life' : hasAbility ? 'ability' : hasTemp ? 'tempLife' : 'effects';
+  const first = hasLife ? 'life' : hasAbility ? 'ability' : 'tempLife';
   const box = (kind, label) =>
     `<label class="sdm-upgrade-choice"><input type="checkbox" name="${kind}" ${kind === first ? 'checked' : ''} /> ${label}</label>`;
   const meantFor = use.for?.trim() ? `<p class="hint">${$fmt('SDM.Use.For', { for: esc(use.for.trim()) })}</p>` : '';
@@ -224,7 +225,6 @@ async function chooseUse(use, effects) {
       ${hasLife ? box('life', isFullRestore(use.life) ? $l10n('SDM.Use.RestoreAllLife') : $fmt('SDM.Use.RestoreLife', { formula: esc(use.life) })) : ''}
       ${hasAbility ? box('ability', abilityLabel(use)) + (abilityFull ? '' : `<div class="sdm-upgrade-detail"><select name="abilityKey">${abilityOptions(use.ability_group)}</select></div>`) : ''}
       ${hasTemp ? box('tempLife', $fmt('SDM.Use.TempLife', { formula: esc(use.temp_life) })) : ''}
-      ${hasEffects ? box('effects', $fmt('SDM.Use.ApplyEffects', { effects: effects.map(e => esc(e.name)).join(', ') })) : ''}
     </div>`;
   return DialogV2.prompt({
     window: { title: $l10n('SDM.Use.Title'), icon: 'fa-solid fa-hand-holding-medical' },
@@ -246,8 +246,7 @@ async function chooseUse(use, effects) {
           life: checked('life'),
           ability: checked('ability'),
           abilityKey: button.form.elements.abilityKey?.value,
-          tempLife: checked('tempLife'),
-          effects: checked('effects')
+          tempLife: checked('tempLife')
         };
       }
     }
@@ -565,12 +564,15 @@ export function statusNames(ids = []) {
 }
 
 /**
- * A roll trigger's effect: one of the item's effects (keep it disabled or not applied to the bearer
- * on the item) copied to the user's targeted tokens as a temporary effect, like Use.
+ * A roll trigger's (or a Use action's) effect: one of the item's effects, copied to the targets as a
+ * temporary effect (removed by hand). Only effects named by an action are copied — never the whole
+ * item.
  */
-export async function applyItemEffectToTargets(item, effectId, actor, { self = false, targets: given = null, save = null, remove = false, silent = false } = {}) {
-  const effects = effectsToCopy(item).filter((data, index) => item.effects.contents[index]?.id === effectId);
-  if (!effects.length) return;
+export async function applyItemEffectToTargets(item, effectId, actor, { self = false, targets: given = null, save = null, remove = false, silent = false, duration = null } = {}) {
+  const effect = item.effects?.get?.(effectId);
+  if (!effect) return;
+  const effects = [useCopyOf(item, effect)];
+  if (duration && !(Number(effects[0].duration?.value) > 0)) effects[0].duration = { ...(effects[0].duration ?? {}), ...duration };
   // "self": the one who rolled; `given`: these actors; otherwise the user's targeted tokens
   const targets = given
     ? given.filter(Boolean)
@@ -591,7 +593,8 @@ export async function applyItemEffectToTargets(item, effectId, actor, { self = f
         status: statuses[0] ?? '',
         source: save.source ?? item.name,
         ability: save.ability ?? '',
-        difficulty: save.difficulty ?? ''
+        difficulty: save.difficulty ?? '',
+        duration
       });
     }
     return;
@@ -629,20 +632,21 @@ export async function applyEffectToTargets(effectData, targets = []) {
   }
 }
 
-/** The item's effects, as temporary effects of the target (removed by hand). */
-function effectsToCopy(item) {
-  // A trait's passive effects (transferred) stay on its bearer; its Use gives the others
-  const effects = isTraitUse(item) ? item.effects.filter(effect => !effect.transfer) : item.effects.contents;
-  return effects.map(effect => {
-    const data = effect.toObject();
-    delete data._id;
-    data.origin = item.uuid;
-    data.transfer = false;
-    data.disabled = false;
-    foundry.utils.setProperty(data, 'flags.sdm.temporary', true);
-    foundry.utils.setProperty(data, 'flags.sdm.usedItem', item.uuid);
-    return data;
-  });
+/** The item's own effects, sent by a Use onto an item (`use.onto`): an oil's effect changes the picked item, so it may change item properties; its auras, mods and the effects put on it stay where they are. */
+function ontoEffects(item) {
+  return (item.effects?.contents ?? []).filter(effect => !effectOwnedByItem(effect, { changes: false }));
+}
+
+/** An item effect as a temporary effect of a target (removed by hand). */
+function useCopyOf(item, effect) {
+  const data = effect.toObject();
+  delete data._id;
+  data.origin = item.uuid;
+  data.transfer = false;
+  data.disabled = false;
+  foundry.utils.setProperty(data, 'flags.sdm.temporary', true);
+  foundry.utils.setProperty(data, 'flags.sdm.usedItem', item.uuid);
+  return data;
 }
 
 /**
@@ -663,7 +667,11 @@ export function describeUse(item) {
     );
   }
   if (use.temp_life?.trim()) lines.push($fmt('SDM.Use.TempLife', { formula: esc(use.temp_life) }));
-  const effects = (item.effects?.contents ?? [...(item.effects ?? [])]).filter(effect => !isTraitUse(item) || !effect.transfer);
+  // The effects it sends: an oil's (onto the item picked then) and the ones its actions name
+  const named = hasUseActions(use.actions)
+    ? [...new Set([...(use.actions.effects ?? []), use.actions.effect].filter(Boolean))].map(id => item.effects?.get?.(id)).filter(Boolean)
+    : [];
+  const effects = [...(use.onto ? ontoEffects(item) : []), ...named];
   if (effects.length) {
     const lasts = describeDuration(use);
     lines.push($fmt('SDM.Use.Tip.Effects', { effects: effects.map(e => esc(e.name)).join(', ') }) + (lasts ? ` (${lasts})` : ''));
@@ -747,9 +755,7 @@ export async function useItem(item) {
   if (baseTargets.length && !targets.length) return;
   // An area resolved by a save: its card asks everyone inside, and the harm and effects follow each save
   const areaSave = !!(areaTargets && itemArea(item)?.save);
-  // A lingering area gives the item's effects to whoever stands in it: the Use doesn't copy them too
-  const itemEffects = (areaTargets && itemArea(item)?.linger) || areaSave ? [] : effectsToCopy(item);
-  const choice = await chooseUse(item.system.use, itemEffects);
+  const choice = await chooseUse(item.system.use);
   if (!choice) return; // dialog closed
   const use = item.system.use;
   if (choice.askAbility) {
@@ -814,10 +820,12 @@ export async function useItem(item) {
     restores.push({ kind: 'overdose', itemUuid: item.uuid, key: getItemIdentifier(item) || item.id, overdose: { ...use.overdose } });
   }
 
-  // Effects last as long as the use says, unless the effect sets its own duration
+  // An oil's effects go on the item picked now (its own effects: auras, mods and its mods stay on it),
+  // lasting as long as the Use says unless the effect sets its own duration. Nothing else is copied:
+  // a Use sends out only the effects its actions name.
   const duration = useDuration(use);
-  let effects = (choice.effects ? itemEffects : []).map(data =>
-    duration && !(Number(data.duration?.value) > 0) ? { ...data, duration: { ...(data.duration ?? {}), ...duration } } : data
+  let effects = (use.onto ? ontoEffects(item) : []).map(effect =>
+    duration && !(Number(effect.duration?.value) > 0) ? { ...useCopyOf(item, effect), duration: { ...(effect.duration ?? {}), ...duration } } : useCopyOf(item, effect)
   );
   // Goes on an item (oil on a blade): its effects change one item picked now, not the targets
   if (use.onto && effects.length) {
@@ -870,8 +878,15 @@ export async function useItem(item) {
   // their actions on the same targets
   const { itemRollTriggers, renderTriggers, runTriggerActions } = await import('../rolls/triggers.mjs');
   const fired = itemRollTriggers(item, 'use', { total: 0, dice: [] });
-  // The Use's own actions (the same list as triggers'), as if a trigger of this item fired
-  const useActions = hasUseActions(use.actions) ? [{ item, trigger: { ...use.actions, text: '' } }] : [];
+  // The Use's own actions (the same list as triggers'), as if a trigger of this item fired; an effect
+  // it names lasts as long as the Use says ("for 1 day") when the action sets no duration
+  const useTrigger = { ...use.actions, text: '' };
+  const namesEffects = !!(useTrigger.effect || (useTrigger.effects ?? []).length);
+  if (namesEffects && !useTrigger.effect_duration && Number(use.duration?.value) > 0) {
+    useTrigger.effect_duration = Number(use.duration.value);
+    useTrigger.effect_duration_units = use.duration.units || '';
+  }
+  const useActions = hasUseActions(use.actions) ? [{ item, trigger: useTrigger }] : [];
   // The item picked then is what the card is about (a recharge, effects on an item): it names who
   // holds it, not the tokens the Use happened to have targeted
   const pickedOnly = restores.length > 0 && restores.every(r => r.kind === 'replenish' || r.kind === 'onItem');
@@ -1075,7 +1090,7 @@ export async function purgeConsumables(actor, except = '') {
 /** A Use's own actions (the trigger action list): any of them set. */
 export function hasUseActions(actions) {
   if (!actions) return false;
-  return ['status', 'effect', 'wear', 'counter', 'cast', 'use', 'light', 'charges_mode', 'life_mode', 'ability_damage', 'purge', 'dispel', 'revive', 'roll_formula', 'hero_dice', 'animate', 'noosphere', 'table', 'summon', 'summon_raise', 'create_item']
+  return ['status', 'effect', 'effects', 'wear', 'counter', 'cast', 'use', 'light', 'charges_mode', 'life_mode', 'ability_damage', 'purge', 'dispel', 'revive', 'roll_formula', 'hero_dice', 'animate', 'noosphere', 'table', 'summon', 'summon_raise', 'create_item']
     .some(key => !!`${actions[key] ?? ''}`.trim());
 }
 

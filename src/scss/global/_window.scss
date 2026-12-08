@@ -2616,6 +2616,12 @@ input[type='radio']::after {
       max-width: 100%;
     }
 
+    // An action's effects: several at once (a list, not a single choice)
+    select[multiple] {
+      min-height: 4.5em;
+      padding: 2px;
+    }
+
     input.sdm-trigger-table {
       width: 12em;
     }
