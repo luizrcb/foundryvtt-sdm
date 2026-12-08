@@ -4,7 +4,7 @@
   <defs>
     <mask id="slash">
       <rect width="512" height="512" fill="#fff"/>
-      <path d="M418 91L88 421" stroke="#000" stroke-width="70"/>
+      <path d="M410 99L96 413" stroke="#000" stroke-width="70"/>
     </mask>
   </defs>
   <g fill="#fff" mask="url(#slash)">
@@ -12,5 +12,5 @@
     <path d="M226 152c-22-6-64 8-94 48-32 46-50 112-40 164 8 42 44 74 84 72 34-2 52-30 52-70z"/>
     <path d="M286 152c22-6 64 8 94 48 32 46 50 112 40 164-8 42-44 74-84 72-34-2-52-30-52-70z"/>
   </g>
-  <path d="M418 91L88 421" fill="none" stroke="#fff" stroke-width="35"/>
+  <path d="M410 99L96 413" fill="none" stroke="#fff" stroke-width="35"/>
 </svg>
