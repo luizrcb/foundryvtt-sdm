@@ -135,15 +135,16 @@ function variedStats(actor, profile) {
 
 /** One of Foundry's adjectives: the archetype's (when it has one), else any of them. */
 function profileAdjective(profile) {
+  const prefix = CONFIG.Token?.adjectivesPrefix ?? ADJECTIVES_PREFIX;
   const all = Object.values(
-    foundry.utils.getProperty(game.i18n.translations, ADJECTIVES_PREFIX) ||
-      foundry.utils.getProperty(game.i18n._fallback, ADJECTIVES_PREFIX) ||
+    foundry.utils.getProperty(game.i18n.translations, prefix) ||
+      foundry.utils.getProperty(game.i18n._fallback, prefix) ||
       {}
   );
   const keys = PROFILE_ADJECTIVES[profile?.archetype] ?? [];
   const pool = keys
-    .map(key => game.i18n.localize(`${ADJECTIVES_PREFIX}.${key}`))
-    .filter(value => value && value !== `${ADJECTIVES_PREFIX}.${key}`);
+    .map(key => game.i18n.localize(`${prefix}.${key}`))
+    .filter(value => value && value !== `${prefix}.${key}`);
   const choices = pool.length ? pool : all;
   return choices.length ? choices[Math.floor(CONFIG.Dice.randomUniform() * choices.length)] : '';
 }
