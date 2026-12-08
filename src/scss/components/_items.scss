@@ -900,10 +900,20 @@ li.item {
   }
 }
 
+// The actor's hands (max) is an input, but it must read as the number beside it: same font, one
+// digit wide, no box — only the underline shows
 .sdm-hands-input {
-  width: 2.2em;
-  height: 1.4em;
-  padding: 0 0.15em;
+  width: 1.2ch;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-bottom: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
   text-align: center;
 }
 
