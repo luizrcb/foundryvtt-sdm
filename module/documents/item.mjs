@@ -29,6 +29,7 @@ import {
 } from '../helpers/constants.mjs';
 import { $fmt, $l10n, capitalizeFirstLetter, safeEvaluate, formatNumber } from '../helpers/globalUtils.mjs';
 import { ALBUM_FEATURE_MAX_POWERS, getDescriptionExcerpt, isUnarmedDamageItem, itemModLimit, lastChargeUpdate, getSlotsTaken, hasPowerAlbum, UnarmedDamageItem } from '../helpers/itemUtils.mjs';
+import { handsTaken, handsUsed } from '../helpers/hands.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { damageTypeLabel } from '../helpers/damage.mjs';
 import { isBondMirror, isWeaponForm } from '../helpers/bonds.mjs';
@@ -1076,9 +1077,75 @@ export class SdmItem extends Item {
 
     if (!this.parent || (this.parent && this.parent?.type === ActorType.CARAVAN)) {
       nextValue = false;
+    } else if (nextValue && this.type === ItemType.GEAR) {
+      await this.#makeRoomForHands();
     }
 
     await this.update({ 'system.readied': nextValue });
+  }
+
+  /**
+   * Equipping this item would take more hands than the actor has: offer to unequip only what is
+   * needed (weapons and shields first; hallmarks and the bearer's mirrored weapon last). A "no"
+   * keeps the item readied anyway: the sheet shows it in red and rolls suggest disadvantage.
+   */
+  async #makeRoomForHands() {
+    const actor = this.parent;
+    const taken = handsTaken(this);
+    const over = handsUsed(actor) + taken - (Number(actor?.system?.hands) || 0);
+    if (!actor || taken <= 0 || over <= 0) return;
+
+    const isWeaponOrShield = item => {
+      const system = item.system ?? {};
+      return (
+        system.type === GearType.WEAPON ||
+        system.type === GearType.ARMOR ||
+        system.type === GearType.WARD ||
+        !!system.features?.has?.('weapon')
+      );
+    };
+    const isProtected = item => !!item.system?.is_hallmark || isBondMirror(item);
+    const candidates = actor.items
+      .filter(
+        item =>
+          item !== this &&
+          item.type === ItemType.GEAR &&
+          item.system?.readied &&
+          handsTaken(item) > 0 &&
+          !isWeaponForm(item)
+      )
+      .sort((a, b) => {
+        // The protected (hallmarks, the bearer's mirror) last; then weapons/shields; then the
+        // smaller ones, so the fewest hands are freed
+        if (isProtected(a) !== isProtected(b)) return isProtected(a) ? 1 : -1;
+        if (isWeaponOrShield(a) !== isWeaponOrShield(b)) return isWeaponOrShield(a) ? -1 : 1;
+        return handsTaken(a) - handsTaken(b) || (a.sort || 0) - (b.sort || 0);
+      });
+    if (!candidates.length) return;
+
+    const chosen = [];
+    let freed = 0;
+    for (const item of candidates) {
+      if (freed >= over) break;
+      chosen.push(item);
+      freed += handsTaken(item);
+    }
+    if (!chosen.length) return;
+
+    const esc = foundry.utils.escapeHTML;
+    const list = chosen.map(item => `${esc(item.name)} (${handsTaken(item)})`).join(', ');
+    const unequip = await foundry.applications.api.DialogV2.confirm({
+      window: { title: $l10n('SDM.Hands') },
+      content: `<p>${$fmt('SDM.HandsEquipPrompt', { item: esc(this.name), hands: taken, items: list })}</p>`,
+      yes: { label: $l10n('SDM.HandsUnequip') },
+      no: { label: $l10n('SDM.HandsKeepOver') },
+      rejectClose: false
+    });
+    if (!unequip) return;
+    await actor.updateEmbeddedDocuments(
+      'Item',
+      chosen.map(item => ({ _id: item.id, 'system.readied': false }))
+    );
   }
 
   async toggleIsHallmark() {
