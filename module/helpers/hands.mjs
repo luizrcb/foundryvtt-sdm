@@ -55,3 +55,8 @@ export function handsUsed(actor) {
     0
   );
 }
+
+/** More readied gear than the actor has hands for: the red count, and disadvantage suggested. */
+export function handsOver(actor) {
+  return handsUsed(actor) > (Number(actor?.system?.hands) || 0);
+}

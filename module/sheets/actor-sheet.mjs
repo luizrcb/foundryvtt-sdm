@@ -10,7 +10,7 @@ import { restActor } from '../app/rest.mjs';
 import { getPowerCost, getPowerDangerHtml, paysPowerCost, payPowerCost } from '../helpers/powerCost.mjs';
 import { lightFromPower, lightItem, powerCreatesLight, putOutLight } from '../helpers/lights.mjs';
 import { getCompactMode, setCompactMode } from '../helpers/sheetPrefs.mjs';
-import { handsUsed } from '../helpers/hands.mjs';
+import { handsOver, handsUsed } from '../helpers/hands.mjs';
 import { consumeSingleUsePower } from '../helpers/singleUsePowers.mjs';
 import { resolveFormula } from '../helpers/formulas.mjs';
 import { combineMultiplier, damageBoost, describeBoost, describeBoostPaid, payBoost, stepDamage } from '../rolls/boost.mjs';
@@ -390,6 +390,10 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       isAttack,
       isAbility
     }).notes.concat(nextRoll.notes);
+    // More readied gear than hands: disadvantage suggested on attacks and damage rolls
+    const overHands = (isAttack || isDamage) && handsOver(this.actor);
+    const handsMode = overHands ? RollMode.DISADVANTAGE : null;
+    if (overHands) tacticalNotes.push($l10n('SDM.HandsOverRoll'));
     // Damage against a target with a condition or a creature tag (Stabber: ×2 against surprised;
     // Stakehammer: ×2 against vampires): the multiplier is suggested (on top of a critical's), with a
     // line saying why
@@ -438,10 +442,12 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       const featureMode = featureRollAdvice(this.actor, entry, targetActor).mode;
       return combineRollModes(
         combineRollModes(combineRollModes(baseRollMode, conditionMode), attackRangeRollMode(this.actor, entry, attack)),
-        featureMode
+        combineRollModes(featureMode, handsMode)
       );
     };
-    const selectedRollMode = isAttack ? rollModeWith(suggestedAttackItem) : combineRollModes(baseRollMode, conditionMode);
+    const selectedRollMode = isAttack
+      ? rollModeWith(suggestedAttackItem)
+      : combineRollModes(combineRollModes(baseRollMode, conditionMode), handsMode);
 
     // The roll's own item can be a mirrored weapon: its weapon character's critical multiplier counts
     const damageMultiplier = CONFIG.SDM.getDamageMultiplier(bondDamageMultiplier(this.actor, item));
@@ -671,8 +677,10 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       // Without the dialog (Shift): the conditions' mode, and the range suggestion for the chosen item
       if (rollModeValue === undefined) {
         plan.rollMode =
-          combineRollModes(conditionMode ?? RollMode.NORMAL, isAttack ? attackRangeRollMode(this.actor, plan.attackItem, attack) : null) ||
-          RollMode.NORMAL;
+          combineRollModes(
+            combineRollModes(conditionMode ?? RollMode.NORMAL, isAttack ? attackRangeRollMode(this.actor, plan.attackItem, attack) : null),
+            handsMode
+          ) || RollMode.NORMAL;
       }
       if (plan.attackItem) plan.title = `${title} (${game.i18n.format('SDM.AttackWith', { item: plan.attackItem.name })})`;
       if (isPowerAlbum) {
@@ -1416,7 +1424,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     // Hands the readied gear takes, of the actor's own (helpers/hands.mjs): shown by the items list
     if (isCharacter || isNPC) {
       context.handsUsed = handsUsed(this.actor);
-      context.handsOver = context.handsUsed > (Number(this.actor.system.hands) || 0);
+      context.handsOver = handsOver(this.actor);
     }
 
     context.traits = traits.slots.sort((a, b) => (a.sort || 0) - (b.sort || 0));
