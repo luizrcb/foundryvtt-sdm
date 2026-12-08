@@ -2862,11 +2862,12 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     const abilityName = $l10n(CONFIG.SDM.abilities[ability]) || $l10n('TYPES.Actor.npc');
     let label = $fmt('SDM.SavingThrowRoll', { ability: abilityName });
     if (saveAgainstInfo?.source) label += ` · ${saveAgainstInfo.source}`;
-    // The chat card: a short title (against a source: "Save · Bolas", the ability as a chip)
+    // The chat card: a short title (against a source: "Save · Bolas", the ability as a chip, in its color)
     const cardTitle = saveAgainstInfo?.source
       ? `${$l10n('SDM.Card.Save')} · ${saveAgainstInfo.source}`
       : $fmt('SDM.SavingThrowRoll', { ability: abilityName });
-    const cardChips = saveAgainstInfo?.source ? [abilityName] : [];
+    const abilityColor = CONFIG.SDM.abilityColors?.[CONFIG.SDM.abilitiesKeys?.indexOf(ability)] ?? '';
+    const cardChips = saveAgainstInfo?.source ? [{ text: abilityName, color: abilityColor }] : [];
     if (ward > 0) cardChips.push(`${$l10n('TYPES.Item.ward').toLowerCase()} +${ward}`);
     if (saveAgainstInfo?.difficulty) cardChips.push(saveDifficultyLabel(saveAgainstInfo.difficulty));
 
