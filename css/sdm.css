@@ -13013,7 +13013,7 @@ a.sdm-proto-link.warn {
   font-weight: 600;
 }
 .sdm .sdm-hands-input {
-  width: 1.2ch;
+  width: 2.4ch;
   height: auto;
   margin: 0;
   padding: 0;
@@ -13024,7 +13024,7 @@ a.sdm-proto-link.warn {
   font: inherit;
   letter-spacing: inherit;
   line-height: inherit;
-  text-align: center;
+  text-align: left;
 }
 .sdm .sdm-hands-taken {
   white-space: nowrap;
