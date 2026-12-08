@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Charmed: a smitten head, heart-shaped eyes and a smile cut out, a heart floating above
+       (white like the core status icons) -->
+  <defs>
+    <mask id="face">
+      <rect width="512" height="512" fill="#fff"/>
+      <path transform="translate(196 250) scale(1.05)" fill="#000" d="M0 28C-10 6-48 4-48 32c0 28 30 44 48 64 18-20 48-36 48-64 0-28-38-26-48-4z"/>
+      <path transform="translate(326 250) scale(1.05)" fill="#000" d="M0 28C-10 6-48 4-48 32c0 28 30 44 48 64 18-20 48-36 48-64 0-28-38-26-48-4z"/>
+      <path d="M196 400q60 48 120 0" fill="none" stroke="#000" stroke-width="18" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <circle cx="256" cy="330" r="150" fill="#fff" mask="url(#face)"/>
+  <path transform="translate(256 62) scale(0.9)" fill="#fff" d="M0 28C-10 6-48 4-48 32c0 28 30 44 48 64 18-20 48-36 48-64 0-28-38-26-48-4z"/>
+</svg>
