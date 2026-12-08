@@ -134,6 +134,8 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
       // and its temporary life, and sets its own gear aside as the form says
       form: new fields.SchemaField({
         enabled: new fields.BooleanField({ required: true, initial: false }),
+        // Creature tags while the form is on (animal, undead…): added to the actor's (helpers/tags.mjs)
+        tags: new fields.SetField(new TagField({ required: true, blank: false })),
         // The look: shown name, token image, scale and size in squares (blank / 0: unchanged), the portrait too
         name: new fields.StringField({ required: true, blank: true, initial: '' }),
         img: new fields.StringField({ required: true, blank: true, initial: '' }),

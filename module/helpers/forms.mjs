@@ -333,7 +333,15 @@ async function startForm(effect) {
     }
   }
 
-  actorUpdate[`flags.sdm.${ACTIVE_FLAG}`] = { effect: effect.uuid, name: effect.name, img: look.img || effect.img, saved, numbers, endsAtZero: !!form.endsAtZero && tempLife > 0 };
+  actorUpdate[`flags.sdm.${ACTIVE_FLAG}`] = {
+    effect: effect.uuid,
+    name: effect.name,
+    img: look.img || effect.img,
+    saved,
+    numbers,
+    tags: [...(form.tags ?? [])],
+    endsAtZero: !!form.endsAtZero && tempLife > 0
+  };
   await actor.update(actorUpdate, { sdmForm: true });
   announce('formTake', { tokens: formTokens(actor), actor, form: effect.name });
   await ChatMessage.create({
@@ -386,6 +394,14 @@ export async function refreshFormNumbers(effect) {
   if (!actor || actor.getFlag('sdm', ACTIVE_FLAG)?.effect !== effect.uuid) return;
   const numbers = await formNumbers(effect, actor);
   await actor.update({ [`flags.sdm.${ACTIVE_FLAG}.numbers`]: numbers }, { sdmForm: true });
+}
+
+/** The form's tags changed while it is on: what the actor is (helpers/tags.mjs) follows on. */
+async function refreshFormTags(effect) {
+  if (!isActiveGM() || !formIsOn(effect)) return;
+  const actor = effectActor(effect);
+  if (!actor || actor.getFlag('sdm', ACTIVE_FLAG)?.effect !== effect.uuid) return;
+  await actor.update({ [`flags.sdm.${ACTIVE_FLAG}.tags`]: [...(effect.system.form.tags ?? [])] }, { sdmForm: true });
 }
 
 function lookUpdate(look) {
@@ -633,6 +649,8 @@ export function setupForms() {
     }
     // Its values changed while it is on: the numbers it makes change with them
     if (FORM_NUMBER_PATHS.some(path => foundry.utils.hasProperty(changes, path))) return refreshFormNumbers(effect);
+    // Its tags changed while it is on: so does what the actor is
+    if (foundry.utils.hasProperty(changes, 'system.form.tags')) return refreshFormTags(effect);
   });
   Hooks.on('deleteActiveEffect', onEffectDeleted);
   Hooks.on('updateActor', onUpdateActor);
