@@ -12,7 +12,7 @@
  *    for attacks made with that item).
  */
 import { ActorType, ItemType, RollMode } from '../helpers/constants.mjs';
-import { UnarmedDamageItem } from '../helpers/itemUtils.mjs';
+import { isUnarmedAttackItem } from '../helpers/itemUtils.mjs';
 import { numberValue } from '../helpers/formulas.mjs';
 import { applyEffectToTargets, applyStatusToTargets, changeLifeOf, damageAbilityOf } from '../app/use-item.mjs';
 import { clearSplashPreview, showSplashPreview, splashTokens, tieButtons, weaponSplash } from '../helpers/areas.mjs';
@@ -39,8 +39,6 @@ const CONDITION_FEATURES = [
 
 const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
 const has = (item, feature) => !!item?.system?.features?.has?.(feature);
-const isUnarmed = item =>
-  item?._stats?.compendiumSource === UnarmedDamageItem || item?.getFlag?.('sdm', 'fromCompendium') === UnarmedDamageItem;
 
 /** Gear an attack can be made with: weapons (or the weapon feature), powers and power albums. */
 export function isAttackGear(item) {
@@ -183,7 +181,7 @@ export function attackFeatureHtml({ actor, item, targetActor = null, success = n
   }
 
   // Unarmed on spiked armor: the attacker gets hurt (hit or not: the attacker touched it)
-  if (targetActor && isUnarmed(item)) {
+  if (targetActor && isUnarmedAttackItem(item)) {
     const spiked = targetActor.items.find(other => other.system?.readied && has(other, 'spiked'));
     if (spiked) {
       parts.push(
