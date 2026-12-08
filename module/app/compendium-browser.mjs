@@ -1,6 +1,6 @@
 import { $l10n, capitalizeFirstLetter, formatNumber } from '../helpers/globalUtils.mjs';
 import { damageTypeLabel } from '../helpers/damage.mjs';
-import { convertSizeUnit } from '../helpers/itemUtils.mjs';
+import { convertSizeUnit, quantityForPrice, quantityForWeight } from '../helpers/itemUtils.mjs';
 import { ActorType, SizeUnit } from '../helpers/constants.mjs';
 import { bindingLabel, currentBinding } from '../helpers/keybindingSettings.mjs';
 import { removeCashFromActor } from '../macros/gm/giveCash.mjs';
@@ -535,6 +535,18 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
         <input type="number" name="price" min="0" step="any" value="${unitPrice || ''}" data-tooltip="SDM.UnitPrice" />
         <span class="sdm-give-eq">=</span>
         <strong class="sdm-give-total" id="sdm-give-total" data-tooltip="SDM.TotalToCharge">${esc($l10n('SDM.CashSymbol'))}${formatNumber(unitPrice)}</strong>
+      </div>
+      <div class="form-group sdm-give-quantity">
+        <label>${esc($l10n('SDM.QuantityByPrice'))}</label>
+        <input type="number" name="totalPrice" min="0" step="1" />
+      </div>
+      <div class="form-group sdm-give-quantity">
+        <label>${esc($l10n('SDM.QuantityByWeight'))}</label>
+        <input type="number" name="totalWeight" min="0" step="any" />
+        <select name="totalWeightUnit">
+          <option value="stones">${esc($l10n('SDM.UnitStones'))}</option>
+          <option value="sacks">${esc($l10n('SDM.UnitSacks'))}</option>
+        </select>
       </div>`;
     const result = await foundry.applications.api.DialogV2.prompt({
       window: { title: 'SDM.CompendiumBrowser.AddToToken', icon: 'fa-solid fa-user-plus' },
@@ -553,7 +565,16 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
       },
       rejectClose: false,
       // A DialogV2 has no render callback: the total is wired through the renderDialogV2 hook
-      giveItemTotal: ({ unitPrice, quantity }) => `${$l10n('SDM.CashSymbol')}${formatNumber(unitPrice * quantity)}`
+      giveItemTotal: ({ unitPrice, quantity }) => `${$l10n('SDM.CashSymbol')}${formatNumber(unitPrice * quantity)}`,
+      // And so are the quantity targets: a final price or a final weight sets how many arrive
+      giveItemQuantity: {
+        price: (price, unitPrice) => quantityForPrice(source.system, price, unitPrice),
+        weight: (value, unit) =>
+          quantityForWeight(
+            source.system,
+            convertSizeUnit(Number(value) || 0, unit === 'sacks' ? SizeUnit.SACKS : SizeUnit.STONES, SizeUnit.STONES)
+          )
+      }
     });
     if (!result) return;
 

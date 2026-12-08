@@ -2451,6 +2451,8 @@
   "SDM.ItemMountRiders": "Passageiros",
   "SDM.ItemNotReadied": "Não equipado",
   "SDM.ItemQuantity": "Quantidade",
+  "SDM.QuantityByPrice": "Preço final",
+  "SDM.QuantityByWeight": "Peso final",
   "SDM.ItemReadied": "Equipado",
   "SDM.ItemSizeUnit": "Unidade",
   "SDM.ItemSizeValue": "Tamanho",

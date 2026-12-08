@@ -500,15 +500,34 @@ Hooks.on('renderDialogV2', (dialog, html) => {
     const qty = html.querySelector('input[name="quantity"]');
     const unit = html.querySelector('input[name="price"]');
     const totalEl = html.querySelector('#sdm-give-total');
-    if (qty && unit && totalEl) {
-      const recalc = () => {
-        totalEl.textContent = dialog.options.giveItemTotal({
-          unitPrice: Math.max(0, Number(unit.value) || 0),
-          quantity: Math.max(1, Math.floor(Number(qty.value) || 1))
-        });
+    const recalc = () => {
+      if (!totalEl) return;
+      totalEl.textContent = dialog.options.giveItemTotal({
+        unitPrice: Math.max(0, Number(unit?.value) || 0),
+        quantity: Math.max(1, Math.floor(Number(qty?.value) || 1))
+      });
+    };
+    qty?.addEventListener('input', recalc);
+    unit?.addEventListener('input', recalc);
+    // A final price or a final weight sets the quantity (the last field edited wins)
+    const targets = dialog.options.giveItemQuantity;
+    if (qty && targets) {
+      const priceTarget = html.querySelector('input[name="totalPrice"]');
+      const weightTarget = html.querySelector('input[name="totalWeight"]');
+      const weightUnit = html.querySelector('select[name="totalWeightUnit"]');
+      const setQuantity = quantity => {
+        if (quantity === null || quantity === undefined) return;
+        qty.value = String(Math.max(1, Math.floor(quantity)));
+        recalc();
       };
-      qty.addEventListener('input', recalc);
-      unit.addEventListener('input', recalc);
+      priceTarget?.addEventListener('input', () => {
+        if (priceTarget.value === '') return;
+        setQuantity(targets.price(Number(priceTarget.value), Math.max(0, Number(unit?.value) || 0)));
+      });
+      weightTarget?.addEventListener('input', () => {
+        if (weightTarget.value === '') return;
+        setQuantity(targets.weight(Number(weightTarget.value), weightUnit?.value ?? 'stones'));
+      });
     }
     const recipients = [...html.querySelectorAll('input[name="actors"]')];
     const addButton =
