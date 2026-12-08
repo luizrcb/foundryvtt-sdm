@@ -917,3 +917,16 @@ li.item {
   font-size: 0.9em;
   opacity: 0.8;
 }
+
+// An item that would take more than one hand, while it is not readied (the readied one shows the
+// hands in use instead): a small tag, "2M" / "2H"
+.sdm-hands-tag {
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  opacity: 0.7;
+}

@@ -1968,6 +1968,7 @@
   "SDM.GroupRollNoActor": "No actor was found among characters, caravan crew, or selected tokens.",
   "SDM.HallmarkItem": "Hallmark",
   "SDM.Hands": "Hands",
+  "SDM.HandsAbbr": "H",
   "SDM.HandsEquipPrompt": "Hands needed: {hands}. Unequip {items} to use it?",
   "SDM.HandsHint": "Hands in use by the readied weapons and shields, of the ones the actor has.",
   "SDM.HandsKeepOver": "Equip anyway",

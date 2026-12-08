@@ -1973,6 +1973,7 @@
   "SDM.GroupRollNoActor": "Nenhum ator encontrado entre personagens, tripulação de caravanas ou tokens selecionados.",
   "SDM.HallmarkItem": "Emblemático",
   "SDM.Hands": "Mãos",
+  "SDM.HandsAbbr": "M",
   "SDM.HandsEquipPrompt": "Mãos necessárias: {hands}. Desequipar {items} para usá-lo?",
   "SDM.HandsHint": "Mãos em uso pelas armas e escudos equipados, das que o ator tem.",
   "SDM.HandsKeepOver": "Equipar assim",
