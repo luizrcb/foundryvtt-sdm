@@ -1042,13 +1042,18 @@ function hazardFields() {
   const damageTypes = Object.entries(damageTypeChoices())
     .map(([id, label]) => `<option value="${esc(id)}">${esc(label)}</option>`)
     .join('');
+  const affects = Object.entries(CONFIG.SDM.areaAffects)
+    .map(([id, label]) => `<option value="${esc(id)}">${esc($l10n(label))}</option>`)
+    .join('');
   return (
     `<fieldset><legend>${esc($l10n('SDM.AreaDrawHazard'))}</legend>` +
     `<p class="hint">${esc($l10n('SDM.AreaDrawHazardHint'))}</p>` +
     `<div class="form-group"><label>${esc($l10n('SDM.AreaDrawWhen'))}</label><div class="form-fields">${events}</div></div>` +
     `<div class="form-group"><label>${esc($l10n('SDM.AreaDrawDamage'))}</label><input type="text" name="hazardDamage"></div>` +
     `<div class="form-group"><label>${esc($l10n('SDM.Hazard.FIELDS.damageType.label'))}</label><select name="hazardType"><option value=""></option>${damageTypes}</select></div>` +
+    `<div class="form-group"><label>${esc($l10n('SDM.AreaDrawHeal'))}</label><input type="text" name="hazardHeal"></div>` +
     `<div class="form-group"><label>${esc($l10n('SDM.AreaDrawCondition'))}</label><select name="hazardCondition"><option value=""></option>${conditions}</select></div>` +
+    `<div class="form-group"><label>${esc($l10n('SDM.AreaAffects.Label'))}</label><select name="hazardAffects">${affects}</select></div>` +
     `<div class="form-group"><label>${esc($l10n('SDM.AreaDrawUses'))}</label><input type="number" name="hazardUses" min="0" step="1"></div>` +
     `</fieldset>`
   );
@@ -1058,22 +1063,25 @@ function hazardFields() {
 function hazardFromForm(form) {
   if (!game.user.isGM || !form.elements.hazardDamage) return null;
   const damage = form.elements.hazardDamage.value.trim();
-  const condition = form.elements.hazardCondition.value;
-  if (!damage && !condition) return null;
+  // Healing instead of hurting when set: no damage type, no condition (the event gives it back)
+  const heal = `${form.elements.hazardHeal?.value ?? ''}`.trim();
+  const condition = heal ? '' : form.elements.hazardCondition.value;
+  if (!damage && !condition && !heal) return null;
   const events = [...form.querySelectorAll('input[name="hazardEvent"]:checked')].map(input => input.value);
   return {
     type: HAZARD_TYPE,
     system: {
       events: events.length ? events : [CONST.REGION_EVENTS.TOKEN_ENTER],
-      damage,
-      damageType: `${form.elements.hazardType?.value ?? ''}`,
+      damage: heal ? '' : damage,
+      damageType: heal ? '' : `${form.elements.hazardType?.value ?? ''}`,
+      heal,
       condition,
       conditionRounds: 1,
       save: false,
       saveAbility: '',
       saveDifficulty: '',
       savePass: 'avoid',
-      affects: 'everyone',
+      affects: `${form.elements.hazardAffects?.value ?? 'everyone'}`,
       uses: Math.max(Math.floor(Number(form.elements.hazardUses.value) || 0), 0)
     },
     flags: { sdm: { hazard: {} } }
@@ -1871,13 +1879,13 @@ function regionSquares(regionData, scene) {
   return squares;
 }
 
-/** Does the hazard affect this token (its side)? */
 /** The hazard's tags: only the tokens that have one of them are hit (none: everyone). */
 function hazardTagsFit(behavior, token) {
   const tags = behavior.system.affectsTags ?? [];
   return !tags.length || hasAnyTag(token.actor, tags);
 }
 
+/** Does the hazard affect this token (its side)? */
 function hazardAffects(behavior, token) {
   if (!hazardTagsFit(behavior, token)) return false;
   const affects = behavior.system.affects;
@@ -1886,8 +1894,10 @@ function hazardAffects(behavior, token) {
   if (affects === 'hostile') return token.disposition === D.HOSTILE;
   if (affects === 'friendly') return token.disposition === D.FRIENDLY;
   if (affects === 'neutral') return token.disposition === D.NEUTRAL;
-  if (affects === 'enemies') return placer === null || token.disposition !== placer;
-  if (affects === 'allies') return placer === null || token.disposition === placer;
+  // Nobody placed it (a drawn area with no token, a behavior added by hand): the sides are the
+  // tokens' own (hostile / friendly) instead of the placer's
+  if (affects === 'enemies') return placer === null ? token.disposition === D.HOSTILE : token.disposition !== placer;
+  if (affects === 'allies') return placer === null ? token.disposition === D.FRIENDLY : token.disposition === placer;
   return true;
 }
 
@@ -1915,6 +1925,47 @@ export async function hazardEvent(behavior, token, eventName = '') {
   if (uses > 0) {
     const used = (Number(flag.used) || 0) + 1;
     await behavior.update({ 'flags.sdm.hazard.used': used, ...(used >= uses ? { disabled: true } : {}) });
+  }
+  // Healing instead of hurting (a sanctuary, a healing spring): life given back, with no resistance,
+  // no save and no condition
+  const heal = `${behavior.system.heal ?? ''}`.trim();
+  if (heal) {
+    const actor = flag.actor ? fromUuidSync(flag.actor) : null;
+    const item = flag.item ? fromUuidSync(flag.item) : null;
+    let given = 0;
+    try {
+      const roll = await new Roll(resolveFormulaReferences(heal, { actor, item }), actor?.getRollData?.() ?? {}).evaluate();
+      given = Math.max(Number(roll.total) || 0, 0);
+      // The roll goes to the Referee only, as a hazard's damage roll does
+      await roll.toMessage(
+        {
+          speaker: ChatMessage.getSpeaker({ alias: behavior.name || behavior.region?.name || '' }),
+          flavor: $fmt('SDM.Hazard.HealFlavor', { name: behavior.name || behavior.region?.name || '', target: token.name }),
+          flags: { sdm: { hazardRoll: true, noHeroDice: true } }
+        },
+        { messageMode: 'gm' }
+      );
+    } catch (error) {
+      console.warn(`SDM | ${behavior.name}: heal "${heal}" could not be rolled`, error);
+      return;
+    }
+    if (given <= 0) return;
+    const name = behavior.name || behavior.region?.name || '';
+    return applyHazard(
+      {
+        token: token.uuid,
+        amount: -given,
+        condition: '',
+        rounds: 0,
+        pass: 'avoid',
+        name,
+        damageType: '',
+        item: flag.item ?? '',
+        behavior: behavior.uuid,
+        region: behavior.parent?.uuid ?? ''
+      },
+      false
+    );
   }
   // The damage (Bystander takes its level off), then the save or the result at once
   let amount = 0;

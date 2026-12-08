@@ -1,10 +1,11 @@
 /**
- * Hazard: a region behavior (type "hazard") that hurts and/or puts a condition on the tokens in a
- * region when they enter it, start their turn in it or are in it when a round starts — traps, poison
- * gas, burning ground. The Referee adds it to any region (Regions layer); lingering areas of items
- * with damage or a condition each round get one too (helpers/areas.mjs). With a save, each one saves
- * first (NPCs at once, characters on their request card): a passed save avoids it, halves the damage
- * or shortens the condition (1 round). A token is hit at most once per round in combat.
+ * Hazard: a region behavior (type "hazard") that hurts, heals and/or puts a condition on the tokens
+ * in a region when they enter it, start their turn in it or are in it when a round starts — traps,
+ * poison gas, burning ground, a sanctuary. The Referee adds it to any region (Regions layer);
+ * lingering areas of items with damage or a condition each round get one too (helpers/areas.mjs).
+ * With a save, each one saves first (NPCs at once, characters on their request card): a passed save
+ * avoids it, halves the damage or shortens the condition (1 round). A token is hit at most once per
+ * round in combat. Healing instead of hurting: no resistance, no save, no condition.
  *
  * What isn't edited on the sheet lives in flags.sdm.hazard: the actor and item of an item's area
  * (formula references, its affects), the placer's disposition, an exact save target, and uses spent.
@@ -36,6 +37,9 @@ export default class HazardBehaviorData extends foundry.data.regionBehaviors.Reg
         initial: '',
         choices: () => damageTypeChoices({ blank: true })
       }),
+      // Instead of hurting: the life it gives back (helpers/areas.mjs). No resistance, no save, no
+      // condition (a sanctuary, a healing spring)
+      heal: new fields.StringField({ required: true, blank: true, initial: '' }),
       condition: new fields.StringField({ required: true, blank: true, initial: '', choices: statuses }),
       conditionRounds: new fields.NumberField({ required: true, nullable: false, integer: true, min: 0, initial: 1 }),
       save: new fields.BooleanField({ initial: false }),
