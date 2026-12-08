@@ -12,14 +12,15 @@ export default class SdmActorBase extends foundry.abstract.TypeDataModel {
     schema.biography = new fields.HTMLField();
     schema.notes = new fields.HTMLField();
 
-    // Hands for the readied gear (2: a pair; a race's own number, an augment's extra arm, a trait's
-    // many hands or a tail: effects change it — helpers/hands.mjs).
+    // Hands for the readied gear (2: a pair; 0: something with no hands, an object; a race's own
+    // number, an augment's extra arm, a trait's many hands or a tail: effects change it —
+    // helpers/hands.mjs).
     schema.hands = new fields.NumberField({
       required: true,
       nullable: false,
       integer: true,
       initial: 2,
-      min: 1,
+      min: 0,
       max: 5,
       label: game.i18n.localize('SDM.Hands'),
       hint: game.i18n.localize('SDM.HandsHint')
