@@ -230,6 +230,38 @@ export function getSlotsTaken(itemSystem) {
   return slotsTaken;
 }
 
+/**
+ * A unit's own weight in stones (the inventory slot): its size, or its slot override. Cash is money,
+ * not weight (0). The stack's quantity is not counted — this is one unit.
+ */
+export function unitWeightInStones(system) {
+  if (system?.slots_override !== undefined && system?.slots_override >= 0) return Number(system.slots_override);
+  const { value = 0, unit } = system?.size ?? {};
+  if (!value || unit === SizeUnit.CASH) return 0;
+  return convertSizeUnit(Number(value), unit, SizeUnit.STONES);
+}
+
+/** How many units a final weight makes (stones, rounded down, at least one), or null when there's no weight. */
+export function quantityForWeight(system, stones) {
+  const perUnit = unitWeightInStones(system);
+  const total = Number(stones);
+  if (!(perUnit > 0) || !Number.isFinite(total) || total <= 0) return null;
+  return Math.max(1, Math.floor(total / perUnit + 1e-9));
+}
+
+/**
+ * How many units a final price makes (rounded down, at least one), or null when the price can't tell:
+ * the unit price (else the item's own cost) divides it; a cash-measured item counts its own cash value.
+ */
+export function quantityForPrice(system, price, unitPrice = null) {
+  const total = Number(price);
+  const perUnit = Number(unitPrice ?? system?.cost ?? 0);
+  if (!Number.isFinite(total) || total <= 0) return null;
+  if (perUnit > 0) return Math.max(1, Math.floor(total / perUnit + 1e-9));
+  if (system?.size?.unit === SizeUnit.CASH) return Math.max(1, Math.floor(total));
+  return null;
+}
+
 export async function makePowerItem({
   name,
   img = DEFAULT_POWER_ICON,

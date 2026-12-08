@@ -7,7 +7,7 @@ import {
 } from '../helpers/constants.mjs';
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
 import { isWeaponForm } from '../helpers/bonds.mjs';
-import { getSlotsTaken } from '../helpers/itemUtils.mjs';
+import { convertSizeUnit, getSlotsTaken, quantityForPrice, quantityForWeight } from '../helpers/itemUtils.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 
 const { renderTemplate } = foundry.applications.handlebars;
@@ -660,6 +660,30 @@ export async function openItemTransferDialog(item, sourceActor) {
         qty?.addEventListener('input', recalc);
         amount?.addEventListener('input', recalc);
 
+        // A final price or a final weight sets the quantity (the last field edited wins)
+        const priceTarget = form.querySelector('input[name="totalPrice"]');
+        const weightTarget = form.querySelector('input[name="totalWeight"]');
+        const weightUnit = form.querySelector('select[name="totalWeightUnit"]');
+        const setQuantity = value => {
+          if (!qty || value === null || value === undefined) return;
+          const cap = Number(qty.max) || Number.POSITIVE_INFINITY;
+          qty.value = String(Math.max(1, Math.min(Math.floor(value), cap)));
+          recalc();
+        };
+        priceTarget?.addEventListener('input', () => {
+          if (priceTarget.value === '') return;
+          const perUnit = Math.max(0, Number(amount?.value ?? unit) || 0);
+          setQuantity(quantityForPrice(item.system, Number(priceTarget.value), perUnit));
+        });
+        weightTarget?.addEventListener('input', () => {
+          if (weightTarget.value === '') return;
+          const stones =
+            weightUnit?.value === 'sacks'
+              ? convertSizeUnit(Number(weightTarget.value), SizeUnit.SACKS, SizeUnit.STONES)
+              : Number(weightTarget.value);
+          setQuantity(quantityForWeight(item.system, stones));
+        });
+
         syncEnabled();
       }
     };
@@ -691,8 +715,9 @@ export async function openItemTransferDialog(item, sourceActor) {
       : Math.max(1, Math.min(Number.isFinite(reqQtyRaw) ? reqQtyRaw : 1, stackQty));
 
     // Weight / hallmark (multiply slots by reqQty)
-    const slotsTaken = getSlotsTaken(item.system);
-    const validWeight = targetActor.sheet._checkActorWeightLimit(slotsTaken * reqQty, item.type);
+    // The slots the part being transferred takes (not the whole stack, and not twice)
+    const slotsTaken = getSlotsTaken({ ...item.system, quantity: reqQty });
+    const validWeight = targetActor.sheet._checkActorWeightLimit(slotsTaken, item.type);
     if (!validWeight) throw new Error($fmt('SDM.ErrorWeightLimit', { target: targetActor.name }));
     if (item.system.is_hallmark && !targetActor.canAddHallmarkItem()) {
       throw new Error($fmt('SDM.ErrorHallmarkLimit', { target: targetActor.name }));

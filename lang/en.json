@@ -2495,6 +2495,8 @@
   "SDM.ItemMountRiders": "Riders",
   "SDM.ItemNotReadied": "Not readied",
   "SDM.ItemQuantity": "Quantity",
+  "SDM.QuantityByPrice": "Final price",
+  "SDM.QuantityByWeight": "Final weight",
   "SDM.ItemReadied": "Readied",
   "SDM.ItemSizeUnit": "Unit",
   "SDM.ItemSizeValue": "Size",

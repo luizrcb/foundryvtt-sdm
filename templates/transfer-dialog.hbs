@@ -55,6 +55,20 @@
           <strong>€<span id="sdm-total-charge">0</span></strong>
         </div>
       </div>
+      <div class="form-group">
+        <label>{{localize 'SDM.QuantityByPrice'}}:</label>
+        <input type="number" name="totalPrice" min="0" step="1" data-type="Number" placeholder="—" {{#if (eq maxQuantity 1)}}disabled{{/if}} />
+      </div>
+      <div class="form-group">
+        <label>{{localize 'SDM.QuantityByWeight'}}:</label>
+        <div class="flexrow">
+          <input type="number" name="totalWeight" min="0" step="any" data-type="Number" placeholder="—" {{#if (eq maxQuantity 1)}}disabled{{/if}} />
+          <select name="totalWeightUnit">
+            <option value="stones">{{localize 'SDM.UnitStones'}}</option>
+            <option value="sacks">{{localize 'SDM.UnitSacks'}}</option>
+          </select>
+        </div>
+      </div>
     {{/unless}}
   {{/if}}
 </form>
