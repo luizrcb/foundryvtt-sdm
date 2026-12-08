@@ -2,9 +2,9 @@
   <!-- Suffocating: lungs, crossed out (white like the core status icons; the slash is black,
        as on the core blinded/deafened icons) -->
   <g fill="#fff">
-    <path d="M232 54h48v128h-48z"/>
-    <path d="M224 166c-16-6-52 0-78 34-34 44-42 118-26 164 12 34 44 48 70 38 24-10 34-36 34-68V166z"/>
-    <path d="M288 166c16-6 52 0 78 34 34 44 42 118 26 164-12 34-44 48-70 38-24-10-34-36-34-68V166z"/>
+    <path d="M226 30h60v132h-60z"/>
+    <path d="M226 152c-22-6-64 8-94 48-32 46-50 112-40 164 8 42 44 74 84 72 34-2 52-30 52-70z"/>
+    <path d="M286 152c22-6 64 8 94 48 32 46 50 112 40 164-8 42-44 74-84 72-34-2-52-30-52-70z"/>
   </g>
-  <path d="M84 92l344 344" fill="none" stroke="#000" stroke-width="46" stroke-linecap="round"/>
+  <path d="M58 72l396 380" fill="none" stroke="#000" stroke-width="50" stroke-linecap="round"/>
 </svg>
