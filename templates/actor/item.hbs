@@ -115,6 +115,10 @@
         <span class="mr-3" data-tooltip="{{toSacks item.system.slots_taken false}} {{ifThen (gt (toSacks item.system.slots_taken false) 1) (localize 'SDM.UnitSacks') (localize 'SDM.UnitSack')}}">[{{toSacks item.system.slots_taken}}]</span>
       {{/if}}
 
+      {{#if (and item.system.readied (gt item.system.hands_taken 1))}}
+        <span class="mr-3 sdm-hands-taken" data-tooltip="{{localize 'SDM.HandsTakenHint'}}">[{{item.system.hands_taken}}<i class="fa-solid fa-hand"></i>]</span>
+      {{/if}}
+
       {{#if (eq item.system.size.unit 'cash')}}{{localeNumber item.system.quantity}}{{/if}}
       {{#if item.system.is_hallmark}}<i class="fa-regular fa-star hallmark" data-tooltip="{{sdmHallmarkTooltip item}}"></i>{{/if}}
       {{#if (and item.system.is_hallmark (gt item.system.hallmark.pending_upgrades 0) (not (sdmIsWeaponForm item)))}}<a class="sdm-pending-upgrade ml-3" {{#if @root.editable}}data-action="chooseHallmarkUpgrade"{{/if}} data-tooltip="{{localize 'SDM.Upgrade.ChooseTooltip'}}"><i class="fa-solid fa-angles-up"></i> {{item.system.hallmark.pending_upgrades}}</a>{{/if}}

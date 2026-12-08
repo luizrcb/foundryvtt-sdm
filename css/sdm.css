@@ -12995,6 +12995,23 @@ a.sdm-proto-link.warn {
   white-space: nowrap;
   flex: 0 0 auto;
 }
+.sdm .sdm-hands {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.sdm .sdm-hands.is-over {
+  color: var(--sdm-cond-danger, #9b2c22);
+  font-weight: 600;
+}
+.sdm .sdm-hands-input {
+  width: 2.2em;
+  height: 1.4em;
+  padding: 0 0.15em;
+  text-align: center;
+}
+.sdm .sdm-hands-taken {
+  white-space: nowrap;
+}
 .sdm .sources {
   display: flex;
   flex-direction: row;

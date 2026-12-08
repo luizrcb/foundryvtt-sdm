@@ -38,7 +38,9 @@ function followupFormula(flag, actor) {
     const damage = item.system?.weapon?.damage ?? {};
     const bonus = Number(damage.bonus) || 0;
     const withBonus = formula => (formula && bonus ? `${formula}${bonus > 0 ? '+' : ''}${bonus}` : formula);
-    const versatile = item.system?.weapon?.versatile || item.system?.features?.has?.('versatile');
+    const versatile =
+      !item.system?.features?.has?.('two_handed') &&
+      (item.system?.weapon?.versatile || item.system?.features?.has?.('versatile'));
     return [withBonus(damage.base), versatile ? withBonus(damage.versatile) : ''].filter(Boolean).join(' / ');
   }
   if (flag.kind === 'power') return `${item.system?.power?.roll_formula ?? ''}`;

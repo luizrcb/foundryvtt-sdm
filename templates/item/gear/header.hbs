@@ -559,6 +559,12 @@
       {{/if}}
 
       {{#if (or (eq system.type 'weapon') (has system.features 'weapon'))}}
+      <div class='resource' data-tooltip="{{localize 'SDM.HandsTakenHint'}}">
+        <label class='resource-label'>{{localize 'SDM.Hands'}}</label>
+        <div class='resource-content'>
+          <input type='number' name='system.hands' value='{{system.hands}}' min='0' max='5' step='1' data-dtype='Number' />
+        </div>
+      </div>
       <div class='resource'>
         <label class='resource-label'>
           {{localize 'SDM.WeaponDamage'}}
@@ -645,7 +651,7 @@
       {{/if}}
 
       <div class='resource'>
-        {{#if (or system.weapon.versatile (has system.features 'versatile'))}}
+        {{#if (and (not (has system.features 'two_handed')) (or system.weapon.versatile (has system.features 'versatile')))}}
         <label class='resource-label'>
           {{localize 'SDM.WeaponVersatileDamage'}}
         </label>
@@ -685,6 +691,12 @@
 
 
       {{#if (or (eq item.system.type 'armor') (has item.system.features 'armor'))}}
+      <div class='resource' data-tooltip="{{localize 'SDM.HandsTakenHint'}}">
+        <label class='resource-label'>{{localize 'SDM.Hands'}}</label>
+        <div class='resource-content'>
+          <input type='number' name='system.hands' value='{{system.hands}}' min='0' max='5' step='1' data-dtype='Number' />
+        </div>
+      </div>
       <div class='resource'>
         <label class='resource-label'>
           {{localize 'SDM.ArmorValue'}}
@@ -704,6 +716,12 @@
       {{/if}}
 
       {{#if (or (eq item.system.type 'ward') (has item.system.features 'ward'))}}
+      <div class='resource' data-tooltip="{{localize 'SDM.HandsTakenHint'}}">
+        <label class='resource-label'>{{localize 'SDM.Hands'}}</label>
+        <div class='resource-content'>
+          <input type='number' name='system.hands' value='{{system.hands}}' min='0' max='5' step='1' data-dtype='Number' />
+        </div>
+      </div>
       <div class='resource'>
         <label class='resource-label'>
           {{localize 'SDM.WardValue'}}

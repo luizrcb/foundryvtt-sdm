@@ -7,6 +7,9 @@
       {{localize 'SDM.InventoryItems'}} [{{@root.itemSlotsTaken}}{{#if (or (
         eq @root.actor.type 'character') (eq @root.actor.type 'npc'))}}/{{@root.system.item_slots}}{{/if}}{{#if (
           gt @root.system.packed_item_slots_bonus 0)}}<i class='fa-regular fa-shield readied'></i> {{@root.packedSlotsTaken}}/{{@root.system.packed_item_slots_bonus}}<i class='fa-regular fa-shield not-readied'></i>{{/if}}]
+      {{#if (or (eq @root.actor.type 'character') (eq @root.actor.type 'npc'))}}
+        · <span class='sdm-hands{{#if @root.handsOver}} is-over{{/if}}' data-tooltip="{{localize 'SDM.HandsHint'}}"><i class='fa-solid fa-hand'></i> {{@root.handsUsed}}/{{#if @root.editable}}<input type='number' name='system.hands' value='{{system.hands}}' min='1' max='5' step='1' data-dtype='Number' class='sdm-hands-input' />{{else}}{{system.hands}}{{/if}}</span>
+      {{/if}}
       </div>
       <div class='item-controls'>
         {{#if @root.editable}}

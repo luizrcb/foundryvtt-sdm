@@ -10,6 +10,7 @@ import { restActor } from '../app/rest.mjs';
 import { getPowerCost, getPowerDangerHtml, paysPowerCost, payPowerCost } from '../helpers/powerCost.mjs';
 import { lightFromPower, lightItem, powerCreatesLight, putOutLight } from '../helpers/lights.mjs';
 import { getCompactMode, setCompactMode } from '../helpers/sheetPrefs.mjs';
+import { handsUsed } from '../helpers/hands.mjs';
 import { consumeSingleUsePower } from '../helpers/singleUsePowers.mjs';
 import { resolveFormula } from '../helpers/formulas.mjs';
 import { combineMultiplier, damageBoost, describeBoost, describeBoostPaid, payBoost, stepDamage } from '../rolls/boost.mjs';
@@ -1405,6 +1406,11 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     context.items = items.slots.sort((a, b) => (a.sort || 0) - (b.sort || 0));
     context.itemSlotsTaken = items.slotsTaken;
     context.packedSlotsTaken = items.packedTaken;
+    // Hands the readied gear takes, of the actor's own (helpers/hands.mjs): shown by the items list
+    if (isCharacter || isNPC) {
+      context.handsUsed = handsUsed(this.actor);
+      context.handsOver = context.handsUsed > (Number(this.actor.system.hands) || 0);
+    }
 
     context.traits = traits.slots.sort((a, b) => (a.sort || 0) - (b.sort || 0));
     context.traitSlotsTaken = traits.slotsTaken;
@@ -1888,8 +1894,10 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         ability = item.system.default_ability;
         formula = weaponDamage.base;
         bonusDamage = weaponDamage.bonus;
+        // A two-handed weapon is always used with both hands: no one-handed option
         versatile =
-          item.system?.weapon?.versatile || item.system?.features?.has('versatile') || false;
+          !item.system?.features?.has('two_handed') &&
+          (item.system?.weapon?.versatile || item.system?.features?.has('versatile') || false);
 
         if (versatile) {
           versatileFormula = weaponDamage.versatile;
