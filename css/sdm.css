@@ -10078,61 +10078,71 @@ a.sdm-proto-link.warn {
   white-space: nowrap;
 }
 
-.sdm-card .sdm-chip-rust {
+.sdm-card .sdm-chip-rust,
+.sdm-card .sdm-save-request-buttons button.sdm-ability-rust {
   border-color: #cc2f00;
   background: rgba(204, 47, 0, 0.1);
   color: rgb(142.8, 32.9, 0);
 }
 
-.sdm-card .sdm-chip-pumpkin {
+.sdm-card .sdm-chip-pumpkin,
+.sdm-card .sdm-save-request-buttons button.sdm-ability-pumpkin {
   border-color: #db6600;
   background: rgba(219, 102, 0, 0.1);
   color: rgb(157.8, 73.495890411, 0);
 }
 
-.sdm-card .sdm-chip-amber {
+.sdm-card .sdm-chip-amber,
+.sdm-card .sdm-save-request-buttons button.sdm-ability-amber {
   border-color: #e39e00;
   background: rgba(227, 158, 0, 0.1);
   color: rgb(165.8, 115.4026431718, 0);
 }
 
-.sdm-card .sdm-chip-sky {
+.sdm-card .sdm-chip-sky,
+.sdm-card .sdm-save-request-buttons button.sdm-ability-sky {
   border-color: #006486;
   background: rgba(0, 100, 134, 0.1);
   color: rgb(0, 54.328358209, 72.8);
 }
 
-.sdm-card .sdm-chip-azure {
+.sdm-card .sdm-chip-azure,
+.sdm-card .sdm-save-request-buttons button.sdm-ability-azure {
   border-color: #007cb5;
   background: rgba(0, 124, 181, 0.1);
   color: rgb(0, 82.0729281768, 119.8);
 }
 
-.sdm-card .sdm-chip-royal {
+.sdm-card .sdm-chip-royal,
+.sdm-card .sdm-save-request-buttons button.sdm-ability-royal {
   border-color: #465ab2;
   background: rgba(70, 90, 178, 0.1);
   color: rgb(52.7258064516, 67.7903225806, 134.0741935484);
 }
 
-.sdm-card .sdm-chip-lime {
+.sdm-card .sdm-chip-lime,
+.sdm-card .sdm-save-request-buttons button.sdm-ability-lime {
   border-color: #76b80d;
   background: rgba(118, 184, 13, 0.1);
   color: rgb(81.3421319797, 126.8385786802, 8.9614213198);
 }
 
-.sdm-card .sdm-chip-pine {
+.sdm-card .sdm-chip-pine,
+.sdm-card .sdm-save-request-buttons button.sdm-ability-pine {
   border-color: #007668;
   background: rgba(0, 118, 104, 0.1);
   color: rgb(0, 56.8, 50.0610169492);
 }
 
-.sdm-card .sdm-chip-heart {
+.sdm-card .sdm-chip-heart,
+.sdm-card .sdm-save-request-buttons button.sdm-ability-heart {
   border-color: #6d47b1;
   background: rgba(109, 71, 177, 0.1);
   color: rgb(82.1016129032, 53.4790322581, 133.3209677419);
 }
 
-.sdm-card .sdm-chip-plum {
+.sdm-card .sdm-chip-plum,
+.sdm-card .sdm-save-request-buttons button.sdm-ability-plum {
   border-color: #873b9c;
   background: rgba(135, 59, 156, 0.1);
   color: rgb(96.5720930233, 42.2055813953, 111.5944186047);
