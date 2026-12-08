@@ -82,24 +82,80 @@
         "roll": "power",
         "condition": "always",
         "value": "",
-        "text": "Sees invisible (1 day)",
+        "text": "Sees the invisible, hidden, departed and dead (1 day)",
         "attack": "",
         "table": "",
-        "effect": "",
+        "effect": "ExtraEffectAkaul",
         "wear": "",
         "counter": "",
         "counter_step": "1",
-        "status": "seeInvisible",
+        "status": "",
         "status_target": "self",
         "status_mode": "apply",
         "status_save": false,
         "status_save_ability": "",
-        "status_duration": 1,
-        "status_duration_units": "days"
+        "status_duration": "",
+        "status_duration_units": "",
+        "effect_target": "self",
+        "effect_duration": 1,
+        "effect_duration_units": "days"
       }
     ]
   },
-  "effects": [],
+  "effects": [
+    {
+      "name": "Eyes of Akaula",
+      "origin": null,
+      "img": "icons/svg/eye.svg",
+      "_id": "ExtraEffectAkaul",
+      "type": "base",
+      "system": {
+        "changes": [],
+        "vision": {
+          "enabled": true,
+          "mode": "",
+          "range": 12,
+          "senses": {
+            "feelTremor": false,
+            "senseInvisibility": true,
+            "seeAll": true,
+            "senseAll": true,
+            "echolocation": false,
+            "thermalVision": false,
+            "seesNoosphere": true,
+            "seesMaterial": false
+          }
+        }
+      },
+      "disabled": true,
+      "duration": {
+        "value": null,
+        "units": "seconds",
+        "expiry": null,
+        "expired": false
+      },
+      "description": "",
+      "tint": "#ffffff",
+      "transfer": true,
+      "statuses": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.370",
+        "systemId": "sdm",
+        "systemVersion": "1.12.0",
+        "createdTime": 1796700000000,
+        "modifiedTime": 1796700000000,
+        "lastModifiedBy": null
+      },
+      "showIcon": 1,
+      "start": null,
+      "_key": "!items.effects!uKxsMjYhb8SMkld2.ExtraEffectAkaul"
+    }
+  ],
   "folder": null,
   "ownership": {
     "default": 0,
