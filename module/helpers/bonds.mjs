@@ -6,6 +6,8 @@
  * shows it and invests it too; its own stored value waits, untouched, for the end of the pairing).
  * The weapon's weapon items (its form) are mirrored on the bearer, so
  * the bearer attacks with them, carrying their weight; a mirror follows its source and goes with the pairing.
+ * Spending resources (charges, uses, counters, quantity) works from either side: the mirror and its source
+ * are one thing, so what the bearer spends shows on the weapon's item too (other changes go on the source).
  *
  * Pairing: drop the bearer's actor on the weapon's sheet. The weapon gets a pet item for the bearer
  * (its free pet slot); deleting that item ends the pairing. Flags: flags.sdm.bond = { partner, role }
@@ -383,8 +385,43 @@ async function onItemCreated(item, options, userId) {
   if (bearer?.isOwner) await bearer.createEmbeddedDocuments('Item', [mirrorItemData(item)], { sdmBond: true });
 }
 
+/** The resources an item spends (charges, the resources mark, its counters and quantity), from an update's changes. */
+function spentResources(changes) {
+  const system = changes?.system ?? {};
+  const update = {};
+  if (system.charges?.value !== undefined) update['system.charges.value'] = system.charges.value;
+  if (system.resources !== undefined) update['system.resources'] = system.resources;
+  if (system.quantity !== undefined) update['system.quantity'] = system.quantity;
+  for (const [key, counter] of Object.entries(system.counters ?? {})) {
+    if (counter?.value !== undefined) update[`system.counters.${key}.value`] = counter.value;
+  }
+  return update;
+}
+
+/**
+ * A mirror spends the item's resources (charges, uses, ammo, quantity): the mirror and the weapon's
+ * item are one thing, so the source follows. Everything else is changed on the source, and the mirror
+ * copies it (onItemUpdated); this is the only change that goes the other way.
+ */
+async function syncMirrorSpending(mirror, changes) {
+  const update = spentResources(changes);
+  if (!Object.keys(update).length) return;
+  const source = fromUuidSync(mirror.getFlag('sdm', MIRROR));
+  if (!(source instanceof Item) || !source.isOwner) return;
+  // Only what actually moved: the item sheet posts every field, and equal values are not a spend
+  for (const [path, value] of Object.entries(update)) {
+    if (foundry.utils.getProperty(source, path) === value) delete update[path];
+  }
+  if (!Object.keys(update).length) return;
+  // Not a source change of its own: the mirror already has it (and its update came from here)
+  await source.update(update, { sdmBond: true });
+}
+
 async function onItemUpdated(item, changes, options, userId) {
-  if (userId !== game.user.id || options?.sdmBond || isBondMirror(item) || bondRole(item.parent) !== 'weapon') return;
+  if (userId !== game.user.id || options?.sdmBond) return;
+  // The bearer's copy spending the item's resources: the weapon's item follows
+  if (isBondMirror(item)) return syncMirrorSpending(item, changes);
+  if (bondRole(item.parent) !== 'weapon') return;
   const bearer = bondPartner(item.parent);
   if (!bearer?.isOwner) return;
   const mirrors = bearer.items.filter(mirror => mirror.getFlag('sdm', MIRROR) === item.uuid);
