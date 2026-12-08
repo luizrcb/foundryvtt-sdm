@@ -1,6 +1,13 @@
 import { listedEffects } from '../helpers/auras.mjs';
 import { raiseBlockedReason, summonedLabel } from '../helpers/summons.mjs';
-import { describeNpcProfile, getNpcProfile } from '../helpers/npcVariability.mjs';
+import {
+  ARCHETYPES,
+  applyNpcProfile,
+  describeNpcProfile,
+  getNpcProfile,
+  rollNpcProfile,
+  VARIABILITY_LEVELS
+} from '../helpers/npcVariability.mjs';
 import { areaLabel, itemArea, placeArea } from '../helpers/areas.mjs';
 import { applyDefeatCondition, combineRollModes, conditionRollMode, isWeakened, saveAdvantageSource, tacticalRollAdvice } from '../helpers/conditions.mjs';
 import { consumeNextRoll, nextRollAdvice } from '../app/next-roll.mjs';
@@ -3155,7 +3162,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     });
   }
 
-  /** Referee: see and change the table the NPC levels up with. */
+  /** Referee: see and change the table the NPC levels up with, and its individual profile. */
   static async _onConfigureNpcTable(event) {
     event.preventDefault();
     event.stopPropagation();
@@ -3165,14 +3172,44 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     const options = Object.entries(choices)
       .map(([key, label]) => `<option value="${key}" ${key === current ? 'selected' : ''}>${game.i18n.localize(label)}</option>`)
       .join('');
-    // An individual profile (optional NPC variability) can be removed here: back to the plain table
+    // The individual profile (optional NPC variability): keep it, roll a new one or remove it
     const profile = getNpcProfile(this.actor);
-    const profileHtml = profile
-      ? `<div class="form-group"><label>${game.i18n.localize('SDM.NpcProfile.Label')}</label>
-        <div class="form-fields"><span>${foundry.utils.escapeHTML(describeNpcProfile(profile))}</span></div></div>
-        <div class="form-group"><label><input type="checkbox" name="removeProfile" /> ${game.i18n.localize('SDM.NpcProfile.Remove')}</label></div>
-        <p class="hint">${game.i18n.localize('SDM.NpcProfile.RemoveHint')}</p>`
-      : '';
+    const variability = profile?.variability ?? game.settings.get('sdm', 'npcVariability') ?? 'none';
+    const archetype = profile?.archetype ?? '';
+    const variabilityOptions = VARIABILITY_LEVELS.map(
+      level =>
+        `<option value="${level}" ${level === variability ? 'selected' : ''}>${game.i18n.localize(
+          `SDM.NpcProfile.Variability.${level}`
+        )}</option>`
+    ).join('');
+    const archetypeOptions = [
+      `<option value="" ${archetype === '' ? 'selected' : ''}>${game.i18n.localize('SDM.NpcProfile.Archetype.none')}</option>`,
+      `<option value="random" ${archetype === 'random' ? 'selected' : ''}>${game.i18n.localize('SDM.NpcProfile.Archetype.random')}</option>`,
+      ...Object.keys(ARCHETYPES).map(
+        key =>
+          `<option value="${key}" ${archetype === key ? 'selected' : ''}>${game.i18n.localize(
+            `SDM.NpcProfile.Archetype.${key}`
+          )}</option>`
+      )
+    ].join('');
+    const actionOptions = [
+      ['keep', 'SDM.NpcProfile.ActionKeep'],
+      ['roll', 'SDM.NpcProfile.ActionRoll'],
+      ...(profile ? [['remove', 'SDM.NpcProfile.ActionRemove']] : [])
+    ]
+      .map(([value, label]) => `<option value="${value}">${game.i18n.localize(label)}</option>`)
+      .join('');
+    const profileHtml = `<div class="form-group"><label>${game.i18n.localize('SDM.NpcProfile.Label')}</label>
+        <div class="form-fields"><span>${
+          profile ? foundry.utils.escapeHTML(describeNpcProfile(profile)) : game.i18n.localize('SDM.NpcProfile.None')
+        }</span></div></div>
+        <div class="form-group"><label>${game.i18n.localize('SDM.NpcProfile.Action')}</label>
+        <div class="form-fields"><select name="profileAction">${actionOptions}</select></div></div>
+        <div class="form-group"><label>${game.i18n.localize('SDM.NpcProfile.VariabilityLabel')}</label>
+        <div class="form-fields"><select name="variability">${variabilityOptions}</select></div></div>
+        <div class="form-group"><label>${game.i18n.localize('SDM.NpcProfile.ArchetypeLabel')}</label>
+        <div class="form-fields"><select name="archetype">${archetypeOptions}</select></div></div>
+        <p class="hint">${game.i18n.localize('SDM.NpcProfile.ChangeHint')}</p>`;
     const result = await foundry.applications.api.DialogV2.prompt({
       window: { title: game.i18n.localize('SDM.NpcTable.Title'), icon: 'fa-solid fa-gear' },
       content: `<div class="form-group"><label>${game.i18n.localize('SDM.NpcTable.Label')}</label>
@@ -3183,14 +3220,43 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         label: game.i18n.localize('SDM.NpcTable.Save'),
         callback: (e, button) => ({
           table: button.form.elements.table.value,
-          removeProfile: !!button.form.elements.removeProfile?.checked
+          profileAction: button.form.elements.profileAction.value,
+          variability: button.form.elements.variability.value,
+          archetype: button.form.elements.archetype.value
         })
       }
     });
     if (!result?.table) return;
     const { table } = result;
-    if (result.removeProfile) await this.actor.unsetFlag('sdm', 'npcProfile');
-    await this.actor.update({ 'system.createdFromTable': table });
+
+    // A new profile: rolled now, its stats applied now (the current life is kept, up to the new max)
+    const newProfile =
+      result.profileAction === 'roll'
+        ? rollNpcProfile({ variability: result.variability ?? 'none', archetype: result.archetype ?? '' })
+        : null;
+    if (result.profileAction === 'roll' && !newProfile) {
+      ui.notifications.warn(game.i18n.localize('SDM.NpcProfile.NoneRolled'));
+      return;
+    }
+    if (result.profileAction === 'remove') await this.actor.unsetFlag('sdm', 'npcProfile');
+    else if (newProfile) await this.actor.setFlag('sdm', 'npcProfile', newProfile);
+
+    const update = { 'system.createdFromTable': table };
+    if (newProfile) {
+      const entry = applyNpcProfile(getNPCDataByLevel(table, Number(this.actor.system.level) || 0), newProfile);
+      if (entry) {
+        const currentLife = Number(this.actor.system.life.value) || 0;
+        Object.assign(update, {
+          'system.life.max': entry.Life,
+          'system.life.value': Math.min(currentLife, entry.Life),
+          'system.defense': entry.Def,
+          'system.bonus': entry.Bon,
+          'system.morale': entry.Mor,
+          'system.damage': entry.Dmg
+        });
+      }
+    }
+    await this.actor.update(update);
     // An animated item's creature: the item keeps the same table
     const item = getAnimatedSourceItem(this.actor);
     if (item) await item.update({ 'system.animation.table': table }, { sdmAnimationSync: true });
