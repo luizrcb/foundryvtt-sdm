@@ -153,20 +153,17 @@ function profileAdjective(profile) {
 }
 
 /**
- * The token's name: the NPC's (its prototype token's), the adjective and the archetype (when it has
- * one). Foundry prefixes the adjective; pt-BR puts it after the name. The "(2)" Foundry appends stays
- * at the end.
+ * The token's name: the NPC's (its prototype token's) and an adjective that fits its archetype.
+ * Foundry prefixes the adjective; pt-BR puts it after the name. The "(2)" Foundry appends stays at
+ * the end. The profile itself is on the NPC sheet, not in the token's name.
  */
 function profileTokenName(actor, profile, currentName = '') {
   const base = `${actor?.prototypeToken?.name || actor?.name || ''}`.trim();
   if (!base) return '';
   const adjective = actor?.prototypeToken?.prependAdjective ? profileAdjective(profile) : '';
-  const label = profile?.archetype ? game.i18n.localize(`SDM.NpcProfile.Archetype.${profile.archetype}`) : '';
   const number = `${currentName}`.match(/ \(\d+\)$/)?.[0] ?? '';
   const parts = game.i18n.lang.toLowerCase().startsWith('pt') ? [base, adjective] : [adjective, base];
-  let name = parts.filter(Boolean).join(' ');
-  if (label) name += ` (${label})`;
-  return `${name}${number}`.trim();
+  return `${parts.filter(Boolean).join(' ')}${number}`.trim();
 }
 
 function onPreCreateToken(token, data, options, userId) {

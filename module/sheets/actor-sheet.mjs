@@ -1206,6 +1206,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
 
   /** @override */
   async _prepareContext(options) {
+    const npcProfile = this.actor.type === ActorType.NPC ? getNpcProfile(this.actor) : null;
     // Output initialization
     const context = {
       // Validates both permissions and compendium status
@@ -1231,6 +1232,16 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       tagAxes: tagAxes(),
       // Animated item NPC: its level and XP follow the item
       animatedFrom: getAnimatedSourceItem(this.actor),
+      // Its individual profile (helpers/npcVariability.mjs): the archetype by the name, the rest in
+      // the tooltip (the sheet keeps its layout)
+      npcProfile: npcProfile
+        ? {
+            label: npcProfile.archetype
+              ? game.i18n.localize(`SDM.NpcProfile.Archetype.${npcProfile.archetype}`)
+              : game.i18n.localize('SDM.NpcProfile.Label'),
+            hint: describeNpcProfile(npcProfile)
+          }
+        : null,
       npcTableLabel:
         this.actor.type === ActorType.NPC
           ? game.i18n.localize(
