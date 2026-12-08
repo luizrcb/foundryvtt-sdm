@@ -27,6 +27,17 @@ export const ARCHETYPES = {
 
 const DIE_LADDER = [4, 6, 8, 10, 12, 20];
 
+/** Foundry's token adjectives that fit each archetype: the profile guides the token's adjective. */
+const PROFILE_ADJECTIVES = {
+  brute: ['angry', 'cruel', 'enraged', 'furious', 'intimidated'],
+  agile: ['curious', 'eager', 'mischievous', 'restless'],
+  elite: ['ambitious', 'arrogant', 'confident', 'proud'],
+  weak: ['fearful', 'helpless', 'insecure', 'tired'],
+  coward: ['anxious', 'cowardly', 'fearful', 'nervous', 'scared'],
+  fearless: ['brave', 'confident', 'defiant', 'hopeful']
+};
+const ADJECTIVES_PREFIX = 'TOKEN.Adjectives';
+
 const randomInt = (min, max) => min + Math.floor(CONFIG.Dice.randomUniform() * (max - min + 1));
 const round2 = value => Math.round(value * 100) / 100;
 
@@ -122,22 +133,61 @@ function variedStats(actor, profile) {
   };
 }
 
+/** One of Foundry's adjectives: the archetype's (when it has one), else any of them. */
+function profileAdjective(profile) {
+  const all = Object.values(
+    foundry.utils.getProperty(game.i18n.translations, ADJECTIVES_PREFIX) ||
+      foundry.utils.getProperty(game.i18n._fallback, ADJECTIVES_PREFIX) ||
+      {}
+  );
+  const keys = PROFILE_ADJECTIVES[profile?.archetype] ?? [];
+  const pool = keys
+    .map(key => game.i18n.localize(`${ADJECTIVES_PREFIX}.${key}`))
+    .filter(value => value && value !== `${ADJECTIVES_PREFIX}.${key}`);
+  const choices = pool.length ? pool : all;
+  return choices.length ? choices[Math.floor(CONFIG.Dice.randomUniform() * choices.length)] : '';
+}
+
+/**
+ * The token's name: the NPC's (its prototype token's), the adjective and the archetype (when it has
+ * one). Foundry prefixes the adjective; pt-BR puts it after the name. The "(2)" Foundry appends stays
+ * at the end.
+ */
+function profileTokenName(actor, profile, currentName = '') {
+  const base = `${actor?.prototypeToken?.name || actor?.name || ''}`.trim();
+  if (!base) return '';
+  const adjective = actor?.prototypeToken?.prependAdjective ? profileAdjective(profile) : '';
+  const label = profile?.archetype ? game.i18n.localize(`SDM.NpcProfile.Archetype.${profile.archetype}`) : '';
+  const number = `${currentName}`.match(/ \(\d+\)$/)?.[0] ?? '';
+  const parts = game.i18n.lang.toLowerCase().startsWith('pt') ? [base, adjective] : [adjective, base];
+  let name = parts.filter(Boolean).join(' ');
+  if (label) name += ` (${label})`;
+  return `${name}${number}`.trim();
+}
+
 function onPreCreateToken(token, data, options, userId) {
   if (userId !== game.user.id || options?.keepId || options?.sdmNoVariation) return;
-  const variability = game.settings.get('sdm', 'npcTokenVariability');
-  const archetype = game.settings.get('sdm', 'npcTokenArchetype') ? 'random' : '';
-  if (variability === 'none' && !archetype) return;
   if (token.actorLink || data.actorLink) return;
   const actor = token.baseActor ?? game.actors.get(data.actorId);
   if (actor?.type !== ActorType.NPC) return;
-  // An individual (it has a profile), a copied token, or the creature of an animated item: as it is
-  if (getNpcProfile(actor) || foundry.utils.getProperty(data, `delta.flags.sdm.${FLAG}`)) return;
   if (actor.getFlag('sdm', 'animatedItem')) return;
-  // Shift while dropping: the NPC exactly as it is
-  if (game.keyboard?.isModifierActive?.('Shift')) return;
-  const profile = rollNpcProfile({ variability, archetype });
-  if (!profile) return;
-  token.updateSource({ delta: { system: variedStats(actor, profile), flags: { sdm: { [FLAG]: profile } } } });
+
+  // An individual (it has a profile) or a copied token: its own profile, never rolled again
+  let profile = getNpcProfile(actor) ?? foundry.utils.getProperty(data, `delta.flags.sdm.${FLAG}`) ?? null;
+  if (!profile) {
+    const variability = game.settings.get('sdm', 'npcTokenVariability');
+    const archetype = game.settings.get('sdm', 'npcTokenArchetype') ? 'random' : '';
+    if (variability === 'none' && !archetype) return;
+    // Shift while dropping: the NPC exactly as it is
+    if (game.keyboard?.isModifierActive?.('Shift')) return;
+    profile = rollNpcProfile({ variability, archetype });
+    if (!profile) return;
+    token.updateSource({ delta: { system: variedStats(actor, profile), flags: { sdm: { [FLAG]: profile } } } });
+  }
+
+  // The profile in the name (unlinked tokens only): the archetype and an adjective that fits it
+  const name = profileTokenName(actor, profile, token.name);
+  if (name && name !== token.name) token.updateSource({ name });
 }
 
 export function setupNpcVariability() {
