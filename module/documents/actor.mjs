@@ -2256,6 +2256,7 @@ export class SdmActor extends Actor {
 
     // --- FLARE PROMPT ---
     // If we have flare and are taking damage, ask whether to cap damage at the flare value.
+    let flared = false;
     if (!skipFlare && flare > 0 && netAmount > flare) {
       const DialogV2 = foundry.applications.api.DialogV2;
       const useFlare = await DialogV2.confirm({
@@ -2267,8 +2268,37 @@ export class SdmActor extends Actor {
       });
 
       if (useFlare) {
+        flared = true;
         netAmount = flare;
         damageValue = flare;
+      }
+    }
+
+    // --- SUNDER PROMPT ---
+    // A readied shield that may be destroyed to negate one attack (the "sunder" feature): the whole
+    // damage is negated and the shield ends broken (the Referee may remove it for good)
+    if (!skipFlare && !flared && netAmount > 0) {
+      const shield = this.items.find(
+        item =>
+          item.type === 'gear' &&
+          item.system?.readied &&
+          item.system?.status !== 'broken' &&
+          item.system?.features?.has?.('sunder')
+      );
+      if (shield) {
+        const DialogV2 = foundry.applications.api.DialogV2;
+        const useSunder = await DialogV2.confirm({
+          window: { title: $l10n('SDM.UseSunderTitle') },
+          content: `<p>${$fmt('SDM.UseSunderPrompt', { actor: this.name, item: foundry.utils.escapeHTML(shield.name) })}</p>`,
+          yes: { label: $l10n('SDM.ButtonYes') },
+          no: { label: $l10n('SDM.ButtonNo') },
+          rejectClose: false
+        });
+        if (useSunder) {
+          netAmount = 0;
+          damageValue = 0;
+          if (shield.isOwner) await shield.update({ 'system.status': 'broken' });
+        }
       }
     }
 

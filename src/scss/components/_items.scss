@@ -910,3 +910,10 @@ li.item {
 .sdm-hands-taken {
   white-space: nowrap;
 }
+
+// An attuned item's triggers wait until it becomes a hallmark (rolls/triggers.mjs)
+.sdm-trigger-note {
+  margin: 0.25em 0;
+  font-size: 0.9em;
+  opacity: 0.8;
+}
