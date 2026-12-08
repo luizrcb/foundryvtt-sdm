@@ -9,7 +9,7 @@
         {{#if (isDefeated @root.statuses)}}<i class="fa-solid fa-skull v2-dead-skull" inert></i>{{/if}}
       </div>
       <div class="v2-name">
-        <label class="v2-label sdm-npc-name-label" for="v2-name-{{actor.id}}">{{localize 'SDM.FieldName'}}{{#if (isDefeated @root.statuses)}} <span class="v2-dead-badge">{{localize 'SDM.DefeatOutcome2to6'}}</span>{{/if}} {{> ($$ "actor/proto-link")}}{{#if @root.npcProfile}}<span class="sdm-npc-profile" data-tooltip="{{@root.npcProfile.hint}}">{{@root.npcProfile.label}}</span>{{/if}}</label>
+        <label class="v2-label sdm-npc-name-label" for="v2-name-{{actor.id}}">{{localize 'SDM.FieldName'}}{{#if (isDefeated @root.statuses)}} <span class="v2-dead-badge">{{localize 'SDM.DefeatOutcome2to6'}}</span>{{/if}} {{> ($$ "actor/proto-link")}}{{#if @root.npcProfile}}<span class="sdm-npc-profile" data-tooltip="{{@root.npcProfile.hint}}">· {{@root.npcProfile.label}}</span>{{/if}}</label>
         <input id="v2-name-{{actor.id}}" class="v2-title" name="name" type="text" value="{{actor.name}}"
           placeholder="{{localize 'SDM.FieldName'}}" />
         {{! What it is, under the name: a small + to add one (the NPC sheet has no edit mode) }}

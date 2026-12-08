@@ -186,11 +186,31 @@ function onPreCreateToken(token, data, options, userId) {
     token.updateSource({ delta: { system: variedStats(actor, profile), flags: { sdm: { [FLAG]: profile } } } });
   }
 
-  // The profile in the name (unlinked tokens only): the archetype and an adjective that fits it
+  // The token's name (unlinked tokens only): an adjective that fits the archetype. The unlinked
+  // token's actor copies the token's name into its delta (Foundry does it before this hook), so it
+  // is renamed too: the sheet and the token on the grid show the same name.
   const name = profileTokenName(actor, profile, token.name);
-  if (name && name !== token.name) token.updateSource({ name });
+  if (name && name !== token.name) token.updateSource({ name, delta: { name } });
+}
+
+/**
+ * Once on ready (the active Referee): unlinked NPC tokens placed before this naming existed keep
+ * their actor's name apart from the token's (Foundry copies the token's name into the actor's delta
+ * at creation). Bring the actor's name in line with the token's, so the sheet and the grid agree.
+ */
+function syncProfileTokenNames() {
+  if (!game.user.isGM || !game.users.activeGM?.isSelf) return;
+  for (const scene of game.scenes) {
+    for (const token of scene.tokens) {
+      if (token.actorLink) continue;
+      const profile = getNpcProfile(token.baseActor) ?? token.delta?.flags?.sdm?.[FLAG];
+      if (!profile || !token.name || token.delta?.name === token.name) continue;
+      token.update({ delta: { name: token.name } }).catch(error => console.error('SDM | Token name sync failed', error));
+    }
+  }
 }
 
 export function setupNpcVariability() {
   Hooks.on('preCreateToken', onPreCreateToken);
+  Hooks.on('ready', syncProfileTokenNames);
 }
