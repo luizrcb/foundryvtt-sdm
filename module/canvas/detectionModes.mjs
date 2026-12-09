@@ -15,10 +15,10 @@
  *    effect says a body the tags would refuse does bleed.
  *
  * All are offered in an effect's Vision tab (helpers/vision.mjs) and in the Token config. The range
- * comes from the effect's vision range (spaces). A temperature comes from an active effect ("Thermal: …"
- * in the Extra folder), else the actor's `flags.sdm.temperature` (boiling, warm, cool, gelid, neutral),
- * else the burning condition, else its creature tags (burning things boil, the dead run cold, metal
- * and construct bodies have no heat, everything else is warm).
+ * comes from the effect's vision range (spaces). A temperature comes from the burning condition — fire is
+ * the hottest thing in view, whatever the body — else an active effect ("Thermal: …" in the Extra folder),
+ * else the actor's `flags.sdm.temperature` (boiling, warm, cool, gelid, neutral), else its creature tags
+ * (the dead run cold, metal and construct bodies have no heat, everything else is warm).
  */
 import { tagsOf } from '../helpers/tags.mjs';
 
@@ -79,21 +79,21 @@ const COLD_TAGS = ['undead', 'skeleton', 'zombie', 'vampire', 'ghost', 'spirit',
 const HEATLESS_TAGS = ['construct', 'golem', 'automaton', 'robot', 'android', 'crystal'];
 
 /**
- * An actor's temperature tier for thermal vision: an active effect says it (the "Thermal: …" effects
- * dragged from the compendium), else its `flags.sdm.temperature`, else the burning condition, else its
- * creature tags (boiling for the burning, cold for the dead, none for metal and construct bodies, warm
- * for the rest).
+ * An actor's temperature tier for thermal vision: the burning condition says it first (fire is the
+ * hottest thing in view, whatever the body), else an active effect (the "Thermal: …" effects dragged
+ * from the compendium), else its `flags.sdm.temperature`, else its creature tags (cold for the dead,
+ * none for metal and construct bodies, warm for the rest).
  */
 export function temperatureOf(actor) {
   if (!actor) return null;
+  // On fire: the hottest thing in view, whatever it is (even a body that has no heat of its own)
+  if (actor.statuses?.has?.('burning')) return 'boiling';
   for (const effect of actor.allApplicableEffects?.() ?? []) {
     const tier = `${effect.getFlag?.('sdm', 'temperature') ?? ''}`.trim();
     if (effect.active && TEMPERATURES.includes(tier)) return tier;
   }
   const flagged = `${actor.getFlag?.('sdm', 'temperature') ?? ''}`.trim();
   if (TEMPERATURES.includes(flagged)) return flagged;
-  // On fire: the hottest thing in view, whatever it is
-  if (actor.statuses?.has?.('burning')) return 'boiling';
   const tags = tagsOf(actor);
   if (BOILING_TAGS.some(tag => tags.has(tag))) return 'boiling';
   if (COLD_TAGS.some(tag => tags.has(tag))) return 'gelid';
