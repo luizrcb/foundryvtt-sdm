@@ -42,11 +42,13 @@
       {{formGroup fields.aura.combatOnly value=source.system.aura.combatOnly rootId=rootId}}
       {{formGroup fields.aura.spend value=source.system.aura.spend localize=true rootId=rootId}}
       {{formGroup fields.aura.showRadius value=source.system.aura.showRadius rootId=rootId}}
-      <div class="form-group sdm-aura-senses" data-tooltip="{{localize 'SDM.Aura.SensesHint'}}">
+      <div class="form-group stacked sdm-aura-senses" data-tooltip="{{localize 'SDM.Aura.SensesHint'}}">
         <label>{{localize 'SDM.Aura.Senses'}}</label>
-        {{#each auraSenses}}
-        <label class="checkbox"><input type="checkbox" name="flags.sdm.senses.{{this.id}}" {{checked this.checked}} /> {{localize this.label}}</label>
-        {{/each}}
+        <div class="sdm-sense-options">
+          {{#each auraSenses}}
+          <label class="checkbox"><input type="checkbox" name="flags.sdm.senses.{{this.id}}" {{checked this.checked}} /> {{localize this.label}}</label>
+          {{/each}}
+        </div>
       </div>
       {{formGroup fields.aura.animation value=source.system.aura.animation rootId=rootId}}
       {{formGroup fields.aura.color value=source.system.aura.color rootId=rootId}}

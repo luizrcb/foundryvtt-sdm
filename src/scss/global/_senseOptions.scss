@@ -1,0 +1,15 @@
+// An effect's sense checkboxes (its Vision and Aura tabs, templates/app/active-effect): a tidy grid
+.sdm-sense-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 14px;
+  width: 100%;
+
+  label.checkbox {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    line-height: 1.4;
+  }
+}
