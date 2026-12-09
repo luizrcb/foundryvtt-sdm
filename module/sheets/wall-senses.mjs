@@ -32,11 +32,12 @@ function onRenderWallConfig(app, element) {
   const root = element instanceof HTMLElement ? element : element?.[0];
   const wall = app.document;
   if (!root || !wall || root.querySelector('.sdm-wall-senses')) return;
-  const form = root.querySelector('form') ?? root;
+  // Inside the body's form (not after the footer button): the standard form lays out the fields
+  const body = root.querySelector('.standard-form') ?? root.querySelector('form') ?? root;
   const fieldset = sensesFieldset(wall);
-  form.append(fieldset);
+  body.append(fieldset);
   // The door type may change in the form: a secret door or a plain wall has no Sentidos
-  const door = form.querySelector('select[name="door"]');
+  const door = body.querySelector('select[name="door"]');
   const sync = () => {
     fieldset.hidden = !isDoor(door?.value ?? wall.door);
   };
