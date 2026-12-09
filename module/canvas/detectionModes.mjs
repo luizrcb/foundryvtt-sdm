@@ -10,7 +10,8 @@
  * Both are offered in an effect's Vision tab (helpers/vision.mjs) and in the Token config. The range
  * comes from the effect's vision range (spaces). A temperature comes from an active effect ("Thermal: …"
  * in the Extra folder), else the actor's `flags.sdm.temperature` (boiling, warm, cool, gelid, neutral),
- * else its creature tags (the dead run cold, machines have no heat, everything else is warm).
+ * else the burning condition, else its creature tags (burning things boil, the dead run cold, metal
+ * and construct bodies have no heat, everything else is warm).
  */
 import { tagsOf } from '../helpers/tags.mjs';
 
@@ -62,14 +63,19 @@ const GLOW_COLORS = {
 };
 const TEMPERATURES = [...Object.keys(GLOW_COLORS), 'neutral'];
 
-// Tags that say what the body is worth as heat (helpers/tags.mjs): the dead run cold, machines none
+// Tags that say what the body is worth as heat (helpers/tags.mjs): fire first, then the dead cold,
+// then the metal and construct bodies with no heat. Synthetic, machine and role tags don't say heat:
+// UVG's living synthetics (Purplelander, Falscher) and biomech beings stay warm, and a combustion
+// machine (the Dieseler) runs hot — those are per-actor "Thermal: …" effects.
+const BOILING_TAGS = ['burning'];
 const COLD_TAGS = ['undead', 'skeleton', 'zombie', 'vampire', 'ghost', 'spirit', 'wraith', 'revenant', 'ghoul'];
-const HEATLESS_TAGS = ['machine', 'construct', 'golem', 'automaton', 'robot', 'android', 'synthetic', 'homunculus', 'servitor', 'crystal'];
+const HEATLESS_TAGS = ['construct', 'golem', 'automaton', 'robot', 'android', 'crystal'];
 
 /**
  * An actor's temperature tier for thermal vision: an active effect says it (the "Thermal: …" effects
- * dragged from the compendium), else its `flags.sdm.temperature`, else its creature tags (cold for the
- * dead, none for machines, warm for the rest).
+ * dragged from the compendium), else its `flags.sdm.temperature`, else the burning condition, else its
+ * creature tags (boiling for the burning, cold for the dead, none for metal and construct bodies, warm
+ * for the rest).
  */
 export function temperatureOf(actor) {
   if (!actor) return null;
@@ -79,9 +85,12 @@ export function temperatureOf(actor) {
   }
   const flagged = `${actor.getFlag?.('sdm', 'temperature') ?? ''}`.trim();
   if (TEMPERATURES.includes(flagged)) return flagged;
+  // On fire: the hottest thing in view, whatever it is
+  if (actor.statuses?.has?.('burning')) return 'boiling';
   const tags = tagsOf(actor);
-  if (HEATLESS_TAGS.some(tag => tags.has(tag))) return 'neutral';
+  if (BOILING_TAGS.some(tag => tags.has(tag))) return 'boiling';
   if (COLD_TAGS.some(tag => tags.has(tag))) return 'gelid';
+  if (HEATLESS_TAGS.some(tag => tags.has(tag))) return 'neutral';
   return 'warm';
 }
 

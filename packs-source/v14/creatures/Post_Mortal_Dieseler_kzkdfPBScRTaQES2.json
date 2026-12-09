@@ -257,9 +257,9 @@
   ],
   "effects": [
     {
-      "name": "Thermal: Gelid",
-      "_id": "ExtraEffectGelid",
-      "img": "icons/creatures/eyes/icy-cluster-blue.webp",
+      "name": "Thermal: Boiling",
+      "_id": "ExtraEffectBoil1",
+      "img": "icons/creatures/magical/spirit-fire-yellow.webp",
       "type": "base",
       "system": {
         "changes": []
@@ -272,7 +272,7 @@
         "expiry": null,
         "expired": false
       },
-      "description": "<p>The cold of the dead: gelid in thermal vision.</p>",
+      "description": "<p>It runs hotter than any flesh: boiling white-hot in thermal vision.</p>",
       "origin": null,
       "tint": "#ffffff",
       "transfer": false,
@@ -280,7 +280,7 @@
       "showIcon": 1,
       "flags": {
         "sdm": {
-          "temperature": "gelid"
+          "temperature": "boiling"
         }
       },
       "_stats": {
@@ -295,7 +295,7 @@
         "lastModifiedBy": null
       },
       "sort": 0,
-      "_key": "!actors.effects!kzkdfPBScRTaQES2.ExtraEffectGelid"
+      "_key": "!actors.effects!kzkdfPBScRTaQES2.ExtraEffectBoil1"
     }
   ],
   "folder": null,
