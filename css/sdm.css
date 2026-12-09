@@ -10736,6 +10736,36 @@ a.sdm-proto-link.warn {
   line-height: 1.4;
 }
 
+.sdm-vision-menu .sdm-vision-options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+}
+
+.sdm-vision-menu .sdm-vision-option {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 5px 8px;
+  text-align: left;
+}
+
+.sdm-vision-menu .sdm-vision-option i {
+  flex: 0 0 1em;
+  text-align: center;
+  opacity: 0.6;
+}
+
+.sdm-vision-menu .sdm-vision-option.active {
+  font-weight: bold;
+}
+
+.sdm-vision-menu .sdm-vision-option.active i {
+  opacity: 1;
+}
+
 #sdm-table-counters {
   position: fixed;
   top: 64px;

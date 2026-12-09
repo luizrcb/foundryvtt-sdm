@@ -1,0 +1,32 @@
+// The Vision menu (app/vision-menu.mjs): a short list of the looks a token can switch to
+.sdm-vision-menu {
+  .sdm-vision-options {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px;
+  }
+
+  .sdm-vision-option {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 5px 8px;
+    text-align: left;
+
+    i {
+      flex: 0 0 1em;
+      text-align: center;
+      opacity: 0.6;
+    }
+
+    &.active {
+      font-weight: bold;
+
+      i {
+        opacity: 1;
+      }
+    }
+  }
+}

@@ -91,6 +91,7 @@ import { setupInitiativeHeroDice } from './helpers/initiativeHeroDice.mjs';
 import { setupGroupInitiative } from './macros/gm/groupInitiative.mjs';
 import { availableForms, dismissForm, formNow, setupForms, takeOneForm } from './helpers/forms.mjs';
 import { setupVision } from './helpers/vision.mjs';
+import { setupVisionMenu } from './app/vision-menu.mjs';
 import { setupDetectionModes } from './canvas/detectionModes.mjs';
 import { setupVisionModes } from './canvas/visionModes.mjs';
 import { setupVisibility } from './canvas/visibility.mjs';
@@ -999,6 +1000,7 @@ Hooks.once('init', function () {
   setupInitiativeHeroDice();
   setupForms();
   setupVision();
+  setupVisionMenu();
   setupNoosphere();
   setupEffectExpiry();
   setupTriggers();
