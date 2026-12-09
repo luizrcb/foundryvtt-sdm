@@ -184,6 +184,7 @@
         (eq item.system.container '')
         (not (sdmIsUnarmed item))
         (not (sdmIsWeaponForm item))
+        (not (has item.system.features 'implant'))
       )}}
         <a class="item-control">
           <i class="fa-regular fa-shield {{ifThen item.system.readied 'readied' 'not-readied'}}" data-action="toggleReadied" {{#if item.system.readied}}data-tooltip="{{localize 'SDM.ItemReadied'}}"{{else}}data-tooltip="{{localize 'SDM.ItemNotReadied'}}"{{/if}}></i>
