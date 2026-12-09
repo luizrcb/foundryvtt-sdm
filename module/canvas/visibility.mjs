@@ -6,11 +6,12 @@
  *    rings, the heat glow — are drawn on every creature they find, in plain sight or not. The senses with
  *    no look of their own (the core's see all, sense all, sense invisibility) keep the core's rule.
  *  - A look shows what its sense finds, not what the eyes would: heat vision doesn't draw a body with no
- *    heat (a construct, a golem…), and the tremor look doesn't draw one that feel tremors doesn't find
+ *    heat (a construct, a golem…), electromagnetic vision doesn't draw one with no signal (flesh, a
+ *    machine that is off), and the tremor look doesn't draw one that feel tremors doesn't find
  *    (flying, hovering, paralyzed, petrified). The token you look through and the ones you control stay.
  *  - One mark per token, picked by how specific the sense is — the rarer it fires, the more it says:
- *    blood (a wound), heat (a temperature), tremors (on the ground), echolocation (anything heard),
- *    blindsight (anything, sightless).
+ *    blood (a wound), heat (a temperature), a current (a machine), tremors (on the ground), echolocation
+ *    (anything heard), blindsight (anything, sightless).
  *  - Tremorsense goes through the ground: while that look is on, the area it draws ignores walls and doors,
  *    while the line of sight (what is detected) and the light perception keep them.
  *  - A tile can say which senses find it (its Sentidos tab): it is drawn only for the clients whose tokens
@@ -18,11 +19,11 @@
  *    outline or glow). The GM, with no token selected, sees every tile (to edit the map) with the mark of
  *    the first sense it declares; with a token selected, sees with that token.
  */
-import { TILE_SENSES, temperatureOf } from './detectionModes.mjs';
+import { TILE_SENSES, emSignatureOf, temperatureOf } from './detectionModes.mjs';
 import { thermalColorOf } from './visionModes.mjs';
 
 // The mark's precedence (see the header): the narrowest sense first
-const SENSES = ['bloodSense', 'thermalVision', 'feelTremor', 'echolocation', 'blindsight'];
+const SENSES = ['bloodSense', 'thermalVision', 'emVision', 'feelTremor', 'echolocation', 'blindsight'];
 
 export class SdmCanvasVisibility extends foundry.canvas.groups.CanvasVisibility {
   /** @override */
@@ -53,12 +54,16 @@ export class SdmCanvasVisibility extends foundry.canvas.groups.CanvasVisibility 
   }
 }
 
-/** Is this client looking through the heat vision mode (canvas/visionModes.mjs) or the core's tremorsense? */
+/** Is this client looking through the heat vision mode (canvas/visionModes.mjs), the EM one or the core's tremorsense? */
 const heatVision = () => canvas?.visibility?.visionModeData?.source?.visionMode?.id === 'thermalVision';
+const emVision = () => canvas?.visibility?.visionModeData?.source?.visionMode?.id === 'emVision';
 const tremorVision = () => canvas?.visibility?.visionModeData?.source?.visionMode?.id === 'tremorsense';
 
 /** A body with no heat, in that look: nothing to draw. */
 const noHeatInView = token => heatVision() && temperatureOf(token.actor) === 'neutral';
+
+/** A body with no current, in the EM look: nothing to draw. */
+const noSignalInView = token => emVision() && emSignatureOf(token.actor) === 'none';
 
 /**
  * Whether the sense finds this token, the same test the canvas does for its mark: true, false, or null
@@ -164,7 +169,7 @@ export function setupVisibility() {
     get isVisible() {
       if (!super.isVisible) return false;
       if (this.controlled || this.isPreview || this.vision?.active) return true;
-      return !noHeatInView(this) && !offGroundInTremor(this);
+      return !noHeatInView(this) && !noSignalInView(this) && !offGroundInTremor(this);
     }
   };
 
