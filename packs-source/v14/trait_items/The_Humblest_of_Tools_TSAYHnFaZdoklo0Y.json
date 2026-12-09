@@ -78,8 +78,7 @@
     "default_ability": "",
     "categories": [
       "weapon"
-    ],
-    "slots_override": 0
+    ]
   },
   "effects": [],
   "sort": 0,

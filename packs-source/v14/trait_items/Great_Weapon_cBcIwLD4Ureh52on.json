@@ -81,8 +81,7 @@
     "categories": [
       "weapon",
       "damage"
-    ],
-    "slots_override": 0
+    ]
   },
   "effects": [
     {
