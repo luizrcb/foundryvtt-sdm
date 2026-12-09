@@ -270,17 +270,24 @@ const isPowerTrait = item =>
 /** Items of the weapon mirrored on its bearer: its form (weapons, shared gear) and its power traits. */
 const isMirrorSource = item => isWeaponItem(item) || isPowerTrait(item);
 
+/** The item takes no inventory slots (`slots_override` 0: the weapon as the body, an implant). */
+const takesNoSlots = system =>
+  system?.slots_override !== undefined && system?.slots_override !== null && Number(system.slots_override) === 0;
+
 /**
  * A mirror of a weapon item, for the bearer: readied, flagged with its source. On the weapon the form
- * is the weapon itself (no slots); in the bearer's hands it weighs what it weighs. A mirror is never a
- * hallmark: the weapon character keeps that (its level still sets the mod slots).
+ * is the weapon itself (no slots); in the bearer's hands it weighs what it weighs — unless the item
+ * takes no slots, which the copy keeps. A mirror is never a hallmark: the weapon character keeps that
+ * (its level still sets the mod slots).
  */
 function mirrorData(item) {
   const data = item.toObject();
   delete data._id;
   delete data.folder;
   delete data.sort;
-  delete data.system.slots_override;
+  // A form that takes no slots takes none in the bearer's hands either; any other override is the
+  // weapon's own, and the copy weighs what it weighs
+  if (!takesNoSlots(data.system)) delete data.system.slots_override;
   delete data.system.is_hallmark;
   data.system.readied = true;
   data.system.container = '';
@@ -433,7 +440,14 @@ async function onItemUpdated(item, changes, options, userId) {
   const fresh = mirrorData(item);
   // Just made a weapon or shared (Shared in a bond ticked): the bearer gets its copy now
   if (!mirrors.length) return bearer.createEmbeddedDocuments('Item', [fresh], { sdmBond: true });
-  const updates = mirrors.map(mirror => ({ _id: mirror.id, name: fresh.name, img: fresh.img, system: { ...fresh.system, readied: mirror.system.readied, is_hallmark: false }, 'system.-=slots_override': null }));
+  const updates = mirrors.map(mirror => ({
+    _id: mirror.id,
+    name: fresh.name,
+    img: fresh.img,
+    system: { ...fresh.system, readied: mirror.system.readied, is_hallmark: false },
+    // The item's "no slots" belongs to the bearer's copy too; any other override does not
+    ...(takesNoSlots(fresh.system) ? {} : { 'system.-=slots_override': null })
+  }));
   await bearer.updateEmbeddedDocuments('Item', updates, { sdmBond: true });
 }
 
