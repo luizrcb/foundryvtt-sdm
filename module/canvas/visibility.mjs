@@ -15,7 +15,8 @@
  *    while the line of sight (what is detected) and the light perception keep them.
  *  - A tile can say which senses find it (its Sentidos tab): it is drawn only for the clients whose tokens
  *    find it with one of them, and hidden for the rest, with the same mark the tokens get (the sense's
- *    outline or glow). The GM always sees it (to edit the map), with the mark of the first sense it declares.
+ *    outline or glow). The GM, with no token selected, sees every tile (to edit the map) with the mark of
+ *    the first sense it declares; with a token selected, sees with that token.
  */
 import { TILE_SENSES, temperatureOf } from './detectionModes.mjs';
 import { thermalColorOf } from './visionModes.mjs';
@@ -99,11 +100,11 @@ function tilePoints(tile) {
 }
 
 /**
- * Whether one of this client's tokens finds the tile with one of the senses it declares, and the mark that
+ * Whether one of the sources' tokens finds the tile with one of the senses it declares, and the mark that
  * sense gives it (the same filter the tokens get). No senses, no gate; and with no token vision on the
  * scene there is no sense to gate it by.
  */
-function tileFound(tile) {
+function tileFound(tile, sources) {
   const senses = tileSensesOf(tile.document);
   if (!senses.length || !canvas.visibility?.tokenVision) return { visible: true, filter: null };
   const config = canvas.visibility._createVisibilityTestConfig(tilePoints(tile), { tolerance: 0, object: tile });
@@ -112,7 +113,7 @@ function tileFound(tile) {
     if (!senses.includes(id)) continue;
     const detection = CONFIG.Canvas.detectionModes?.[id];
     if (!detection) continue;
-    for (const source of canvas.effects.visionSources) {
+    for (const source of sources) {
       if (!source.active) continue;
       const mode = source.object?.document?.detectionModes?.[id];
       if (!mode?.enabled) continue;
@@ -121,6 +122,17 @@ function tileFound(tile) {
     }
   }
   return { visible: false, filter: null };
+}
+
+/**
+ * The vision sources this client sees through: a player's tokens', and the GM's selected token's (the way
+ * the GM reads the map through it). Null for the GM with no token selected, who then sees every tile.
+ */
+function viewerSources() {
+  if (!game.user.isGM) return canvas.effects.visionSources;
+  const controlled = canvas.tokens?.controlled ?? [];
+  if (!controlled.length) return null;
+  return controlled.map(token => token.vision).filter(source => source?.active);
 }
 
 /** The mark a tile shows whoever finds it, and the GM's preview: the first sense it declares. */
@@ -168,17 +180,18 @@ export function setupVisibility() {
 
     /** @override */
     get isVisible() {
-      return super.isVisible && (game.user.isGM || this.sensed);
+      return super.isVisible && this.sensed;
     }
 
     /** @override The senses decide both the visibility and the mark, on this client. */
     _refreshVisibility() {
-      if (game.user.isGM) {
-        // The GM sees every tile (to edit the map), with the mark of the sense it declares
+      const sources = viewerSources();
+      if (!sources) {
+        // The GM, no token selected: every tile, with the mark of the sense it declares (a preview)
         this.sensed = true;
         this.detectionFilter = tileMark(this.document);
       } else {
-        const found = tileFound(this);
+        const found = tileFound(this, sources);
         this.sensed = found.visible;
         this.detectionFilter = found.filter;
       }
@@ -227,11 +240,14 @@ export function setupVisibility() {
       this.mesh.pluginName = null;
     }
   };
-  Hooks.on('sightRefresh', () => {
+  // A tile's senses are asked again when the vision changes or the GM selects another token
+  const refreshSensedTiles = () => {
     for (const tile of canvas.tiles?.placeables ?? []) {
       if (tileSensesOf(tile.document).length) tile.renderFlags.set({ refreshVisibility: true });
     }
-  });
+  };
+  Hooks.on('sightRefresh', refreshSensedTiles);
+  Hooks.on('controlToken', refreshSensedTiles);
 
   // The tremor look goes through the ground: the area it draws ignores walls and doors, but the line of
   // sight (detection) and the light perception are built as for any other mode and keep them
