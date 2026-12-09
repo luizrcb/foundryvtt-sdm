@@ -293,8 +293,11 @@ export function registerHandlebarsHelpers() {
     return html;
   });
 
+  // A set that isn't there has nothing in it (an effect out of a compendium has no item, a field is null)
   $$('has', function (set, value) {
-    return set.has(value);
+    if (set == null) return false;
+    if (typeof set.has === 'function') return set.has(value);
+    return Array.isArray(set) && set.includes(value);
   });
 
   $$('isDefeated', function(statuses = new Set()) {
