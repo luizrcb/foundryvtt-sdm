@@ -4,7 +4,9 @@
  * duration, a consumable's Use, a form. Foundry's effects can't reach a token, so the Referee's game
  * sets the tokens' sight and detection modes and keeps what they had (flags.sdm.ownVision) to put it
  * back when no effect gives vision any more. Several at once: the longest range wins, its mode with
- * it; the senses add up. Seeing the invisible stays the Sees invisible condition (helpers/conditions).
+ * it; the senses add up. The system's two senses have a look of their own (canvas/visionModes): granting
+ * one shows it, unless the effect picks a vision mode. Seeing the invisible stays the Sees invisible
+ * condition (helpers/conditions).
  */
 
 const OWN_FLAG = 'ownVision';
@@ -14,6 +16,8 @@ export const VISION_SENSES = ['feelTremor', 'senseInvisibility', 'seeAll', 'sens
 export const PLANE_SENSES = ['seesNoosphere', 'seesMaterial'];
 // The vision modes offered (blindness is the Blind condition's; the last two are the system's: canvas/visionModes)
 export const VISION_MODES = ['basic', 'darkvision', 'monochromatic', 'tremorsense', 'lightAmplification', 'echolocation', 'thermalVision'];
+// A sense that has a look of its own (canvas/visionModes): granting it shows the world that way
+const SENSE_MODES = { echolocation: 'echolocation', thermalVision: 'thermalVision' };
 // Senses with no range of their own reach the whole scene
 const FAR = 9999;
 const SIGHT_KEYS = ['enabled', 'range', 'visionMode', 'color', 'attenuation', 'brightness', 'saturation', 'contrast'];
@@ -78,6 +82,16 @@ export function givesVision(effect) {
 }
 
 /**
+ * The look a sense brings by itself, when the effect doesn't pick a vision mode: echolocation's sonar or
+ * heat vision's warmth. A deaf creature gets no echo and a blind one doesn't look, and a mode that isn't
+ * there (no canvas yet) is no look at all.
+ */
+function senseMode(actor, senses = []) {
+  const sense = Object.keys(SENSE_MODES).find(id => senses.includes(id) && !senseOff(actor, id) && CONFIG.Canvas.visionModes?.[SENSE_MODES[id]]);
+  return sense ? SENSE_MODES[sense] : '';
+}
+
+/**
  * What the actor's vision sources ask for, for a scene: { mode, range (scene units, null: the
  * token's own), senses: Set }, or null when nothing gives vision.
  */
@@ -88,15 +102,19 @@ function wantedVision(actor, scene) {
     if (!effect.active || !givesVision(effect)) continue;
     const vision = effect.system.vision;
     const spaces = vision.range;
+    const senses = VISION_SENSES.filter(id => vision.senses?.[id]);
     sources.push({
-      mode: vision.mode || '',
+      mode: vision.mode || senseMode(actor, senses),
       range: spaces === null || spaces === undefined || spaces === '' ? null : Number(spaces) * perSpace,
-      senses: VISION_SENSES.filter(id => vision.senses?.[id])
+      senses
     });
   }
   // A form that takes its NPC's vision (helpers/forms.mjs): already in scene units
   const formVision = actor.flags?.sdm?.form?.numbers?.vision;
-  if (formVision) sources.push({ mode: formVision.mode || '', range: Number.isFinite(formVision.range) ? formVision.range : null, senses: formVision.senses ?? [] });
+  if (formVision) {
+    const senses = formVision.senses ?? [];
+    sources.push({ mode: formVision.mode || senseMode(actor, senses), range: Number.isFinite(formVision.range) ? formVision.range : null, senses });
+  }
   if (!sources.length) return null;
 
   const ranged = sources.filter(s => s.range !== null);
