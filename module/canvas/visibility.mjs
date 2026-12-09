@@ -11,7 +11,7 @@
  *    (flying, hovering, paralyzed, petrified). The token you look through and the ones you control stay.
  *  - One mark per token, picked by how specific the sense is — the rarer it fires, the more it says:
  *    blood (a wound), heat (a temperature), a current (a machine), tremors (on the ground), echolocation
- *    (anything heard), blindsight (anything, sightless).
+ *    (anything heard), blindsight (anything, sightless), the invisible (a sight that sees it).
  *  - Tremorsense goes through the ground: while that look is on, the area it draws ignores walls and doors,
  *    while the line of sight (what is detected) and the light perception keep them.
  *  - A tile can say which senses find it (its Sentidos tab): it is drawn only for the clients whose tokens
@@ -32,7 +32,7 @@ import { TILE_SENSES, emSignatureOf, temperatureOf } from './detectionModes.mjs'
 import { thermalColorOf } from './visionModes.mjs';
 
 // The mark's precedence (see the header): the narrowest sense first
-const SENSES = ['bloodSense', 'thermalVision', 'emVision', 'feelTremor', 'echolocation', 'blindsight'];
+const SENSES = ['bloodSense', 'thermalVision', 'emVision', 'feelTremor', 'echolocation', 'blindsight', 'seeInvisibility'];
 
 // The colour a sense marks what it finds with (the tiles' filters, here the drawings' cue)
 const SENSE_MARK_COLORS = {
@@ -41,7 +41,8 @@ const SENSE_MARK_COLORS = {
   emVision: '#38ffc7',
   feelTremor: '#cc1acc',
   echolocation: '#59d9ff',
-  blindsight: '#ffffff'
+  blindsight: '#ffffff',
+  seeInvisibility: '#009952'
 };
 
 export class SdmCanvasVisibility extends foundry.canvas.groups.CanvasVisibility {
