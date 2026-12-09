@@ -2280,7 +2280,7 @@
   "SDM.ItemFeature.hotDescription": "quente: bom no inverno, terrível em verões úmidos. Após esforço, você pode precisar de descanso",
   "SDM.ItemFeature.implant": "implante",
   "SDM.ItemFeature.implantAbbr": "implante",
-  "SDM.ItemFeature.implantDescription": "implante: prende-se ao seu corpo. 1 de vida para remover",
+  "SDM.ItemFeature.implantDescription": "implante: prende-se ao seu corpo. Sempre equipado. 1 de vida para remover",
   "SDM.ItemFeature.interfacing": "interface",
   "SDM.ItemFeature.interfacingAbbr": "inter",
   "SDM.ItemFeature.interfacingDescription": "interface: permite controle neural direto de sistemas secundários, como artilharia ou golems colossais",

@@ -260,6 +260,17 @@ export class SdmItem extends Item {
       }
     }
 
+    // An implant stays in its bearer's body: it is always readied (a broken one is set aside until
+    // repaired, as any broken gear)
+    if (
+      this.type === ItemType.GEAR &&
+      this.system.features?.has?.('implant') &&
+      changes.system?.readied === false &&
+      changes.system?.status !== ItemStatusType.BROKEN
+    ) {
+      changes.system.readied = true;
+    }
+
     // Adding the vessel feature turns on charges with a dozen doses
     const newFeatures = changes.system?.features;
     if (newFeatures !== undefined && !this.system.features.has('vessel')) {
@@ -398,7 +409,10 @@ export class SdmItem extends Item {
     if (this.getFlag?.('sdm', 'fromCompendium') === UnarmedDamageItem) return;
     let readiedStatus = false;
 
-    if (data._stats.compendiumSource === UnarmedDamageItem) {
+    const createdFeatures =
+      data.system?.features instanceof Set ? data.system.features : new Set(data.system?.features ?? []);
+    // Unarmed Damage is always ready and an implant always stays in the body
+    if (data._stats.compendiumSource === UnarmedDamageItem || createdFeatures.has('implant')) {
       readiedStatus = true;
     }
 
@@ -441,6 +455,10 @@ export class SdmItem extends Item {
     }
     // Unarmed Damage is always at hand: it cannot be unequipped
     if (isUnarmedDamageItem(this)) this.system.readied = true;
+    // An implant never leaves the body: always readied (a broken one until repaired)
+    if (this.type === ItemType.GEAR && this.system.features?.has?.('implant') && this.system.status !== ItemStatusType.BROKEN) {
+      this.system.readied = true;
+    }
   }
 
   /**
@@ -1082,8 +1100,10 @@ export class SdmItem extends Item {
     const BROKEN_ITEM_READIED = false;
 
     if (this.system.container) return false;
-    // Unarmed Damage is always ready: no unequipping it
-    if (isUnarmedDamageItem(this)) return false;
+    // Unarmed Damage is always ready: no unequipping it; nor is an implant (it is in the body)
+    if (isUnarmedDamageItem(this) || (this.type === ItemType.GEAR && this.system.features?.has?.('implant'))) {
+      return false;
+    }
 
     let nextValue = this.system.broken ? BROKEN_ITEM_READIED : !this.system.readied;
 

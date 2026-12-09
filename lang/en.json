@@ -2324,7 +2324,7 @@
   "SDM.ItemFeature.hotDescription": "hot: good in winter, terrible in muggy summers. After exertion, you may well need some rest",
   "SDM.ItemFeature.implant": "implant",
   "SDM.ItemFeature.implantAbbr": "implant",
-  "SDM.ItemFeature.implantDescription": "implant: attaches to your body. 1 life to remove",
+  "SDM.ItemFeature.implantDescription": "implant: attaches to your body. Always readied. 1 life to remove",
   "SDM.ItemFeature.interfacing": "interfacing",
   "SDM.ItemFeature.interfacingAbbr": "interfacing",
   "SDM.ItemFeature.interfacingDescription": "interfacing: allows direct neural control of secondary systems, such as artillery or colossal golems",
