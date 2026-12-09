@@ -700,6 +700,11 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
     }
     const source = await fromUuid(uuid);
     if (source?.documentName !== 'ActiveEffect') return;
+    // A mod changes an item (its own sheet takes it), not an actor
+    if (source.system?.isItemMod) {
+      ui.notifications.warn(game.i18n.localize('SDM.ItemModOnItem'));
+      return;
+    }
     const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
     const content = `
       <div class="sdm-give-item">

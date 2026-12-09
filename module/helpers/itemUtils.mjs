@@ -349,9 +349,16 @@ export function registerActiveEffectLimit() {
   // ---- Creation ---------------------------------------------------------
   Hooks.on('preCreateActiveEffect', (effect, data, options, userId) => {
     const parent = effect.parent;
+    const isItemMod = data.system?.isItemMod ?? effect.system?.isItemMod ?? false;
+
+    // A mod changes an item: on an actor there is nothing for it to modify (the item sheet takes it)
+    if (isItemMod && parent?.documentName === 'Actor') {
+      ui.notifications.warn(game.i18n.localize('SDM.ItemModOnItem'));
+      return false;
+    }
+
     if (parent?.documentName !== 'Item') return;
 
-    const isItemMod = data.system?.isItemMod ?? effect.system?.isItemMod ?? false;
     const modType = data.system?.modType ?? effect.system?.modType ?? '';
 
     if (!isItemMod) return;
