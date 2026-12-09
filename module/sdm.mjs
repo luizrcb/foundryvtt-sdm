@@ -93,6 +93,7 @@ import { availableForms, dismissForm, formNow, setupForms, takeOneForm } from '.
 import { setupVision } from './helpers/vision.mjs';
 import { setupDetectionModes } from './canvas/detectionModes.mjs';
 import { setupVisionModes } from './canvas/visionModes.mjs';
+import { setupVisibility } from './canvas/visibility.mjs';
 import { setupEffectExpiry } from './helpers/effectExpiry.mjs';
 import { bindTriggerApply, setupTriggers } from './rolls/triggers.mjs';
 import { setupNextRoll } from './app/next-roll.mjs';
@@ -827,6 +828,8 @@ Hooks.once('init', function () {
   // The system's detection modes (echolocation, thermal vision) and their vision modes
   setupDetectionModes();
   setupVisionModes();
+  // The senses mark what they find even in plain sight
+  setupVisibility();
 
   // v14
   CONFIG.ActiveEffect.phases = {
