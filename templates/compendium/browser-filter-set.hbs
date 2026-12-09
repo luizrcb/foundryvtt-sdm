@@ -26,7 +26,7 @@
         {{#each config.choices}}
           <label>
             <input type="checkbox" data-action="setFilter" name="additional.{{../key}}.{{@key}}" value="1" {{#if (lookup ../value @key)}}checked{{/if}}>
-            {{this}}
+            {{localize this}}
           </label>
         {{/each}}
       </div>

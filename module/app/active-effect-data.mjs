@@ -269,4 +269,88 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
     const holds = when === 'hurt' ? value < max : when === 'belowHalf' ? value < max / 2 : when === 'zero' ? value <= 0 : true;
     return holds ? null : true;
   }
+
+  /** The effect's filters in the compendium browser (the Effects tab): what it is for and what it does. */
+  static get compendiumBrowserFilters() {
+    const filters = new Map();
+    const filled = (value) => !!`${value ?? ''}`.trim();
+
+    filters.set('effectMod', { label: 'SDM.FILTERS.EffectMod', type: 'boolean', config: { keyPath: 'system.isItemMod' } });
+    filters.set('modType', { label: 'SDM.FILTERS.ModType', type: 'set', config: { keyPath: 'system.modType', choices: CONFIG.SDM.itemModType } });
+    filters.set('modCost', { label: 'SDM.FILTERS.ModCost', type: 'range', config: { keyPath: 'system.modCost' } });
+    filters.set('effectForm', { label: 'SDM.FILTERS.EffectForm', type: 'boolean', config: { keyPath: 'system.form.enabled' } });
+    filters.set('effectVision', { label: 'SDM.FILTERS.EffectVision', type: 'boolean', config: { keyPath: 'system.vision.enabled' } });
+    filters.set('effectSense', {
+      label: 'SDM.FILTERS.EffectSense',
+      type: 'set',
+      config: {
+        // A record of switches: on when one of the ticked senses is on
+        keyPath: 'system.vision.senses',
+        choices: {
+          feelTremor: 'DETECTION.FeelTremor',
+          echolocation: 'SDM.Vision.echolocation',
+          thermalVision: 'SDM.Vision.thermalVision',
+          blindsight: 'SDM.Vision.blindsight',
+          bloodSense: 'SDM.Vision.bloodSense',
+          seesNoosphere: 'SDM.Vision.seesNoosphere'
+        }
+      }
+    });
+    filters.set('visionRange', { label: 'SDM.FILTERS.VisionRange', type: 'range', config: { keyPath: 'system.vision.range' } });
+    // What its changes do to a stat: a bonus or penalty (add), a set value, a multiplication…
+    filters.set('changeType', {
+      label: 'SDM.FILTERS.ChangeType',
+      type: 'set',
+      config: {
+        test: (entry, chosen) => (entry.system?.changes ?? []).some(change => chosen.includes(change.type)),
+        choices: {
+          add: 'SDM.FILTERS.Change.add',
+          multiply: 'SDM.FILTERS.Change.multiply',
+          override: 'SDM.FILTERS.Change.override',
+          upgrade: 'SDM.FILTERS.Change.upgrade',
+          downgrade: 'SDM.FILTERS.Change.downgrade'
+        }
+      }
+    });
+    filters.set('effectAura', { label: 'SDM.FILTERS.EffectAura', type: 'boolean', config: { keyPath: 'system.aura.enabled' } });
+    filters.set('auraBand', { label: 'SDM.FILTERS.AuraBand', type: 'set', config: { keyPath: 'system.aura.band', choices: AURA_BANDS } });
+    filters.set('auraDisposition', { label: 'SDM.FILTERS.AuraDisposition', type: 'set', config: { keyPath: 'system.aura.disposition', choices: AURA_DISPOSITIONS } });
+    filters.set('roundDamage', { label: 'SDM.FILTERS.RoundDamage', type: 'boolean', config: { test: entry => filled(entry.system?.roundDamage?.formula) } });
+    filters.set('turnHeal', { label: 'SDM.FILTERS.TurnHeal', type: 'boolean', config: { test: entry => filled(entry.system?.turnHeal?.formula) } });
+    filters.set('effectResists', {
+      label: 'SDM.FILTERS.EffectResists',
+      type: 'boolean',
+      config: { test: entry => ['immune', 'minimum', 'half', 'double'].some(mode => entry.system?.resistances?.[mode]?.size > 0) }
+    });
+    // The conditions it applies while on (blinded, prone…): core keeps them on the effect itself
+    filters.set('appliesCondition', { label: 'SDM.FILTERS.AppliesCondition', type: 'boolean', config: { test: entry => (entry.statuses?.length ?? 0) > 0 } });
+    filters.set('temperature', {
+      label: 'SDM.FILTERS.Temperature',
+      type: 'set',
+      config: {
+        keyPath: 'flags.sdm.temperature',
+        choices: {
+          boiling: 'SDM.FILTERS.TemperatureBoiling',
+          warm: 'SDM.FILTERS.TemperatureWarm',
+          cool: 'SDM.FILTERS.TemperatureCool',
+          gelid: 'SDM.FILTERS.TemperatureGelid',
+          neutral: 'SDM.FILTERS.TemperatureNeutral'
+        }
+      }
+    });
+    filters.set('blood', {
+      label: 'SDM.FILTERS.Blood',
+      type: 'set',
+      config: {
+        keyPath: 'flags.sdm.blood',
+        choices: {
+          fresh: 'SDM.FILTERS.BloodFresh',
+          covered: 'SDM.FILTERS.BloodCovered',
+          dried: 'SDM.FILTERS.BloodDried',
+          none: 'SDM.FILTERS.BloodNone'
+        }
+      }
+    });
+    return filters;
+  }
 }
