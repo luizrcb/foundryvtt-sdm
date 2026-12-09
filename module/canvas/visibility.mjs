@@ -34,6 +34,16 @@ import { thermalColorOf } from './visionModes.mjs';
 // The mark's precedence (see the header): the narrowest sense first
 const SENSES = ['bloodSense', 'thermalVision', 'emVision', 'feelTremor', 'echolocation', 'blindsight'];
 
+// The colour a sense marks what it finds with (the tiles' filters, here the drawings' cue)
+const SENSE_MARK_COLORS = {
+  bloodSense: '#990000',
+  thermalVision: '#ff8c00',
+  emVision: '#38ffc7',
+  feelTremor: '#cc1acc',
+  echolocation: '#59d9ff',
+  blindsight: '#ffffff'
+};
+
 export class SdmCanvasVisibility extends foundry.canvas.groups.CanvasVisibility {
   /** @override */
   testVisibility(points, options = {}) {
@@ -206,26 +216,37 @@ function objectPoints(object) {
 }
 
 /**
- * Whether one of the sources' tokens finds the object with one of the senses it declares, the same test
- * the tiles get. No senses: no gate; no token vision on the scene: no sense to gate it by.
+ * The sense (in the mark's precedence) that one of the sources' tokens finds the object with, or '' when
+ * none does. No senses, or no token vision on the scene: nothing to find it by.
  */
-function objectFound(object, sources) {
+function foundSense(object, sources) {
   const senses = objectSensesOf(object.document ?? object.wall?.document);
-  if (!senses.length || !canvas.visibility?.tokenVision) return true;
+  if (!senses.length || !canvas.visibility?.tokenVision) return '';
   const points = objectPoints(object);
-  if (!points.length) return true;
+  if (!points.length) return '';
   const config = canvas.visibility._createVisibilityTestConfig(points, { tolerance: 0, object });
-  for (const id of senses) {
+  for (const id of SENSES) {
+    if (!senses.includes(id)) continue;
     const detection = CONFIG.Canvas.detectionModes?.[id];
     if (!detection) continue;
     for (const source of sources) {
       if (!source?.active) continue;
       const mode = source.object?.document?.detectionModes?.[id];
       if (!mode?.enabled) continue;
-      if (detection.testVisibility(source, mode, config) === true) return true;
+      if (detection.testVisibility(source, mode, config) === true) return id;
     }
   }
-  return false;
+  return '';
+}
+
+/**
+ * Whether one of the sources' tokens finds the object with one of the senses it declares, the same test
+ * the tiles get. No senses: no gate; no token vision on the scene: no sense to gate it by.
+ */
+function objectFound(object, sources) {
+  const senses = objectSensesOf(object.document ?? object.wall?.document);
+  if (!senses.length || !canvas.visibility?.tokenVision) return true;
+  return !!foundSense(object, sources);
 }
 
 /**
@@ -356,16 +377,104 @@ export function setupVisibility() {
   Hooks.on('controlToken', refreshSensedTiles);
 
   // A drawing with senses of its own (its Sentidos tab): drawn only for whoever finds it with one of
-  // them, in plain sight or not. As with the tiles: the Referee with no token selected sees every one,
-  // and with a token sees through it
+  // them, with a mark in that sense's colour over its bounds (the cue that it is there because of a
+  // sense). As with the tiles: the Referee with no token selected sees every one, and with a token sees
+  // through it
   const BaseDrawing = CONFIG.Drawing.objectClass;
   CONFIG.Drawing.objectClass = class SdmSensedDrawing extends BaseDrawing {
+    /** The sense mark over the drawing's bounds (in the effects group), or null. */
+    senseMark = null;
+
     /** @override */
     get isVisible() {
       if (!super.isVisible) return false;
       if (this.isPreview || this.controlled) return true;
       const sources = viewerSources();
       return !sources || objectFound(this, sources);
+    }
+
+    /** The sense this client finds the drawing with; the Referee's preview (no token) shows its first. */
+    #markSense() {
+      const senses = objectSensesOf(this.document);
+      if (!senses.length) return '';
+      const sources = viewerSources();
+      if (!sources) return SENSES.find(id => senses.includes(id)) ?? '';
+      return foundSense(this, sources);
+    }
+
+    /** The cue: a soft box in the sense's colour over the drawing's bounds, or nothing. */
+    #refreshMark() {
+      const sense = this.isVisible ? this.#markSense() : '';
+      if (!sense) {
+        this.#clearMark();
+        return;
+      }
+      const { x, y, rotation } = this.document;
+      const { width, height } = this.document.shape;
+      if (!(width > 0 && height > 0)) {
+        this.#clearMark();
+        return;
+      }
+      const color = SENSE_MARK_COLORS[sense] ?? '#ffffff';
+      const mark = (this.senseMark ??= new PIXI.Graphics());
+      if (!mark.parent) canvas.effects.addChild(mark);
+      mark.position.set(x + width / 2, y + height / 2);
+      mark.pivot.set(width / 2, height / 2);
+      mark.angle = rotation ?? 0;
+      const radius = Math.min(8, width / 4, height / 4);
+      mark.clear();
+      mark.beginFill(color, 0.1);
+      mark.drawRoundedRect(0, 0, width, height, radius);
+      mark.endFill();
+      // A soft halo, then the crisp contour
+      mark.lineStyle({ color, width: 6, alpha: 0.18, alignment: 0.5 });
+      mark.drawRoundedRect(0, 0, width, height, radius);
+      mark.lineStyle({ color, width: 1.5, alpha: 0.9, alignment: 0.5 });
+      mark.drawRoundedRect(0, 0, width, height, radius);
+    }
+
+    #clearMark() {
+      const mark = this.senseMark;
+      if (!mark) return;
+      mark.parent?.removeChild(mark);
+      mark.destroy();
+      this.senseMark = null;
+    }
+
+    /** @override */
+    _refreshVisibility() {
+      super._refreshVisibility();
+      this.#refreshMark();
+    }
+
+    /** @override */
+    _refreshPosition() {
+      super._refreshPosition();
+      this.#refreshMark();
+    }
+
+    /** @override */
+    _refreshRotation() {
+      super._refreshRotation();
+      this.#refreshMark();
+    }
+
+    /** @override */
+    _refreshShape() {
+      super._refreshShape();
+      this.#refreshMark();
+    }
+
+    /** @override */
+    _clear() {
+      this.#clearMark();
+      super._clear();
+    }
+
+    /** @override */
+    _destroy(options) {
+      this.#clearMark();
+      super._destroy(options);
     }
   };
 
@@ -393,6 +502,20 @@ export function setupVisibility() {
   };
   Hooks.on('sightRefresh', refreshSensedObjects);
   Hooks.on('controlToken', refreshSensedObjects);
+
+  // A gated object whose Sentidos were just edited asks again at once (a flag update sets no render flag)
+  Hooks.on('updateTile', (doc, changes) => {
+    if (!foundry.utils.hasProperty(changes ?? {}, 'flags.sdm')) return;
+    canvas.tiles?.get(doc.id)?.renderFlags.set({ refreshVisibility: true });
+  });
+  Hooks.on('updateDrawing', (doc, changes) => {
+    if (!foundry.utils.hasProperty(changes ?? {}, 'flags.sdm')) return;
+    canvas.drawings?.get(doc.id)?.renderFlags.set({ refreshVisibility: true });
+  });
+  Hooks.on('updateWall', (doc, changes) => {
+    if (!foundry.utils.hasProperty(changes ?? {}, 'flags.sdm')) return;
+    applyDoorSenses();
+  });
 
   // A door's control follows the senses it declares, after the core has shown or hidden it
   Hooks.on('sightRefresh', applyDoorSenses);
