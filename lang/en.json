@@ -4308,7 +4308,7 @@
   "SDM.Vision.Mode": "Vision mode",
   "SDM.Vision.HudMenu": "Switch Vision",
   "SDM.Vision.MenuTitle": "Vision",
-  "SDM.Vision.Own": "Own Vision",
+  "SDM.Vision.Basic": "Basic Vision",
   "SDM.Vision.Range": "Range (spaces)",
   "SDM.Vision.RangeHint": "How far its tokens see, in squares or hexes. Blank: their own range; senses then reach the whole scene. Several effects: the longest range wins.",
   "SDM.Vision.Senses": "Senses",

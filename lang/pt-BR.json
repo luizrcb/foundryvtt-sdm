@@ -4313,7 +4313,7 @@
   "SDM.Vision.Mode": "Modo de visão",
   "SDM.Vision.HudMenu": "Trocar a visão",
   "SDM.Vision.MenuTitle": "Visão",
-  "SDM.Vision.Own": "Visão própria",
+  "SDM.Vision.Basic": "Visão Básica",
   "SDM.Vision.Range": "Alcance (espaços)",
   "SDM.Vision.RangeHint": "Até onde os tokens enxergam, em quadrados ou hexágonos. Em branco: o alcance deles; os sentidos então alcançam a cena toda. Vários efeitos: vale o maior alcance.",
   "SDM.Vision.Senses": "Sentidos",
