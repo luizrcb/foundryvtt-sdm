@@ -92,6 +92,7 @@ import { setupGroupInitiative } from './macros/gm/groupInitiative.mjs';
 import { availableForms, dismissForm, formNow, setupForms, takeOneForm } from './helpers/forms.mjs';
 import { setupVision } from './helpers/vision.mjs';
 import { setupDetectionModes } from './canvas/detectionModes.mjs';
+import { setupVisionModes } from './canvas/visionModes.mjs';
 import { setupEffectExpiry } from './helpers/effectExpiry.mjs';
 import { bindTriggerApply, setupTriggers } from './rolls/triggers.mjs';
 import { setupNextRoll } from './app/next-roll.mjs';
@@ -823,8 +824,9 @@ Hooks.once('init', function () {
   WtfTab.register();
   // WTF conditions replace Foundry's status list
   configureConditions();
-  // The system's detection modes (echolocation, thermal vision)
+  // The system's detection modes (echolocation, thermal vision) and their vision modes
   setupDetectionModes();
+  setupVisionModes();
 
   // v14
   CONFIG.ActiveEffect.phases = {

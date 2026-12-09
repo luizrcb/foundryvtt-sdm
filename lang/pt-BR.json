@@ -4267,6 +4267,8 @@
   "SDM.Vision.thermalVision": "Visão termal",
   "SDM.Vision.seesNoosphere": "Vê a Noösfera",
   "SDM.Vision.seesMaterial": "Vê a Hiloesfera",
+  "SDM.VisionMode.echolocation": "Ecolocalização",
+  "SDM.VisionMode.thermalVision": "Visão de calor",
   "SDM.Noosphere.Title": "Noösfera",
   "SDM.Noosphere.Level": "Este nível é a Noösfera",
   "SDM.Noosphere.LevelHint": "O plano mental, sobre a mesma sala: fundo, paredes e luzes próprios. Os tokens aqui ficam separados da Hiloesfera.",
