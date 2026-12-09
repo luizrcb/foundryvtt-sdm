@@ -92,8 +92,7 @@
         "value": "13",
         "text": "Critical hit (if it would miss, it strikes the nearest reasonable target)"
       }
-    ],
-    "slots_override": 0
+    ]
   },
   "effects": [],
   "sort": 0,
