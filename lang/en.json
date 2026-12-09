@@ -3788,6 +3788,8 @@
   "SDM.BonusPenalty.RangeHint": "A penalty is suggested. Disadvantage is preselected (check the Referee's decision)",
   "SDM.Zones.UnreachableNote": "The target is out of reach: this attack shouldn't be rolled (unless the Referee allows it)",
   "SDM.Zones.UnreachableHint": "Out of reach: roll only if the Referee allows it",
+  "SDM.Zones.NoLineOfEffect": "No line of effect: a wall in the way",
+  "SDM.Zones.NoLineOfEffectNote": "A wall (a closed door included) stands between the attacker and the target. The Referee may allow it.",
   "SDM.BonusPenalty.ModerateHint": "Moderate: as much as a skill (15%)",
   "SDM.RollPreview.Damage": "Damage",
   "SDM.RollPreview.PowerRoll": "Power",

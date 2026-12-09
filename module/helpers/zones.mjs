@@ -16,7 +16,7 @@
  * by the rounds the move takes, and a Token HUD button that shows the zones around a token (local).
  */
 
-import { ActorType, GearType, ItemType, RollMode } from './constants.mjs';
+import { ActorType, AttackTarget, GearType, ItemType, RollMode } from './constants.mjs';
 import { bondPartner } from './bonds.mjs';
 import { UnarmedDamageItem } from './itemUtils.mjs';
 import { meleeMode, meleeModeName } from './damage.mjs';
@@ -400,6 +400,37 @@ export function measureTokens(source, target) {
   return { band: bandForMeters(meters), units, meters };
 }
 
+/**
+ * Line of effect between two tokens (a physical attack, helpers/areas' rule): false when a wall that
+ * blocks movement (a closed door included) stands between them. The line goes from the nearest point of
+ * the attacker's space to the nearest point of the target's, nudged just inside each token (as a pattern
+ * leaves its token), so a wall merely touching a side doesn't block and a wall between them does. True
+ * when it can't be measured (no scene, no tokens, no wall backend).
+ */
+export function hasLineOfEffect(source, target) {
+  const backend = CONFIG.Canvas.polygonBackends?.move;
+  if (!source?.document || !target?.document || !backend?.testCollision) return true;
+  const rect = doc => {
+    const grid = canvas.grid;
+    const width = (Number(doc.width) || 1) * grid.sizeX;
+    const height = (Number(doc.height) || 1) * grid.sizeY;
+    return { left: doc.x, top: doc.y, right: doc.x + width, bottom: doc.y + height, x: doc.x + width / 2, y: doc.y + height / 2 };
+  };
+  const a = rect(source.document);
+  const b = rect(target.document);
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+  // Just inside each token, from the point of its space nearest the other
+  const inside = (point, token) => {
+    const distance = Math.hypot(token.x - point.x, token.y - point.y);
+    const nudge = distance ? 2 / distance : 0;
+    return { x: point.x + (token.x - point.x) * nudge, y: point.y + (token.y - point.y) * nudge };
+  };
+  const from = inside({ x: clamp(b.x, a.left, a.right), y: clamp(b.y, a.top, a.bottom) }, a);
+  const to = inside({ x: clamp(a.x, b.left, b.right), y: clamp(a.y, b.top, b.bottom) }, b);
+  const level = canvas.level ?? undefined;
+  return !backend.testCollision(from, to, { type: 'move', mode: 'any', ...(level ? { level } : {}) });
+}
+
 /* -------------------------------------------- */
 /*  Speed                                       */
 /* -------------------------------------------- */
@@ -673,6 +704,23 @@ export function targetRangeHtml(actor, { range = '', throwing = false, melee = f
     `<div class="sdm-roll-preview-row sdm-range-row${shownNote ? ' warn' : ''}${penalty ? ' penalty' : ''}${unreachable ? ' unreachable' : ''}">` +
     `<span>${esc(game.i18n.format('SDM.Zones.Target', { name: target.name }))}</span> <code>${esc(shown)}</code>` +
     (shownNote ? `<div class="sdm-range-note"><i class="fa-solid fa-triangle-exclamation"></i> ${esc(shownNote)}</div>` : '') +
+    `</div>`
+  );
+}
+
+/**
+ * A row for the roll preview when a physical attack has no line of effect (a wall or a closed door
+ * between the two tokens). Empty for a mental or social attack (the mind and words go through walls),
+ * for an area's attack (helpers/areas checks the area), without a target or when it reaches.
+ */
+export function targetLineOfEffectHtml(actor, { attackTarget = AttackTarget.PHYSICAL, target = null } = {}) {
+  if (attackTarget !== AttackTarget.PHYSICAL) return '';
+  const targetToken = target?.document ? target : (tokenFor(target) ?? Array.from(game.user.targets ?? [])[0]);
+  const source = tokenFor(actor);
+  if (!targetToken || !source || targetToken === source || hasLineOfEffect(source, targetToken)) return '';
+  return (
+    `<div class="sdm-roll-preview-row sdm-range-row sdm-no-line warn">` +
+    `<i class="fa-solid fa-triangle-exclamation"></i> ${esc(game.i18n.localize('SDM.Zones.NoLineOfEffect'))}` +
     `</div>`
   );
 }

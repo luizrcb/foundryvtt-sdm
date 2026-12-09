@@ -2722,6 +2722,16 @@ input[type='radio']::after {
   &.warn code {
     color: #b8860b;
   }
+
+  // A wall between a physical attack and its target (no line of effect): red, like the out-of-range row
+  &.sdm-no-line {
+    color: #b8860b;
+    font-weight: 700;
+
+    i {
+      margin-right: 4px;
+    }
+  }
 }
 
 // Actor sheets: speed in zones per round (red when lowered, e.g. slowed)

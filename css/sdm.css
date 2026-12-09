@@ -2711,6 +2711,15 @@ input[type=radio]::after {
   color: #b8860b;
 }
 
+.sdm-roll-preview .sdm-roll-preview-row.sdm-range-row.sdm-no-line {
+  color: #b8860b;
+  font-weight: 700;
+}
+
+.sdm-roll-preview .sdm-roll-preview-row.sdm-range-row.sdm-no-line i {
+  margin-right: 4px;
+}
+
 .sdm-speed {
   display: inline-flex;
   align-items: center;
