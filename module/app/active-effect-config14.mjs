@@ -1,4 +1,5 @@
 import { SdmActor } from '../documents/actor.mjs';
+import { TILE_SENSES } from '../canvas/detectionModes.mjs';
 import { $l10n } from '../helpers/globalUtils.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { featureEnabled } from '../helpers/features.mjs';
@@ -203,6 +204,11 @@ export default class SdmActiveEffectConfig14 extends ActiveEffectConfig {
         !this.document.system?.isItemMod &&
         (parent?.documentName === 'Actor' || !!this.document.transfer);
       context.canAura = !!context.fields.aura && !this.document.getFlag('sdm', 'fromAura') && (parent?.documentName === 'Actor' || this.document.transfer);
+      // The senses the aura's area is drawn for (its Sentidos, helpers/auras.mjs): none ticked, everyone
+      context.auraSenses = [...TILE_SENSES]
+        .map(id => ({ id, label: CONFIG.Canvas.detectionModes?.[id]?.label ?? id }))
+        .sort((a, b) => game.i18n.localize(a.label).localeCompare(game.i18n.localize(b.label), game.i18n.lang))
+        .map(sense => ({ ...sense, checked: !!this.document.getFlag('sdm', `senses.${sense.id}`) }));
       context.itemModTypes = Object.entries(CONFIG.SDM.itemModType).map(([k, value]) => ({
         value: k,
         label: $l10n(value)

@@ -1,4 +1,5 @@
 import { resolveEffectReferences, resolveFormulaReferences } from './effectReferences.mjs';
+import { TILE_SENSES } from '../canvas/detectionModes.mjs';
 import { $l10n } from './globalUtils.mjs';
 import { metersPerUnit, sceneZoneLimits } from './zones.mjs';
 import { buildChanges, getLightPreset, lightSettingsFrom } from './lights.mjs';
@@ -147,7 +148,7 @@ function regionData(effect, token) {
     attachment: { token: token.id },
     color: auraColor(effect, token.actor),
     displayMeasurements: false,
-    flags: { sdm: { [REGION_FLAG]: { effect: effect.uuid, token: token.id } } },
+    flags: { sdm: { [REGION_FLAG]: { effect: effect.uuid, token: token.id }, senses: auraSenses(effect) } },
     locked: true,
     restriction: aura.walls ? { enabled: true, type: 'move' } : { enabled: false },
     shapes: [
@@ -174,11 +175,18 @@ function regionData(effect, token) {
   return data;
 }
 
-/** What changes a region needs (reach, look, walls); null when it is up to date. Compared by what we last
- *  wrote (the flag's signature), not by the shape core may adjust, so updates never loop. */
+/** The senses the aura declares for its area (its Sentidos in the effect's Aura tab, canvas/visibility). */
+function auraSenses(effect) {
+  const senses = effect.getFlag('sdm', 'senses') ?? {};
+  return Object.fromEntries(TILE_SENSES.filter(id => senses[id]).map(id => [id, true]));
+}
+
+/** What changes a region needs (reach, look, walls, senses); null when it is up to date. Compared by what
+ *  we last wrote (the flag's signature), not by the shape core may adjust, so updates never loop. */
 function regionSignature(data) {
   // "grid": regions drawn while auras were round get redrawn along the grid
-  return JSON.stringify(['grid', data.name, Math.round(data.shapes[0].radius), data.visibility, !!data.restriction.enabled, data.color ?? '']);
+  const senses = Object.keys(data.flags.sdm.senses ?? {}).sort().join(',');
+  return JSON.stringify(['grid', data.name, Math.round(data.shapes[0].radius), data.visibility, !!data.restriction.enabled, data.color ?? '', senses]);
 }
 
 function regionChanges(region, data) {
@@ -187,6 +195,7 @@ function regionChanges(region, data) {
     _id: region.id,
     name: data.name,
     color: data.color,
+    'flags.sdm.senses': data.flags.sdm.senses,
     restriction: data.restriction,
     visibility: data.visibility,
     shapes: data.shapes,
