@@ -181,9 +181,9 @@ class DetectionModeThermalVision extends foundry.canvas.perception.DetectionMode
 /* -------------------------------------------- */
 
 // A running current glows in the look's green-cyan; a metal body only returns a weak echo, and that is
-// drawn as a thin contour, not a glow
+// drawn as a thin contour, not a glow — dim and half transparent, so it reads as a hint, not a target
 const EM_ACTIVE_GLOW = [0.22, 1, 0.78, 1];
-const EM_FAINT_OUTLINE = [0.16, 0.72, 0.55, 0.85];
+const EM_FAINT_OUTLINE = [0.12, 0.58, 0.44, 0.5];
 const EM_TIERS = ['active', 'faint', 'none'];
 
 // Tags that say the body carries a current (helpers/tags.mjs): machines and the constructs that run on
