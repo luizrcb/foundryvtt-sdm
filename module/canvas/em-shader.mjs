@@ -22,14 +22,14 @@ export class EmScanBackgroundVisionShader extends foundry.canvas.rendering.shade
       float right = perceivedBrightness(texture2D(primaryTexture, vSamplerUvs + vec2(texel.x, 0.0)).rgb);
       float up = perceivedBrightness(texture2D(primaryTexture, vSamplerUvs - vec2(0.0, texel.y)).rgb);
       float down = perceivedBrightness(texture2D(primaryTexture, vSamplerUvs + vec2(0.0, texel.y)).rgb);
-      float edge = smoothstep(0.04, 0.18, abs(right - left) + abs(down - up));
+      float edge = smoothstep(0.06, 0.19, abs(right - left) + abs(down - up));
 
       // Scanlines, and the band that sweeps down the screen: the lines light up as it passes
       float lines = 0.88 + 0.12 * sin(vUvs.y * screenDimensions.y * 1.5708);
       float band = 1.0 - smoothstep(0.0, 0.07, abs(vUvs.y - fract(time * 0.22)));
 
       vec3 tint = vec3(0.22, 1.0, 0.78);
-      finalColor = tint * (edge * (0.85 + 0.9 * band) + 0.025) * lines;
+      finalColor = tint * (edge * (0.8 + 0.9 * band) + 0.025) * lines;
       ${this.FALLOFF}
       // The tint is this shader's own: the ending is the base one, without the sight color's multiply
       gl_FragColor = vec4(finalColor, 1.0) * depth;
