@@ -1,12 +1,12 @@
 /**
- * The Vision menu (an experiment): the Token HUD's eye opens the looks this token can switch to — the
- * vision modes its effects and its form give it, plus its own sight — and the choice is a token flag
- * (helpers/vision.mjs), so the Referee's sync applies it. It changes only the look: the senses, the
- * range and the mechanics keep working as the effects ask.
+ * The Vision menu (an experiment): the Token HUD's eye opens what this token can perceive — the looks
+ * its effects and its form give it (or its own sight, which drops the looks' own senses) and the senses
+ * without a look of their own, each on or off. The choices are token flags (helpers/vision.mjs), so the
+ * Referee's sync applies them; the range and the rest still come from the effects.
  */
 import { $l10n } from '../helpers/globalUtils.mjs';
 import { templatePath } from '../helpers/templates.mjs';
-import { lookOfToken, lookOptions, setTokenLook } from '../helpers/vision.mjs';
+import { lookOfToken, lookOptions, senseOptions, setSenseOn, setTokenLook } from '../helpers/vision.mjs';
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -15,9 +15,10 @@ export class VisionMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     id: 'sdm-vision-menu',
     classes: ['sdm', 'sdm-vision-menu'],
     window: { title: 'SDM.Vision.MenuTitle', resizable: false },
-    position: { width: 280, height: 'auto' },
+    position: { width: 320, height: 'auto' },
     actions: {
-      pick: VisionMenu.#onPick
+      pick: VisionMenu.#onPick,
+      sense: VisionMenu.#onSense
     }
   };
 
@@ -46,6 +47,7 @@ export class VisionMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     const active = lookOfToken(this.token);
     context.mine = { active: !active };
     context.looks = lookOptions(this.token).map(look => ({ ...look, active: look.mode === active }));
+    context.senses = senseOptions(this.token);
     return context;
   }
 
@@ -57,13 +59,23 @@ export class VisionMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     await setTokenLook(token, mode);
     this.close();
   }
+
+  /** @this {VisionMenu} A sense's switch stays open: several may be turned off at once. */
+  static async #onSense(event, target) {
+    const token = this.token;
+    if (!token || (!token.isOwner && !game.user.isGM)) return;
+    const id = target.dataset.sense;
+    const on = target.dataset.on === 'true';
+    await setSenseOn(token, id, !on);
+    this.render();
+  }
 }
 
-/** The Token HUD's eye: open the menu for this token (only when it has a look to switch). */
+/** The Token HUD's eye: open the menu for this token (only when it has something to switch). */
 function onRenderTokenHUD(hud, html) {
   const token = hud?.document ?? hud?.object?.document;
   if (!token || (!token.isOwner && !game.user.isGM)) return;
-  if (!lookOptions(token).length) return;
+  if (!lookOptions(token).length && !senseOptions(token).length) return;
   const root = html?.querySelectorAll ? html : html?.[0];
   if (!root || root.querySelector('.sdm-vision-hud')) return;
   const label = $l10n('SDM.Vision.HudMenu');

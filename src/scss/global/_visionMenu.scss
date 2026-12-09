@@ -1,10 +1,28 @@
-// The Vision menu (app/vision-menu.mjs): a short list of the looks a token can switch to
+// The Vision menu (app/vision-menu.mjs): the looks a token can switch to, and the senses without a
+// look of their own on or off
 .sdm-vision-menu {
   .sdm-vision-options {
     display: flex;
     flex-direction: column;
     gap: 2px;
     padding: 6px;
+  }
+
+  .sdm-vision-senses {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 2px;
+    padding: 6px;
+    border-top: 1px solid var(--color-border-light-2, #7a7971);
+  }
+
+  .sdm-vision-heading {
+    margin: 0 0 4px;
+    font-size: var(--font-size-12, 0.75rem);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.7;
   }
 
   .sdm-vision-option {
@@ -16,7 +34,7 @@
     text-align: left;
 
     i {
-      flex: 0 0 1em;
+      flex: 0 0 1.2em;
       text-align: center;
       opacity: 0.6;
     }
