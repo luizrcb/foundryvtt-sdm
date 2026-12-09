@@ -42,7 +42,8 @@ export function setupVisionModes() {
         darkness: { adaptive: false },
         defaults: { attenuation: 0, contrast: 0.2, saturation: -0.3, brightness: 1 },
         background: { shader: shaders.WaveBackgroundVisionShader, uniforms: { colorTint: ECHO_COLOR } },
-        coloration: { shader: shaders.WaveColorationVisionShader, uniforms: { colorTint: ECHO_COLOR } }
+        // The rings are the coloration shader's colorEffect (its default is the core's magenta)
+        coloration: { shader: shaders.WaveColorationVisionShader, uniforms: { colorEffect: ECHO_COLOR } }
       }
     },
     { animated: true }
