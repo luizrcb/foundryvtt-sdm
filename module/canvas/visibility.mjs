@@ -5,8 +5,9 @@
  *    drawn as it is, with no mark). The senses that have a look of their own — the tremor waves, the sonar
  *    rings, the heat glow — are drawn on every creature they find, in plain sight or not. The senses with
  *    no look of their own (the core's see all, sense all, sense invisibility) keep the core's rule.
- *  - Heat vision shows heat, not light: a body with no temperature (a construct, a golem…) isn't drawn,
- *    though the look would draw it like any other. The one you look through and the ones you control stay.
+ *  - A look shows what its sense finds, not what the eyes would: heat vision doesn't draw a body with no
+ *    heat (a construct, a golem…), and the tremor look doesn't draw one that feel tremors doesn't find
+ *    (flying, hovering). The token you look through and the ones you control stay.
  */
 import { temperatureOf } from './detectionModes.mjs';
 
@@ -37,12 +38,28 @@ export class SdmCanvasVisibility extends foundry.canvas.groups.CanvasVisibility 
   }
 }
 
-/** Is this client looking through the heat vision mode? */
+/** Is this client looking through the heat vision mode (canvas/visionModes.mjs) or the core's tremorsense? */
 const heatVision = () => canvas?.visibility?.visionModeData?.source?.visionMode?.id === 'thermalVision';
+const tremorVision = () => canvas?.visibility?.visionModeData?.source?.visionMode?.id === 'tremorsense';
 
-/** A body with no heat, in that look: nothing to draw (the token looked through and those controlled stay). */
-const noHeatInView = token =>
-  heatVision() && !token.controlled && !token.isPreview && !token.vision?.active && temperatureOf(token.actor) === 'neutral';
+/** A body with no heat, in that look: nothing to draw. */
+const noHeatInView = token => heatVision() && temperatureOf(token.actor) === 'neutral';
+
+/**
+ * Whether the sense finds this token, the same test the canvas does for its mark: true, false, or null
+ * when the look's token has no such sense (nothing to hide by).
+ */
+function foundBy(token, id) {
+  const source = canvas?.visibility?.visionModeData?.source;
+  const mode = source?.object?.document?.detectionModes?.[id];
+  const detection = CONFIG.Canvas?.detectionModes?.[id];
+  if (!source?.active || !mode?.enabled || !detection) return null;
+  const config = canvas.visibility._createVisibilityTestConfig(token.document.getVisibilityTestPoints(), { tolerance: 0, object: token });
+  return detection.testVisibility(source, mode, config) === true;
+}
+
+/** A flying or hovering creature isn't on the ground for the tremor look: nothing to draw. */
+const offGroundInTremor = token => tremorVision() && foundBy(token, 'feelTremor') === false;
 
 /** Init: the canvas visibility and the token class (the canvas builds its groups from CONFIG.Canvas). */
 export function setupVisibility() {
@@ -53,7 +70,9 @@ export function setupVisibility() {
   CONFIG.Token.objectClass = class SdmVisionToken extends BaseToken {
     /** @override */
     get isVisible() {
-      return !noHeatInView(this) && super.isVisible;
+      if (!super.isVisible) return false;
+      if (this.controlled || this.isPreview || this.vision?.active) return true;
+      return !noHeatInView(this) && !offGroundInTremor(this);
     }
   };
 }
