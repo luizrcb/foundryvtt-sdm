@@ -45,12 +45,12 @@ const detectionType = () => foundry.canvas.perception.DetectionMode.DETECTION_TY
 export const TILE_SENSES = ['blindsight', 'bloodSense', 'thermalVision', 'emVision', 'echolocation', 'feelTremor'];
 
 /**
- * An object that declares a sense for itself (flags.sdm.senses, canvas/visibility): a tile (its own
- * document) or a door (the control's wall). A creature is a token: it has no such declaration.
+ * An object that declares a sense for itself (flags.sdm.senses, canvas/visibility): a tile, a door (the
+ * control's wall), a drawing or a region (an aura's area). A creature is a token: it declares none.
  */
 export function sensedObject(target, id) {
   const doc = target?.document ?? target?.wall?.document;
-  if (!doc || (doc.documentName !== 'Tile' && doc.documentName !== 'Wall')) return false;
+  if (!doc || !['Tile', 'Wall', 'Drawing', 'Region'].includes(doc.documentName)) return false;
   return !!doc.getFlag?.('sdm', `senses.${id}`);
 }
 

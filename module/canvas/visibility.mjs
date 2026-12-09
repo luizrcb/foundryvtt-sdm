@@ -356,26 +356,29 @@ export function setupVisibility() {
   Hooks.on('controlToken', refreshSensedTiles);
 
   // A drawing with senses of its own (its Sentidos tab): drawn only for whoever finds it with one of
-  // them, in plain sight or not. The Referee sees every drawing (the map is theirs to edit)
+  // them, in plain sight or not. As with the tiles: the Referee with no token selected sees every one,
+  // and with a token sees through it
   const BaseDrawing = CONFIG.Drawing.objectClass;
   CONFIG.Drawing.objectClass = class SdmSensedDrawing extends BaseDrawing {
     /** @override */
     get isVisible() {
       if (!super.isVisible) return false;
-      if (game.user.isGM) return true;
-      return objectFound(this, viewerSources());
+      if (this.isPreview || this.controlled) return true;
+      const sources = viewerSources();
+      return !sources || objectFound(this, sources);
     }
   };
 
   // An aura's region with senses of its own (helpers/auras.mjs): its area is drawn only for whoever
-  // finds it; the aura itself keeps applying to everyone inside. The Referee sees every region.
+  // finds it; the aura itself keeps applying to everyone inside. The Referee follows the tiles' rule.
   const BaseRegion = CONFIG.Region.objectClass;
   CONFIG.Region.objectClass = class SdmSensedRegion extends BaseRegion {
     /** @override */
     get isVisible() {
       if (!super.isVisible) return false;
-      if (game.user.isGM) return true;
-      return objectFound(this, viewerSources());
+      if (this.isPreview || this.controlled) return true;
+      const sources = viewerSources();
+      return !sources || objectFound(this, sources);
     }
   };
 
