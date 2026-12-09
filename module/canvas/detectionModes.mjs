@@ -6,8 +6,11 @@
  *  - thermal vision (after Crucible's): sight, stopped by walls and limited by the vision angle, it
  *    sees in the dark and only creatures with a temperature — machines and constructs have none — each
  *    tier with a glow of its own (hot orange/red, cold blue/purple).
+ *  - blindsight: creatures, 360°, stopped by walls, no light needed and no sight: it finds the invisible too.
+ *  - blood sense: the wounded that bleed, 360°, around walls (a smell), no light needed; a machine, a
+ *    construct, a skeleton or a ghost has no blood to smell, and nobody smells a wound that is healed.
  *
- * Both are offered in an effect's Vision tab (helpers/vision.mjs) and in the Token config. The range
+ * All are offered in an effect's Vision tab (helpers/vision.mjs) and in the Token config. The range
  * comes from the effect's vision range (spaces). A temperature comes from an active effect ("Thermal: …"
  * in the Extra folder), else the actor's `flags.sdm.temperature` (boiling, warm, cool, gelid, neutral),
  * else the burning condition, else its creature tags (burning things boil, the dead run cold, metal
@@ -134,9 +137,102 @@ class DetectionModeThermalVision extends foundry.canvas.perception.DetectionMode
   }
 }
 
+/* -------------------------------------------- */
+/*  Blindsight                                  */
+/* -------------------------------------------- */
+
+class DetectionModeBlindsight extends foundry.canvas.perception.DetectionMode {
+  constructor() {
+    super({
+      id: 'blindsight',
+      label: 'SDM.Vision.blindsight',
+      type: detectionType().OTHER,
+      walls: true,
+      angle: false
+    });
+  }
+
+  /** The creatures it finds get a white outline. */
+  static getDetectionFilter() {
+    return (this._detectionFilter ??= foundry.canvas.rendering.filters.OutlineOverlayFilter.create({
+      outlineColor: [1, 1, 1, 1],
+      knockout: true,
+      wave: false
+    }));
+  }
+
+  /** Only creatures; no sight needed (being blind is no hindrance), and the invisible are found too. */
+  _canDetect(visionSource, target) {
+    return target instanceof foundry.canvas.placeables.Token;
+  }
+}
+
+/* -------------------------------------------- */
+/*  Blood sense                                 */
+/* -------------------------------------------- */
+
+// Bodies with no blood to smell: machines and constructs, the dry or the incorporeal dead, stone and plants
+const BLOODLESS_TAGS = [
+  ...HEATLESS_TAGS,
+  'machine',
+  'synthetic',
+  'homunculus',
+  'servitor',
+  'skeleton',
+  'ghost',
+  'spirit',
+  'wraith',
+  'elemental',
+  'mineral',
+  'plant',
+  'fungus'
+];
+
+class DetectionModeBloodSense extends foundry.canvas.perception.DetectionMode {
+  constructor() {
+    super({
+      id: 'bloodSense',
+      label: 'SDM.Vision.bloodSense',
+      type: detectionType().OTHER,
+      walls: false,
+      angle: false
+    });
+  }
+
+  /** The wounded it smells get a dark red outline. */
+  static getDetectionFilter() {
+    return (this._detectionFilter ??= foundry.canvas.rendering.filters.OutlineOverlayFilter.create({
+      outlineColor: [0.6, 0, 0, 1],
+      knockout: true,
+      wave: false
+    }));
+  }
+
+  /** Only creatures that bleed, and only while they are wounded. */
+  _canDetect(visionSource, target) {
+    if (!(target instanceof foundry.canvas.placeables.Token)) return false;
+    return isBlooded(target.actor) && isWounded(target.actor);
+  }
+}
+
+/** A body that bleeds: machines and constructs, the dry dead, stone and plants have no blood (helpers/tags). */
+export function isBlooded(actor) {
+  if (!actor) return false;
+  const tags = tagsOf(actor);
+  return !BLOODLESS_TAGS.some(tag => tags.has(tag));
+}
+
+/** A wound to smell: life below its max (a body with no life has no wound). */
+export function isWounded(actor) {
+  const life = actor?.system?.life;
+  return !!life && Number(life.value) < Number(life.max);
+}
+
 /** Init: the system's detection modes (the Token config and the effect's Vision tab list them). */
 export function setupDetectionModes() {
   if (!CONFIG.Canvas?.detectionModes) return;
   CONFIG.Canvas.detectionModes.echolocation = new DetectionModeEcholocation();
   CONFIG.Canvas.detectionModes.thermalVision = new DetectionModeThermalVision();
+  CONFIG.Canvas.detectionModes.blindsight = new DetectionModeBlindsight();
+  CONFIG.Canvas.detectionModes.bloodSense = new DetectionModeBloodSense();
 }

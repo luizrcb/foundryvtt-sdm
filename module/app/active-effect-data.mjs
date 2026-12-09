@@ -125,9 +125,11 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
           senseInvisibility: new fields.BooleanField({ initial: false }),
           seeAll: new fields.BooleanField({ initial: false }),
           senseAll: new fields.BooleanField({ initial: false }),
-          // The system's own (canvas/detectionModes): sound, and heat in the dark
+          // The system's own (canvas/detectionModes): sound, heat in the dark, without sight, and blood
           echolocation: new fields.BooleanField({ initial: false }),
           thermalVision: new fields.BooleanField({ initial: false }),
+          blindsight: new fields.BooleanField({ initial: false }),
+          bloodSense: new fields.BooleanField({ initial: false }),
           // The other plane of the Noosphere (helpers/noosphere.mjs)
           seesNoosphere: new fields.BooleanField({ initial: false }),
           seesMaterial: new fields.BooleanField({ initial: false })
