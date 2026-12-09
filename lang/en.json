@@ -4304,7 +4304,7 @@
   "SDM.Counter.CoolingDown": "Cooling down: {name}",
   "SDM.Vision.Title": "Vision",
   "SDM.Vision.Enabled": "Gives vision",
-  "SDM.Vision.EnabledHint": "While it's on, its actor's tokens see this way; their own vision comes back when it ends. Seeing the invisible: the Sees invisible condition.",
+  "SDM.Vision.EnabledHint": "While it's on, its actor's tokens see this way; their own vision comes back when it ends.",
   "SDM.Vision.Mode": "Vision mode",
   "SDM.Vision.HudMenu": "Switch Vision",
   "SDM.Vision.MenuTitle": "Vision",

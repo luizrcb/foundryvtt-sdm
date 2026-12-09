@@ -7,7 +7,8 @@
  * it; the senses add up. The system's own senses have a look of their own (canvas/visionModes): granting
  * one shows it, unless the effect picks a vision mode. A form's body vision (helpers/forms.mjs) is the
  * base: an effect's look is on top of it, and the form's fills in when no effect picks one. Seeing the
- * invisible stays the Sees invisible condition (helpers/conditions).
+ * invisible is one of the senses: the Sees invisible condition (helpers/conditions) gives it, and so
+ * does any effect that carries its status — the same place as the other senses.
  *
  * The look and the senses can be chosen by the player (app/vision-menu.mjs, the Token HUD's eye): a
  * look among the ones the effects give, or its basic vision (which drops the looks' own senses), and the
@@ -26,7 +27,7 @@ const OWN_LOOK = 'own';
 // follows its look instead: basic vision has none of them)
 const SENSES_OFF_FLAG = 'sensesOff';
 // Extra senses an effect can give (Foundry's detection modes, plus the system's: canvas/detectionModes)
-export const VISION_SENSES = ['feelTremor', 'senseInvisibility', 'seeAll', 'senseAll', 'echolocation', 'thermalVision', 'emVision', 'blindsight', 'bloodSense'];
+export const VISION_SENSES = ['feelTremor', 'seeInvisibility', 'senseInvisibility', 'seeAll', 'senseAll', 'echolocation', 'thermalVision', 'emVision', 'blindsight', 'bloodSense'];
 // The Noosphere's senses (helpers/noosphere.mjs): the other plane's tokens, anywhere in range
 export const PLANE_SENSES = ['seesNoosphere', 'seesMaterial'];
 // The vision modes offered (blindness is the Blind condition's; the last three are the system's: canvas/visionModes)
@@ -54,13 +55,14 @@ export function visionSenseChoices() {
 
 // Senses that perceive the invisible and the hidden (feeling tremors doesn't: flying creatures;
 // smelling blood only a wounded body)
-const PERCEIVES_UNSEEN = ['senseInvisibility', 'seeAll', 'senseAll', 'echolocation', 'thermalVision', 'emVision', 'blindsight', 'bloodSense'];
+const PERCEIVES_UNSEEN = ['seeInvisibility', 'senseInvisibility', 'seeAll', 'senseAll', 'echolocation', 'thermalVision', 'emVision', 'blindsight', 'bloodSense'];
 // What a sense needs of the other body to reach it: blood sense smells a wound
 const senseReaches = (other, id) => id !== 'bloodSense' || smellsBlood(other);
-// Echolocation is hearing, and heat and EM vision need looking: a deaf or blind creature has them off
+// Echolocation is hearing, and seeing the invisible, heat and EM need looking: a deaf or blind creature
+// has them off
+const SIGHT_SENSES = ['seeInvisibility', 'thermalVision', 'emVision'];
 const senseOff = (actor, id) =>
-  (id === 'echolocation' && actor?.statuses?.has?.('deaf')) ||
-  ((id === 'thermalVision' || id === 'emVision') && actor?.statuses?.has?.('blind'));
+  (id === 'echolocation' && actor?.statuses?.has?.('deaf')) || (SIGHT_SENSES.includes(id) && actor?.statuses?.has?.('blind'));
 
 /** The actor's token on the scene in view (a linked actor: its first one there), or null. */
 function tokenOnCanvas(actor) {
@@ -84,8 +86,9 @@ export function perceivesUnseen(viewer, other) {
   for (const effect of viewer.allApplicableEffects?.() ?? []) {
     if (!effect.active || !givesVision(effect)) continue;
     const vision = effect.system.vision;
-    if (!PERCEIVES_UNSEEN.some(id => vision.senses?.[id] && on(id) && !senseOff(viewer, id) && senseReaches(other, id))) continue;
-    reaches.push({ spaces: vision.range ?? null });
+    const senses = effectSenses(effect);
+    if (!PERCEIVES_UNSEEN.some(id => senses.includes(id) && on(id) && !senseOff(viewer, id) && senseReaches(other, id))) continue;
+    reaches.push({ spaces: vision?.range ?? null });
   }
   const formVision = viewer.flags?.sdm?.form?.numbers?.vision;
   if (formVision?.senses?.some(id => PERCEIVES_UNSEEN.includes(id) && on(id) && !senseOff(viewer, id) && senseReaches(other, id))) {
@@ -104,9 +107,19 @@ export function perceivesUnseen(viewer, other) {
   });
 }
 
+/** An effect that carries the Sees invisible status (the condition, or a trait's own effect). */
+const carriesSeeInvisible = effect => !!effect?.statuses?.has?.('seeInvisible');
+
+/** The senses an effect gives: its Vision tab's, plus the one its Sees invisible status carries. */
+function effectSenses(effect) {
+  const senses = VISION_SENSES.filter(id => effect?.system?.vision?.senses?.[id]);
+  if (carriesSeeInvisible(effect) && !senses.includes('seeInvisibility')) senses.push('seeInvisibility');
+  return senses;
+}
+
 /** An effect that gives vision while it is on. */
 export function givesVision(effect) {
-  return !!effect?.system?.vision?.enabled;
+  return !!effect?.system?.vision?.enabled || carriesSeeInvisible(effect);
 }
 
 /**
@@ -134,9 +147,9 @@ function wantedVision(actor, scene) {
   for (const effect of actor.allApplicableEffects?.() ?? []) {
     if (!effect.active || !givesVision(effect)) continue;
     const vision = effect.system.vision;
-    const spaces = vision.range;
-    const senses = VISION_SENSES.filter(id => vision.senses?.[id]);
-    const mode = lookOf(actor, vision.mode, senses);
+    const spaces = vision?.range;
+    const senses = effectSenses(effect);
+    const mode = lookOf(actor, vision?.mode, senses);
     if (mode && CONFIG.Canvas.visionModes?.[mode]) looks.add(mode);
     sources.push({
       mode,
@@ -309,8 +322,38 @@ function schedule(actor) {
 
 const ownerOf = doc => (doc?.parent instanceof Actor ? doc.parent : doc?.parent?.parent instanceof Actor ? doc.parent.parent : null);
 
+/* -------------------------------------------- */
+/*  The old Sees invisible glue                 */
+/* -------------------------------------------- */
+
+// helpers/conditions used to write the token's mode by hand, with a 9999 range and this flag. The sync
+// owns the mode now: left as it is, the old range would look like the token's own and come back when
+// the sense ends.
+const LEGACY_FLAG = 'seeInvisibility';
+const LEGACY_RANGE = 9999;
+
+async function dropLegacySeeInvisible() {
+  for (const scene of game.scenes) {
+    for (const token of scene.tokens) {
+      if (token.getFlag?.('sdm', LEGACY_FLAG) === undefined) continue;
+      const raw = token._source?.detectionModes;
+      const entry = Array.isArray(raw) ? raw.find(m => m.id === 'seeInvisibility') : raw?.seeInvisibility;
+      const ours = !!entry?.enabled && Number(entry.range) >= LEGACY_RANGE;
+      const update = { [`flags.sdm.${LEGACY_FLAG}`]: new foundry.data.operators.ForcedDeletion() };
+      if (ours) {
+        if (Array.isArray(raw)) update.detectionModes = raw.filter(m => m.id !== 'seeInvisibility');
+        else update['detectionModes.seeInvisibility'] = new foundry.data.operators.ForcedDeletion();
+      }
+      await token.update(update).catch(error => console.error('SDM | Sees invisible cleanup failed', error));
+      // Still on: the sync gives the sense back (whole scene, as the condition always was)
+      schedule(token.actor);
+    }
+  }
+}
+
 function onEffectChange(effect, changes) {
-  if (!givesVision(effect) && !foundry.utils.hasProperty(changes ?? {}, 'system.vision')) return;
+  const touched = foundry.utils.hasProperty(changes ?? {}, 'system.vision') || foundry.utils.hasProperty(changes ?? {}, 'statuses');
+  if (!givesVision(effect) && !touched) return;
   schedule(ownerOf(effect));
 }
 
@@ -326,6 +369,11 @@ export function setupVision() {
   Hooks.on('createItem', onItemChange);
   Hooks.on('updateItem', onItemChange);
   Hooks.on('deleteItem', onItemChange);
+  // The mode the old glue left on the tokens (dropLegacySeeInvisible)
+  Hooks.once('ready', () => {
+    if (!isActiveGM()) return;
+    dropLegacySeeInvisible().catch(error => console.error('SDM | Sees invisible cleanup failed', error));
+  });
   // A form taking its NPC's vision (or ending)
   Hooks.on('updateActor', (actor, changes) => {
     if (foundry.utils.hasProperty(changes, 'flags.sdm.form') || foundry.utils.hasProperty(changes, 'flags.sdm.-=form')) schedule(actor);

@@ -4309,7 +4309,7 @@
   "SDM.Counter.CoolingDown": "Recarregando: {name}",
   "SDM.Vision.Title": "Visão",
   "SDM.Vision.Enabled": "Dá visão",
-  "SDM.Vision.EnabledHint": "Enquanto estiver ligado, os tokens do ator enxergam assim; a visão deles volta quando acabar. Ver o invisível: a condição Vê o invisível.",
+  "SDM.Vision.EnabledHint": "Enquanto estiver ligado, os tokens do ator enxergam assim; a visão deles volta quando acabar.",
   "SDM.Vision.Mode": "Modo de visão",
   "SDM.Vision.HudMenu": "Trocar a visão",
   "SDM.Vision.MenuTitle": "Visão",
