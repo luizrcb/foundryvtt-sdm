@@ -32,7 +32,7 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
       handler: CompendiumBrowser.#onHandleSubmit,
       closeOnSubmit: false
     },
-    position: { width: 825, height: 600 },
+    position: { width: 900, height: 600 },
     filters: {
       locked: {},
       initial: {

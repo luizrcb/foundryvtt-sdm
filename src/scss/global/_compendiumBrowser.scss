@@ -32,21 +32,24 @@
     padding: 8px 12px 0;
     border-bottom: 1px solid var(--color-border);
     display: flex;
+    /* Every tab stays visible: a narrow window wraps the row instead of cutting it */
+    flex-wrap: wrap;
     gap: 2px;
   }
 
   .compendium-browser .tabs-horizontal a {
-    padding: 6px 14px;
+    padding: 6px 10px;
     border-radius: 4px 4px 0 0;
     color: var(--color-text-secondary);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
     cursor: pointer;
     transition:
       background 0.15s,
       color 0.15s;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
   }
 
   .compendium-browser .tabs-horizontal a:hover {
