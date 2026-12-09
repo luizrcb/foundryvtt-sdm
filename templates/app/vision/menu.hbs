@@ -1,25 +1,27 @@
-{{#if looks.length}}
-  <div class="sdm-vision-options">
-    <button type="button" class="sdm-vision-option{{#if mine.active}} active{{/if}}" data-action="pick" data-mode="own">
-      <i class="{{#if mine.active}}fa-solid fa-circle-dot{{else}}fa-regular fa-circle{{/if}}" inert></i>
-      <span>{{localize "SDM.Vision.Own"}}</span>
-    </button>
-    {{#each looks}}
-      <button type="button" class="sdm-vision-option{{#if active}} active{{/if}}" data-action="pick" data-mode="{{mode}}">
-        <i class="{{#if active}}fa-solid fa-circle-dot{{else}}fa-regular fa-circle{{/if}}" inert></i>
-        <span>{{localize label}}</span>
+<div class="sdm-vision">
+  {{#if looks.length}}
+    <div class="sdm-vision-options">
+      <button type="button" class="sdm-vision-option{{#if mine.active}} active{{/if}}" data-action="pick" data-mode="own">
+        <i class="{{#if mine.active}}fa-solid fa-circle-dot{{else}}fa-regular fa-circle{{/if}}" inert></i>
+        <span>{{localize "SDM.Vision.Own"}}</span>
       </button>
-    {{/each}}
-  </div>
-{{/if}}
-{{#if senses.length}}
-  <div class="sdm-vision-senses">
-    <h4 class="sdm-vision-heading">{{localize "SDM.Vision.Senses"}}</h4>
-    {{#each senses}}
-      <button type="button" class="sdm-vision-option{{#if on}} active{{/if}}" data-action="sense" data-sense="{{id}}" data-on="{{on}}">
-        <i class="{{#if on}}fa-solid fa-toggle-on{{else}}fa-solid fa-toggle-off{{/if}}" inert></i>
-        <span>{{localize label}}</span>
-      </button>
-    {{/each}}
-  </div>
-{{/if}}
+      {{#each looks}}
+        <button type="button" class="sdm-vision-option{{#if active}} active{{/if}}" data-action="pick" data-mode="{{mode}}">
+          <i class="{{#if active}}fa-solid fa-circle-dot{{else}}fa-regular fa-circle{{/if}}" inert></i>
+          <span>{{localize label}}</span>
+        </button>
+      {{/each}}
+    </div>
+  {{/if}}
+  {{#if senses.length}}
+    <div class="sdm-vision-senses">
+      <h4 class="sdm-vision-heading">{{localize "SDM.Vision.Senses"}}</h4>
+      {{#each senses}}
+        <button type="button" class="sdm-vision-option{{#if on}} active{{/if}}" data-action="sense" data-sense="{{id}}" data-on="{{on}}">
+          <i class="{{#if on}}fa-solid fa-toggle-on{{else}}fa-solid fa-toggle-off{{/if}}" inert></i>
+          <span>{{localize label}}</span>
+        </button>
+      {{/each}}
+    </div>
+  {{/if}}
+</div>
