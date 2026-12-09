@@ -16,14 +16,31 @@
  *    healed. A "Blood: Fresh" effect says a body the tags would refuse does bleed.
  *
  * All are offered in an effect's Vision tab (helpers/vision.mjs) and in the Token config. The range
- * comes from the effect's vision range (spaces). A temperature comes from the burning condition — fire is
- * the hottest thing in view, whatever the body — else an active effect ("Thermal: …" in the Extra folder),
+ * comes from the effect's vision range (spaces).
+ *
+ * A tile can be found by these senses too: its own Sentidos tab (sheets/tile-config.mjs) says which
+ * ones find it, and canvas/visibility hides it from whoever doesn't. A tile isn't a creature: it has no
+ * heat to read, no blood to smell and no body to tremble — the tab's tick is the whole answer.
+ *
+ * A temperature comes from the burning condition — fire is the hottest thing in view, whatever the
+ * body — else an active effect ("Thermal: …" in the Extra folder),
  * else the actor's `flags.sdm.temperature` (boiling, warm, cool, gelid, neutral), else its creature tags
  * (the dead run cold, metal and construct bodies have no heat, everything else is warm).
  */
 import { tagsOf } from '../helpers/tags.mjs';
 
 const detectionType = () => foundry.canvas.perception.DetectionMode.DETECTION_TYPES;
+
+/**
+ * Senses a tile can be found by (its Sentidos tab, sheets/tile-config.mjs): the ones with a look of
+ * their own. The rest (see all, sense all, see invisibility) stay creature senses.
+ */
+export const TILE_SENSES = ['blindsight', 'bloodSense', 'thermalVision', 'echolocation', 'feelTremor'];
+
+/** A tile that declares this sense (flags.sdm.senses, canvas/visibility): a tile isn't a creature. */
+export function sensedTile(target, id) {
+  return target?.document?.documentName === 'Tile' && !!target.document.getFlag?.('sdm', `senses.${id}`);
+}
 
 /* -------------------------------------------- */
 /*  Echolocation                                */
@@ -49,9 +66,10 @@ class DetectionModeEcholocation extends foundry.canvas.perception.DetectionMode 
     }));
   }
 
-  /** Only creatures; a deaf creature cannot echo. Walls and range are the base test. */
+  /** Only creatures and the tiles that sound finds; a deaf creature cannot echo. Walls and range are
+   *  the base test. */
   _canDetect(visionSource, target) {
-    if (!(target instanceof foundry.canvas.placeables.Token)) return false;
+    if (!(target instanceof foundry.canvas.placeables.Token) && !sensedTile(target, 'echolocation')) return false;
     const source = visionSource.object?.document;
     if (source?.hasStatusEffect?.('deaf')) return false;
     return true;
@@ -128,13 +146,16 @@ class DetectionModeThermalVision extends foundry.canvas.perception.DetectionMode
   }
 
   /**
-   * Only creatures; the blind and the incapacitated cannot look; no light needed (the base darkness
-   * test is left out on purpose), walls and the vision angle still count.
+   * Only creatures with a temperature, and the tiles that heat finds; the blind and the incapacitated
+   * cannot look; no light needed (the base darkness test is left out on purpose), walls and the vision
+   * angle still count.
    */
   _canDetect(visionSource, target) {
-    if (!(target instanceof foundry.canvas.placeables.Token)) return false;
+    const token = target instanceof foundry.canvas.placeables.Token;
+    if (!token && !sensedTile(target, 'thermalVision')) return false;
     const source = visionSource.object?.document;
     if (source?.hasStatusEffect?.('blind') || source?.hasStatusEffect?.('incapacitated')) return false;
+    if (!token) return true;
     const tier = temperatureOf(target.actor);
     if (!tier || tier === 'neutral') return false;
     this.constructor.#pending = tier;
@@ -166,9 +187,10 @@ class DetectionModeBlindsight extends foundry.canvas.perception.DetectionMode {
     }));
   }
 
-  /** Only creatures; no sight needed (being blind is no hindrance), and the invisible are found too. */
+  /** Only creatures and the tiles without sight finds; no sight needed (being blind is no hindrance),
+   *  and the invisible are found too. */
   _canDetect(visionSource, target) {
-    return target instanceof foundry.canvas.placeables.Token;
+    return target instanceof foundry.canvas.placeables.Token || sensedTile(target, 'blindsight');
   }
 }
 
@@ -215,10 +237,11 @@ class DetectionModeBloodSense extends foundry.canvas.perception.DetectionMode {
     }));
   }
 
-  /** Only creatures with blood on them to smell: a wound, or blood that isn't theirs (a "Blood: Covered"). */
+  /** Only creatures with blood on them to smell — a wound, or blood that isn't theirs (a "Blood:
+   *  Covered") — and the tiles that blood finds. */
   _canDetect(visionSource, target) {
-    if (!(target instanceof foundry.canvas.placeables.Token)) return false;
-    return smellsBlood(target.actor);
+    if (target instanceof foundry.canvas.placeables.Token) return smellsBlood(target.actor);
+    return sensedTile(target, 'bloodSense');
   }
 }
 
@@ -273,6 +296,7 @@ class DetectionModeTremorStill extends foundry.canvas.perception.DetectionModeTr
   /** @override */
   _canDetect(visionSource, target) {
     if (!super._canDetect(visionSource, target)) return false;
+    if (!(target instanceof foundry.canvas.placeables.Token)) return sensedTile(target, 'feelTremor');
     return !STILL_STATUSES.some(status => target.document.hasStatusEffect(status));
   }
 }
