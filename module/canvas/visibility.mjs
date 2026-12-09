@@ -1,9 +1,15 @@
 /**
- * Marking what our senses find: Foundry marks a token only when basic sight and light don't reach it (a
- * creature in plain sight is drawn as it is, with no mark). Our senses (canvas/detectionModes.mjs) have
- * marks of their own — the sonar rings, the heat glow — so they are drawn on every creature they find,
- * in plain sight or not. The core's detection modes keep the core's rule.
+ * What the senses show on the canvas (canvas/detectionModes.mjs, canvas/visionModes.mjs):
+ *
+ *  - Foundry marks a token only when basic sight and light don't reach it (a creature in plain sight is
+ *    drawn as it is, with no mark). Our senses have marks of their own — the sonar rings, the heat glow —
+ *    so they are drawn on every creature they find, in plain sight or not. The core's detection modes
+ *    keep the core's rule.
+ *  - Heat vision shows heat, not light: a body with no temperature (a construct, a golem…) isn't drawn,
+ *    though the look would draw it like any other. The one you look through and the ones you control stay.
  */
+import { temperatureOf } from './detectionModes.mjs';
+
 const SENSES = ['echolocation', 'thermalVision', 'blindsight', 'bloodSense'];
 
 export class SdmCanvasVisibility extends foundry.canvas.groups.CanvasVisibility {
@@ -31,9 +37,23 @@ export class SdmCanvasVisibility extends foundry.canvas.groups.CanvasVisibility 
   }
 }
 
-/** Init: the visibility that marks what the senses find (the canvas builds its groups from CONFIG.Canvas). */
+/** Is this client looking through the heat vision mode? */
+const heatVision = () => canvas?.visibility?.visionModeData?.source?.visionMode?.id === 'thermalVision';
+
+/** A body with no heat, in that look: nothing to draw (the token looked through and those controlled stay). */
+const noHeatInView = token =>
+  heatVision() && !token.controlled && !token.isPreview && !token.vision?.active && temperatureOf(token.actor) === 'neutral';
+
+/** Init: the canvas visibility and the token class (the canvas builds its groups from CONFIG.Canvas). */
 export function setupVisibility() {
   const visibility = CONFIG.Canvas?.groups?.visibility;
-  if (!visibility) return;
-  visibility.groupClass = SdmCanvasVisibility;
+  if (visibility) visibility.groupClass = SdmCanvasVisibility;
+  // The other token classes are under this one: it is registered last (documents/token.mjs, canvas/token-life-bar.mjs)
+  const BaseToken = CONFIG.Token.objectClass;
+  CONFIG.Token.objectClass = class SdmVisionToken extends BaseToken {
+    /** @override */
+    get isVisible() {
+      return !noHeatInView(this) && super.isVisible;
+    }
+  };
 }

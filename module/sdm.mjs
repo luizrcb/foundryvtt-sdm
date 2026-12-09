@@ -828,8 +828,6 @@ Hooks.once('init', function () {
   // The system's detection modes (echolocation, thermal vision) and their vision modes
   setupDetectionModes();
   setupVisionModes();
-  // The senses mark what they find even in plain sight
-  setupVisibility();
 
   // v14
   CONFIG.ActiveEffect.phases = {
@@ -975,6 +973,8 @@ Hooks.once('init', function () {
   setupDefenseHiding();
   // After the life bar's token class (it replaces CONFIG.Token.objectClass): the Noosphere's own
   registerNoosphereTokenClasses();
+  // After the other token classes: what the senses mark, and the heat look hiding what has no heat
+  setupVisibility();
   setupOnceAbilities();
   // Table counters (bar, resets) and world triggers (rolls, counters)
   setupTableCounters();
