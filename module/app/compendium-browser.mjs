@@ -4,6 +4,7 @@ import { convertSizeUnit, quantityForPrice, quantityForWeight } from '../helpers
 import { ActorType, SizeUnit } from '../helpers/constants.mjs';
 import { bindingLabel, currentBinding } from '../helpers/keybindingSettings.mjs';
 import { removeCashFromActor } from '../macros/gm/giveCash.mjs';
+import { readPackCache, writePackCache } from './compendium-browser-cache.mjs';
 
 const ApplicationV2 = foundry.applications?.api?.ApplicationV2;
 const HandlebarsApplicationMixin = foundry.applications?.api?.HandlebarsApplicationMixin;
@@ -258,20 +259,31 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
         // 2) Compendium packs: items always, effects for the Referee (their tab is the Referee's)
         const packs = game.packs.filter(p => p.visible
           && (p.documentName === 'Item' || (game.user.isGM && p.documentName === 'ActiveEffect')));
-        console.debug(`CompendiumBrowser: ${packs.length} visible compendia, loaded in parallel.`);
+        // The packs read in a past session (same system, language and Babele) come from the durable cache:
+        // their entries already carry the translated descriptions, so the pack is not read again
+        const stamp = this.#cacheStamp();
+        const stored = await readPackCache(stamp);
+        console.debug(`CompendiumBrowser: ${stored.size} packs from the durable cache, ${packs.length} in the world.`);
 
         await Promise.all(packs.map(async pack => {
+          const packId = pack.metadata?.id || pack.id || pack.collection;
           try {
-            const packId = pack.metadata?.id || pack.id || pack.collection;
-            // One read for the whole pack, not one per document
+            const cached = stored.get(packId);
+            if (cached?.length) {
+              this.#cache.set(packId, cached);
+              items.push(...cached);
+              this.#renderOpen();
+              return;
+            }
             const docs = await pack.getDocuments();
             if (!docs.length) return;
             const packItems = docs.map(doc => this.#buildItemData(doc, false, packId));
             this.#cache.set(packId, packItems);
             items.push(...packItems);
             console.debug(`CompendiumBrowser: Pack "${packId}" loaded (${packItems.length}).`);
-            // The window shows this pack while the rest are still coming
             this.#renderOpen();
+            // Kept for the next session, the entries as they are (descriptions already translated)
+            writePackCache(stamp, packId, packItems.map(entry => this.#storable(entry)));
           } catch (err) {
             console.error(`CompendiumBrowser: Failed to process pack "${pack.id}":`, err);
           }
@@ -347,12 +359,37 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
       system: system,
       img: doc.img || (documentClass === 'ActiveEffect' ? 'icons/svg/aura.svg' : 'icons/svg/item-bag.svg'),
       description: typeof doc.description === 'string' ? doc.description : '',
+      folder: doc._source?.folder ?? doc.folder ?? null,
       uuid: uuid,
       isWorldItem: isWorld,
       packId: packId,
       searchableText: searchableText,
       _source: doc._source || null
     };
+  }
+
+  /**
+   * An entry as stored: plain data (a DataModel becomes an object), without the copy of its source.
+   */
+  static #storable(entry) {
+    return { ...entry, system: entry.system?.toObject?.() ?? entry.system ?? {}, _source: null };
+  }
+
+  /**
+   * What a stored cache is only valid for: the system, the language, Babele, and the shape of the entries.
+   * A system or Babele update, or another language, reads the packs again.
+   */
+  static #cacheStamp() {
+    const babele = game.modules.get('babele');
+    return [game.system.id, game.system.version, game.i18n.lang, babele?.active ? babele.version : '', 'v1'].join('|');
+  }
+
+  /** Throw the memory cache away (the Referee's reset in the settings): the next open reads the packs again. */
+  static forgetCache() {
+    this.#cache.clear();
+    this.#allItems = [];
+    this.#cacheReady = false;
+    this.#successNotified = false;
   }
 
   /**
@@ -1229,11 +1266,11 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
           game.packs.get(item.packId) ?? game.packs.find(p => p.collection === item.packId);
         if (pack) sourceLabel = pack.metadata?.label || item.packId;
       }
-      if (!item.isWorldItem && item._source?.folder) {
+      if (!item.isWorldItem && (item.folder ?? item._source?.folder)) {
         const pack =
           game.packs.get(item.packId) ?? game.packs.find(p => p.collection === item.packId);
         if (pack?.folders) {
-          const folderName = pack.folders.get(item._source.folder)?.name;
+          const folderName = pack.folders.get(item.folder ?? item._source?.folder)?.name;
           if (folderName) sourceLabel += ` (${folderName})`;
         }
       }
