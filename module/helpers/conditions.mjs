@@ -56,7 +56,8 @@ export const CONDITIONS = [
   C('corrode', 'icons/svg/acid.svg'),
   C('fly', 'icons/svg/wing.svg'),
   // From the compendium texts: stealth (hide, unseen), "can't be surprised", mind control, and what
-  // sees through invisibility (Eyes of Akaula, Eerie Sense)
+  // sees through invisibility (Eyes of Akaula, Eerie Sense). The Sees invisible status also gives the
+  // token the sense of the same name (helpers/vision.mjs), with or without the automation.
   // Own icon: the core hooded figures are taken (mad) or black, and look alike once darkened on sheets
   C('hidden', 'systems/sdm/assets/icons/conditions/hidden.svg'),
   C('surprised', 'systems/sdm/assets/icons/conditions/surprised.svg'),
@@ -150,10 +151,10 @@ function automatedRollMode(actor, { attack = '', ability = '', target = null, is
       if (attack === 'melee') advantage = true;
       else disadvantage = true;
     }
-    // Unseen: invisible or hidden, unless the other one sees through it (Sees invisible, or a vision
-    // sense that perceives the invisible within its range)
+    // Unseen: invisible or hidden, unless the other one sees through it (a vision sense that perceives
+    // the invisible within its range: the Sees invisible condition is one of them, helpers/vision)
     const unseen = actor => has(actor, 'invisible') || has(actor, 'hidden');
-    const sees = (viewer, other) => has(viewer, 'seeInvisible') || perceivesUnseen(viewer, other);
+    const sees = (viewer, other) => perceivesUnseen(viewer, other);
     if (unseen(target) && !sees(actor, target)) disadvantage = true;
     if (unseen(actor) && !sees(target, actor)) advantage = true;
   }
@@ -479,77 +480,11 @@ function onRenderTokenHUD(hud, html) {
 }
 
 /* -------------------------------------------- */
-/*  Sees invisible: the token's See Invisibility  */
+/*  Sees invisible                              */
 /* -------------------------------------------- */
 
-const SEE_MODE = 'seeInvisibility';
-
-/** The token's detection modes as { id: { enabled, range } } (array or record, whichever the core keeps). */
-function modesOf(token) {
-  const modes = token.detectionModes ?? token._source?.detectionModes;
-  if (Array.isArray(modes)) return Object.fromEntries(modes.map(m => [m.id, m]));
-  return modes ?? {};
-}
-
-/**
- * Give or take the token's See Invisibility detection mode, following the actor's Sees invisible
- * status (only what this added is taken away: a mode set by hand stays). Range: as far as the
- * scene goes (the token's sight range is often 0 — it sees only lit areas — which would see nothing).
- */
-const SEE_RANGE = 9999;
-async function syncSeeInvisibility(token, on) {
-  if (!CONFIG.Canvas?.detectionModes?.[SEE_MODE]) return;
-  const raw = token._source?.detectionModes;
-  const modes = modesOf(token);
-  const added = !!token.getFlag?.('sdm', 'seeInvisibility');
-  const mode = modes[SEE_MODE];
-  // Set by hand: left alone; added by this and already working: nothing to do
-  if (on && mode && !added) return;
-  if (on && mode?.enabled && mode.range >= SEE_RANGE) return;
-  if (!on && (!mode || !added)) return;
-  const range = SEE_RANGE;
-  let next;
-  if (Array.isArray(raw)) {
-    const others = raw.filter(m => m.id !== SEE_MODE);
-    next = on ? [...others, { id: SEE_MODE, enabled: true, range }] : others;
-    await token.update({ detectionModes: next, 'flags.sdm.seeInvisibility': on });
-  } else {
-    await token.update(
-      on
-        ? { [`detectionModes.${SEE_MODE}`]: { enabled: true, range }, 'flags.sdm.seeInvisibility': true }
-        : { [`detectionModes.${SEE_MODE}`]: new foundry.data.operators.ForcedDeletion(), 'flags.sdm.seeInvisibility': false }
-    );
-  }
-}
-
-/** Every token of the actor (linked: all scenes; unlinked: its own token). */
-function tokensOf(actor) {
-  if (actor?.isToken) return [actor.token].filter(Boolean);
-  return game.scenes.contents.flatMap(scene => scene.tokens.filter(t => t.actorLink && t.actorId === actor?.id));
-}
-
-async function syncActor(actor) {
-  if (!(actor instanceof Actor)) return;
-  const on = has(actor, 'seeInvisible');
-  for (const token of tokensOf(actor)) await syncSeeInvisibility(token, on);
-}
-
-// The status on the actor, or on one of its items (Eerie Sense gives it while the NPC has it)
-async function onSeeInvisibleChange(effect) {
-  if (game.users.activeGM?.id !== game.user.id || !effect.statuses?.has?.('seeInvisible')) return;
-  await syncActor(effect.parent instanceof Actor ? effect.parent : effect.parent?.parent);
-}
-
-async function onItemWithSeeInvisible(item) {
-  if (game.users.activeGM?.id !== game.user.id) return;
-  if (!item.effects?.some?.(e => e.statuses?.has?.('seeInvisible'))) return;
-  await syncActor(item.parent);
-}
-
-async function onTokenCreated(token) {
-  if (game.users.activeGM?.id !== game.user.id) return;
-  if (has(token.actor, 'seeInvisible')) await syncSeeInvisibility(token, true);
-}
+// The condition gives its actor's tokens the See Invisibility sense (helpers/vision: an effect that
+// carries the status counts as one), with or without the automation.
 
 /** A hidden attacker is seen once it attacks (on the attacker's user's game). */
 async function onAttackMessage(message, options, userId) {
@@ -600,13 +535,6 @@ function syncDeafMute() {
 
 export function setupConditions() {
   Hooks.on('createChatMessage', onAttackMessage);
-  // Sees invisible also gives the token Foundry's See Invisibility (invisible tokens show on the map)
-  Hooks.on('createActiveEffect', onSeeInvisibleChange);
-  Hooks.on('deleteActiveEffect', onSeeInvisibleChange);
-  Hooks.on('updateActiveEffect', onSeeInvisibleChange);
-  Hooks.on('createToken', onTokenCreated);
-  Hooks.on('createItem', onItemWithSeeInvisible);
-  Hooks.on('deleteItem', onItemWithSeeInvisible);
   Hooks.on('preCreateActiveEffect', onPreCreateImmune);
   Hooks.on('preCreateActiveEffect', onPreCreateEffect);
   Hooks.on('preCreateActiveEffect', onPreCreateTactical);

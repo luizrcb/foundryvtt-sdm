@@ -122,6 +122,9 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
         range: new fields.NumberField({ required: true, nullable: true, min: 0, initial: null }),
         senses: new fields.SchemaField({
           feelTremor: new fields.BooleanField({ initial: false }),
+          // The core's sight that sees invisible bodies (and a tile's invisible ink); the Sees invisible
+          // condition gives it (helpers/conditions), so the two places grant the same sense
+          seeInvisibility: new fields.BooleanField({ initial: false }),
           senseInvisibility: new fields.BooleanField({ initial: false }),
           seeAll: new fields.BooleanField({ initial: false }),
           senseAll: new fields.BooleanField({ initial: false }),
