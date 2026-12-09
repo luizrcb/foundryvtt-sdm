@@ -700,8 +700,9 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
     }
     const source = await fromUuid(uuid);
     if (source?.documentName !== 'ActiveEffect') return;
-    // A mod changes an item (its own sheet takes it), not an actor
-    if (source.system?.isItemMod) {
+    // A mod changes an item (its own sheet takes it), not an actor; a mod type without the mod flag
+    // is an item-only variant of one
+    if (source.system?.isItemMod || source.system?.modType) {
       ui.notifications.warn(game.i18n.localize('SDM.ItemModOnItem'));
       return;
     }

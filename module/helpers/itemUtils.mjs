@@ -350,16 +350,17 @@ export function registerActiveEffectLimit() {
   Hooks.on('preCreateActiveEffect', (effect, data, options, userId) => {
     const parent = effect.parent;
     const isItemMod = data.system?.isItemMod ?? effect.system?.isItemMod ?? false;
+    const modType = data.system?.modType ?? effect.system?.modType ?? '';
 
-    // A mod changes an item: on an actor there is nothing for it to modify (the item sheet takes it)
-    if (isItemMod && parent?.documentName === 'Actor') {
+    // A mod changes an item: on an actor there is nothing for it to modify (the item sheet takes it).
+    // An effect with a mod type but no mod flag is an item-only variant (a mod's extra effect): it
+    // keeps its item fields and takes no mod slot, but it still belongs to an item.
+    if ((isItemMod || modType) && parent?.documentName === 'Actor') {
       ui.notifications.warn(game.i18n.localize('SDM.ItemModOnItem'));
       return false;
     }
 
     if (parent?.documentName !== 'Item') return;
-
-    const modType = data.system?.modType ?? effect.system?.modType ?? '';
 
     if (!isItemMod) return;
 
