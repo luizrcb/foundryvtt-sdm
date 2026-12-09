@@ -12,8 +12,8 @@ const OWN_FLAG = 'ownVision';
 export const VISION_SENSES = ['feelTremor', 'senseInvisibility', 'seeAll', 'senseAll', 'echolocation', 'thermalVision'];
 // The Noosphere's senses (helpers/noosphere.mjs): the other plane's tokens, anywhere in range
 export const PLANE_SENSES = ['seesNoosphere', 'seesMaterial'];
-// The vision modes offered (blindness is the Blind condition's)
-export const VISION_MODES = ['basic', 'darkvision', 'monochromatic', 'tremorsense', 'lightAmplification'];
+// The vision modes offered (blindness is the Blind condition's; the last two are the system's: canvas/visionModes)
+export const VISION_MODES = ['basic', 'darkvision', 'monochromatic', 'tremorsense', 'lightAmplification', 'echolocation', 'thermalVision'];
 // Senses with no range of their own reach the whole scene
 const FAR = 9999;
 const SIGHT_KEYS = ['enabled', 'range', 'visionMode', 'color', 'attenuation', 'brightness', 'saturation', 'contrast'];
