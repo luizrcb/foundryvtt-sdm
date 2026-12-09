@@ -1,0 +1,12 @@
+<div class="sdm-vision-options">
+  <button type="button" class="sdm-vision-option{{#if mine.active}} active{{/if}}" data-action="pick" data-mode="own">
+    <i class="{{#if mine.active}}fa-solid fa-circle-dot{{else}}fa-regular fa-circle{{/if}}" inert></i>
+    <span>{{localize "SDM.Vision.Own"}}</span>
+  </button>
+  {{#each looks}}
+    <button type="button" class="sdm-vision-option{{#if active}} active{{/if}}" data-action="pick" data-mode="{{mode}}">
+      <i class="{{#if active}}fa-solid fa-circle-dot{{else}}fa-regular fa-circle{{/if}}" inert></i>
+      <span>{{localize label}}</span>
+    </button>
+  {{/each}}
+</div>

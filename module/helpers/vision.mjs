@@ -8,11 +8,19 @@
  * one shows it, unless the effect picks a vision mode. A form's body vision (helpers/forms.mjs) is the
  * base: an effect's look is on top of it, and the form's fills in when no effect picks one. Seeing the
  * invisible stays the Sees invisible condition (helpers/conditions).
+ *
+ * The look itself can be chosen by the player (app/vision-menu.mjs, the Token HUD's eye): a mode the
+ * effects give, or its own sight (flags.sdm.look on the token). Only the look changes — the effects'
+ * senses, range and mechanics keep working as they ask.
  */
 
 import { smellsBlood } from '../canvas/detectionModes.mjs';
 
 const OWN_FLAG = 'ownVision';
+// The look a token shows, chosen in its Token HUD's Vision menu: a vision mode id, or 'own' for its
+// own sight. Absent: whatever the effects ask for (the longest range wins its look).
+const LOOK_FLAG = 'look';
+const OWN_LOOK = 'own';
 // Extra senses an effect can give (Foundry's detection modes, plus the system's: canvas/detectionModes)
 export const VISION_SENSES = ['feelTremor', 'senseInvisibility', 'seeAll', 'senseAll', 'echolocation', 'thermalVision', 'emVision', 'blindsight', 'bloodSense'];
 // The Noosphere's senses (helpers/noosphere.mjs): the other plane's tokens, anywhere in range
@@ -106,18 +114,22 @@ const lookOf = (actor, mode, senses) => (mode && mode !== 'basic' ? mode : sense
 
 /**
  * What the actor's vision sources ask for, for a scene: { mode, range (scene units, null: the
- * token's own), senses: Set }, or null when nothing gives vision.
+ * token's own), senses: Set, looks (the modes a token may choose from) }, or null when nothing gives
+ * vision.
  */
 function wantedVision(actor, scene) {
   const perSpace = Number(scene?.grid?.distance) || 1;
   const sources = [];
+  const looks = new Set();
   for (const effect of actor.allApplicableEffects?.() ?? []) {
     if (!effect.active || !givesVision(effect)) continue;
     const vision = effect.system.vision;
     const spaces = vision.range;
     const senses = VISION_SENSES.filter(id => vision.senses?.[id]);
+    const mode = lookOf(actor, vision.mode, senses);
+    if (mode && CONFIG.Canvas.visionModes?.[mode]) looks.add(mode);
     sources.push({
-      mode: lookOf(actor, vision.mode, senses),
+      mode,
       range: spaces === null || spaces === undefined || spaces === '' ? null : Number(spaces) * perSpace,
       senses
     });
@@ -129,6 +141,7 @@ function wantedVision(actor, scene) {
   const base = formVision
     ? { mode: lookOf(actor, formVision.mode, formSenses), range: Number.isFinite(formVision.range) ? formVision.range : null, senses: formSenses }
     : null;
+  if (base?.mode && CONFIG.Canvas.visionModes?.[base.mode]) looks.add(base.mode);
   if (!sources.length && !base) return null;
 
   const ranged = sources.filter(s => s.range !== null);
@@ -140,13 +153,37 @@ function wantedVision(actor, scene) {
     if (range === null) range = base?.range ?? null;
   }
   const senses = new Set([...sources, ...(base ? [base] : [])].flatMap(s => s.senses));
-  return { mode: best?.mode || '', range, senses };
+  return { mode: best?.mode || '', range, senses, looks: [...looks] };
+}
+
+/** The looks a token may choose in its Vision menu (app/vision-menu.mjs): [{ mode, label }]. */
+export function lookOptions(token) {
+  const looks = wantedVision(token?.actor, token?.parent)?.looks ?? [];
+  return looks.map(mode => ({ mode, label: CONFIG.Canvas.visionModes?.[mode]?.label ?? mode }));
+}
+
+/** The look a token shows now: '' when it is its own, else the granted vision mode. */
+export function lookOfToken(token) {
+  if (!token) return '';
+  const chosen = `${token.getFlag?.('sdm', LOOK_FLAG) ?? ''}`.trim();
+  if (chosen === OWN_LOOK) return '';
+  const wanted = wantedVision(token.actor, token.parent);
+  const looks = wanted?.looks ?? [];
+  if (chosen && looks.includes(chosen)) return chosen;
+  return wanted?.mode ?? '';
+}
+
+/** Choose a token's look ('' for its own): a token flag; the Referee's sync applies it. */
+export async function setTokenLook(token, mode) {
+  if (!token) return;
+  await token.update({ [`flags.sdm.${LOOK_FLAG}`]: mode ? mode : OWN_LOOK });
 }
 
 /** The update that gives the token this vision (or puts its own back), or null when nothing changes. */
 function visionUpdate(token, wanted) {
   const source = token._source;
   const own = token.getFlag('sdm', OWN_FLAG);
+  const chosen = `${token.getFlag('sdm', LOOK_FLAG) ?? ''}`.trim();
   const current = source.detectionModes ?? {};
   const update = {};
 
@@ -158,15 +195,24 @@ function visionUpdate(token, wanted) {
       else if (id in current) update[`detectionModes.${id}`] = new foundry.data.operators.ForcedDeletion();
     }
     update[`flags.sdm.${OWN_FLAG}`] = new foundry.data.operators.ForcedDeletion();
+    if (chosen) update[`flags.sdm.${LOOK_FLAG}`] = new foundry.data.operators.ForcedDeletion();
     return update;
   }
 
   const kept = own ?? { sight: Object.fromEntries(SIGHT_KEYS.map(key => [key, source.sight?.[key] ?? null])), modes: {} };
   const modes = { ...(kept.modes ?? {}) };
 
+  // The look chosen in the Token HUD's Vision menu (a mode the effects give, or its own sight); a
+  // choice whose source is gone is dropped, back to the effects' own look
+  const looks = wanted.looks ?? [];
+  let mode = wanted.mode;
+  if (chosen === OWN_LOOK) mode = '';
+  else if (chosen && looks.includes(chosen)) mode = chosen;
+  else if (chosen) update[`flags.sdm.${LOOK_FLAG}`] = new foundry.data.operators.ForcedDeletion();
+
   // Sight: the mode (with its look) and range asked for, else the token's own
   const sight = { ...kept.sight, enabled: true };
-  if (wanted.mode) Object.assign(sight, { visionMode: wanted.mode, ...(CONFIG.Canvas.visionModes?.[wanted.mode]?.vision?.defaults ?? {}) });
+  if (mode) Object.assign(sight, { visionMode: mode, ...(CONFIG.Canvas.visionModes?.[mode]?.vision?.defaults ?? {}) });
   if (wanted.range !== null) sight.range = wanted.range;
   for (const key of SIGHT_KEYS) {
     if (key in sight && sight[key] !== source.sight?.[key]) update[`sight.${key}`] = sight[key];
@@ -243,6 +289,14 @@ export function setupVision() {
   // A form taking its NPC's vision (or ending)
   Hooks.on('updateActor', (actor, changes) => {
     if (foundry.utils.hasProperty(changes, 'flags.sdm.form') || foundry.utils.hasProperty(changes, 'flags.sdm.-=form')) schedule(actor);
+  });
+  // The look chosen in a token's Vision menu (app/vision-menu.mjs); a sync's own update is ignored
+  Hooks.on('updateToken', (token, changes, options) => {
+    if (options?.sdmVision) return;
+    const touched =
+      foundry.utils.hasProperty(changes ?? {}, `flags.sdm.${LOOK_FLAG}`) ||
+      foundry.utils.hasProperty(changes ?? {}, `flags.sdm.-=${LOOK_FLAG}`);
+    if (touched) schedule(token.actor);
   });
   Hooks.on('createToken', token => {
     if (token.actor && (token.getFlag('sdm', OWN_FLAG) || [...(token.actor.allApplicableEffects?.() ?? [])].some(givesVision) || token.actor.flags?.sdm?.form?.numbers?.vision)) schedule(token.actor);
