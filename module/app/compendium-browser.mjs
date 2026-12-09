@@ -173,8 +173,24 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
         'transportSpeed',
         'transportAutomatic'
       ]
+    },
+    {
+      key: 'effects',
+      label: 'SDM.CompendiumBrowser.Filters.Effects',
+      keys: ['effectMod', 'effectForm', 'effectVision', 'effectAura']
     }
   ];
+
+  /**
+   * The effects tab's filters: effects have no data models of their own to declare them, and what the
+   * Referee looks for is what the effect does (a mod, a form, a vision, an aura).
+   */
+  static EFFECT_FILTERS = new Map([
+    ['effectMod', { label: 'SDM.CompendiumBrowser.Filters.EffectMod', type: 'boolean', config: { keyPath: 'system.isItemMod' } }],
+    ['effectForm', { label: 'SDM.CompendiumBrowser.Filters.EffectForm', type: 'boolean', config: { keyPath: 'system.form.enabled' } }],
+    ['effectVision', { label: 'SDM.CompendiumBrowser.Filters.EffectVision', type: 'boolean', config: { keyPath: 'system.vision.enabled' } }],
+    ['effectAura', { label: 'SDM.CompendiumBrowser.Filters.EffectAura', type: 'boolean', config: { keyPath: 'system.aura.enabled' } }]
+  ]);
 
   static BATCHING = { MARGIN: 50, SIZE: 50 };
   static SEARCH_DELAY = 400;
@@ -992,6 +1008,8 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
             (final, second) => CompendiumBrowser.intersectFilters(second, final, context.filters),
             null
           ) ?? new Map();
+    } else if (context.filters.documentClass === 'ActiveEffect') {
+      filterDefinitions = this.constructor.EFFECT_FILTERS;
     }
     context.filterDefinitions = filterDefinitions;
 
@@ -1539,7 +1557,9 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
     }
 
     if (type === 'checkbox') {
-      this.#filters.additional[key] = checked;
+      // A filter that is off is no filter at all (not "must be false")
+      if (checked) this.#filters.additional[key] = true;
+      else delete this.#filters.additional[key];
       this.render(true);
     }
   }
