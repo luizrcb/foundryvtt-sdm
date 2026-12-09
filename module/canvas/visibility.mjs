@@ -250,9 +250,32 @@ function objectFound(object, sources) {
 }
 
 /**
+ * The cue that a door is there because of a sense: a ring in the sense's colour around its control (the
+ * Referee's preview, with no token selected, wears the first sense it declares). No sense: no ring.
+ */
+function markDoor(door, sense) {
+  const color = sense ? SENSE_MARK_COLORS[sense] ?? '#ffffff' : '';
+  if (!sense) {
+    if (!door.senseRing) return;
+    door.senseRing.clear();
+    door.senseRing.visible = false;
+    return;
+  }
+  const s = canvas.dimensions.uiScale;
+  const ring = (door.senseRing ??= door.addChild(new PIXI.Graphics()));
+  ring.eventMode = 'none';
+  ring.clear();
+  ring.lineStyle({ color, width: 6 * s, alpha: 0.18, alignment: 0.5 });
+  ring.drawCircle(20 * s, 20 * s, 26 * s);
+  ring.lineStyle({ color, width: 1.5 * s, alpha: 0.95, alignment: 0.5 });
+  ring.drawCircle(20 * s, 20 * s, 26 * s);
+  ring.visible = true;
+}
+
+/**
  * A normal door that declares senses is drawn only for whoever finds it (its control; the wall still
- * blocks for everyone). A secret door stays the core's; the Referee with no token selected sees every
- * door, and with one sees through it, as with the tiles.
+ * blocks for everyone), with a ring in the sense's colour. A secret door stays the core's; the Referee
+ * with no token selected sees every door, and with one sees through it, as with the tiles.
  */
 function applyDoorSenses() {
   const doors = canvas.controls?.doors?.children ?? [];
@@ -261,8 +284,14 @@ function applyDoorSenses() {
   for (const door of doors) {
     const doc = door.wall?.document;
     if (!doc || doc.door !== CONST.WALL_DOOR_TYPES.DOOR) continue;
-    if (!objectSensesOf(doc).length) continue;
-    door.visible = sources ? objectFound(door, sources) : true;
+    const senses = objectSensesOf(doc);
+    if (!senses.length) {
+      markDoor(door, '');
+      continue;
+    }
+    const sense = sources ? foundSense(door, sources) : SENSES.find(id => senses.includes(id)) ?? '';
+    door.visible = sources ? !!sense : true;
+    markDoor(door, sense);
   }
 }
 
