@@ -21,6 +21,9 @@
  *  - A normal door can say which senses find it too (its own Sentidos, module/sheets/wall-senses.mjs): the
  *    control is drawn only for the clients whose tokens find it with one of them, and the wall still
  *    blocks for everyone (Foundry has no wall that depends on who looks). A secret door stays the core's.
+ *  - A drawing can say which senses find it (its own Sentidos tab) and an aura's area too (the aura's
+ *    Sentidos, helpers/auras.mjs): both are drawn only for the clients whose tokens find them with one of
+ *    the senses. The aura itself keeps applying to everyone inside; the aura's light is not gated.
  *  - A target this client stops seeing is dropped from its targets, so a hidden body can't be kept
  *    targeted from memory. Another of the client's own tokens that sees it keeps it, and the Referee
  *    keeps every target (the map is theirs to read).
@@ -164,29 +167,54 @@ function clearMark(tile) {
   if (mark && !mark.destroyed) mark.destroy();
 }
 
-/** The senses a door declares for itself (its Sentidos in the wall config, module/sheets/wall-senses.mjs). */
-const doorSensesOf = doc => TILE_SENSES.filter(id => doc?.getFlag?.('sdm', `senses.${id}`));
+/** The senses an object declares for itself (its Sentidos: a tile, a door, a drawing, an aura region). */
+const objectSensesOf = doc => TILE_SENSES.filter(id => doc?.getFlag?.('sdm', `senses.${id}`));
 
-/** The points a door is found by: the two beside its middle, perpendicular to the wall, as the core tests it. */
-function doorPoints(door) {
-  const ray = door.wall.toRay();
-  const [x, y] = door.wall.midpoint;
-  const [dx, dy] = [-ray.dy, ray.dx];
-  const t = 3 / (Math.abs(dx) + Math.abs(dy));
+/**
+ * The points an object is found by: a door beside its middle (the wall itself blocks the middle, as the
+ * core tests it); a drawing or a region, its bounds (middle and the four corners).
+ */
+function objectPoints(object) {
+  if (object.wall) {
+    const ray = object.wall.toRay();
+    const [x, y] = object.wall.midpoint;
+    const [dx, dy] = [-ray.dy, ray.dx];
+    const t = 3 / (Math.abs(dx) + Math.abs(dy));
+    return [
+      { x: x + t * dx, y: y + t * dy },
+      { x: x - t * dx, y: y - t * dy }
+    ];
+  }
+  let bounds;
+  try {
+    bounds = object.bounds;
+  } catch {
+    return [];
+  }
+  if (!bounds || !Number.isFinite(bounds.x)) return [];
+  const elevation = object.document?.elevation ?? 0;
+  const inset = 1;
+  const centerX = bounds.x + bounds.width / 2;
+  const centerY = bounds.y + bounds.height / 2;
   return [
-    { x: x + t * dx, y: y + t * dy },
-    { x: x - t * dx, y: y - t * dy }
-  ];
+    { x: centerX, y: centerY },
+    { x: bounds.x + inset, y: bounds.y + inset },
+    { x: bounds.right - inset, y: bounds.y + inset },
+    { x: bounds.right - inset, y: bounds.bottom - inset },
+    { x: bounds.x + inset, y: bounds.bottom - inset }
+  ].map(point => ({ ...point, elevation }));
 }
 
 /**
- * Whether one of the sources' tokens finds the door with one of the senses it declares, the same test
- * the tiles get. No token vision on the scene: there is no sense to gate it by.
+ * Whether one of the sources' tokens finds the object with one of the senses it declares, the same test
+ * the tiles get. No senses: no gate; no token vision on the scene: no sense to gate it by.
  */
-function doorFound(door, sources) {
-  const senses = doorSensesOf(door.wall?.document);
+function objectFound(object, sources) {
+  const senses = objectSensesOf(object.document ?? object.wall?.document);
   if (!senses.length || !canvas.visibility?.tokenVision) return true;
-  const config = canvas.visibility._createVisibilityTestConfig(doorPoints(door), { tolerance: 0, object: door });
+  const points = objectPoints(object);
+  if (!points.length) return true;
+  const config = canvas.visibility._createVisibilityTestConfig(points, { tolerance: 0, object });
   for (const id of senses) {
     const detection = CONFIG.Canvas.detectionModes?.[id];
     if (!detection) continue;
@@ -212,8 +240,8 @@ function applyDoorSenses() {
   for (const door of doors) {
     const doc = door.wall?.document;
     if (!doc || doc.door !== CONST.WALL_DOOR_TYPES.DOOR) continue;
-    if (!doorSensesOf(doc).length) continue;
-    door.visible = sources ? doorFound(door, sources) : true;
+    if (!objectSensesOf(doc).length) continue;
+    door.visible = sources ? objectFound(door, sources) : true;
   }
 }
 
@@ -326,6 +354,43 @@ export function setupVisibility() {
   };
   Hooks.on('sightRefresh', refreshSensedTiles);
   Hooks.on('controlToken', refreshSensedTiles);
+
+  // A drawing with senses of its own (its Sentidos tab): drawn only for whoever finds it with one of
+  // them, in plain sight or not. The Referee sees every drawing (the map is theirs to edit)
+  const BaseDrawing = CONFIG.Drawing.objectClass;
+  CONFIG.Drawing.objectClass = class SdmSensedDrawing extends BaseDrawing {
+    /** @override */
+    get isVisible() {
+      if (!super.isVisible) return false;
+      if (game.user.isGM) return true;
+      return objectFound(this, viewerSources());
+    }
+  };
+
+  // An aura's region with senses of its own (helpers/auras.mjs): its area is drawn only for whoever
+  // finds it; the aura itself keeps applying to everyone inside. The Referee sees every region.
+  const BaseRegion = CONFIG.Region.objectClass;
+  CONFIG.Region.objectClass = class SdmSensedRegion extends BaseRegion {
+    /** @override */
+    get isVisible() {
+      if (!super.isVisible) return false;
+      if (game.user.isGM) return true;
+      return objectFound(this, viewerSources());
+    }
+  };
+
+  // The gated drawings and aura regions are asked again when the vision changes or the GM picks a token
+  const refreshSensedObjects = () => {
+    for (const drawing of canvas.drawings?.placeables ?? []) {
+      if (objectSensesOf(drawing.document).length) drawing.renderFlags.set({ refreshVisibility: true });
+    }
+    for (const region of canvas.regions?.placeables ?? []) {
+      if (objectSensesOf(region.document).length) region.renderFlags.set({ refreshVisibility: true });
+    }
+  };
+  Hooks.on('sightRefresh', refreshSensedObjects);
+  Hooks.on('controlToken', refreshSensedObjects);
+
   // A door's control follows the senses it declares, after the core has shown or hidden it
   Hooks.on('sightRefresh', applyDoorSenses);
   // A target that stops being seen goes (the Referee keeps theirs)

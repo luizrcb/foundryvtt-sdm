@@ -60,6 +60,7 @@ const templatesToLoad = [
   $$('compendium/browser-footer'),
   $$('app/map-editor'),
   $$('app/tile/senses'),
+  $$('app/drawing/senses'),
   $$('app/carousing/games/high-low'),
   $$('app/carousing/games/slots'),
   $$('app/carousing/games/roulette'),

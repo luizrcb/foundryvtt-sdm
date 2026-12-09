@@ -148,6 +148,7 @@ import { SdmCaravanSheet } from './sheets/caravan-sheet.mjs';
 import { SdmItemSheet } from './sheets/item-sheet.mjs';
 import { SdmLevelConfig } from './sheets/level-config.mjs';
 import { SdmTileConfig } from './sheets/tile-config.mjs';
+import { SdmDrawingConfig } from './sheets/drawing-config.mjs';
 import { setupWallSenses } from './sheets/wall-senses.mjs';
 import { registerNoosphereTokenClasses } from './documents/token.mjs';
 import { noosphereApi, noosphereLevelOf, setupNoosphere, switchPlaneView } from './helpers/noosphere.mjs';
@@ -909,6 +910,11 @@ Hooks.once('init', function () {
   DocumentSheetConfig.registerSheet(CONFIG.Tile.documentClass, 'sdm', SdmTileConfig, {
     makeDefault: true,
     label: 'SDM.SheetLabels.Tile'
+  });
+  // Drawings: the Sentidos tab (a drawing that only appears to whoever finds it with a sense)
+  DocumentSheetConfig.registerSheet(CONFIG.Drawing.documentClass, 'sdm', SdmDrawingConfig, {
+    makeDefault: true,
+    label: 'SDM.SheetLabels.Drawing'
   });
 
   registerSystemSettings();
