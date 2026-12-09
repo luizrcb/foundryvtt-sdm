@@ -102,6 +102,9 @@
             "senseAll": false,
             "echolocation": false,
             "thermalVision": true,
+            "emVision": false,
+            "blindsight": true,
+            "bloodSense": false,
             "seesNoosphere": false,
             "seesMaterial": false
           }
