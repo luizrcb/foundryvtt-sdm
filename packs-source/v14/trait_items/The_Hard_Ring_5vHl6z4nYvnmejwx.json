@@ -102,7 +102,6 @@
       "weapon",
       "power"
     ],
-    "slots_override": 0,
     "triggers": [
       {
         "roll": "power",
