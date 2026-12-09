@@ -10,9 +10,10 @@
  *  - feel tremors (the core's): the ground's vibration, 360° and around walls, no light needed; a flying,
  *    hovering, paralyzed or petrified body doesn't tremble (canvas/visibility hides it in that look).
  *  - blood sense: the wounded that bleed, 360°, around walls (a smell), no light needed; the bleeding
- *    condition counts even at full life. A machine, a construct, a skeleton or a ghost has no blood to
- *    smell, nor a body tagged "dried" or with the "Blood: Dried" / "Blood: None" effect, and nobody
- *    smells a wound that is healed. A "Blood: Fresh" effect says a body the tags would refuse does bleed.
+ *    condition counts even at full life, and a body covered in blood — its own or not — is smelled
+ *    whatever it is. A machine, a construct, a skeleton or a ghost has no blood to smell, nor a body
+ *    tagged "dried" or with the "Blood: Dried" / "Blood: None" effect, and nobody smells a wound that is
+ *    healed. A "Blood: Fresh" effect says a body the tags would refuse does bleed.
  *
  * All are offered in an effect's Vision tab (helpers/vision.mjs) and in the Token config. The range
  * comes from the effect's vision range (spaces). A temperature comes from the burning condition — fire is
@@ -214,40 +215,51 @@ class DetectionModeBloodSense extends foundry.canvas.perception.DetectionMode {
     }));
   }
 
-  /** Only creatures that bleed, and only while they are wounded. */
+  /** Only creatures with blood on them to smell: a wound, or blood that isn't theirs (a "Blood: Covered"). */
   _canDetect(visionSource, target) {
     if (!(target instanceof foundry.canvas.placeables.Token)) return false;
-    return isBlooded(target.actor) && isWounded(target.actor);
+    return smellsBlood(target.actor);
   }
 }
 
-// What an effect or the actor says about its blood ("Blood: …" in the Extra folder): fresh bleeds, the
-// other two don't
-const BLOOD_TIERS = ['fresh', 'dried', 'none'];
+// What an effect or the actor says about its blood ("Blood: …" in the Extra folder): on the body (its own
+// or someone else's), fresh and wounded-worthy, dried, or none at all
+const BLOOD_TIERS = ['covered', 'fresh', 'dried', 'none'];
 
-/**
- * A body with blood to smell: an effect says it ("Blood: …" dragged from the compendium), else the
- * actor's `flags.sdm.blood`, else its creature tags (machines, constructs, the dry dead, stone and
- * plants have none).
- */
-export function isBlooded(actor) {
-  if (!actor) return false;
-  for (const effect of actor.allApplicableEffects?.() ?? []) {
+/** The tier an effect or the actor gives its blood ('' when only the tags say): helpers/tags.mjs. */
+function bloodTierOf(actor) {
+  for (const effect of actor?.allApplicableEffects?.() ?? []) {
     const tier = `${effect.getFlag?.('sdm', 'blood') ?? ''}`.trim();
-    if (effect.active && BLOOD_TIERS.includes(tier)) return tier === 'fresh';
+    if (effect.active && BLOOD_TIERS.includes(tier)) return tier;
   }
-  const flagged = `${actor.getFlag?.('sdm', 'blood') ?? ''}`.trim();
-  if (BLOOD_TIERS.includes(flagged)) return flagged === 'fresh';
+  const flagged = `${actor?.getFlag?.('sdm', 'blood') ?? ''}`.trim();
+  return BLOOD_TIERS.includes(flagged) ? flagged : '';
+}
+
+/** A body that bleeds: machines and constructs, the dry dead, stone and plants have no blood. */
+function isBlooded(actor) {
   const tags = tagsOf(actor);
   return !BLOODLESS_TAGS.some(tag => tags.has(tag));
 }
 
 /** A wound to smell: the bleeding condition, or life below its max (a body with no life has no wound). */
-export function isWounded(actor) {
-  if (!actor) return false;
+function isWounded(actor) {
   if (actor.statuses?.has?.('bleeding')) return true;
   const life = actor.system?.life;
   return !!life && Number(life.value) < Number(life.max);
+}
+
+/**
+ * What the blood sense smells, the same test for its mark and for the edge in attacks: a body covered in
+ * blood always (a "Blood: Covered", its own or not, machine or not), any other only while wounded, and
+ * never one with no blood at all (the tags, "Blood: Dried", "Blood: None").
+ */
+export function smellsBlood(actor) {
+  if (!actor) return false;
+  const tier = bloodTierOf(actor);
+  if (tier === 'covered') return true;
+  if (tier === 'dried' || tier === 'none') return false;
+  return isBlooded(actor) && isWounded(actor);
 }
 
 /* -------------------------------------------- */

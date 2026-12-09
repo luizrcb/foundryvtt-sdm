@@ -10,7 +10,7 @@
  * invisible stays the Sees invisible condition (helpers/conditions).
  */
 
-import { isBlooded, isWounded } from '../canvas/detectionModes.mjs';
+import { smellsBlood } from '../canvas/detectionModes.mjs';
 
 const OWN_FLAG = 'ownVision';
 // Extra senses an effect can give (Foundry's detection modes, plus the system's: canvas/detectionModes)
@@ -43,7 +43,7 @@ export function visionSenseChoices() {
 // smelling blood only a wounded body)
 const PERCEIVES_UNSEEN = ['senseInvisibility', 'seeAll', 'senseAll', 'echolocation', 'thermalVision', 'blindsight', 'bloodSense'];
 // What a sense needs of the other body to reach it: blood sense smells a wound
-const senseReaches = (other, id) => id !== 'bloodSense' || (isBlooded(other) && isWounded(other));
+const senseReaches = (other, id) => id !== 'bloodSense' || smellsBlood(other);
 // Echolocation is hearing, and thermal vision needs looking: a deaf or blind creature has them off
 const senseOff = (actor, id) =>
   (id === 'echolocation' && actor?.statuses?.has?.('deaf')) || (id === 'thermalVision' && actor?.statuses?.has?.('blind'));
