@@ -4326,6 +4326,7 @@
   "SDM.VisionMode.echolocation": "Ecolocalização",
   "SDM.VisionMode.thermalVision": "Visão de Calor",
   "SDM.VisionMode.emVision": "Visão Eletromagnética",
+  "SDM.VisionMode.tremorsense": "Sentido Sísmico",
   "SDM.Thermal.Title": "Visão de Calor",
   "SDM.Thermal.Tone": "Tom",
   "SDM.Thermal.Hint": "O tom do visual de calor nesta cena. As criaturas mantêm as cores delas.",

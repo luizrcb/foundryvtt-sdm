@@ -4321,6 +4321,7 @@
   "SDM.VisionMode.echolocation": "Echolocation",
   "SDM.VisionMode.thermalVision": "Heat Vision",
   "SDM.VisionMode.emVision": "Electromagnetic Vision",
+  "SDM.VisionMode.tremorsense": "Seismic Sense",
   "SDM.Thermal.Title": "Heat Vision",
   "SDM.Thermal.Tone": "Tone",
   "SDM.Thermal.Hint": "The heat look's tone on this scene. The creatures keep their own colors.",

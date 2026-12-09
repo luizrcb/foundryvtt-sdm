@@ -107,6 +107,9 @@ export function setupVisionModes() {
     { animated: true }
   );
 
+  // The core's tremorsense under the system's name for it: the look that pairs with the feel-tremors sense
+  if (CONFIG.Canvas.visionModes.tremorsense) CONFIG.Canvas.visionModes.tremorsense.label = 'SDM.VisionMode.tremorsense';
+
   // The scene's own tone for the heat look (Scene config, Vision tab)
   Hooks.on('renderSceneConfig', onRenderSceneConfig);
   Hooks.on('updateScene', (scene, changes) => {
