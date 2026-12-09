@@ -7,6 +7,8 @@
  *    sees in the dark and only creatures with a temperature — machines and constructs have none — each
  *    tier with a glow of its own (hot orange/red, cold blue/purple).
  *  - blindsight: creatures, 360°, stopped by walls, no light needed and no sight: it finds the invisible too.
+ *  - feel tremors (the core's): the ground's vibration, 360° and around walls, no light needed; a flying,
+ *    hovering, paralyzed or petrified body doesn't tremble (canvas/visibility hides it in that look).
  *  - blood sense: the wounded that bleed, 360°, around walls (a smell), no light needed; a machine, a
  *    construct, a skeleton or a ghost has no blood to smell, nor a body tagged "dried" or with the
  *    "Blood: Dried" / "Blood: None" effect, and nobody smells a wound that is healed. A "Blood: Fresh"
@@ -246,6 +248,21 @@ export function isWounded(actor) {
   return !!life && Number(life.value) < Number(life.max);
 }
 
+/* -------------------------------------------- */
+/*  Feel tremors (the core's, still bodies out) */
+/* -------------------------------------------- */
+
+// Bodies that don't tremble: paralyzed (no movement) and petrified (stone, which is the ground itself)
+const STILL_STATUSES = ['paralysis', 'petrified'];
+
+class DetectionModeTremorStill extends foundry.canvas.perception.DetectionModeTremor {
+  /** @override */
+  _canDetect(visionSource, target) {
+    if (!super._canDetect(visionSource, target)) return false;
+    return !STILL_STATUSES.some(status => target.document.hasStatusEffect(status));
+  }
+}
+
 /** Init: the system's detection modes (the Token config and the effect's Vision tab list them). */
 export function setupDetectionModes() {
   if (!CONFIG.Canvas?.detectionModes) return;
@@ -253,4 +270,14 @@ export function setupDetectionModes() {
   CONFIG.Canvas.detectionModes.thermalVision = new DetectionModeThermalVision();
   CONFIG.Canvas.detectionModes.blindsight = new DetectionModeBlindsight();
   CONFIG.Canvas.detectionModes.bloodSense = new DetectionModeBloodSense();
+  // The core's feel tremors with the still bodies out (same id, label and filter)
+  if (CONFIG.Canvas.detectionModes.feelTremor) {
+    CONFIG.Canvas.detectionModes.feelTremor = new DetectionModeTremorStill({
+      id: 'feelTremor',
+      label: 'DETECTION.FeelTremor',
+      type: detectionType().MOVE,
+      walls: false,
+      angle: false
+    });
+  }
 }

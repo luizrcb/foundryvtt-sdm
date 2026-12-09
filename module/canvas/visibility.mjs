@@ -7,7 +7,7 @@
  *    no look of their own (the core's see all, sense all, sense invisibility) keep the core's rule.
  *  - A look shows what its sense finds, not what the eyes would: heat vision doesn't draw a body with no
  *    heat (a construct, a golem…), and the tremor look doesn't draw one that feel tremors doesn't find
- *    (flying, hovering). The token you look through and the ones you control stay.
+ *    (flying, hovering, paralyzed, petrified). The token you look through and the ones you control stay.
  *  - Tremorsense goes through the ground: while that look is on, the area it draws ignores walls and doors,
  *    while the line of sight (what is detected) and the light perception keep them.
  */
@@ -60,7 +60,7 @@ function foundBy(token, id) {
   return detection.testVisibility(source, mode, config) === true;
 }
 
-/** A flying or hovering creature isn't on the ground for the tremor look: nothing to draw. */
+/** A flying, hovering, paralyzed or petrified creature isn't shaking the ground for the tremor look: nothing to draw. */
 const offGroundInTremor = token => tremorVision() && foundBy(token, 'feelTremor') === false;
 
 /** Init: the canvas visibility and the token class (the canvas builds its groups from CONFIG.Canvas). */
