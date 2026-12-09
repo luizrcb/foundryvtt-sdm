@@ -198,15 +198,15 @@ async function formNumbers(effect, actor, creature = null) {
     // The attack bonus is an NPC's (a character's attacks do not use one)
     numbers.bonus = actor.type === ActorType.NPC ? bonus ?? taken(being.system?.bonus, take.bonus) : null;
     for (const [key, value] of Object.entries(numbers)) if (value === null) delete numbers[key];
-    // Its token's vision (helpers/vision.mjs): mode, range (scene units) and extra senses
+    // Its token's vision (helpers/vision.mjs): mode, range (scene units) and extra senses. A creature
+    // that sees through a sense (a bat's echolocation) has no sight range: its look reaches as far as
+    // the sense does
     const sight = being.prototypeToken?.sight;
     if (take.vision !== false && sight?.enabled) {
       const modes = being.prototypeToken.detectionModes ?? {};
-      numbers.vision = {
-        mode: sight.visionMode || '',
-        range: Number(sight.range) || 0,
-        senses: VISION_SENSES.filter(id => modes[id]?.enabled)
-      };
+      const senses = VISION_SENSES.filter(id => modes[id]?.enabled);
+      const senseRange = Math.max(0, ...senses.map(id => Number(modes[id]?.range) || 0).filter(Number.isFinite));
+      numbers.vision = { mode: sight.visionMode || '', range: Number(sight.range) || senseRange, senses };
     }
     return numbers;
   }

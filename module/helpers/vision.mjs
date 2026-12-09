@@ -99,6 +99,9 @@ function senseMode(actor, senses = []) {
   return sense ? SENSE_MODES[sense] : '';
 }
 
+/** The look asked for: its vision mode, or its sense's when it has none of its own ('basic' is none). */
+const lookOf = (actor, mode, senses) => (mode && mode !== 'basic' ? mode : senseMode(actor, senses));
+
 /**
  * What the actor's vision sources ask for, for a scene: { mode, range (scene units, null: the
  * token's own), senses: Set }, or null when nothing gives vision.
@@ -112,7 +115,7 @@ function wantedVision(actor, scene) {
     const spaces = vision.range;
     const senses = VISION_SENSES.filter(id => vision.senses?.[id]);
     sources.push({
-      mode: vision.mode || senseMode(actor, senses),
+      mode: lookOf(actor, vision.mode, senses),
       range: spaces === null || spaces === undefined || spaces === '' ? null : Number(spaces) * perSpace,
       senses
     });
@@ -122,7 +125,7 @@ function wantedVision(actor, scene) {
   const formVision = actor.flags?.sdm?.form?.numbers?.vision;
   const formSenses = formVision?.senses ?? [];
   const base = formVision
-    ? { mode: formVision.mode || senseMode(actor, formSenses), range: Number.isFinite(formVision.range) ? formVision.range : null, senses: formSenses }
+    ? { mode: lookOf(actor, formVision.mode, formSenses), range: Number.isFinite(formVision.range) ? formVision.range : null, senses: formSenses }
     : null;
   if (!sources.length && !base) return null;
 
