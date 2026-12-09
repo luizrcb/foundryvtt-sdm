@@ -63,7 +63,9 @@ export const CONDITIONS = [
   C('surprised', 'systems/sdm/assets/icons/conditions/surprised.svg'),
   C('charmed', 'systems/sdm/assets/icons/conditions/charmed.svg'),
   C('controlled', 'icons/svg/aura.svg'),
-  C('seeInvisible', 'icons/svg/eye.svg'),
+  // The condition gives the token the sense of its name (helpers/vision): its effect is born with it,
+  // and the effect's Vision tab shows it, locked
+  C('seeInvisible', 'icons/svg/eye.svg', { system: { vision: { enabled: true, senses: { seeInvisibility: true } } } }),
   // Declared actions (the book's Actions): what a combatant is doing until its next turn. They only
   // suggest a bonus or penalty in the roll dialogs (preselected, changeable), with or without the
   // automation; put on during a combat they end at the start of its next turn. Sprint is a zone more

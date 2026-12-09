@@ -108,7 +108,7 @@ export function perceivesUnseen(viewer, other) {
 }
 
 /** An effect that carries the Sees invisible status (the condition, or a trait's own effect). */
-const carriesSeeInvisible = effect => !!effect?.statuses?.has?.('seeInvisible');
+export const carriesSeeInvisible = effect => !!effect?.statuses?.has?.('seeInvisible');
 
 /** The senses an effect gives: its Vision tab's, plus the one its Sees invisible status carries. */
 function effectSenses(effect) {
