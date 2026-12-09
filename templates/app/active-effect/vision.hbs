@@ -17,11 +17,13 @@
     <label>{{localize 'SDM.Vision.Range'}}</label>
     <input type="number" name="system.vision.range" value="{{vision.range}}" min="0" step="any" data-dtype="Number" />
   </div>
-  <div class="form-group sdm-vision-senses" data-tooltip="{{localize 'SDM.Vision.SensesHint'}}">
+  <div class="form-group stacked sdm-vision-senses" data-tooltip="{{localize 'SDM.Vision.SensesHint'}}">
     <label>{{localize 'SDM.Vision.Senses'}}</label>
-    {{#each visionSenses}}
-    <label class="checkbox"><input type="checkbox" name="system.vision.senses.{{this.id}}" {{checked this.checked}} /> {{localize this.label}}</label>
-    {{/each}}
+    <div class="sdm-sense-options">
+      {{#each visionSenses}}
+      <label class="checkbox"><input type="checkbox" name="system.vision.senses.{{this.id}}" {{checked this.checked}} /> {{localize this.label}}</label>
+      {{/each}}
+    </div>
   </div>
   {{/if}}
 </section>
