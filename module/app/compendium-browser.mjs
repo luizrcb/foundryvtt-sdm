@@ -197,7 +197,7 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
     {
       key: 'body',
       label: 'SDM.CompendiumBrowser.Filters.EffectBody',
-      keys: ['temperature', 'blood']
+      keys: ['temperature', 'blood', 'em']
     }
   ];
 

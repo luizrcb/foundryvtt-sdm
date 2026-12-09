@@ -1,13 +1,16 @@
 /**
- * The system's vision modes (the look of the two senses in canvas/detectionModes.mjs):
+ * The system's vision modes (the look of the senses in canvas/detectionModes.mjs):
  *
  *  - echolocation: the world as sonar, cyan waves, no light needed (echoing, a deaf creature can't).
  *  - heat vision: the world in heat, desaturated and warm, no light needed (the blind can't look).
+ *  - electromagnetic vision: the world as a technical schematic, green-cyan contours, scanlines and a
+ *    sweeping band, no light needed (the blind can't read it).
  *
  * A vision mode only changes how the sight is drawn: the walls, the range and which creatures are found
- * are the detection modes' business. Both are offered in an effect's Vision tab (helpers/vision.mjs) and
+ * are the detection modes' business. They are offered in an effect's Vision tab (helpers/vision.mjs) and
  * in the Token config; the range comes from the effect.
  */
+import { EmScanBackgroundVisionShader } from './em-shader.mjs';
 
 // Echolocation's waves; the core's tremorsense has the same shaders in magenta
 const ECHO_COLOR = [0.35, 0.85, 1];
@@ -83,6 +86,26 @@ export function setupVisionModes() {
       defaults: { color: HEAT_COLOR, attenuation: 0, contrast: 0.15, saturation: -0.5, brightness: 1 }
     }
   });
+
+  // Electromagnetic vision: the world as a schematic — the edges of what is in view in green-cyan over
+  // black, fine scanlines, and a band sweeping down the screen. The tint is the shader's own.
+  CONFIG.Canvas.visionModes.emVision = new VisionMode(
+    {
+      id: 'emVision',
+      label: 'SDM.VisionMode.emVision',
+      canvas: {
+        shader: shaders.ColorAdjustmentsSamplerShader,
+        uniforms: { contrast: 0.15, saturation: -1, exposure: -0.35 }
+      },
+      lighting: unlit(),
+      vision: {
+        darkness: { adaptive: false },
+        defaults: { attenuation: 0, contrast: 0, saturation: 0, brightness: 1 },
+        background: { shader: EmScanBackgroundVisionShader }
+      }
+    },
+    { animated: true }
+  );
 
   // The scene's own tone for the heat look (Scene config, Vision tab)
   Hooks.on('renderSceneConfig', onRenderSceneConfig);

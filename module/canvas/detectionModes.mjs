@@ -6,6 +6,11 @@
  *  - thermal vision (after Crucible's): sight, stopped by walls and limited by the vision angle, it
  *    sees in the dark and only creatures with a temperature — machines and constructs have none — each
  *    tier with a glow of its own (hot orange/red, cold blue/purple).
+ *  - electromagnetic vision: sight, stopped by walls and limited by the vision angle, it reads two
+ *    signatures in the dark. A running current — a machine, a construct, a body tagged electric — glows
+ *    bright green-cyan; metal alone (iron, brass, bronze, gold, silver, lead) only returns a weak echo,
+ *    a thin contour. Flesh has no signal, a machine that is off has none either ("EM: None"), and an
+ *    invisible body still emits. The other half of the thermal's world.
  *  - blindsight: creatures, 360°, stopped by walls, no light needed and no sight: it finds the invisible too.
  *  - feel tremors (the core's): the ground's vibration, 360° and around walls, no light needed; a flying,
  *    hovering, paralyzed or petrified body doesn't tremble (canvas/visibility hides it in that look).
@@ -35,7 +40,7 @@ const detectionType = () => foundry.canvas.perception.DetectionMode.DETECTION_TY
  * Senses a tile can be found by (its Sentidos tab, sheets/tile-config.mjs): the ones with a look of
  * their own. The rest (see all, sense all, see invisibility) stay creature senses.
  */
-export const TILE_SENSES = ['blindsight', 'bloodSense', 'thermalVision', 'echolocation', 'feelTremor'];
+export const TILE_SENSES = ['blindsight', 'bloodSense', 'thermalVision', 'emVision', 'echolocation', 'feelTremor'];
 
 /** A tile that declares this sense (flags.sdm.senses, canvas/visibility): a tile isn't a creature. */
 export function sensedTile(target, id) {
@@ -166,6 +171,123 @@ class DetectionModeThermalVision extends foundry.canvas.perception.DetectionMode
     }
     const tier = temperatureOf(target.actor);
     if (!tier || tier === 'neutral') return false;
+    this.constructor.#pending = tier;
+    return true;
+  }
+}
+
+/* -------------------------------------------- */
+/*  Electromagnetic vision                      */
+/* -------------------------------------------- */
+
+// A running current glows in the look's green-cyan; a metal body only returns a weak echo, and that is
+// drawn as a thin contour, not a glow
+const EM_ACTIVE_GLOW = [0.22, 1, 0.78, 1];
+const EM_FAINT_OUTLINE = [0.16, 0.72, 0.55, 0.85];
+const EM_TIERS = ['active', 'faint', 'none'];
+
+// Tags that say the body carries a current (helpers/tags.mjs): machines and the constructs that run on
+// one, the living synthetics and the biomech bodies, and a body tagged electric. A dead machine is an
+// "EM: None" effect, not a tag; a body with an implant is an "EM: Faint" one.
+const EM_TAGS = [
+  'machine',
+  'construct',
+  'golem',
+  'automaton',
+  'robot',
+  'android',
+  'cyborg',
+  'biomech',
+  'synthetic',
+  'homunculus',
+  'servitor',
+  'machine-human',
+  'electric'
+];
+
+// Metal returns the current weakly — it conducts and reflects it, it does not emit it — so it is the
+// faint signature: a thin contour, not a glow. Uranium is left out on purpose: that is a radiation
+// signature, not an electromagnetic one.
+const EM_METAL_TAGS = ['metal', 'iron', 'brass', 'bronze', 'gold', 'silver', 'lead'];
+
+/**
+ * An actor's electromagnetic signature for electromagnetic vision: an active effect (the "EM: …"
+ * effects dragged from the compendium) says it first, else its `flags.sdm.em`, else its creature tags —
+ * a current when it runs (a machine, a body tagged electric), the weak return of metal otherwise, and
+ * no signal at all for flesh.
+ */
+export function emSignatureOf(actor) {
+  if (!actor) return 'none';
+  for (const effect of actor.allApplicableEffects?.() ?? []) {
+    const tier = `${effect.getFlag?.('sdm', 'em') ?? ''}`.trim();
+    if (effect.active && EM_TIERS.includes(tier)) return tier;
+  }
+  const flagged = `${actor.getFlag?.('sdm', 'em') ?? ''}`.trim();
+  if (EM_TIERS.includes(flagged)) return flagged;
+  const tags = tagsOf(actor);
+  if (EM_TAGS.some(tag => tags.has(tag))) return 'active';
+  return EM_METAL_TAGS.some(tag => tags.has(tag)) ? 'faint' : 'none';
+}
+
+class DetectionModeEmVision extends foundry.canvas.perception.DetectionMode {
+  constructor() {
+    super({
+      id: 'emVision',
+      label: 'SDM.Vision.emVision',
+      type: detectionType().SIGHT
+    });
+  }
+
+  // One mark per tier, made once; the tier of the target being tested, for the filter below
+  static #filters = new Map();
+  static #pending = null;
+
+  /**
+   * The mark of a signature tier: a glow while the body runs, a thin contour when it is only metal (a
+   * tile's mark is the metal one — an object, not a body, canvas/visibility).
+   */
+  static filterOf(tier = 'faint') {
+    const key = tier === 'active' ? 'active' : 'faint';
+    let filter = this.#filters.get(key);
+    if (!filter) {
+      filter =
+        key === 'active'
+          ? foundry.canvas.rendering.filters.GlowOverlayFilter.create({ glowColor: EM_ACTIVE_GLOW })
+          : foundry.canvas.rendering.filters.OutlineOverlayFilter.create({
+              outlineColor: EM_FAINT_OUTLINE,
+              thickness: [1, 1],
+              knockout: true,
+              wave: false
+            });
+      this.#filters.set(key, filter);
+    }
+    return filter;
+  }
+
+  static getDetectionFilter() {
+    const tier = this.#pending;
+    this.#pending = null;
+    return tier ? this.filterOf(tier) : undefined;
+  }
+
+  /**
+   * Only creatures with a current, and the tiles that EM finds; the blind and the incapacitated cannot
+   * read; no light needed (the base darkness test is left out on purpose), walls and the vision angle
+   * still count. A machine that is off has no signal, and an invisible one is still found (the base
+   * invisibility test is left out too).
+   */
+  _canDetect(visionSource, target) {
+    const token = target instanceof foundry.canvas.placeables.Token;
+    if (!token && !sensedTile(target, 'emVision')) return false;
+    const source = visionSource.object?.document;
+    if (source?.hasStatusEffect?.('blind') || source?.hasStatusEffect?.('incapacitated')) return false;
+    if (!token) {
+      // A tile is an object, not a body: its metal returns a weak echo, drawn as the thin contour
+      this.constructor.#pending = 'faint';
+      return true;
+    }
+    const tier = emSignatureOf(target.actor);
+    if (!tier || tier === 'none') return false;
     this.constructor.#pending = tier;
     return true;
   }
@@ -314,6 +436,7 @@ export function setupDetectionModes() {
   if (!CONFIG.Canvas?.detectionModes) return;
   CONFIG.Canvas.detectionModes.echolocation = new DetectionModeEcholocation();
   CONFIG.Canvas.detectionModes.thermalVision = new DetectionModeThermalVision();
+  CONFIG.Canvas.detectionModes.emVision = new DetectionModeEmVision();
   CONFIG.Canvas.detectionModes.blindsight = new DetectionModeBlindsight();
   CONFIG.Canvas.detectionModes.bloodSense = new DetectionModeBloodSense();
   // The core's darkvision sense under a name of its own: its look (the vision mode) is "Visão no Escuro",

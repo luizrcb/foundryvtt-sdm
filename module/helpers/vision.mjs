@@ -4,7 +4,7 @@
  * duration, a consumable's Use, a form. Foundry's effects can't reach a token, so the Referee's game
  * sets the tokens' sight and detection modes and keeps what they had (flags.sdm.ownVision) to put it
  * back when no effect gives vision any more. Several at once: the longest range wins, its mode with
- * it; the senses add up. The system's two senses have a look of their own (canvas/visionModes): granting
+ * it; the senses add up. The system's own senses have a look of their own (canvas/visionModes): granting
  * one shows it, unless the effect picks a vision mode. A form's body vision (helpers/forms.mjs) is the
  * base: an effect's look is on top of it, and the form's fills in when no effect picks one. Seeing the
  * invisible stays the Sees invisible condition (helpers/conditions).
@@ -14,13 +14,13 @@ import { smellsBlood } from '../canvas/detectionModes.mjs';
 
 const OWN_FLAG = 'ownVision';
 // Extra senses an effect can give (Foundry's detection modes, plus the system's: canvas/detectionModes)
-export const VISION_SENSES = ['feelTremor', 'senseInvisibility', 'seeAll', 'senseAll', 'echolocation', 'thermalVision', 'blindsight', 'bloodSense'];
+export const VISION_SENSES = ['feelTremor', 'senseInvisibility', 'seeAll', 'senseAll', 'echolocation', 'thermalVision', 'emVision', 'blindsight', 'bloodSense'];
 // The Noosphere's senses (helpers/noosphere.mjs): the other plane's tokens, anywhere in range
 export const PLANE_SENSES = ['seesNoosphere', 'seesMaterial'];
-// The vision modes offered (blindness is the Blind condition's; the last two are the system's: canvas/visionModes)
-export const VISION_MODES = ['basic', 'darkvision', 'monochromatic', 'tremorsense', 'lightAmplification', 'echolocation', 'thermalVision'];
+// The vision modes offered (blindness is the Blind condition's; the last three are the system's: canvas/visionModes)
+export const VISION_MODES = ['basic', 'darkvision', 'monochromatic', 'tremorsense', 'lightAmplification', 'echolocation', 'thermalVision', 'emVision'];
 // A sense that has a look of its own (canvas/visionModes): granting it shows the world that way
-const SENSE_MODES = { echolocation: 'echolocation', thermalVision: 'thermalVision' };
+const SENSE_MODES = { echolocation: 'echolocation', thermalVision: 'thermalVision', emVision: 'emVision' };
 // Senses with no range of their own reach the whole scene
 const FAR = 9999;
 const SIGHT_KEYS = ['enabled', 'range', 'visionMode', 'color', 'attenuation', 'brightness', 'saturation', 'contrast'];
@@ -41,12 +41,13 @@ export function visionSenseChoices() {
 
 // Senses that perceive the invisible and the hidden (feeling tremors doesn't: flying creatures;
 // smelling blood only a wounded body)
-const PERCEIVES_UNSEEN = ['senseInvisibility', 'seeAll', 'senseAll', 'echolocation', 'thermalVision', 'blindsight', 'bloodSense'];
+const PERCEIVES_UNSEEN = ['senseInvisibility', 'seeAll', 'senseAll', 'echolocation', 'thermalVision', 'emVision', 'blindsight', 'bloodSense'];
 // What a sense needs of the other body to reach it: blood sense smells a wound
 const senseReaches = (other, id) => id !== 'bloodSense' || smellsBlood(other);
-// Echolocation is hearing, and thermal vision needs looking: a deaf or blind creature has them off
+// Echolocation is hearing, and heat and EM vision need looking: a deaf or blind creature has them off
 const senseOff = (actor, id) =>
-  (id === 'echolocation' && actor?.statuses?.has?.('deaf')) || (id === 'thermalVision' && actor?.statuses?.has?.('blind'));
+  (id === 'echolocation' && actor?.statuses?.has?.('deaf')) ||
+  ((id === 'thermalVision' || id === 'emVision') && actor?.statuses?.has?.('blind'));
 
 /** The actor's token on the scene in view (a linked actor: its first one there), or null. */
 function tokenOnCanvas(actor) {

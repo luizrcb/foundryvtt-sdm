@@ -671,6 +671,7 @@ SDM.creatureTags = {
   state: {
     'glowing': 'SDM.CreatureTag.glowing',
     'radioactive': 'SDM.CreatureTag.radioactive',
+    'electric': 'SDM.CreatureTag.electric',
     'burning': 'SDM.CreatureTag.burning',
     'caustic': 'SDM.CreatureTag.caustic',
     'corrosive': 'SDM.CreatureTag.corrosive',
@@ -726,6 +727,7 @@ SDM.creatureTags = {
     'metal': 'SDM.CreatureTag.metal',
     'iron': 'SDM.CreatureTag.iron',
     'brass': 'SDM.CreatureTag.brass',
+    'bronze': 'SDM.CreatureTag.bronze',
     'gold': 'SDM.CreatureTag.gold',
     'silver': 'SDM.CreatureTag.silver',
     'lead': 'SDM.CreatureTag.lead',

@@ -125,9 +125,11 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
           senseInvisibility: new fields.BooleanField({ initial: false }),
           seeAll: new fields.BooleanField({ initial: false }),
           senseAll: new fields.BooleanField({ initial: false }),
-          // The system's own (canvas/detectionModes): sound, heat in the dark, without sight, and blood
+          // The system's own (canvas/detectionModes): sound, heat in the dark, current in the dark,
+          // without sight, and blood
           echolocation: new fields.BooleanField({ initial: false }),
           thermalVision: new fields.BooleanField({ initial: false }),
+          emVision: new fields.BooleanField({ initial: false }),
           blindsight: new fields.BooleanField({ initial: false }),
           bloodSense: new fields.BooleanField({ initial: false }),
           // The other plane of the Noosphere (helpers/noosphere.mjs)
@@ -290,6 +292,7 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
           feelTremor: 'DETECTION.FeelTremor',
           echolocation: 'SDM.Vision.echolocation',
           thermalVision: 'SDM.Vision.thermalVision',
+          emVision: 'SDM.Vision.emVision',
           blindsight: 'SDM.Vision.blindsight',
           bloodSense: 'SDM.Vision.bloodSense',
           seesNoosphere: 'SDM.Vision.seesNoosphere'
@@ -348,6 +351,18 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
           covered: 'SDM.FILTERS.BloodCovered',
           dried: 'SDM.FILTERS.BloodDried',
           none: 'SDM.FILTERS.BloodNone'
+        }
+      }
+    });
+    filters.set('em', {
+      label: 'SDM.FILTERS.Em',
+      type: 'set',
+      config: {
+        keyPath: 'flags.sdm.em',
+        choices: {
+          active: 'SDM.FILTERS.EmActive',
+          faint: 'SDM.FILTERS.EmFaint',
+          none: 'SDM.FILTERS.EmNone'
         }
       }
     });
