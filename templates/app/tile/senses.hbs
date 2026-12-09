@@ -1,0 +1,12 @@
+{{! A tile's Sentidos tab: it is drawn only for whoever finds it with one of these senses (canvas/visibility) }}
+<div class="tab scrollable{{#if tab.active}} active{{/if}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  <p class="hint">{{localize 'SDM.Tile.SensesHint'}}</p>
+  {{#each senses}}
+  <div class="form-group">
+    <label>{{localize this.label}}</label>
+    <div class="form-fields">
+      <input type="checkbox" name="flags.sdm.senses.{{this.id}}" {{checked this.checked}} />
+    </div>
+  </div>
+  {{/each}}
+</div>

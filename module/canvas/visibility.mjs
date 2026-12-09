@@ -13,8 +13,10 @@
  *    blindsight (anything, sightless).
  *  - Tremorsense goes through the ground: while that look is on, the area it draws ignores walls and doors,
  *    while the line of sight (what is detected) and the light perception keep them.
+ *  - A tile can say which senses find it (its Sentidos tab): it is drawn only for the clients whose tokens
+ *    find it with one of them, and hidden for the rest. The GM always sees it (to edit the map).
  */
-import { temperatureOf } from './detectionModes.mjs';
+import { TILE_SENSES, temperatureOf } from './detectionModes.mjs';
 import { thermalColorOf } from './visionModes.mjs';
 
 // The mark's precedence (see the header): the narrowest sense first
@@ -72,6 +74,49 @@ function foundBy(token, id) {
 /** A flying, hovering, paralyzed or petrified creature isn't shaking the ground for the tremor look: nothing to draw. */
 const offGroundInTremor = token => tremorVision() && foundBy(token, 'feelTremor') === false;
 
+/** The senses a tile declares for itself (the tile config's Sentidos tab, canvas/detectionModes). */
+const tileSensesOf = doc => TILE_SENSES.filter(id => doc?.getFlag?.('sdm', `senses.${id}`));
+
+/** The points a tile is found by: its center and four corners, turned as it is drawn. */
+function tilePoints(tile) {
+  const { x, y, width, height, anchorX = 0.5, anchorY = 0.5, rotation = 0 } = tile.document.shape;
+  const rad = Math.toRadians(rotation);
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const left = -anchorX * width;
+  const right = (1 - anchorX) * width;
+  const top = -anchorY * height;
+  const bottom = (1 - anchorY) * height;
+  const elevation = tile.document.elevation;
+  return [
+    [0, 0],
+    [left, top],
+    [right, top],
+    [right, bottom],
+    [left, bottom]
+  ].map(([lx, ly]) => ({ x: x + lx * cos - ly * sin, y: y + lx * sin + ly * cos, elevation }));
+}
+
+/**
+ * Whether one of this client's tokens finds the tile with one of the senses it declares: it shows only to
+ * them. No senses, no gate; and with no token vision on the scene there is no sense to gate it by.
+ */
+function tileFound(tile) {
+  const senses = tileSensesOf(tile.document);
+  if (!senses.length || !canvas.visibility?.tokenVision) return true;
+  const config = canvas.visibility._createVisibilityTestConfig(tilePoints(tile), { tolerance: 0, object: tile });
+  for (const source of canvas.effects.visionSources) {
+    if (!source.active) continue;
+    const modes = source.object?.document?.detectionModes ?? {};
+    for (const id of senses) {
+      const mode = modes[id];
+      const detection = CONFIG.Canvas.detectionModes?.[id];
+      if (mode?.enabled && detection?.testVisibility(source, mode, config) === true) return true;
+    }
+  }
+  return false;
+}
+
 /** Init: the canvas visibility and the token class (the canvas builds its groups from CONFIG.Canvas). */
 export function setupVisibility() {
   const visibility = CONFIG.Canvas?.groups?.visibility;
@@ -86,6 +131,20 @@ export function setupVisibility() {
       return !noHeatInView(this) && !offGroundInTremor(this);
     }
   };
+
+  // A tile with senses of its own (the tile config's Sentidos tab): found by them only, for this client
+  const BaseTile = CONFIG.Tile.objectClass;
+  CONFIG.Tile.objectClass = class SdmSensedTile extends BaseTile {
+    /** @override */
+    get isVisible() {
+      return super.isVisible && (game.user.isGM || tileFound(this));
+    }
+  };
+  Hooks.on('sightRefresh', () => {
+    for (const tile of canvas.tiles?.placeables ?? []) {
+      if (tileSensesOf(tile.document).length) tile.renderFlags.set({ refreshVisibility: true });
+    }
+  });
 
   // The tremor look goes through the ground: the area it draws ignores walls and doors, but the line of
   // sight (detection) and the light perception are built as for any other mode and keep them
