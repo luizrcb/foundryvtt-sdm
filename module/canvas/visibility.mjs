@@ -8,7 +8,8 @@
  *  - A look shows what its sense finds, not what the eyes would: heat vision doesn't draw a body with no
  *    heat (a construct, a golem…), and the tremor look doesn't draw one that feel tremors doesn't find
  *    (flying, hovering). The token you look through and the ones you control stay.
- *  - Tremorsense goes through the ground: while that look is on, the walls don't bound what the token sees.
+ *  - Tremorsense goes through the ground: while that look is on, the area it draws ignores walls and doors,
+ *    while the line of sight (what is detected) and the light perception keep them.
  */
 import { temperatureOf } from './detectionModes.mjs';
 
@@ -75,12 +76,20 @@ export function setupVisibility() {
       if (this.controlled || this.isPreview || this.vision?.active) return true;
       return !noHeatInView(this) && !offGroundInTremor(this);
     }
+  };
 
-    /** @override Tremorsense goes through the ground: walls and doors don't bound that look's vision. */
-    _getVisionSourceData() {
-      const data = super._getVisionSourceData();
-      if (data.visionMode === 'tremorsense') data.walls = false;
-      return data;
+  // The tremor look goes through the ground: the area it draws ignores walls and doors, but the line of
+  // sight (detection) and the light perception are built as for any other mode and keep them
+  const BaseSource = CONFIG.Canvas.visionSourceClass;
+  CONFIG.Canvas.visionSourceClass = class SdmVisionSource extends BaseSource {
+    /** @override */
+    _createShapes() {
+      super._createShapes();
+      if (this.data.visionMode !== 'tremorsense') return;
+      const config = this._getPolygonConfiguration();
+      const area = this._getPolygonBackend().create(this.origin, { ...config, edgeTypes: { ...config.edgeTypes, wall: false } });
+      const radius = this.radius || this.data.externalRadius;
+      this.shape = radius < area.config.radius ? area.applyConstraint(new PIXI.Circle(this.data.x, this.data.y, radius)) : area;
     }
   };
 }
