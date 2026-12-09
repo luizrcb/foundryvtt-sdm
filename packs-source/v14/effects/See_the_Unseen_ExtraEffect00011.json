@@ -32,7 +32,9 @@
   "origin": null,
   "tint": "#ffffff",
   "transfer": true,
-  "statuses": [],
+  "statuses": [
+    "seeInvisible"
+  ],
   "showIcon": 1,
   "flags": {},
   "_stats": {

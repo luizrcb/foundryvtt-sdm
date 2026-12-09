@@ -114,7 +114,9 @@
       "description": "",
       "tint": "#ffffff",
       "transfer": true,
-      "statuses": [],
+      "statuses": [
+        "seeInvisible"
+      ],
       "sort": 0,
       "flags": {},
       "_stats": {
