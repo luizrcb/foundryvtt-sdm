@@ -2,15 +2,15 @@
  * What the senses show on the canvas (canvas/detectionModes.mjs, canvas/visionModes.mjs):
  *
  *  - Foundry marks a token only when basic sight and light don't reach it (a creature in plain sight is
- *    drawn as it is, with no mark). Our senses have marks of their own — the sonar rings, the heat glow —
- *    so they are drawn on every creature they find, in plain sight or not. The core's detection modes
- *    keep the core's rule.
+ *    drawn as it is, with no mark). The senses that have a look of their own — the tremor waves, the sonar
+ *    rings, the heat glow — are drawn on every creature they find, in plain sight or not. The senses with
+ *    no look of their own (the core's see all, sense all, sense invisibility) keep the core's rule.
  *  - Heat vision shows heat, not light: a body with no temperature (a construct, a golem…) isn't drawn,
  *    though the look would draw it like any other. The one you look through and the ones you control stay.
  */
 import { temperatureOf } from './detectionModes.mjs';
 
-const SENSES = ['echolocation', 'thermalVision', 'blindsight', 'bloodSense'];
+const SENSES = ['feelTremor', 'echolocation', 'thermalVision', 'blindsight', 'bloodSense'];
 
 export class SdmCanvasVisibility extends foundry.canvas.groups.CanvasVisibility {
   /** @override */
