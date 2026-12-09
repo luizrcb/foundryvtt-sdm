@@ -2,7 +2,7 @@
   "folder": "ExtraFolderGadgt",
   "name": "EM Scanner Goggles",
   "type": "gear",
-  "_id": "X2Gear0460000000",
+  "_id": "X2Gear0360000000",
   "img": "icons/equipment/head/goggles-tech.webp",
   "system": {
     "readied": false,
@@ -86,7 +86,7 @@
       "name": "EM Scanner",
       "origin": null,
       "img": "icons/equipment/head/goggles-tech.webp",
-      "_id": "X2Eff02400000000",
+      "_id": "X2Eff02800000000",
       "type": "base",
       "system": {
         "changes": [],
@@ -136,7 +136,7 @@
       "showIcon": 1,
       "folder": null,
       "start": null,
-      "_key": "!items.effects!X2Gear0460000000.X2Eff02400000000"
+      "_key": "!items.effects!X2Gear0360000000.X2Eff02800000000"
     }
   ],
   "sort": 1047,
@@ -156,5 +156,5 @@
     "modifiedTime": 1796700000000,
     "lastModifiedBy": null
   },
-  "_key": "!items!X2Gear0460000000"
+  "_key": "!items!X2Gear0360000000"
 }
