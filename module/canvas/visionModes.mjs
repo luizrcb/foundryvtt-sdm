@@ -11,8 +11,9 @@
 
 // Echolocation's waves; the core's tremorsense has the same shaders in magenta
 const ECHO_COLOR = [0.35, 0.85, 1];
-// Heat vision's warmth: the vision color (a token's sight color) tints the scene and the seen area
-const HEAT_COLOR = '#ff9955';
+// Heat vision's warmth: a warm grey, the tone without the shout (a token's sight color tints the scene and
+// the seen area both, so a softer one is what keeps the look from turning orange)
+const HEAT_COLOR = '#e3c6b3';
 
 /** Init: the system's vision modes (the Token config and the effect's Vision tab list them). */
 export function setupVisionModes() {
