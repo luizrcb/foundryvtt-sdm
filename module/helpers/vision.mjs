@@ -5,8 +5,9 @@
  * sets the tokens' sight and detection modes and keeps what they had (flags.sdm.ownVision) to put it
  * back when no effect gives vision any more. Several at once: the longest range wins, its mode with
  * it; the senses add up. The system's two senses have a look of their own (canvas/visionModes): granting
- * one shows it, unless the effect picks a vision mode. Seeing the invisible stays the Sees invisible
- * condition (helpers/conditions).
+ * one shows it, unless the effect picks a vision mode. A form's body vision (helpers/forms.mjs) is the
+ * base: an effect's look is on top of it, and the form's fills in when no effect picks one. Seeing the
+ * invisible stays the Sees invisible condition (helpers/conditions).
  */
 
 import { isBlooded, isWounded } from '../canvas/detectionModes.mjs';
@@ -116,19 +117,25 @@ function wantedVision(actor, scene) {
       senses
     });
   }
-  // A form that takes its NPC's vision (helpers/forms.mjs): already in scene units
+  // The form's body (helpers/forms.mjs): the look it gives, already in scene units. It is the base: an
+  // effect that picks a vision mode is on top of it (its mode and its range, blank meaning the token's own)
   const formVision = actor.flags?.sdm?.form?.numbers?.vision;
-  if (formVision) {
-    const senses = formVision.senses ?? [];
-    sources.push({ mode: formVision.mode || senseMode(actor, senses), range: Number.isFinite(formVision.range) ? formVision.range : null, senses });
-  }
-  if (!sources.length) return null;
+  const formSenses = formVision?.senses ?? [];
+  const base = formVision
+    ? { mode: formVision.mode || senseMode(actor, formSenses), range: Number.isFinite(formVision.range) ? formVision.range : null, senses: formSenses }
+    : null;
+  if (!sources.length && !base) return null;
 
   const ranged = sources.filter(s => s.range !== null);
-  const range = ranged.length ? Math.max(...ranged.map(s => s.range)) : null;
-  const withMode = sources.filter(s => s.mode);
-  const best = withMode.sort((a, b) => (b.range ?? -1) - (a.range ?? -1))[0];
-  return { mode: best?.mode || '', range, senses: new Set(sources.flatMap(s => s.senses)) };
+  let range = ranged.length ? Math.max(...ranged.map(s => s.range)) : null;
+  let best = sources.filter(s => s.mode).sort((a, b) => (b.range ?? -1) - (a.range ?? -1))[0];
+  // No effect picks a look: the form's, with its range (the form's senses always add up)
+  if (!best) {
+    best = base;
+    if (range === null) range = base?.range ?? null;
+  }
+  const senses = new Set([...sources, ...(base ? [base] : [])].flatMap(s => s.senses));
+  return { mode: best?.mode || '', range, senses };
 }
 
 /** The update that gives the token this vision (or puts its own back), or null when nothing changes. */
