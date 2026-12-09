@@ -14,13 +14,13 @@ const ECHO_COLOR = [0.35, 0.85, 1];
 // Heat vision's warmth, the default: a warm grey, the tone without the shout (a token's sight color tints
 // the scene and the seen area both, so a softer one is what keeps the look from turning orange)
 const HEAT_COLOR = '#e3c6b3';
-// The tones a scene may pick for the heat look, all light and desaturated so the creatures' marks stay
-// readable on them (canvas/visibility.mjs applies the scene's pick at render time)
+// The tones a scene may pick for the heat look, deep enough to read as a thermal camera (the creatures'
+// marks, drawn above the vision layers, stay their own colors)
 export const THERMAL_COLORS = {
-  blue: '#b7c4d6',
-  violet: '#c4b7d6',
-  grey: '#d9d9d9',
-  orange: '#e8c3a3'
+  blue: '#3d639e',
+  violet: '#6a4a94',
+  grey: '#8c8c8c',
+  orange: '#bf7a3f'
 };
 
 /**
