@@ -9,10 +9,10 @@
  *  - blindsight: creatures, 360°, stopped by walls, no light needed and no sight: it finds the invisible too.
  *  - feel tremors (the core's): the ground's vibration, 360° and around walls, no light needed; a flying,
  *    hovering, paralyzed or petrified body doesn't tremble (canvas/visibility hides it in that look).
- *  - blood sense: the wounded that bleed, 360°, around walls (a smell), no light needed; a machine, a
- *    construct, a skeleton or a ghost has no blood to smell, nor a body tagged "dried" or with the
- *    "Blood: Dried" / "Blood: None" effect, and nobody smells a wound that is healed. A "Blood: Fresh"
- *    effect says a body the tags would refuse does bleed.
+ *  - blood sense: the wounded that bleed, 360°, around walls (a smell), no light needed; the bleeding
+ *    condition counts even at full life. A machine, a construct, a skeleton or a ghost has no blood to
+ *    smell, nor a body tagged "dried" or with the "Blood: Dried" / "Blood: None" effect, and nobody
+ *    smells a wound that is healed. A "Blood: Fresh" effect says a body the tags would refuse does bleed.
  *
  * All are offered in an effect's Vision tab (helpers/vision.mjs) and in the Token config. The range
  * comes from the effect's vision range (spaces). A temperature comes from the burning condition — fire is
@@ -242,9 +242,11 @@ export function isBlooded(actor) {
   return !BLOODLESS_TAGS.some(tag => tags.has(tag));
 }
 
-/** A wound to smell: life below its max (a body with no life has no wound). */
+/** A wound to smell: the bleeding condition, or life below its max (a body with no life has no wound). */
 export function isWounded(actor) {
-  const life = actor?.system?.life;
+  if (!actor) return false;
+  if (actor.statuses?.has?.('bleeding')) return true;
+  const life = actor.system?.life;
   return !!life && Number(life.value) < Number(life.max);
 }
 
