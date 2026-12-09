@@ -39,7 +39,7 @@ export function visionSenseChoices() {
   return [...foundrySenses, ...planeSenses];
 }
 
-// Senses that perceive the invisible and the hidden (feeling tremors doesn't: flying or still creatures;
+// Senses that perceive the invisible and the hidden (feeling tremors doesn't: flying creatures;
 // smelling blood only a wounded body)
 const PERCEIVES_UNSEEN = ['senseInvisibility', 'seeAll', 'senseAll', 'echolocation', 'thermalVision', 'blindsight', 'bloodSense'];
 // What a sense needs of the other body to reach it: blood sense smells a wound
