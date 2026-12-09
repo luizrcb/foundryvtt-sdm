@@ -85,7 +85,7 @@ function onRenderTokenHUD(hud, html) {
   if (lookOfToken(token)) button.classList.add('active');
   button.dataset.tooltip = label;
   button.setAttribute('aria-label', label);
-  button.innerHTML = '<i class="fa-solid fa-eye" inert></i>';
+  button.innerHTML = '<i class="fa-solid fa-glasses" inert></i>';
   button.addEventListener('click', event => {
     event.preventDefault();
     event.stopPropagation();
