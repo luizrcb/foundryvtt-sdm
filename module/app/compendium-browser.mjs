@@ -534,18 +534,53 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
         {
           label: 'SDM.CompendiumBrowser.AddToToken',
           icon: '<i class="fa-solid fa-user-plus"></i>',
-          // Tokens take items; an effect goes on the sheet by hand
-          visible: (event, target) => game.user.isGM
-            && CompendiumBrowser.#contextCard(event, target)?.dataset.documentClass !== 'ActiveEffect',
+          visible: () => game.user.isGM,
           onClick: async (event, target) => {
-            const uuid = CompendiumBrowser.#contextCard(event, target)?.dataset.uuid;
-            if (uuid) await CompendiumBrowser.#addToSelectedToken(uuid);
+            const card = CompendiumBrowser.#contextCard(event, target);
+            const uuid = card?.dataset.uuid;
+            if (!uuid) return;
+            // An effect goes on the actor itself; an item, in its inventory
+            if (card.dataset.documentClass === 'ActiveEffect') await CompendiumBrowser.#addEffectToActors(uuid);
+            else await CompendiumBrowser.#addToSelectedToken(uuid);
           }
         }
       ],
       // fixed: render the menu on the document body so result cards never cover it
       { jQuery: false, fixed: true }
     );
+  }
+
+  /**
+   * Who can receive what the browser hands out: the selected tokens' actors (ticked; two tokens of the
+   * same linked actor share one entry) plus the characters and caravans.
+   */
+  static #actorChoices() {
+    const ticked = new Map();
+    for (const token of canvas?.tokens?.controlled ?? []) {
+      const actor = token.actor;
+      if (!actor || ticked.has(actor.uuid)) continue;
+      ticked.set(actor.uuid, { actor, img: token.document?.texture?.src || actor.img });
+    }
+    const others = game.actors
+      .filter(a => [ActorType.CHARACTER, ActorType.CARAVAN].includes(a.type) && !ticked.has(a.uuid))
+      .sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang))
+      .map(actor => ({ actor, img: actor.img }));
+    return { ticked, choices: [...ticked.values(), ...others] };
+  }
+
+  /** The actor checkboxes of the "add to" dialogs. */
+  static #actorCheckboxes(ticked, choices) {
+    const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
+    return choices
+      .map(
+        ({ actor, img }) => `
+        <label class="sdm-give-actor">
+          <input type="checkbox" name="actors" value="${esc(actor.uuid)}"${ticked.has(actor.uuid) ? ' checked' : ''} />
+          <img src="${esc(img)}" alt="" />
+          <span>${esc(actor.name)}</span>
+        </label>`
+      )
+      .join('');
   }
 
   /**
@@ -556,20 +591,7 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
    * can't are skipped).
    */
   static async #addToSelectedToken(uuid) {
-    // The selected tokens' actors, ticked (two tokens of the same linked actor share one entry); an
-    // NPC token still gets a say even though NPCs are not in the list below
-    const ticked = new Map();
-    for (const token of canvas?.tokens?.controlled ?? []) {
-      const actor = token.actor;
-      if (!actor || ticked.has(actor.uuid)) continue;
-      ticked.set(actor.uuid, { actor, img: token.document?.texture?.src || actor.img });
-    }
-    // Everyone else who carries gear: characters and caravans, as the Give Cash dialog lists them
-    const others = game.actors
-      .filter(a => [ActorType.CHARACTER, ActorType.CARAVAN].includes(a.type) && !ticked.has(a.uuid))
-      .sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang))
-      .map(actor => ({ actor, img: actor.img }));
-    const choices = [...ticked.values(), ...others];
+    const { ticked, choices } = CompendiumBrowser.#actorChoices();
     if (!choices.length) {
       ui.notifications.warn($l10n('SDM.CompendiumBrowser.NoActor'));
       return;
@@ -578,16 +600,7 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
     if (source?.documentName !== 'Item') return;
     const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
     const unitPrice = Number(source.system?.cost) || 0;
-    const actorChoices = choices
-      .map(
-        ({ actor, img }) => `
-        <label class="sdm-give-actor">
-          <input type="checkbox" name="actors" value="${esc(actor.uuid)}"${ticked.has(actor.uuid) ? ' checked' : ''} />
-          <img src="${esc(img)}" alt="" />
-          <span>${esc(actor.name)}</span>
-        </label>`
-      )
-      .join('');
+    const actorChoices = CompendiumBrowser.#actorCheckboxes(ticked, choices);
     const content = `
       <div class="sdm-give-item">
         <div class="sdm-give-who"><img src="${esc(source.img)}" alt="" /><span>${esc(source.name)}</span></div>
@@ -672,6 +685,49 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
     if (given.length) {
       const key = result.quantity > 1 ? 'SDM.CompendiumBrowser.AddedMany' : 'SDM.CompendiumBrowser.Added';
       ui.notifications.info(game.i18n.format(key, { item: source.name, count: result.quantity, actor: given.join(', ') }));
+    }
+  }
+
+  /**
+   * A compendium effect onto the chosen actors (the effects tab's Add to token): what the effect is
+   * (its changes, vision, form, thermal and blood flags) goes as it is.
+   */
+  static async #addEffectToActors(uuid) {
+    const { ticked, choices } = CompendiumBrowser.#actorChoices();
+    if (!choices.length) {
+      ui.notifications.warn($l10n('SDM.CompendiumBrowser.NoActor'));
+      return;
+    }
+    const source = await fromUuid(uuid);
+    if (source?.documentName !== 'ActiveEffect') return;
+    const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
+    const content = `
+      <div class="sdm-give-item">
+        <div class="sdm-give-who"><img src="${esc(source.img)}" alt="" /><span>${esc(source.name)}</span></div>
+      </div>
+      <div class="sdm-give-actors">${CompendiumBrowser.#actorCheckboxes(ticked, choices)}</div>`;
+    const actors = await foundry.applications.api.DialogV2.prompt({
+      window: { title: 'SDM.CompendiumBrowser.AddToToken', icon: 'fa-solid fa-user-plus' },
+      content,
+      ok: {
+        label: 'SDM.CompendiumBrowser.Add',
+        callback: (event, button) => [...button.form.querySelectorAll('input[name="actors"]:checked')].map(input => input.value)
+      },
+      rejectClose: false
+    });
+    if (!actors?.length) return;
+
+    const given = [];
+    for (const { actor } of choices) {
+      if (!actors.includes(actor.uuid)) continue;
+      const data = source.toObject();
+      delete data._id;
+      delete data._key;
+      const [created] = await actor.createEmbeddedDocuments('ActiveEffect', [data]);
+      if (created) given.push(actor.name);
+    }
+    if (given.length) {
+      ui.notifications.info(game.i18n.format('SDM.CompendiumBrowser.Added', { item: source.name, actor: given.join(', ') }));
     }
   }
 
