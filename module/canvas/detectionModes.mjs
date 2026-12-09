@@ -12,6 +12,8 @@
  *    a thin contour. Flesh has no signal, a machine that is off has none either ("EM: None"), and an
  *    invisible body still emits. The other half of the thermal's world.
  *  - blindsight: creatures, 360°, stopped by walls, no light needed and no sight: it finds the invisible too.
+ *  - see the invisible (the core's): sight, stopped by walls and the vision angle; it finds an invisible
+ *    body, and the objects that declare it (a tile, a door, a drawing, an aura's area: invisible ink).
  *  - feel tremors (the core's): the ground's vibration, 360° and around walls, no light needed; a flying,
  *    hovering, paralyzed or petrified body doesn't tremble (canvas/visibility hides it in that look).
  *  - blood sense: the wounded that bleed, 360°, around walls (a smell), no light needed; the bleeding
@@ -38,11 +40,11 @@ const detectionType = () => foundry.canvas.perception.DetectionMode.DETECTION_TY
 
 /**
  * Senses a tile can be found by (its Sentidos tab, sheets/tile-config.mjs): the ones with a look of
- * their own. The rest (see all, sense all, see invisibility) stay creature senses. A door shares the
- * list (its own Sentidos, module/sheets/wall-senses.mjs): a normal door that declares them is drawn
- * only for whoever finds it.
+ * their own, and the sight that sees the invisible (a tile can be "invisible ink"). The rest (see all,
+ * sense all, sense invisibility) stay creature senses. A door shares the list (its own Sentidos,
+ * module/sheets/wall-senses.mjs): a normal door that declares them is drawn only for whoever finds it.
  */
-export const TILE_SENSES = ['blindsight', 'bloodSense', 'thermalVision', 'emVision', 'echolocation', 'feelTremor'];
+export const TILE_SENSES = ['blindsight', 'bloodSense', 'thermalVision', 'emVision', 'echolocation', 'feelTremor', 'seeInvisibility'];
 
 /**
  * An object that declares a sense for itself (flags.sdm.senses, canvas/visibility): a tile, a door (the
@@ -423,6 +425,27 @@ export function smellsBlood(actor) {
 }
 
 /* -------------------------------------------- */
+/*  See the invisible (the core's, objects too) */
+/* -------------------------------------------- */
+
+/**
+ * The core's see-invisibility with objects: a tile, a door, a drawing or an aura's area can declare that
+ * only a sight that sees the invisible finds it (the "invisible ink"). Invisible bodies stay the core's.
+ */
+class DetectionModeSeeInvisibility extends foundry.canvas.perception.DetectionModeInvisibility {
+  /** @override */
+  _canDetect(visionSource, target) {
+    if (super._canDetect(visionSource, target)) return true;
+    if (!sensedObject(target, 'seeInvisibility')) return false;
+    if (this.walls && visionSource.blinded?.darkness) return false;
+    const source = visionSource.object?.document;
+    if (source?.hasStatusEffect?.('blind')) return false;
+    if (this.walls && source?.hasStatusEffect?.('burrow')) return false;
+    return true;
+  }
+}
+
+/* -------------------------------------------- */
 /*  Feel tremors (the core's, still bodies out) */
 /* -------------------------------------------- */
 
@@ -450,6 +473,14 @@ export function setupDetectionModes() {
   // and the two lists sit on the same sheet
   if (CONFIG.Canvas.detectionModes.basicSight) {
     CONFIG.Canvas.detectionModes.basicSight.label = 'SDM.Vision.basicSight';
+  }
+  // The core's see invisibility, which also finds the objects that declare it (their "invisible ink")
+  if (CONFIG.Canvas.detectionModes.seeInvisibility) {
+    CONFIG.Canvas.detectionModes.seeInvisibility = new DetectionModeSeeInvisibility({
+      id: 'seeInvisibility',
+      label: 'SDM.Vision.seeInvisibility',
+      type: detectionType().SIGHT
+    });
   }
   // The core's feel tremors with the still bodies out (same id, label and filter)
   if (CONFIG.Canvas.detectionModes.feelTremor) {
