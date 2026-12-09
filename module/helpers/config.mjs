@@ -698,6 +698,7 @@ SDM.creatureTags = {
     'regenerating': 'SDM.CreatureTag.regenerating',
     'hivemind': 'SDM.CreatureTag.hivemind',
     'broken': 'SDM.CreatureTag.broken',
+    'dried': 'SDM.CreatureTag.dried',
     'deactivated': 'SDM.CreatureTag.deactivated',
     'overloaded': 'SDM.CreatureTag.overloaded',
     'flying': 'SDM.CreatureTag.flying',

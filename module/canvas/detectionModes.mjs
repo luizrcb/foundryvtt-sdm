@@ -8,7 +8,8 @@
  *    tier with a glow of its own (hot orange/red, cold blue/purple).
  *  - blindsight: creatures, 360°, stopped by walls, no light needed and no sight: it finds the invisible too.
  *  - blood sense: the wounded that bleed, 360°, around walls (a smell), no light needed; a machine, a
- *    construct, a skeleton or a ghost has no blood to smell, and nobody smells a wound that is healed.
+ *    construct, a skeleton or a ghost has no blood to smell, nor a body tagged "dried", and nobody smells
+ *    a wound that is healed.
  *
  * All are offered in an effect's Vision tab (helpers/vision.mjs) and in the Token config. The range
  * comes from the effect's vision range (spaces). A temperature comes from an active effect ("Thermal: …"
@@ -171,7 +172,8 @@ class DetectionModeBlindsight extends foundry.canvas.perception.DetectionMode {
 /*  Blood sense                                 */
 /* -------------------------------------------- */
 
-// Bodies with no blood to smell: machines and constructs, the dry or the incorporeal dead, stone and plants
+// Bodies with no blood to smell: machines and constructs, the dry or the incorporeal dead, stone and
+// plants. "dried" (a corpse that ran dry) is the tag the Referee puts on a body by hand.
 const BLOODLESS_TAGS = [
   ...HEATLESS_TAGS,
   'machine',
@@ -182,6 +184,7 @@ const BLOODLESS_TAGS = [
   'ghost',
   'spirit',
   'wraith',
+  'dried',
   'elemental',
   'mineral',
   'plant',
