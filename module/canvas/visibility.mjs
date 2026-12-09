@@ -18,6 +18,9 @@
  *    find it with one of them, and hidden for the rest, with the same mark the tokens get (the sense's
  *    outline or glow). The GM, with no token selected, sees every tile (to edit the map) with the mark of
  *    the first sense it declares; with a token selected, sees with that token.
+ *  - A target this client stops seeing is dropped from its targets, so a hidden body can't be kept
+ *    targeted from memory. Another of the client's own tokens that sees it keeps it, and the Referee
+ *    keeps every target (the map is theirs to read).
  */
 import { TILE_SENSES, emSignatureOf, temperatureOf } from './detectionModes.mjs';
 import { thermalColorOf } from './visionModes.mjs';
@@ -158,6 +161,20 @@ function clearMark(tile) {
   if (mark && !mark.destroyed) mark.destroy();
 }
 
+/**
+ * A target this client no longer sees is dropped: a look that hides it (flesh in the electromagnetic
+ * one), a wall, the dark. Another of the client's tokens that sees it keeps it — the test is the same
+ * the canvas uses to draw it — and the Referee keeps every target: the map is theirs to read.
+ */
+function dropUnseenTargets() {
+  const targets = game.user?.targets;
+  if (!targets?.size || game.user.isGM || !canvas?.ready) return;
+  for (const token of [...targets]) {
+    if (!token || token.isVisible) continue;
+    token.setTarget(false);
+  }
+}
+
 /** Init: the canvas visibility and the token class (the canvas builds its groups from CONFIG.Canvas). */
 export function setupVisibility() {
   const visibility = CONFIG.Canvas?.groups?.visibility;
@@ -253,6 +270,8 @@ export function setupVisibility() {
   };
   Hooks.on('sightRefresh', refreshSensedTiles);
   Hooks.on('controlToken', refreshSensedTiles);
+  // A target that stops being seen goes (the Referee keeps theirs)
+  Hooks.on('sightRefresh', dropUnseenTargets);
 
   // The tremor look goes through the ground: the area it draws ignores walls and doors, but the line of
   // sight (detection) and the light perception are built as for any other mode and keep them
