@@ -19,8 +19,9 @@ export const VISION_SENSES = ['feelTremor', 'senseInvisibility', 'seeAll', 'sens
 export const PLANE_SENSES = ['seesNoosphere', 'seesMaterial'];
 // The vision modes offered (blindness is the Blind condition's; the last three are the system's: canvas/visionModes)
 export const VISION_MODES = ['basic', 'darkvision', 'monochromatic', 'tremorsense', 'lightAmplification', 'echolocation', 'thermalVision', 'emVision'];
-// A sense that has a look of its own (canvas/visionModes): granting it shows the world that way
-const SENSE_MODES = { echolocation: 'echolocation', thermalVision: 'thermalVision', emVision: 'emVision' };
+// A sense that has a look of its own (canvas/visionModes): granting it shows the world that way. The
+// tremor sense pairs with the core's tremorsense look (the seismic one)
+const SENSE_MODES = { echolocation: 'echolocation', thermalVision: 'thermalVision', emVision: 'emVision', feelTremor: 'tremorsense' };
 // Senses with no range of their own reach the whole scene
 const FAR = 9999;
 const SIGHT_KEYS = ['enabled', 'range', 'visionMode', 'color', 'attenuation', 'brightness', 'saturation', 'contrast'];
