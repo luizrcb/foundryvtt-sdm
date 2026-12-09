@@ -2,6 +2,13 @@ import { ActorType, DEFAULT_POWER_ICON, GearType, ItemType, SizeUnit } from './c
 
 export const UnarmedDamageItem = 'Compendium.sdm.weapons.Item.uKcbcZUs1jQZskQ4';
 
+/** The weapon character's form (its body): the item its actor's `flags.sdm.formItem` names (helpers/bonds.mjs). */
+function isWeaponFormSystem(itemSystem) {
+  const item = itemSystem?.parent;
+  const actor = item?.parent;
+  return !!item && !!actor && actor.flags?.sdm?.formItem === item.id;
+}
+
 /** The character's Unarmed Damage item: always readied, never transferred. */
 export function isUnarmedDamageItem(item) {
   return (
@@ -211,6 +218,8 @@ export function getSlotsTaken(itemSystem) {
   if (itemSystem?.parent?.getFlag?.('sdm', 'lightLeft')) return 0;
   // Granted by a form while it lasts (claws, a bite): no slots
   if (itemSystem?.parent?.getFlag?.('sdm', 'fromForm')) return 0;
+  // The weapon character's form is its body: it never takes slots from the weapon (whatever it says)
+  if (isWeaponFormSystem(itemSystem)) return 0;
 
   if (itemSystem?.slots_override !== undefined && itemSystem?.slots_override >= 0) {
     return itemSystem?.slots_override;
