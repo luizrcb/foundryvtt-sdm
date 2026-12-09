@@ -14,7 +14,8 @@
  *  - Tremorsense goes through the ground: while that look is on, the area it draws ignores walls and doors,
  *    while the line of sight (what is detected) and the light perception keep them.
  *  - A tile can say which senses find it (its Sentidos tab): it is drawn only for the clients whose tokens
- *    find it with one of them, and hidden for the rest. The GM always sees it (to edit the map).
+ *    find it with one of them, and hidden for the rest, with the same mark the tokens get (the sense's
+ *    outline or glow). The GM always sees it (to edit the map), with the mark of the first sense it declares.
  */
 import { TILE_SENSES, temperatureOf } from './detectionModes.mjs';
 import { thermalColorOf } from './visionModes.mjs';
@@ -98,23 +99,46 @@ function tilePoints(tile) {
 }
 
 /**
- * Whether one of this client's tokens finds the tile with one of the senses it declares: it shows only to
- * them. No senses, no gate; and with no token vision on the scene there is no sense to gate it by.
+ * Whether one of this client's tokens finds the tile with one of the senses it declares, and the mark that
+ * sense gives it (the same filter the tokens get). No senses, no gate; and with no token vision on the
+ * scene there is no sense to gate it by.
  */
 function tileFound(tile) {
   const senses = tileSensesOf(tile.document);
-  if (!senses.length || !canvas.visibility?.tokenVision) return true;
+  if (!senses.length || !canvas.visibility?.tokenVision) return { visible: true, filter: null };
   const config = canvas.visibility._createVisibilityTestConfig(tilePoints(tile), { tolerance: 0, object: tile });
-  for (const source of canvas.effects.visionSources) {
-    if (!source.active) continue;
-    const modes = source.object?.document?.detectionModes ?? {};
-    for (const id of senses) {
-      const mode = modes[id];
-      const detection = CONFIG.Canvas.detectionModes?.[id];
-      if (mode?.enabled && detection?.testVisibility(source, mode, config) === true) return true;
+  // The mark's precedence, the tokens' (the rarer sense first): one mark per tile
+  for (const id of SENSES) {
+    if (!senses.includes(id)) continue;
+    const detection = CONFIG.Canvas.detectionModes?.[id];
+    if (!detection) continue;
+    for (const source of canvas.effects.visionSources) {
+      if (!source.active) continue;
+      const mode = source.object?.document?.detectionModes?.[id];
+      if (!mode?.enabled) continue;
+      if (detection.testVisibility(source, mode, config) !== true) continue;
+      return { visible: true, filter: detection.constructor.getDetectionFilter() ?? null };
     }
   }
-  return false;
+  return { visible: false, filter: null };
+}
+
+/** The mark a tile shows whoever finds it, and the GM's preview: the first sense it declares. */
+function tileMark(doc) {
+  for (const id of SENSES) {
+    if (!doc?.getFlag?.('sdm', `senses.${id}`)) continue;
+    const detection = CONFIG.Canvas.detectionModes?.[id];
+    if (!detection) continue;
+    return detection.constructor.filterOf?.() ?? detection.constructor.getDetectionFilter() ?? null;
+  }
+  return null;
+}
+
+/** Remove a tile's mark from the effects group (it isn't one of the tile's children). */
+function clearMark(tile) {
+  const mark = tile.detectionFilterMesh;
+  tile.detectionFilterMesh = null;
+  if (mark && !mark.destroyed) mark.destroy();
 }
 
 /** Init: the canvas visibility and the token class (the canvas builds its groups from CONFIG.Canvas). */
@@ -132,12 +156,75 @@ export function setupVisibility() {
     }
   };
 
-  // A tile with senses of its own (the tile config's Sentidos tab): found by them only, for this client
+  // A tile with senses of its own (the tile config's Sentidos tab): found by them only, for this client,
+  // and drawn with the same mark the tokens get
   const BaseTile = CONFIG.Tile.objectClass;
   CONFIG.Tile.objectClass = class SdmSensedTile extends BaseTile {
+    /** Whether one of this client's tokens finds the tile (set on refresh). */
+    sensed = true;
+
+    /** The mark of the sense that finds it, or null (the modes' own filters, as on the tokens). */
+    detectionFilter = null;
+
     /** @override */
     get isVisible() {
-      return super.isVisible && (game.user.isGM || tileFound(this));
+      return super.isVisible && (game.user.isGM || this.sensed);
+    }
+
+    /** @override The senses decide both the visibility and the mark, on this client. */
+    _refreshVisibility() {
+      if (game.user.isGM) {
+        // The GM sees every tile (to edit the map), with the mark of the sense it declares
+        this.sensed = true;
+        this.detectionFilter = tileMark(this.document);
+      } else {
+        const found = tileFound(this);
+        this.sensed = found.visible;
+        this.detectionFilter = found.filter;
+      }
+      super._refreshVisibility();
+    }
+
+    /** @override */
+    async _draw(options) {
+      await super._draw(options);
+      // The mark is drawn over the tile itself, as the tokens do. It goes in the effects group, which always
+      // renders: a tile's own children go with its layer, hidden while another layer is active.
+      this.detectionFilterMesh = canvas.effects.addChild(new PIXI.Container());
+      this.detectionFilterMesh.eventMode = 'none';
+      this.detectionFilterMesh.updateTransform = () => {};
+      this.detectionFilterMesh.render = renderer => {
+        if (this.detectionFilter) this._renderDetectionFilter(renderer);
+      };
+    }
+
+    /** @override */
+    _clear() {
+      clearMark(this);
+      super._clear();
+    }
+
+    /** @override */
+    _destroy(options) {
+      clearMark(this);
+      super._destroy(options);
+    }
+
+    /** Render the tile's mesh again with the sense's filter (canvas/detectionModes), the token's way. */
+    _renderDetectionFilter(renderer) {
+      if (!this.mesh) return;
+      const originalFilters = this.mesh.filters;
+      const originalTint = this.mesh.tint;
+      const originalAlpha = this.mesh.worldAlpha;
+      this.mesh.filters = [this.detectionFilter];
+      this.mesh.tint = 0xFFFFFF;
+      this.mesh.worldAlpha = 1;
+      this.mesh.pluginName = foundry.canvas.rendering.shaders.BaseSamplerShader.classPluginName;
+      this.mesh.render(renderer);
+      this.mesh.filters = originalFilters;
+      this.mesh.tint = originalTint;
+      this.mesh.worldAlpha = originalAlpha;
+      this.mesh.pluginName = null;
     }
   };
   Hooks.on('sightRefresh', () => {

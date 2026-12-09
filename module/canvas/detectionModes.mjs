@@ -133,16 +133,20 @@ class DetectionModeThermalVision extends foundry.canvas.perception.DetectionMode
   static #filters = new Map();
   static #pending = null;
 
-  static getDetectionFilter() {
-    const tier = this.#pending;
-    this.#pending = null;
-    if (!tier) return undefined;
+  /** The glow of a temperature tier, made once (a tile's mark is the warm one, canvas/visibility). */
+  static filterOf(tier = 'warm') {
     let filter = this.#filters.get(tier);
     if (!filter) {
       filter = foundry.canvas.rendering.filters.GlowOverlayFilter.create({ glowColor: GLOW_COLORS[tier] });
       this.#filters.set(tier, filter);
     }
     return filter;
+  }
+
+  static getDetectionFilter() {
+    const tier = this.#pending;
+    this.#pending = null;
+    return tier ? this.filterOf(tier) : undefined;
   }
 
   /**
@@ -155,7 +159,11 @@ class DetectionModeThermalVision extends foundry.canvas.perception.DetectionMode
     if (!token && !sensedTile(target, 'thermalVision')) return false;
     const source = visionSource.object?.document;
     if (source?.hasStatusEffect?.('blind') || source?.hasStatusEffect?.('incapacitated')) return false;
-    if (!token) return true;
+    if (!token) {
+      // A tile has no body to read: its heat is the warm glow (canvas/visibility draws it that way)
+      this.constructor.#pending = 'warm';
+      return true;
+    }
     const tier = temperatureOf(target.actor);
     if (!tier || tier === 'neutral') return false;
     this.constructor.#pending = tier;
