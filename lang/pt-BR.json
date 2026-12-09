@@ -4336,6 +4336,8 @@
   "SDM.Thermal.Preset.custom": "Personalizado…",
   "SDM.Tile.SensesTab": "Sentidos",
   "SDM.Tile.SensesHint": "Só aparece para quem tem um destes sentidos, no alcance do sentido. Nenhum marcado: todos veem.",
+  "SDM.Wall.SensesTab": "Sentidos",
+  "SDM.Wall.SensesHint": "Só aparece para quem tem um destes sentidos, no alcance do sentido. Nenhum marcado: todos veem.",
   "SDM.Noosphere.Title": "Noösfera",
   "SDM.Noosphere.Level": "Este nível é a Noösfera",
   "SDM.Noosphere.LevelHint": "O plano mental, sobre a mesma sala: fundo, paredes e luzes próprios. Os tokens aqui ficam separados da Hiloesfera.",

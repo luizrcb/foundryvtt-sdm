@@ -38,13 +38,20 @@ const detectionType = () => foundry.canvas.perception.DetectionMode.DETECTION_TY
 
 /**
  * Senses a tile can be found by (its Sentidos tab, sheets/tile-config.mjs): the ones with a look of
- * their own. The rest (see all, sense all, see invisibility) stay creature senses.
+ * their own. The rest (see all, sense all, see invisibility) stay creature senses. A door shares the
+ * list (its own Sentidos, module/sheets/wall-senses.mjs): a normal door that declares them is drawn
+ * only for whoever finds it.
  */
 export const TILE_SENSES = ['blindsight', 'bloodSense', 'thermalVision', 'emVision', 'echolocation', 'feelTremor'];
 
-/** A tile that declares this sense (flags.sdm.senses, canvas/visibility): a tile isn't a creature. */
-export function sensedTile(target, id) {
-  return target?.document?.documentName === 'Tile' && !!target.document.getFlag?.('sdm', `senses.${id}`);
+/**
+ * An object that declares a sense for itself (flags.sdm.senses, canvas/visibility): a tile (its own
+ * document) or a door (the control's wall). A creature is a token: it has no such declaration.
+ */
+export function sensedObject(target, id) {
+  const doc = target?.document ?? target?.wall?.document;
+  if (!doc || (doc.documentName !== 'Tile' && doc.documentName !== 'Wall')) return false;
+  return !!doc.getFlag?.('sdm', `senses.${id}`);
 }
 
 /* -------------------------------------------- */
@@ -74,7 +81,7 @@ class DetectionModeEcholocation extends foundry.canvas.perception.DetectionMode 
   /** Only creatures and the tiles that sound finds; a deaf creature cannot echo. Walls and range are
    *  the base test. */
   _canDetect(visionSource, target) {
-    if (!(target instanceof foundry.canvas.placeables.Token) && !sensedTile(target, 'echolocation')) return false;
+    if (!(target instanceof foundry.canvas.placeables.Token) && !sensedObject(target, 'echolocation')) return false;
     const source = visionSource.object?.document;
     if (source?.hasStatusEffect?.('deaf')) return false;
     return true;
@@ -161,7 +168,7 @@ class DetectionModeThermalVision extends foundry.canvas.perception.DetectionMode
    */
   _canDetect(visionSource, target) {
     const token = target instanceof foundry.canvas.placeables.Token;
-    if (!token && !sensedTile(target, 'thermalVision')) return false;
+    if (!token && !sensedObject(target, 'thermalVision')) return false;
     const source = visionSource.object?.document;
     if (source?.hasStatusEffect?.('blind') || source?.hasStatusEffect?.('incapacitated')) return false;
     if (!token) {
@@ -278,7 +285,7 @@ class DetectionModeEmVision extends foundry.canvas.perception.DetectionMode {
    */
   _canDetect(visionSource, target) {
     const token = target instanceof foundry.canvas.placeables.Token;
-    if (!token && !sensedTile(target, 'emVision')) return false;
+    if (!token && !sensedObject(target, 'emVision')) return false;
     const source = visionSource.object?.document;
     if (source?.hasStatusEffect?.('blind') || source?.hasStatusEffect?.('incapacitated')) return false;
     if (!token) {
@@ -320,7 +327,7 @@ class DetectionModeBlindsight extends foundry.canvas.perception.DetectionMode {
   /** Only creatures and the tiles without sight finds; no sight needed (being blind is no hindrance),
    *  and the invisible are found too. */
   _canDetect(visionSource, target) {
-    return target instanceof foundry.canvas.placeables.Token || sensedTile(target, 'blindsight');
+    return target instanceof foundry.canvas.placeables.Token || sensedObject(target, 'blindsight');
   }
 }
 
@@ -371,7 +378,7 @@ class DetectionModeBloodSense extends foundry.canvas.perception.DetectionMode {
    *  Covered") — and the tiles that blood finds. */
   _canDetect(visionSource, target) {
     if (target instanceof foundry.canvas.placeables.Token) return smellsBlood(target.actor);
-    return sensedTile(target, 'bloodSense');
+    return sensedObject(target, 'bloodSense');
   }
 }
 
@@ -426,7 +433,7 @@ class DetectionModeTremorStill extends foundry.canvas.perception.DetectionModeTr
   /** @override */
   _canDetect(visionSource, target) {
     if (!super._canDetect(visionSource, target)) return false;
-    if (!(target instanceof foundry.canvas.placeables.Token)) return sensedTile(target, 'feelTremor');
+    if (!(target instanceof foundry.canvas.placeables.Token)) return sensedObject(target, 'feelTremor');
     return !STILL_STATUSES.some(status => target.document.hasStatusEffect(status));
   }
 }
