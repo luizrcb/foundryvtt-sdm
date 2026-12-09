@@ -1364,6 +1364,7 @@
   "SDM.CompendiumBrowser.Loaded": "Navegador de Compêndios carregado com {count} itens. Atalho: {shortcut} para abrir o navegador!",
   "SDM.CompendiumBrowser.LoadError": "Falha ao carregar índice do Navegador de Compêndios.",
   "SDM.CompendiumBrowser.Loading": "Carregando índice do Navegador de Compêndios...",
+  "SDM.CompendiumBrowser.LoadingResults": "Carregando o compêndio…",
   "SDM.CompendiumBrowser.NoFiltersApplied": "Nenhum Filtro foi Aplicado!",
   "SDM.CompendiumBrowser.NoResults": "Nenhum Resultado...",
   "SDM.CompendiumBrowser.Open": "Abrir Navegador de Compêndios",

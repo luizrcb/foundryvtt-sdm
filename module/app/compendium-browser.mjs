@@ -188,7 +188,8 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
   static #successNotified = false;
 
   /**
-   * Abre o navegador (singleton). Aguarda o cache se necessário.
+   * Abre o navegador (singleton). A janela abre na hora; o cache entra em segundo plano e a janela vai
+   * recebendo o que chega (não bloqueia a UI).
    */
   static async open() {
     // 1. Verifica se já existe uma janela com o ID fixo
@@ -210,21 +211,9 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
       return;
     }
 
-    // 3. Inicia o processo de abertura
+    // 3. Cria a instância e renderiza (o cache vem depois, e a janela se atualiza sozinha)
     this.#isOpening = (async () => {
       try {
-        // Se o cache não estiver pronto, aguarda
-        if (!this.#cacheReady) {
-          if (!this.#loadingPromise) {
-            this.#showLoadingNotification();
-            this.#loadingPromise = this.preloadCache().finally(() => {
-              this.#loadingPromise = null;
-            });
-          }
-          await this.#loadingPromise;
-        }
-
-        // Cria a instância e renderiza
         const instance = new CompendiumBrowser();
         await instance.render({ force: true });
       } finally {
@@ -233,12 +222,15 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
     })();
 
     await this.#isOpening;
+    this.preloadCache();
   }
 
   /**
-   * Preload all compendium and world items into memory.
+   * Load the world items and every pack into memory, one database read per pack (the packs in parallel).
+   * The window is not blocked: it opens at once and takes what arrives, pack by pack.
    */
   static async preloadCache(force = false) {
+    if (this.#loadingPromise) return this.#loadingPromise;
     if (this.#cacheReady && !force) {
       console.debug('CompendiumBrowser: Cache already ready, skipping preload.');
       return;
@@ -249,92 +241,82 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
     const start = performance.now();
     console.debug('CompendiumBrowser: Starting cache preload...');
 
-    try {
-      const items = [];
-      // Items always; the effects only for the Referee (their tab is the Referee's)
-      const packs = game.packs.filter(p => p.visible
-        && (p.documentName === 'Item' || (game.user.isGM && p.documentName === 'ActiveEffect')));
-      console.debug(`CompendiumBrowser: Found ${packs.length} visible compendia.`);
+    this.#loadingPromise = (async () => {
+      try {
+        const items = [];
+        // The flat list is this same array from the start: an open window shows what has arrived
+        this.#allItems = items;
 
-      // 1) World items
-      if (game.items && typeof game.items.forEach === 'function') {
-        let worldCount = 0;
-        for (const item of game.items) {
-          items.push(this.#buildItemData(item, true));
-          worldCount++;
+        // 1) World items (already in memory)
+        if (game.items && typeof game.items.forEach === 'function') {
+          for (const item of game.items) items.push(this.#buildItemData(item, true));
+          console.debug(`CompendiumBrowser: Loaded ${game.items.size} world items.`);
+        } else {
+          console.warn('CompendiumBrowser: game.items not available or not iterable.');
         }
-        console.debug(`CompendiumBrowser: Loaded ${worldCount} world items.`);
-      } else {
-        console.warn('CompendiumBrowser: game.items not available or not iterable.');
-      }
 
-      // 2) Compendium packs
-      for (const pack of packs) {
-        try {
-          const packId = pack.metadata?.id || pack.id || pack.collection;
-          console.debug(`CompendiumBrowser: Checking pack "${packId}"...`);
+        // 2) Compendium packs: items always, effects for the Referee (their tab is the Referee's)
+        const packs = game.packs.filter(p => p.visible
+          && (p.documentName === 'Item' || (game.user.isGM && p.documentName === 'ActiveEffect')));
+        console.debug(`CompendiumBrowser: ${packs.length} visible compendia, loaded in parallel.`);
 
-          const index = await pack.getIndex({ fields: ['_id'] });
-          const count = index.size;
-          console.debug(`CompendiumBrowser: Pack "${packId}" has ${count} entries in index.`);
-
-          if (count === 0) {
-            console.debug(`CompendiumBrowser: Pack "${packId}" is empty, skipping.`);
-            continue;
+        await Promise.all(packs.map(async pack => {
+          try {
+            const packId = pack.metadata?.id || pack.id || pack.collection;
+            // One read for the whole pack, not one per document
+            const docs = await pack.getDocuments();
+            if (!docs.length) return;
+            const packItems = docs.map(doc => this.#buildItemData(doc, false, packId));
+            this.#cache.set(packId, packItems);
+            items.push(...packItems);
+            console.debug(`CompendiumBrowser: Pack "${packId}" loaded (${packItems.length}).`);
+            // The window shows this pack while the rest are still coming
+            this.#renderOpen();
+          } catch (err) {
+            console.error(`CompendiumBrowser: Failed to process pack "${pack.id}":`, err);
           }
+        }));
 
-          const docs = [];
-          for (const entry of index) {
-            try {
-              const doc = await pack.getDocument(entry._id);
-              if (doc) docs.push(doc);
-            } catch (err) {
-              console.error(
-                `CompendiumBrowser: Failed to fetch document ${entry._id} from ${packId}:`,
-                err
-              );
-            }
-          }
-
-          const packItems = docs.map(doc => this.#buildItemData(doc, false, packId));
-          this.#cache.set(packId, packItems);
-          items.push(...packItems);
-          console.debug(
-            `CompendiumBrowser: Loaded ${packItems.length} items from pack "${packId}".`
-          );
-        } catch (err) {
-          console.error(`CompendiumBrowser: Failed to process pack "${pack.id}":`, err);
-        }
-      }
-
-      this.#allItems = items;
-      this.#cacheReady = true;
-      const elapsed = performance.now() - start;
-      console.debug(
-        `CompendiumBrowser: Cache built in ${elapsed.toFixed(2)}ms with ${items.length} total items.`
-      );
-
-      this.#clearLoadingNotification();
-
-      // Exibe a mensagem de sucesso apenas uma vez
-      if (!this.#successNotified) {
-        this.#successNotified = true;
-        ui.notifications.info(
-          // The shortcut as the user has it now (none: no shortcut in the message)
-          currentBinding('openCompendiumBrowser')
-            ? game.i18n.format('SDM.CompendiumBrowser.Loaded', { count: items.length, shortcut: bindingLabel(currentBinding('openCompendiumBrowser')) })
-            : game.i18n.format('SDM.CompendiumBrowser.LoadedNoKey', { count: items.length }),
-          { timeout: 3000 }
+        this.#cacheReady = true;
+        const elapsed = performance.now() - start;
+        console.debug(
+          `CompendiumBrowser: Cache built in ${elapsed.toFixed(2)}ms with ${items.length} total items.`
         );
+
+        this.#clearLoadingNotification();
+        this.#renderOpen();
+
+        // Exibe a mensagem de sucesso apenas uma vez
+        if (!this.#successNotified) {
+          this.#successNotified = true;
+          ui.notifications.info(
+            // The shortcut as the user has it now (none: no shortcut in the message)
+            currentBinding('openCompendiumBrowser')
+              ? game.i18n.format('SDM.CompendiumBrowser.Loaded', { count: items.length, shortcut: bindingLabel(currentBinding('openCompendiumBrowser')) })
+              : game.i18n.format('SDM.CompendiumBrowser.LoadedNoKey', { count: items.length }),
+            { timeout: 3000 }
+          );
+        }
+      } catch (err) {
+        console.error('CompendiumBrowser: Fatal error during cache preload:', err);
+        this.#clearLoadingNotification();
+        ui.notifications.error(game.i18n.localize('SDM.CompendiumBrowser.LoadError'));
+      } finally {
+        // Ready even on a fatal error: the window keeps whatever arrived and shows its empty state
+        this.#cacheReady = true;
+        this.#allItems ??= [];
+        this.#loadingPromise = null;
       }
-    } catch (err) {
-      console.error('CompendiumBrowser: Fatal error during cache preload:', err);
-      this.#cacheReady = true;
-      this.#allItems = [];
-      this.#clearLoadingNotification();
-      ui.notifications.error(game.i18n.localize('SDM.CompendiumBrowser.LoadError'));
-    }
+    })();
+
+    return this.#loadingPromise;
   }
+
+  /** The window, if it is open, takes what has arrived (a burst of packs: a single render). */
+  static #renderOpen = foundry.utils.debounce(() => {
+    const app = ui.windows['compendium-browser'];
+    if (app?.rendered) app.render(true);
+  }, 200);
 
   static #showLoadingNotification() {
     if (this.#loadingNotification) return;
@@ -1159,9 +1141,9 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
     const types = filters.types || new Set();
     const filterDefinitions = context.filterDefinitions;
 
-    if (!CompendiumBrowser.#cacheReady) {
-      await CompendiumBrowser.preloadCache();
-    }
+    // No cache yet: the window shows right away and fills in as the packs arrive (open() started the load)
+    const loading = !CompendiumBrowser.#cacheReady;
+    if (loading) CompendiumBrowser.preloadCache();
 
     let candidates = CompendiumBrowser.#allItems;
 
@@ -1288,7 +1270,9 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
     return {
       results,
       displaySelection: this.displaySelection,
-      emptyMessage: results.length === 0 ? 'SDM.CompendiumBrowser.NoResults' : null
+      emptyMessage: results.length === 0
+        ? (loading ? 'SDM.CompendiumBrowser.LoadingResults' : 'SDM.CompendiumBrowser.NoResults')
+        : null
     };
   }
 

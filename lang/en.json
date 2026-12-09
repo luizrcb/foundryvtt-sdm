@@ -1364,6 +1364,7 @@
   "SDM.CompendiumBrowser.Loaded": "Compendium Browser loaded with {count} items. Shortcut: {shortcut} to open the browser",
   "SDM.CompendiumBrowser.LoadError": "Failed to load Compendium Browser index",
   "SDM.CompendiumBrowser.Loading": "Loading Compendium Browser index...",
+  "SDM.CompendiumBrowser.LoadingResults": "Loading the compendium…",
   "SDM.CompendiumBrowser.NoFiltersApplied": "No Filters Were Applied!",
   "SDM.CompendiumBrowser.NoResults": "No Results...",
   "SDM.CompendiumBrowser.Open": "Open Compendium Browser",
