@@ -115,6 +115,15 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
       icon: 'fas fa-horse',
       documentClass: 'Item',
       types: ['mount', 'vehicle']
+    },
+    {
+      // The effects: the Referee's only (a player has no use for the extra pack's effects)
+      tab: 'effects',
+      label: 'SDM.CompendiumBrowser.Tabs.Effects',
+      icon: 'fas fa-wand-magic-sparkles',
+      documentClass: 'ActiveEffect',
+      types: [],
+      gmOnly: true
     }
   ];
 
@@ -242,9 +251,10 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
 
     try {
       const items = [];
-      const documentClass = 'Item';
-      const packs = game.packs.filter(p => p.documentName === documentClass && p.visible);
-      console.debug(`CompendiumBrowser: Found ${packs.length} visible Item compendia.`);
+      // Items always; the effects only for the Referee (their tab is the Referee's)
+      const packs = game.packs.filter(p => p.visible
+        && (p.documentName === 'Item' || (game.user.isGM && p.documentName === 'ActiveEffect')));
+      console.debug(`CompendiumBrowser: Found ${packs.length} visible compendia.`);
 
       // 1) World items
       if (game.items && typeof game.items.forEach === 'function') {
@@ -343,15 +353,18 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
 
   static #buildItemData(doc, isWorld, packId = null) {
     const system = doc.system || {};
-    const uuid = isWorld ? `Item.${doc.id}` : `Compendium.${packId}.${doc.id}`;
+    const documentClass = doc.documentName ?? 'Item';
+    const uuid = isWorld ? `${documentClass}.${doc.id}` : `Compendium.${packId}.${doc.id}`;
     const searchableText = this.#buildSearchableText(doc);
 
     return {
       _id: doc.id,
       name: doc.name,
       type: doc.type,
+      documentClass,
       system: system,
-      img: doc.img || 'icons/svg/item-bag.svg',
+      img: doc.img || (documentClass === 'ActiveEffect' ? 'icons/svg/aura.svg' : 'icons/svg/item-bag.svg'),
+      description: typeof doc.description === 'string' ? doc.description : '',
       uuid: uuid,
       isWorldItem: isWorld,
       packId: packId,
@@ -376,6 +389,8 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
 
   static #buildSearchableText(doc) {
     const parts = [doc.name || ''];
+    // An effect keeps its description on the document itself, an item in its system
+    if (typeof doc.description === 'string') parts.push(doc.description);
     const sys = doc.system || {};
     if (sys.description) parts.push(sys.description);
     if (sys.features) {
@@ -459,6 +474,9 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
         {
           label: 'SDM.Item.Share',
           icon: '<i class="fa-solid fa-share-from-square"></i>',
+          // An effect has no item card to share
+          visible: (event, target) =>
+            CompendiumBrowser.#contextCard(event, target)?.dataset.documentClass !== 'ActiveEffect',
           onClick: async (event, target) => {
             const uuid = CompendiumBrowser.#contextCard(event, target)?.dataset.uuid;
             if (!uuid) return;
@@ -468,7 +486,9 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
         {
           label: 'SDM.CompendiumBrowser.AddToToken',
           icon: '<i class="fa-solid fa-user-plus"></i>',
-          visible: () => game.user.isGM,
+          // Tokens take items; an effect goes on the sheet by hand
+          visible: (event, target) => game.user.isGM
+            && CompendiumBrowser.#contextCard(event, target)?.dataset.documentClass !== 'ActiveEffect',
           onClick: async (event, target) => {
             const uuid = CompendiumBrowser.#contextCard(event, target)?.dataset.uuid;
             if (uuid) await CompendiumBrowser.#addToSelectedToken(uuid);
@@ -680,8 +700,10 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
 
   async changeTab(tab, group, options = {}) {
     if (group !== 'primary') return;
+    const entry = this.constructor.TABS.find(t => t.tab === tab);
+    if (!entry || (entry.gmOnly && !game.user.isGM)) return;
     this.tabGroups.primary = tab;
-    const resetTabs = ['all-gear', 'traits', 'transport'];
+    const resetTabs = ['all-gear', 'traits', 'transport', 'effects'];
     const keepFilters = !resetTabs.includes(tab);
     this._applyTabFilters(tab, { keepFilters });
     this.render(true);
@@ -933,24 +955,29 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
     const context = await super._prepareContext(options);
     context.filters = this.currentFilters;
 
-    const dataModels = CONFIG[context.filters.documentClass].dataModels;
-    let entries = Object.entries(dataModels);
-    const filterTypes = context.filters.filterTypes?.size
-      ? context.filters.filterTypes
-      : context.filters.types;
-    if (filterTypes?.size) {
-      entries = entries.filter(([type]) => filterTypes.has(type));
+    // The filters come from the data models of the tab's documents (effects have none of their own)
+    const dataModels = CONFIG[context.filters.documentClass]?.dataModels;
+    let filterDefinitions = new Map();
+    if (dataModels) {
+      let entries = Object.entries(dataModels);
+      const filterTypes = context.filters.filterTypes?.size
+        ? context.filters.filterTypes
+        : context.filters.types;
+      if (filterTypes?.size) {
+        entries = entries.filter(([type]) => filterTypes.has(type));
+      }
+      filterDefinitions =
+        entries
+          .map(([, model]) => model.compendiumBrowserFilters ?? new Map())
+          .reduce(
+            (final, second) => CompendiumBrowser.intersectFilters(second, final, context.filters),
+            null
+          ) ?? new Map();
     }
-    context.filterDefinitions =
-      entries
-        .map(([, model]) => model.compendiumBrowserFilters ?? new Map())
-        .reduce(
-          (final, second) => CompendiumBrowser.intersectFilters(second, final, context.filters),
-          null
-        ) ?? new Map();
+    context.filterDefinitions = filterDefinitions;
 
     const activeTab = this.tabGroups.primary;
-    context.tabs = this.constructor.TABS.map(t => ({
+    context.tabs = this.constructor.TABS.filter(t => !t.gmOnly || game.user.isGM).map(t => ({
       ...t,
       active: t.tab === activeTab
     }));
@@ -1147,6 +1174,11 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
       });
     }
 
+    // The tab's kind of document: items, or the Referee's effects
+    const documentClass = filters.documentClass ?? 'Item';
+    candidates = candidates.filter(item => (item.documentClass ?? 'Item') === documentClass);
+    if (documentClass === 'ActiveEffect' && !game.user.isGM) return { results: [], displaySelection: false, emptyMessage: null };
+
     if (types.size) {
       candidates = candidates.filter(item => types.has(item.type));
     }
@@ -1228,6 +1260,7 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
         uuid: item.uuid,
         name: item.name,
         img: item.img,
+        documentClass: item.documentClass ?? 'Item',
         subtitle: this.#getSubtitle(item),
         source: sourceLabel,
         document: item,
@@ -1244,9 +1277,9 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
         wardValue,
         costSubtitle: this.#getCostSubtitle(item),
         weightSubtitle: this.#getWeightSubtitle(item),
-        typeLabel: this.#getTypeLabel(item),
+        typeLabel: item.documentClass === 'ActiveEffect' ? '' : this.#getTypeLabel(item),
         features: this.#getFeatures(item),
-        tooltip: CompendiumBrowser.#getDescriptionTooltip(system.description)
+        tooltip: CompendiumBrowser.#getDescriptionTooltip(system.description || item.description)
       };
     });
 
@@ -1656,7 +1689,7 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
       if (!card) return;
       const uuid = card.dataset.uuid;
       if (!uuid) return;
-      const dragData = JSON.stringify({ type: 'Item', uuid });
+      const dragData = JSON.stringify({ type: card.dataset.documentClass || 'Item', uuid });
       event.dataTransfer.setData('text/plain', dragData);
       event.dataTransfer.effectAllowed = 'copy';
 
