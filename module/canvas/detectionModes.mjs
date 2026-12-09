@@ -284,6 +284,11 @@ export function setupDetectionModes() {
   CONFIG.Canvas.detectionModes.thermalVision = new DetectionModeThermalVision();
   CONFIG.Canvas.detectionModes.blindsight = new DetectionModeBlindsight();
   CONFIG.Canvas.detectionModes.bloodSense = new DetectionModeBloodSense();
+  // The core's darkvision sense under a name of its own: its look (the vision mode) is "Visão no Escuro",
+  // and the two lists sit on the same sheet
+  if (CONFIG.Canvas.detectionModes.basicSight) {
+    CONFIG.Canvas.detectionModes.basicSight.label = 'SDM.Vision.basicSight';
+  }
   // The core's feel tremors with the still bodies out (same id, label and filter)
   if (CONFIG.Canvas.detectionModes.feelTremor) {
     CONFIG.Canvas.detectionModes.feelTremor = new DetectionModeTremorStill({
