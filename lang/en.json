@@ -4258,7 +4258,7 @@
   "SDM.Vision.Range": "Range (spaces)",
   "SDM.Vision.RangeHint": "How far its tokens see, in squares or hexes. Blank: their own range; senses then reach the whole scene. Several effects: the longest range wins.",
   "SDM.Vision.Senses": "Senses",
-  "SDM.Vision.SensesHint": "Extra ways to perceive, up to the range. All of them take away an invisible or hidden creature's edge in attacks, either way, except: feel tremors (flying or still creatures) and blood sense (only a wound).",
+  "SDM.Vision.SensesHint": "Extra ways to perceive, up to the range. All of them take away an invisible or hidden creature's edge in attacks, either way, except: feel tremors (flying creatures) and blood sense (only a wound).",
   "SDM.Vision.echolocation": "Echolocation",
   "SDM.Vision.thermalVision": "Thermal vision",
   "SDM.Vision.blindsight": "Blindsight",
