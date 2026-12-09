@@ -3,6 +3,8 @@ import BaseSettingsConfig from './base-settings.mjs';
 import { getLightPreset, LIGHT_PRESET_KEYS } from '../helpers/lights.mjs';
 import { getZoneScale, worldUnit, ZONE_SCALE_KEYS } from '../helpers/zones.mjs';
 import { bindingLabel, currentBinding, KEYBINDING_SETTINGS, setBinding } from '../helpers/keybindingSettings.mjs';
+import { clearPackCache } from '../app/compendium-browser-cache.mjs';
+import CompendiumBrowser from '../app/compendium-browser.mjs';
 
 class GroupBase extends BaseSettingsConfig {
   static PARTS = {
@@ -182,7 +184,11 @@ export class SDMWorldSettingsConfig extends BaseSettingsConfig {
       title: 'SDM.Menu.World.Name',
       icon: 'fa-solid fa-gears'
     },
-    position: { width: 960, height: 760 }
+    position: { width: 960, height: 760 },
+    actions: {
+      ...super.DEFAULT_OPTIONS.actions,
+      resetBrowserCache: SDMWorldSettingsConfig.#onResetBrowserCache
+    }
   };
 
   static TABS = {
@@ -223,6 +229,8 @@ export class SDMWorldSettingsConfig extends BaseSettingsConfig {
           fields: section.keys.filter(registered).map(key => this.createSettingField(key))
         }))
         .filter(section => section.fields.length);
+      // The Advanced tab also holds the compendium browser's cache, to clear by hand
+      if (tab.id === 'advanced') context.browserCache = true;
     } else if (partId === 'zoneScales') {
       context.tab = context.tabs?.combat;
       context.unit = worldUnit();
@@ -253,5 +261,16 @@ export class SDMWorldSettingsConfig extends BaseSettingsConfig {
       for (const key of Object.keys(formData.object)) if (key.startsWith('zoneScales')) delete formData.object[key];
     }
     return super._onCommitChanges(event, form, formData);
+  }
+
+  /**
+   * The compendium browser's durable cache, cleared by hand: a compendium edited through the pack's
+   * settings keeps the entries read before it (a system or Babele update clears them by itself).
+   */
+  static async #onResetBrowserCache(event) {
+    event?.preventDefault?.();
+    await clearPackCache();
+    CompendiumBrowser.forgetCache();
+    ui.notifications.info(game.i18n.localize('SDM.Menu.SystemDev.CacheCleared'));
   }
 }

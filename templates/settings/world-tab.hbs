@@ -14,4 +14,17 @@
     {{/each}}
   </fieldset>
   {{/each}}
+  {{#if browserCache}}
+  <fieldset class="sdm-config">
+    <legend>{{localize 'SDM.Menu.SystemDev.Cache'}}</legend>
+    <div class="form-group">
+      <div class="form-fields">
+        <button type="button" data-action="resetBrowserCache">
+          <i class="fas fa-rotate"></i> {{localize 'SDM.Menu.SystemDev.CacheReset'}}
+        </button>
+      </div>
+      <p class="hint">{{localize 'SDM.Menu.SystemDev.CacheHint'}}</p>
+    </div>
+  </fieldset>
+  {{/if}}
 </section>
