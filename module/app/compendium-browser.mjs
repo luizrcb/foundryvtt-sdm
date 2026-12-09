@@ -177,20 +177,29 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
     {
       key: 'effects',
       label: 'SDM.CompendiumBrowser.Filters.Effects',
-      keys: ['effectMod', 'effectForm', 'effectVision', 'effectAura']
+      keys: ['effectMod', 'modType', 'modCost', 'effectForm', 'effectVision', 'effectSense', 'visionRange']
+    },
+    {
+      key: 'auras',
+      label: 'SDM.CompendiumBrowser.Filters.EffectAuras',
+      keys: ['effectAura', 'auraBand', 'auraDisposition']
+    },
+    {
+      key: 'changes',
+      label: 'SDM.CompendiumBrowser.Filters.EffectChanges',
+      keys: ['changeType', 'appliesCondition', 'effectResists']
+    },
+    {
+      key: 'rounds',
+      label: 'SDM.CompendiumBrowser.Filters.EffectRounds',
+      keys: ['roundDamage', 'turnHeal']
+    },
+    {
+      key: 'body',
+      label: 'SDM.CompendiumBrowser.Filters.EffectBody',
+      keys: ['temperature', 'blood']
     }
   ];
-
-  /**
-   * The effects tab's filters: effects have no data models of their own to declare them, and what the
-   * Referee looks for is what the effect does (a mod, a form, a vision, an aura).
-   */
-  static EFFECT_FILTERS = new Map([
-    ['effectMod', { label: 'SDM.CompendiumBrowser.Filters.EffectMod', type: 'boolean', config: { keyPath: 'system.isItemMod' } }],
-    ['effectForm', { label: 'SDM.CompendiumBrowser.Filters.EffectForm', type: 'boolean', config: { keyPath: 'system.form.enabled' } }],
-    ['effectVision', { label: 'SDM.CompendiumBrowser.Filters.EffectVision', type: 'boolean', config: { keyPath: 'system.vision.enabled' } }],
-    ['effectAura', { label: 'SDM.CompendiumBrowser.Filters.EffectAura', type: 'boolean', config: { keyPath: 'system.aura.enabled' } }]
-  ]);
 
   static BATCHING = { MARGIN: 50, SIZE: 50 };
   static SEARCH_DELAY = 400;
@@ -376,6 +385,10 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
       img: doc.img || (documentClass === 'ActiveEffect' ? 'icons/svg/aura.svg' : 'icons/svg/item-bag.svg'),
       description: typeof doc.description === 'string' ? doc.description : '',
       folder: doc._source?.folder ?? doc.folder ?? null,
+      // What the filters read beyond the system: the system's own flags (thermal, blood) and the
+      // conditions the effect applies
+      flags: { sdm: foundry.utils.deepClone(doc.flags?.sdm ?? {}) },
+      statuses: [...(doc.statuses ?? [])],
       uuid: uuid,
       isWorldItem: isWorld,
       packId: packId,
@@ -397,7 +410,7 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
    */
   static #cacheStamp() {
     const babele = game.modules.get('babele');
-    return [game.system.id, game.system.version, game.i18n.lang, babele?.active ? babele.version : '', 'v1'].join('|');
+    return [game.system.id, game.system.version, game.i18n.lang, babele?.active ? babele.version : '', 'v2'].join('|');
   }
 
   /** Throw the memory cache away (the Referee's reset in the settings): the next open reads the packs again. */
@@ -948,6 +961,12 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
           const selectedKeys = Object.keys(filterValue).filter(k => filterValue[k]);
           if (selectedKeys.length === 0) continue;
 
+          // A filter may bring its own test (a record of changes: any of them of the ticked kinds)
+          if (def.config.test) {
+            if (!def.config.test(doc, selectedKeys)) return false;
+            break;
+          }
+
           const docValue = this.#getValueByPath(doc, def.config.keyPath);
 
           const hasAnySelected = value => {
@@ -957,6 +976,10 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
             if (value instanceof Set) {
               return [...value].some(v => selectedKeys.includes(v));
             }
+            if (value && typeof value === 'object') {
+              // A record of switches (an effect's senses): on when one of the ticked ones is on
+              return selectedKeys.some(k => !!value[k]);
+            }
             return selectedKeys.includes(value);
           };
 
@@ -965,7 +988,8 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
         }
         case 'boolean': {
           const expected = !!filterValue;
-          const docValue = this.#getValueByPath(doc, def.config.keyPath);
+          // A filter may bring its own test (a formula that must be filled, a set that must not be empty)
+          const docValue = def.config.test ? def.config.test(doc) : this.#getValueByPath(doc, def.config.keyPath);
           if (!!docValue !== expected) return false;
           break;
         }
@@ -1008,8 +1032,6 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
             (final, second) => CompendiumBrowser.intersectFilters(second, final, context.filters),
             null
           ) ?? new Map();
-    } else if (context.filters.documentClass === 'ActiveEffect') {
-      filterDefinitions = this.constructor.EFFECT_FILTERS;
     }
     context.filterDefinitions = filterDefinitions;
 
@@ -1351,8 +1373,8 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
   /** Chips for the results bar: the text search and every active filter value. */
   #prepareActiveFilters(context) {
     const chips = [];
-    const label = text =>
-      typeof text === 'string' && text.startsWith('SDM.') ? $l10n(text) : text;
+    // A label is an i18n key or a text (localize leaves a text as it is)
+    const label = text => (typeof text === 'string' ? $l10n(text) : text);
 
     if (context.filters.name) {
       chips.push({ key: 'name', label: `“${context.filters.name}”` });
