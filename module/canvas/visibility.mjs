@@ -8,6 +8,7 @@
  *  - A look shows what its sense finds, not what the eyes would: heat vision doesn't draw a body with no
  *    heat (a construct, a golem…), and the tremor look doesn't draw one that feel tremors doesn't find
  *    (flying, hovering). The token you look through and the ones you control stay.
+ *  - Tremorsense goes through the ground: while that look is on, the walls don't bound what the token sees.
  */
 import { temperatureOf } from './detectionModes.mjs';
 
@@ -73,6 +74,13 @@ export function setupVisibility() {
       if (!super.isVisible) return false;
       if (this.controlled || this.isPreview || this.vision?.active) return true;
       return !noHeatInView(this) && !offGroundInTremor(this);
+    }
+
+    /** @override Tremorsense goes through the ground: walls and doors don't bound that look's vision. */
+    _getVisionSourceData() {
+      const data = super._getVisionSourceData();
+      if (data.visionMode === 'tremorsense') data.walls = false;
+      return data;
     }
   };
 }
