@@ -12,6 +12,7 @@
  *    while the line of sight (what is detected) and the light perception keep them.
  */
 import { temperatureOf } from './detectionModes.mjs';
+import { thermalColorOf } from './visionModes.mjs';
 
 const SENSES = ['feelTremor', 'echolocation', 'thermalVision', 'blindsight', 'bloodSense'];
 
@@ -82,6 +83,14 @@ export function setupVisibility() {
   // sight (detection) and the light perception are built as for any other mode and keep them
   const BaseSource = CONFIG.Canvas.visionSourceClass;
   CONFIG.Canvas.visionSourceClass = class SdmVisionSource extends BaseSource {
+    /** @override The scene may give the heat look a tone of its own (Scene config, Vision tab). */
+    _updateVisionMode() {
+      super._updateVisionMode();
+      if (this.visionMode?.id !== 'thermalVision') return;
+      const color = thermalColorOf(canvas?.scene);
+      if (color) this.visionModeOverrides.colorRGB = Color.from(color).rgb;
+    }
+
     /** @override */
     _createShapes() {
       super._createShapes();
