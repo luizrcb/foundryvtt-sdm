@@ -3744,6 +3744,8 @@
   "SDM.BonusPenalty.RangeHint": "Uma penalidade é sugerida. Desvantagem vem selecionada (confira a decisão do Mediador)",
   "SDM.Zones.UnreachableNote": "O alvo está fora de alcance: este ataque não deveria ser rolado (a não ser que o Mediador permita)",
   "SDM.Zones.UnreachableHint": "Fora de alcance: role só se o Mediador permitir",
+  "SDM.Zones.NoLineOfEffect": "Sem linha de efeito: uma parede no caminho",
+  "SDM.Zones.NoLineOfEffectNote": "Uma parede (porta fechada inclusa) fica entre o atacante e o alvo. O Mediador pode permitir.",
   "SDM.BonusPenalty.ModerateHint": "Moderado: tanto quanto uma perícia (15%)",
   "SDM.RollPreview.Damage": "Dano",
   "SDM.RollPreview.PowerRoll": "Poder",

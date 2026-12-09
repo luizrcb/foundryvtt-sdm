@@ -71,10 +71,13 @@ import { featureRollAdvice } from '../rolls/attackFeatures.mjs';
 import {
   attackItems,
   attackRangeRollMode,
+  hasLineOfEffect,
   reachFirstNote,
   speedContext,
   suggestAttackItem,
+  targetLineOfEffectHtml,
   targetRangeHtml,
+  tokenFor,
   ZONE_BANDS
 } from '../helpers/zones.mjs';
 
@@ -833,6 +836,14 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
             melee: isAttack && attack === 'melee'
           })
         );
+        // A physical attack needs line of effect: a wall (a closed door included) between the two tokens.
+        // An area's attack is not checked here: the area itself is (helpers/areas)
+        if (isAttack && plan.attackTarget === AttackTarget.PHYSICAL) {
+          const lineItem = plan.attackItem ? this.actor.items.get(plan.attackItem.itemId ?? plan.attackItem.id) : null;
+          const lineArea = lineItem ? itemArea(lineItem, plan.attackItem?.kind ?? '') : null;
+          const lineRow = lineArea ? '' : targetLineOfEffectHtml(this.actor, { attackTarget: plan.attackTarget, target: targetActor });
+          if (lineRow) rows.unshift(lineRow);
+        }
         // The chosen item's features: clumsy, armor piercing against a heavily armored target
         const featureNotes = isAttack && !chosen?.melee ? featureRollAdvice(this.actor, chosen, targetActor).notes : [];
         // Close combat with an adversary that has reach and hasn't acted yet this round: it strikes first
@@ -938,6 +949,15 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         if (placed === false) return;
         if (placed) areaPlaced = { placed, item: areaItem, kind: areaKind, overcharged };
       }
+    }
+
+    // A physical attack needs line of effect: a wall (a closed door included) between the two tokens
+    // stops it in a player's game; the Referee may still allow it. Mental and social attacks pass, and
+    // an area's attack is the area's own check (helpers/areas)
+    if (!game.user.isGM && isAttack && !areaPlaced && plan.attackTarget === AttackTarget.PHYSICAL && targetActor) {
+      const from = tokenFor(this.actor);
+      const to = tokenFor(targetActor);
+      if (from && to && from !== to && !hasLineOfEffect(from, to)) return ui.notifications.warn($l10n('SDM.Zones.NoLineOfEffect'));
     }
 
     // Weakened (optional condition automation): half the damage dealt, noted on the roll

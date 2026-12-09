@@ -90,38 +90,56 @@ export function addBonusPenalty(html) {
 
 /**
  * After the roll preview updates: the Roll buttons warn (icon and a line above them) when the target
- * can't be reached as it is — two or more zones beyond the item's range, or a melee attack beyond
- * close. They still work: the Referee may allow it.
+ * can't be reached as it is — two or more zones beyond the item's range, a melee attack beyond close,
+ * or a wall between a physical attack and its target (helpers/zones). Out of range they still work: the
+ * Referee may allow it. A wall stops a player's button (a physical attack needs line of effect); the
+ * Referee's still rolls, warned.
  */
 function markUnreachable(html) {
   const unreachable = !!html.querySelector('.sdm-range-row.unreachable');
+  const noLine = !!html.querySelector('.sdm-range-row.sdm-no-line');
+  const warned = unreachable || noLine;
+  const blocked = noLine && !game.user.isGM;
   const footer = html.querySelector('.form-footer');
   if (!footer) return;
   footer.querySelectorAll('button').forEach(button => {
-    button.classList.toggle('sdm-unreachable', unreachable);
+    button.classList.toggle('sdm-unreachable', warned);
     let icon = button.querySelector('.sdm-unreachable-icon');
-    if (unreachable && !icon) {
+    if (warned && !icon) {
       icon = document.createElement('i');
       icon.className = 'fa-solid fa-triangle-exclamation sdm-unreachable-icon';
       button.prepend(icon);
-    } else if (!unreachable) icon?.remove();
+    } else if (!warned) icon?.remove();
     // Keep a tooltip the button had of its own
-    if (unreachable) {
+    if (warned) {
       if (!('sdmTooltip' in button.dataset)) button.dataset.sdmTooltip = button.dataset.tooltip ?? '';
-      button.dataset.tooltip = game.i18n.localize('SDM.Zones.UnreachableHint');
+      button.dataset.tooltip = game.i18n.localize(noLine ? 'SDM.Zones.NoLineOfEffect' : 'SDM.Zones.UnreachableHint');
     } else if ('sdmTooltip' in button.dataset) {
       if (button.dataset.sdmTooltip) button.dataset.tooltip = button.dataset.sdmTooltip;
       else delete button.dataset.tooltip;
       delete button.dataset.sdmTooltip;
     }
+    // The wall stops a player's roll; whatever the button had before comes back when it is gone
+    if (blocked && !('sdmWallBlock' in button.dataset)) {
+      button.dataset.sdmWallBlock = button.disabled ? '1' : '0';
+      button.disabled = true;
+    } else if (!blocked && 'sdmWallBlock' in button.dataset) {
+      button.disabled = button.dataset.sdmWallBlock === '1';
+      delete button.dataset.sdmWallBlock;
+    }
   });
   let note = html.querySelector('.sdm-unreachable-note');
-  if (unreachable && !note) {
+  if (!warned) {
+    note?.remove();
+    return;
+  }
+  if (!note) {
     note = document.createElement('p');
     note.className = 'sdm-unreachable-note';
-    note.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${foundry.utils.escapeHTML(game.i18n.localize('SDM.Zones.UnreachableNote'))}`;
     footer.before(note);
-  } else if (!unreachable) note?.remove();
+  }
+  const key = noLine ? 'SDM.Zones.NoLineOfEffectNote' : 'SDM.Zones.UnreachableNote';
+  note.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${foundry.utils.escapeHTML(game.i18n.localize(key))}`;
 }
 
 /** After the roll preview updates: highlight the penalties when the range suggests one. */
