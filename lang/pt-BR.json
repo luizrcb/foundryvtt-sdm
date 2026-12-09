@@ -1445,6 +1445,7 @@
   "SDM.CreatureTag.bone": "osso",
   "SDM.CreatureTag.brass": "latão",
   "SDM.CreatureTag.broken": "quebrado",
+  "SDM.CreatureTag.dried": "seco",
   "SDM.CreatureTag.burning": "em chamas",
   "SDM.CreatureTag.burrowing": "escavador",
   "SDM.CreatureTag.caller": "chamador",

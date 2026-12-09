@@ -1445,6 +1445,7 @@
   "SDM.CreatureTag.bone": "bone",
   "SDM.CreatureTag.brass": "brass",
   "SDM.CreatureTag.broken": "broken",
+  "SDM.CreatureTag.dried": "dried",
   "SDM.CreatureTag.burning": "burning",
   "SDM.CreatureTag.burrowing": "burrowing",
   "SDM.CreatureTag.caller": "caller",
