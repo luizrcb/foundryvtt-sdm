@@ -4318,6 +4318,7 @@
   "SDM.Vision.thermalVision": "See Heat",
   "SDM.Vision.emVision": "See the Current",
   "SDM.Vision.seeInvisibility": "See the Invisible",
+  "SDM.Vision.FromSeesInvisible": "From the Sees invisible status.",
   "SDM.Vision.blindsight": "Blindsight",
   "SDM.Vision.bloodSense": "Blood Sense",
   "SDM.Vision.seesNoosphere": "Sees the Noösphere",

@@ -21,7 +21,7 @@
     <label>{{localize 'SDM.Vision.Senses'}}</label>
     <div class="sdm-sense-options">
       {{#each visionSenses}}
-      <label class="checkbox"><input type="checkbox" name="system.vision.senses.{{this.id}}" {{checked this.checked}} /> {{localize this.label}}</label>
+      <label class="checkbox"{{#if this.locked}} data-tooltip="{{localize 'SDM.Vision.FromSeesInvisible'}}"{{/if}}><input type="checkbox" name="system.vision.senses.{{this.id}}" {{checked this.checked}} {{#if this.locked}}disabled{{/if}} /> {{localize this.label}}</label>
       {{/each}}
     </div>
   </div>

@@ -4,7 +4,7 @@ import { $l10n } from '../helpers/globalUtils.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { featureEnabled } from '../helpers/features.mjs';
 import { bindTriggerDrops, triggerEditorContext } from '../sheets/item-sheet.mjs';
-import { visionModeChoices, visionSenseChoices } from '../helpers/vision.mjs';
+import { carriesSeeInvisible, visionModeChoices, visionSenseChoices } from '../helpers/vision.mjs';
 import { damageTypeChoices } from '../helpers/damage.mjs';
 import { bindTagInputs, setTag, tagAxes, tagChips } from '../helpers/tags.mjs';
 import { grantableFromCreature } from '../helpers/forms.mjs';
@@ -135,11 +135,17 @@ export default class SdmActiveEffectConfig14 extends ActiveEffectConfig {
     }
     if (partId === 'vision') {
       const vision = this.document.system.vision ?? {};
+      const fromStatus = carriesSeeInvisible(this.document);
       Object.assign(context, {
         tab: context.tabs?.vision,
         vision,
         visionModes: visionModeChoices(),
-        visionSenses: visionSenseChoices().map(sense => ({ ...sense, checked: !!vision.senses?.[sense.id] }))
+        // A status-carried sense (the Sees invisible condition) is shown on, and can't be unticked: the
+        // status gives it either way (helpers/vision)
+        visionSenses: visionSenseChoices().map(sense => {
+          const given = fromStatus && sense.id === 'seeInvisibility';
+          return { ...sense, checked: !!vision.senses?.[sense.id] || given, locked: given };
+        })
       });
     }
     if (partId === 'form') {
