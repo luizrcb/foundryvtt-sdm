@@ -18,6 +18,9 @@
  *    find it with one of them, and hidden for the rest, with the same mark the tokens get (the sense's
  *    outline or glow). The GM, with no token selected, sees every tile (to edit the map) with the mark of
  *    the first sense it declares; with a token selected, sees with that token.
+ *  - A normal door can say which senses find it too (its own Sentidos, module/sheets/wall-senses.mjs): the
+ *    control is drawn only for the clients whose tokens find it with one of them, and the wall still
+ *    blocks for everyone (Foundry has no wall that depends on who looks). A secret door stays the core's.
  *  - A target this client stops seeing is dropped from its targets, so a hidden body can't be kept
  *    targeted from memory. Another of the client's own tokens that sees it keeps it, and the Referee
  *    keeps every target (the map is theirs to read).
@@ -161,6 +164,59 @@ function clearMark(tile) {
   if (mark && !mark.destroyed) mark.destroy();
 }
 
+/** The senses a door declares for itself (its Sentidos in the wall config, module/sheets/wall-senses.mjs). */
+const doorSensesOf = doc => TILE_SENSES.filter(id => doc?.getFlag?.('sdm', `senses.${id}`));
+
+/** The points a door is found by: the two beside its middle, perpendicular to the wall, as the core tests it. */
+function doorPoints(door) {
+  const ray = door.wall.toRay();
+  const [x, y] = door.wall.midpoint;
+  const [dx, dy] = [-ray.dy, ray.dx];
+  const t = 3 / (Math.abs(dx) + Math.abs(dy));
+  return [
+    { x: x + t * dx, y: y + t * dy },
+    { x: x - t * dx, y: y - t * dy }
+  ];
+}
+
+/**
+ * Whether one of the sources' tokens finds the door with one of the senses it declares, the same test
+ * the tiles get. No token vision on the scene: there is no sense to gate it by.
+ */
+function doorFound(door, sources) {
+  const senses = doorSensesOf(door.wall?.document);
+  if (!senses.length || !canvas.visibility?.tokenVision) return true;
+  const config = canvas.visibility._createVisibilityTestConfig(doorPoints(door), { tolerance: 0, object: door });
+  for (const id of senses) {
+    const detection = CONFIG.Canvas.detectionModes?.[id];
+    if (!detection) continue;
+    for (const source of sources) {
+      if (!source?.active) continue;
+      const mode = source.object?.document?.detectionModes?.[id];
+      if (!mode?.enabled) continue;
+      if (detection.testVisibility(source, mode, config) === true) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * A normal door that declares senses is drawn only for whoever finds it (its control; the wall still
+ * blocks for everyone). A secret door stays the core's; the Referee with no token selected sees every
+ * door, and with one sees through it, as with the tiles.
+ */
+function applyDoorSenses() {
+  const doors = canvas.controls?.doors?.children ?? [];
+  if (!doors.length) return;
+  const sources = viewerSources();
+  for (const door of doors) {
+    const doc = door.wall?.document;
+    if (!doc || doc.door !== CONST.WALL_DOOR_TYPES.DOOR) continue;
+    if (!doorSensesOf(doc).length) continue;
+    door.visible = sources ? doorFound(door, sources) : true;
+  }
+}
+
 /**
  * A target this client no longer sees is dropped: a look that hides it (flesh in the electromagnetic
  * one), a wall, the dark. Another of the client's tokens that sees it keeps it — the test is the same
@@ -270,6 +326,8 @@ export function setupVisibility() {
   };
   Hooks.on('sightRefresh', refreshSensedTiles);
   Hooks.on('controlToken', refreshSensedTiles);
+  // A door's control follows the senses it declares, after the core has shown or hidden it
+  Hooks.on('sightRefresh', applyDoorSenses);
   // A target that stops being seen goes (the Referee keeps theirs)
   Hooks.on('sightRefresh', dropUnseenTargets);
 

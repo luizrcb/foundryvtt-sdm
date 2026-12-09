@@ -148,6 +148,7 @@ import { SdmCaravanSheet } from './sheets/caravan-sheet.mjs';
 import { SdmItemSheet } from './sheets/item-sheet.mjs';
 import { SdmLevelConfig } from './sheets/level-config.mjs';
 import { SdmTileConfig } from './sheets/tile-config.mjs';
+import { setupWallSenses } from './sheets/wall-senses.mjs';
 import { registerNoosphereTokenClasses } from './documents/token.mjs';
 import { noosphereApi, noosphereLevelOf, setupNoosphere, switchPlaneView } from './helpers/noosphere.mjs';
 
@@ -981,6 +982,7 @@ Hooks.once('init', function () {
   registerNoosphereTokenClasses();
   // After the other token classes: what the senses mark, and the heat look hiding what has no heat
   setupVisibility();
+  setupWallSenses();
   setupOnceAbilities();
   // Table counters (bar, resets) and world triggers (rolls, counters)
   setupTableCounters();
