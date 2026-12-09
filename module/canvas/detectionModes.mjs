@@ -8,8 +8,9 @@
  *    tier with a glow of its own (hot orange/red, cold blue/purple).
  *  - blindsight: creatures, 360°, stopped by walls, no light needed and no sight: it finds the invisible too.
  *  - blood sense: the wounded that bleed, 360°, around walls (a smell), no light needed; a machine, a
- *    construct, a skeleton or a ghost has no blood to smell, nor a body tagged "dried", and nobody smells
- *    a wound that is healed.
+ *    construct, a skeleton or a ghost has no blood to smell, nor a body tagged "dried" or with the
+ *    "Blood: Dried" / "Blood: None" effect, and nobody smells a wound that is healed. A "Blood: Fresh"
+ *    effect says a body the tags would refuse does bleed.
  *
  * All are offered in an effect's Vision tab (helpers/vision.mjs) and in the Token config. The range
  * comes from the effect's vision range (spaces). A temperature comes from an active effect ("Thermal: …"
@@ -218,9 +219,23 @@ class DetectionModeBloodSense extends foundry.canvas.perception.DetectionMode {
   }
 }
 
-/** A body that bleeds: machines and constructs, the dry dead, stone and plants have no blood (helpers/tags). */
+// What an effect or the actor says about its blood ("Blood: …" in the Extra folder): fresh bleeds, the
+// other two don't
+const BLOOD_TIERS = ['fresh', 'dried', 'none'];
+
+/**
+ * A body with blood to smell: an effect says it ("Blood: …" dragged from the compendium), else the
+ * actor's `flags.sdm.blood`, else its creature tags (machines, constructs, the dry dead, stone and
+ * plants have none).
+ */
 export function isBlooded(actor) {
   if (!actor) return false;
+  for (const effect of actor.allApplicableEffects?.() ?? []) {
+    const tier = `${effect.getFlag?.('sdm', 'blood') ?? ''}`.trim();
+    if (effect.active && BLOOD_TIERS.includes(tier)) return tier === 'fresh';
+  }
+  const flagged = `${actor.getFlag?.('sdm', 'blood') ?? ''}`.trim();
+  if (BLOOD_TIERS.includes(flagged)) return flagged === 'fresh';
   const tags = tagsOf(actor);
   return !BLOODLESS_TAGS.some(tag => tags.has(tag));
 }
