@@ -8,35 +8,43 @@
  *  - A look shows what its sense finds, not what the eyes would: heat vision doesn't draw a body with no
  *    heat (a construct, a golem…), and the tremor look doesn't draw one that feel tremors doesn't find
  *    (flying, hovering, paralyzed, petrified). The token you look through and the ones you control stay.
+ *  - One mark per token, picked by how specific the sense is — the rarer it fires, the more it says:
+ *    blood (a wound), heat (a temperature), tremors (on the ground), echolocation (anything heard),
+ *    blindsight (anything, sightless).
  *  - Tremorsense goes through the ground: while that look is on, the area it draws ignores walls and doors,
  *    while the line of sight (what is detected) and the light perception keep them.
  */
 import { temperatureOf } from './detectionModes.mjs';
 import { thermalColorOf } from './visionModes.mjs';
 
-const SENSES = ['feelTremor', 'echolocation', 'thermalVision', 'blindsight', 'bloodSense'];
+// The mark's precedence (see the header): the narrowest sense first
+const SENSES = ['bloodSense', 'thermalVision', 'feelTremor', 'echolocation', 'blindsight'];
 
 export class SdmCanvasVisibility extends foundry.canvas.groups.CanvasVisibility {
   /** @override */
   testVisibility(points, options = {}) {
     const visible = super.testVisibility(points, options);
     const object = options.object;
-    // Not seen at all: the core already marked it with the mode that found it (ours included)
-    if (!visible || !(object instanceof foundry.canvas.placeables.Token) || object.detectionFilter) return visible;
+    if (!visible || !(object instanceof foundry.canvas.placeables.Token)) return visible;
+    // The mark is ours to pick for every token drawn (the core takes the first mode in the token's own
+    // order, which says nothing); a filter of a mode we don't know stays as it was
+    const core = object.detectionFilter ?? null;
+    object.detectionFilter = null;
     const config = this._createVisibilityTestConfig(points, options);
     const modes = CONFIG.Canvas.detectionModes;
-    for (const source of canvas.effects.visionSources) {
-      if (!source.active) continue;
-      const detection = source.object.document.detectionModes ?? {};
-      for (const id of SENSES) {
-        const mode = detection[id];
-        const dm = modes[id];
-        if (!mode?.enabled || !dm) continue;
+    for (const id of SENSES) {
+      const dm = modes?.[id];
+      if (!dm) continue;
+      for (const source of canvas.effects.visionSources) {
+        if (!source.active) continue;
+        const mode = source.object.document.detectionModes?.[id];
+        if (!mode?.enabled) continue;
         if (dm.testVisibility(source, mode, config) !== true) continue;
         object.detectionFilter = dm.constructor.getDetectionFilter();
         return visible;
       }
     }
+    object.detectionFilter = core;
     return visible;
   }
 }
