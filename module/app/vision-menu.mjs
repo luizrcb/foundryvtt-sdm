@@ -1,6 +1,6 @@
 /**
  * The Vision menu (an experiment): the Token HUD's eye opens what this token can perceive — the looks
- * its effects and its form give it (or its own sight, which drops the looks' own senses) and the senses
+ * its effects and its form give it (or its basic vision, which drops the looks' own senses) and the senses
  * without a look of their own, each on or off. The choices are token flags (helpers/vision.mjs), so the
  * Referee's sync applies them; the range and the rest still come from the effects.
  */

@@ -10,7 +10,7 @@
  * invisible stays the Sees invisible condition (helpers/conditions).
  *
  * The look and the senses can be chosen by the player (app/vision-menu.mjs, the Token HUD's eye): a
- * look among the ones the effects give, or its own sight (which drops the looks' own senses), and the
+ * look among the ones the effects give, or its basic vision (which drops the looks' own senses), and the
  * senses that have no look of their own on or off (flags.sdm.look / flags.sdm.sensesOff on the token).
  * The range and the rest still come from the effects.
  */
@@ -19,11 +19,11 @@ import { smellsBlood } from '../canvas/detectionModes.mjs';
 
 const OWN_FLAG = 'ownVision';
 // The look a token shows, chosen in its Token HUD's Vision menu: a vision mode id, or 'own' for its
-// own sight. Absent: whatever the effects ask for (the longest range wins its look).
+// basic vision. Absent: whatever the effects ask for (the longest range wins its look).
 const LOOK_FLAG = 'look';
 const OWN_LOOK = 'own';
 // Senses without a look of their own that the player turned off in the Vision menu (a look's own sense
-// follows its look instead: own vision has none of them)
+// follows its look instead: basic vision has none of them)
 const SENSES_OFF_FLAG = 'sensesOff';
 // Extra senses an effect can give (Foundry's detection modes, plus the system's: canvas/detectionModes)
 export const VISION_SENSES = ['feelTremor', 'senseInvisibility', 'seeAll', 'senseAll', 'echolocation', 'thermalVision', 'emVision', 'blindsight', 'bloodSense'];
@@ -232,7 +232,7 @@ function visionUpdate(token, wanted) {
   const kept = own ?? { sight: Object.fromEntries(SIGHT_KEYS.map(key => [key, source.sight?.[key] ?? null])), modes: {} };
   const modes = { ...(kept.modes ?? {}) };
 
-  // The look chosen in the Token HUD's Vision menu (a mode the effects give, or its own sight); a
+  // The look chosen in the Token HUD's Vision menu (a mode the effects give, or its basic vision); a
   // choice whose source is gone is dropped, back to the effects' own look
   const looks = wanted.looks ?? [];
   let mode = wanted.mode;
@@ -240,7 +240,7 @@ function visionUpdate(token, wanted) {
   else if (chosen && looks.includes(chosen)) mode = chosen;
   else if (chosen) update[`flags.sdm.${LOOK_FLAG}`] = new foundry.data.operators.ForcedDeletion();
 
-  // The senses: a look's own sense follows its look (its own sight has none of them); the rest are on
+  // The senses: a look's own sense follows its look (its basic vision has none of them); the rest are on
   // unless the player turned them off in the Vision menu. A sense no effect gives any more leaves the list.
   const sensesOff = new Set(token.getFlag('sdm', SENSES_OFF_FLAG) ?? []);
   const allowed = id => (SENSE_MODES[id] ? mode === SENSE_MODES[id] : !sensesOff.has(id));
