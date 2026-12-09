@@ -5,7 +5,9 @@
  *
  * The contour is a four-sample cross on the primary texture (the scene as the eye would have it): a
  * full eight-neighbour Sobel reads a little better and costs twice as much, and the picture is already
- * lines, not detail. The tint is the shader's own, so a token's sight color does not repaint it.
+ * lines, not detail. The world's green is deeper than the marks' mint (canvas/detectionModes): the
+ * contours are the scenery, the glow of a machine is the information. The tint is the shader's own, so
+ * a token's sight color does not repaint it.
  */
 export class EmScanBackgroundVisionShader extends foundry.canvas.rendering.shaders.BackgroundVisionShader {
   /** @override */
@@ -28,8 +30,8 @@ export class EmScanBackgroundVisionShader extends foundry.canvas.rendering.shade
       float lines = 0.88 + 0.12 * sin(vUvs.y * screenDimensions.y * 1.5708);
       float band = 1.0 - smoothstep(0.0, 0.07, abs(vUvs.y - fract(time * 0.22)));
 
-      vec3 tint = vec3(0.22, 1.0, 0.78);
-      finalColor = tint * (edge * (0.8 + 0.9 * band) + 0.025) * lines;
+      vec3 tint = vec3(0.13, 0.72, 0.57);
+      finalColor = tint * (edge * (0.6 + 0.5 * band) + 0.012) * lines;
       ${this.FALLOFF}
       // The tint is this shader's own: the ending is the base one, without the sight color's multiply
       gl_FragColor = vec4(finalColor, 1.0) * depth;
