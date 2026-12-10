@@ -16,6 +16,7 @@ import { isSentientRide, refillRideStats, rideTable } from '../helpers/rideStats
 import { getUsesCounter, USES_MODES } from '../helpers/itemUses.mjs';
 import { visualThemeChoices } from '../helpers/visualThemes.mjs';
 import { psfxSoundPaths } from '../integrations/visualEffects.mjs';
+import { sseSoundPaths } from '../integrations/sse.mjs';
 import { hasCharges as triggerHasCharges, isCastable } from '../rolls/triggers.mjs';
 import {
   animateItem,
@@ -657,7 +658,8 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       // Visual effects (optional): the item's theme (empty = guessed from its name and description)
       visualThemes: visualThemeChoices(),
       visualsOn: !!game.modules.get('sequencer')?.active && game.settings.get('sdm', 'enableVisualEffects') !== false,
-      visualSounds: psfxSoundPaths(),
+      // PSFX entries and SSE groups (a group plays one of its files at random)
+      visualSounds: [...psfxSoundPaths(), ...sseSoundPaths()],
       // The Referee's only: the two fields crowd the header
       displayVisualTheme: game.user.isGM && game.settings.get('sdm', 'displayVisualTheme') !== false,
       displayVisualSound: game.user.isGM && game.settings.get('sdm', 'displayVisualSound') !== false,
