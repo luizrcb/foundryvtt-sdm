@@ -1316,10 +1316,14 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         tooltip: game.i18n.localize(linked ? 'SDM.ProtoLink.LinkedHint' : 'SDM.ProtoLink.UnlinkedHint')
       };
     }
-    // Referee: the prototype token's disposition as one face by the name (Shift+click moves it)
+    // Referee: the token's disposition as one face by the name (Shift+click moves it): the
+    // prototype's on an actor sheet, the token's own on the sheet of a token with an individual
+    // profile (an unlinked NPC)
     context.tokenDisposition = null;
-    if (context.protoLink) {
-      const current = Number(this.actor.prototypeToken?.disposition ?? CONST.TOKEN_DISPOSITIONS.NEUTRAL);
+    const ownToken = this.actor.isToken && npcProfile ? this.actor.token : null;
+    if (game.user.isGM && (ownToken || (!this.actor.isToken && [ActorType.CHARACTER, ActorType.NPC].includes(this.actor.type)))) {
+      const source = ownToken ?? this.actor.prototypeToken;
+      const current = Number(source?.disposition ?? CONST.TOKEN_DISPOSITIONS.NEUTRAL);
       const index = Math.max(TOKEN_DISPOSITION_STEPS.findIndex(entry => entry.value === current), 0);
       const at = offset =>
         TOKEN_DISPOSITION_STEPS[(index + offset + TOKEN_DISPOSITION_STEPS.length) % TOKEN_DISPOSITION_STEPS.length];
@@ -3218,18 +3222,26 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     });
   }
 
-  /** Referee: Shift+click the faces by the name moves the token disposition forward (right-click goes back). */
+  /** Referee: Shift+click the face by the name moves the token disposition forward (right-click goes back). */
   static async _onCycleTokenDisposition(event) {
     event.preventDefault();
     event.stopPropagation();
-    if (!game.user.isGM || !event.shiftKey || this.document.isToken) return;
+    if (!game.user.isGM || !event.shiftKey) return;
     const values = TOKEN_DISPOSITION_STEPS.map(step => step.value);
-    const current = Number(this.actor.prototypeToken?.disposition ?? CONST.TOKEN_DISPOSITIONS.NEUTRAL);
+    // A token's own sheet (an individual profile) changes that token; an actor sheet changes the
+    // prototype and, when linked, the tokens already on the active scene
+    const source = this.actor.isToken ? this.actor.token : this.actor.prototypeToken;
+    const current = Number(source?.disposition ?? CONST.TOKEN_DISPOSITIONS.NEUTRAL);
     const direction = event.button === 2 ? -1 : 1;
     const value = values[(values.indexOf(current) + direction + values.length) % values.length];
     if (value === undefined || value === current) return;
+    if (this.actor.isToken) {
+      if (!this.actor.token) return;
+      await this.actor.token.update({ disposition: value });
+      this.render();
+      return;
+    }
     await this.actor.update({ 'prototypeToken.disposition': value });
-    // A linked token: the actor's tokens already on the active scene follow
     if (!this.actor.prototypeToken?.actorLink || !canvas.scene) return;
     const tokens = canvas.scene.tokens.filter(token => token.actorLink && token.actorId === this.actor.id);
     for (const token of tokens) {
