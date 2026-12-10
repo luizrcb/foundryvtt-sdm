@@ -920,9 +920,10 @@ Hooks.once('init', function () {
   });
 
   registerSystemSettings();
+  // First the numbered menus (user, world, sound), then the integrations: the settings window lists them in this order
+  registerSDMGMSettingMenus();
   registerVisualSettings();
   registerFxMasterSettings();
-  registerSDMGMSettingMenus();
   registerGroupCheckSettings();
   registerCarousingSettings();
   registerTableCounterSettings();
