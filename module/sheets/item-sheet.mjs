@@ -156,6 +156,16 @@ function triggerItemChoices(item, triggers = item?.system?.triggers ?? []) {
 }
 
 
+/** The ids of the effects an action copies (a list, never a string spread into characters). */
+function actionEffects(action) {
+  const raw = action?.effects;
+  if ((raw === undefined) || (raw === null)) return [];
+  return (Array.isArray(raw) ? raw : [raw])
+    .flatMap(value => `${value ?? ''}`.split(','))
+    .map(id => id.trim())
+    .filter(Boolean);
+}
+
 /**
  * The choices of the roll triggers editor (item Effects tab, item mod's effect sheet): rolls,
  * conditions, actions and the item pickers, for `item` and these `triggers`.
@@ -210,14 +220,14 @@ export function triggerEditorContext(item, triggers = []) {
       triggerEffects: Object.fromEntries([
         ['', ''],
         ...parentEffects,
-        ...[triggers.flatMap(trigger => [trigger.effect, ...(trigger.effects ?? [])])]
+        ...[triggers.flatMap(trigger => [trigger.effect, ...actionEffects(trigger)])]
           .filter(id => id && !parentEffects.some(([known]) => known === id))
           .map(id => [id, id])
       ]),
       // The same choices for the effects' multiple select (no empty entry)
       triggerEffectChoices: Object.fromEntries([
         ...parentEffects,
-        ...[triggers.flatMap(trigger => [trigger.effect, ...(trigger.effects ?? [])])]
+        ...[triggers.flatMap(trigger => [trigger.effect, ...actionEffects(trigger)])]
           .filter(id => id && !parentEffects.some(([known]) => known === id))
           .map(id => [id, id])
       ]),

@@ -81,6 +81,17 @@ function actionListsOf(source) {
   return lists;
 }
 
+/** The ids of the effects an action copies: a list, or (older builds) one comma-joined string. */
+function actionEffectIds(action) {
+  const raw = action?.effects;
+  if ((raw === undefined) || (raw === null)) return [];
+  const values = Array.isArray(raw) ? raw : [raw];
+  return values
+    .flatMap(value => `${value ?? ''}`.split(','))
+    .map(id => id.trim())
+    .filter(Boolean);
+}
+
 /**
  * Older item data, on load: an action's single `effect` moves into its `effects` list (triggers, the
  * Use actions, a mod's triggers), and a Use that relied on copying every effect of the item names the
@@ -91,7 +102,14 @@ function actionListsOf(source) {
 export function migrateItemEffectsData(source) {
   for (const list of actionListsOf(source)) {
     for (const action of list) {
-      if (!action || typeof action !== 'object' || !action.effect) continue;
+      if (!action || typeof action !== 'object') continue;
+      // A multi-select that saved its value as one comma-joined string (older builds): one id per entry
+      if ((action.effects !== undefined) && (action.effects !== null)) {
+        const ids = actionEffectIds(action);
+        const current = Array.isArray(action.effects) ? action.effects : [action.effects];
+        if ((ids.length !== current.length) || ids.some((id, index) => `${current[index]}` !== id)) action.effects = ids;
+      }
+      if (!action.effect) continue;
       const effects = Array.isArray(action.effects) ? action.effects : [];
       if (!effects.includes(action.effect)) effects.push(action.effect);
       action.effects = effects;

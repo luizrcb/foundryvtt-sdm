@@ -2616,10 +2616,25 @@ input[type='radio']::after {
       max-width: 100%;
     }
 
-    // An action's effects: several at once (a list, not a single choice)
-    select[multiple] {
-      min-height: 4.5em;
-      padding: 2px;
+    // An action's effects: several at once — the chosen ones as tags beside the picker, on one line
+    multi-select {
+      flex: 1 1 12em;
+      min-width: 0;
+      flex-direction: row;
+      align-items: center;
+      gap: 4px;
+
+      select {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 2.5em;
+      }
+
+      .tags.input-element-tags {
+        flex: 1 1 auto;
+        justify-content: flex-start;
+        min-width: 0;
+      }
     }
 
     input.sdm-trigger-table {

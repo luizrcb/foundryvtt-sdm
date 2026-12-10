@@ -2611,9 +2611,24 @@ input[type=radio]::after {
   max-width: 100%;
 }
 
-.sdm-triggers .sdm-trigger-actions select[multiple] {
-  min-height: 4.5em;
-  padding: 2px;
+.sdm-triggers .sdm-trigger-actions multi-select {
+  flex: 1 1 12em;
+  min-width: 0;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+.sdm-triggers .sdm-trigger-actions multi-select select {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 2.5em;
+}
+
+.sdm-triggers .sdm-trigger-actions multi-select .tags.input-element-tags {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  min-width: 0;
 }
 
 .sdm-triggers .sdm-trigger-actions input.sdm-trigger-table {
