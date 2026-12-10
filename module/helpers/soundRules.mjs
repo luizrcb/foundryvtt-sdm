@@ -10,6 +10,7 @@
  * business.
  */
 
+import { ZONE_BANDS, measureTokens } from './zones.mjs';
 import {
   DAMAGE_SOUNDS,
   MOMENT_SOUNDS,
@@ -103,19 +104,22 @@ export function soundRule(key, fallback = '') {
 }
 
 /** A damage type's hit sound. */
-export function damageSound(type) {
+export function damageSound(type, context = {}) {
   const list = DAMAGE_SOUNDS[type] ?? [];
-  return soundRule(`damage.${type}`, list[0] ?? '');
+  const fallback = soundRule(`damage.${type}`, list[0] ?? '');
+  return resolveSound({ ...context, moment: context.moment ?? 'damage', damageType: type }, fallback);
 }
 
 /** A theme's cast sound. */
-export function themeCast(theme) {
-  return soundRule(`theme.${theme}.cast`, themeSounds(theme).cast);
+export function themeCast(theme, context = {}) {
+  const fallback = soundRule(`theme.${theme}.cast`, themeSounds(theme).cast);
+  return resolveSound({ ...context, moment: context.moment ?? 'cast', theme }, fallback);
 }
 
 /** A theme's impact sound. */
-export function themeImpact(theme) {
-  return soundRule(`theme.${theme}.impact`, themeSounds(theme).impact);
+export function themeImpact(theme, context = {}) {
+  const fallback = soundRule(`theme.${theme}.impact`, themeSounds(theme).impact);
+  return resolveSound({ ...context, moment: context.moment ?? 'impact', theme }, fallback);
 }
 
 function themeSounds(theme) {
@@ -123,18 +127,95 @@ function themeSounds(theme) {
 }
 
 /** A weapon's sound, by what it is (a melee swing or a ranged shot). */
-export function weaponSoundFor(kind, ranged = false) {
+export function weaponSoundFor(kind, ranged = false, context = {}) {
   const table = ranged ? WEAPON_SOUNDS.ranged : WEAPON_SOUNDS.melee;
-  const fallback = table[kind] ?? table[ranged ? 'generic' : 'slash'];
-  return soundRule(`weapon.${ranged ? 'ranged' : 'melee'}.${kind}`, fallback);
+  const fallback = soundRule(`weapon.${ranged ? 'ranged' : 'melee'}.${kind}`, table[kind] ?? table[ranged ? 'generic' : 'slash']);
+  return resolveSound(
+    { ...context, moment: 'attack', attack: context.attack ?? (ranged ? 'ranged' : 'melee'), weaponKind: kind, weaponPresent: true, range: context.range ?? (ranged ? '' : 'close') },
+    fallback
+  );
 }
 
 /** A moment's sound (deploy, recall, heal, light…). */
-export function momentSound(key) {
-  return soundRule(`moment.${key}`, MOMENT_SOUNDS[key] ?? '');
+export function momentSound(key, context = {}) {
+  const fallback = soundRule(`moment.${key}`, MOMENT_SOUNDS[key] ?? '');
+  return resolveSound({ ...context, moment: context.moment ?? key }, fallback);
 }
 
 /** The rule's default, for the window's placeholder. */
 export function soundRuleDefault(key) {
   return SOUND_RULES.get(key)?.default ?? '';
+}
+
+/* ------------------------------ context ------------------------------ */
+
+/** The band of a distance, as a name (`close`…`long`). */
+function bandName(index) {
+  return ['close', 'short', 'medium', 'long'][index] ?? '';
+}
+
+/**
+ * The band an attack is made at: the item's declared range when it has one, else the distance on the
+ * grid (unarmed, an item without range, an NPC without an item), using the same zone limits the
+ * system uses for distances.
+ */
+export function rangeBand({ item = null, source = null, target = null } = {}) {
+  const declared = `${item?.system?.weapon?.range ?? item?.system?.range?.type ?? ''}`.trim().toLowerCase();
+  if (declared) return declared;
+  try {
+    return bandName(ZONE_BANDS.indexOf(measureTokens(source, target)?.band));
+  } catch {
+    return '';
+  }
+}
+
+const CONTEXT_FIELDS = [
+  'moment',
+  'actor',
+  'attack',
+  'weaponPresent',
+  'weaponKind',
+  'range',
+  'damageType',
+  'theme'
+];
+
+/** A condition is empty (any) or must match; arrays must contain the context's value. */
+function ruleMatches(when = {}, context = {}) {
+  for (const field of CONTEXT_FIELDS) {
+    const wanted = when[field];
+    if (wanted == null || wanted === '') continue;
+    const actual = context[field];
+    if (Array.isArray(wanted)) {
+      if (!wanted.map(String).includes(`${actual ?? ''}`)) return false;
+    } else if (`${wanted}` !== `${actual ?? ''}`) {
+      return false;
+    }
+  }
+  const tags = (when.tags ?? []).map(String);
+  if (tags.length) {
+    const have = (context.tags ?? []).map(String);
+    if (!tags.every(tag => have.includes(tag))) return false;
+  }
+  const features = (when.weaponFeatures ?? []).map(String);
+  if (features.length) {
+    const have = (context.weaponFeatures ?? []).map(String);
+    if (!features.every(feature => have.includes(feature))) return false;
+  }
+  return true;
+}
+
+/** The Referee's custom rules, in order. */
+export function customSoundRules() {
+  const rules = soundRules().rules;
+  return Array.isArray(rules) ? rules : [];
+}
+
+/** The first custom rule that fits, by order, else the given fallback. */
+export function resolveSound(context = {}, fallback = '') {
+  for (const rule of customSoundRules()) {
+    if (rule?.enabled === false || !rule?.sound) continue;
+    if (ruleMatches(rule.when, context)) return rule.sound;
+  }
+  return fallback;
 }
