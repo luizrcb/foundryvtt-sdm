@@ -3246,9 +3246,9 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       return;
     }
     await this.actor.update({ 'prototypeToken.disposition': value });
-    // The actor's tokens already on the active scene take it too, linked or not
-    if (!canvas.scene) return;
-    const tokens = canvas.scene.tokens.filter(token => token.actorId === this.actor.id);
+    // Linked tokens on the active scene take it too; unlinked copies keep their own
+    if (!this.actor.prototypeToken?.actorLink || !canvas.scene) return;
+    const tokens = canvas.scene.tokens.filter(token => token.actorLink && token.actorId === this.actor.id);
     for (const token of tokens) {
       if (token.disposition !== value) await token.update({ disposition: value });
     }
