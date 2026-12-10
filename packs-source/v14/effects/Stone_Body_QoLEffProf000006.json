@@ -29,7 +29,7 @@
   "description": "<p>Cut from the quarry and never quite finished.</p><p><em>½ physical; immune to poison.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

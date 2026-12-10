@@ -41,7 +41,7 @@
   "description": "<p>Nothing left to lose, so nothing left to fear.</p><p><em>While below half life: +2 Defense; +1 to attacks.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

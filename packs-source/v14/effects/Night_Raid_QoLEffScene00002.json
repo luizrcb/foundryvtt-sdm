@@ -40,7 +40,7 @@
   "description": "<p>They picked the hour on purpose.</p><p><em>+2 to attacks; +1 Initiative.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

@@ -28,7 +28,7 @@
   "description": "<p>Thunder given a body for a while.</p><p><em>Immune to electric and sonic.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

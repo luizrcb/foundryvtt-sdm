@@ -33,7 +33,7 @@
   "description": "<p>Rain in the eyes and water in the works.</p><p><em>-2 to ranged attacks; -1 to oldtech attacks.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

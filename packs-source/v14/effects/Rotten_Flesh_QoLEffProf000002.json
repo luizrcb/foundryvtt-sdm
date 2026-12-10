@@ -30,7 +30,7 @@
   "description": "<p>It should have stayed dead. It did not.</p><p><em>Immune to poison; ×2 fire and radiant.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

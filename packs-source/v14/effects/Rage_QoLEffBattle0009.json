@@ -41,7 +41,7 @@
   "description": "<p>It fights best when it is nearly finished.</p><p><em>While below half life: +2 damage; -2 Defense.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

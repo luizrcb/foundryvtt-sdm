@@ -47,7 +47,7 @@
   "description": "<p>Confident, charming, and slow.</p><p><em>Disadvantage on Agility rolls; +1 Charisma; -1 Defense.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

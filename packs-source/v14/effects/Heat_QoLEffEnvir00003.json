@@ -33,7 +33,7 @@
   "description": "<p>The air tastes like a furnace door.</p><p><em>-1 to all saves; disadvantage on Endurance rolls.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

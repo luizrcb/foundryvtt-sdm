@@ -28,7 +28,7 @@
   "description": "<p>Rubber, filters, and a very small window.</p><p><em>½ acid and poison against hazards only.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

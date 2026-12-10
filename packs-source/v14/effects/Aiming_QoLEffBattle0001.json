@@ -33,7 +33,7 @@
   "description": "<p>One breath, one shot.</p><p><em>+2 to ranged attacks; -1 Defense.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

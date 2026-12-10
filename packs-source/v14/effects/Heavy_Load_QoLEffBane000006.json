@@ -26,7 +26,7 @@
   "description": "<p>The pack decides how fast it walks.</p><p><em>+2 burden penalty.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

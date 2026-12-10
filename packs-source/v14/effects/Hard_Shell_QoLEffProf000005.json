@@ -27,7 +27,7 @@
   "description": "<p>Plate, chitin or plain iron: nothing gets through easily.</p><p><em>Takes only the minimum of a physical damage roll.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

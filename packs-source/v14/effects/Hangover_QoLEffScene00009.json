@@ -47,7 +47,7 @@
   "description": "<p>The feast was yesterday. So was the competence.</p><p><em>-1 to all saves; disadvantage on Agility rolls; -1 Endurance.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

@@ -38,7 +38,7 @@
   "description": "<p>The world turns the colour of old paper.</p><p><em>-2 to ranged attacks; -1 Speed; sees only 2 spaces.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

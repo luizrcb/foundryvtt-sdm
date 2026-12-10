@@ -33,7 +33,7 @@
   "description": "<p>Carries what the others leave behind.</p><p><em>+2 item slots; +2 packed slots.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

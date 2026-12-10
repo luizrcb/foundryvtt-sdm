@@ -47,7 +47,7 @@
   "description": "<p>Two of them, and a circle of onlookers.</p><p><em>+1 to attacks; +1 Prestige; -1 Defense.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

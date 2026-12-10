@@ -47,7 +47,7 @@
   "description": "<p>The body decides before the mind agrees.</p><p><em>+2 Initiative; +1 damage; -1 Defense.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

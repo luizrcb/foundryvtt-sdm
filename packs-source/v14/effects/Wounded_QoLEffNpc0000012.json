@@ -34,7 +34,7 @@
   "description": "<p>It has been through this before, recently.</p><p><em>While hurt: -1 Defense; -1 morale.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

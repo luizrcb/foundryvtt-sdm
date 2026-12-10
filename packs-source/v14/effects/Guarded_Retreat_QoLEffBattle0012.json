@@ -47,7 +47,7 @@
   "description": "<p>Backing away, carefully, still facing the enemy.</p><p><em>+1 Defense; +1 Speed; -1 to attacks.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

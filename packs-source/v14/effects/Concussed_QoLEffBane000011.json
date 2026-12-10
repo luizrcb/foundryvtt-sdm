@@ -33,7 +33,7 @@
   "description": "<p>The blow rang like a bell.</p><p><em>Disadvantage on Thought rolls; -2 mental defense.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

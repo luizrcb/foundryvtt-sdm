@@ -26,7 +26,7 @@
   "description": "<p>Paved, marked, and patrolled.</p><p><em>Caravan: +1 Speed.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

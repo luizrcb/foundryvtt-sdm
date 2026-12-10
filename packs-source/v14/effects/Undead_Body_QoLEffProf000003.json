@@ -30,7 +30,7 @@
   "description": "<p>No breath, no blood, no pulse to find.</p><p><em>Immune to poison and necrotic; ×2 radiant.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

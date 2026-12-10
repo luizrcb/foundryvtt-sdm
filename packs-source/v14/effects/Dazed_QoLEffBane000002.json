@@ -26,7 +26,7 @@
   "description": "<p>The world arrives a moment late.</p><p><em>-2 Defense.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

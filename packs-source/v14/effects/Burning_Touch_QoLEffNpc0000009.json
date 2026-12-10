@@ -33,7 +33,7 @@
   "description": "<p>It does not need a weapon for that.</p><p><em>Its natural damage is fire, +1d4.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

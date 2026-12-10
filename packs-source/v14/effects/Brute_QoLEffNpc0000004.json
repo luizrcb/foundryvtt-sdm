@@ -40,7 +40,7 @@
   "description": "<p>Simple, direct, and heavy.</p><p><em>+1 to attacks; +2 damage.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

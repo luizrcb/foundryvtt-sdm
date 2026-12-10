@@ -40,7 +40,7 @@
   "description": "<p>Thinking stopped several seconds ago.</p><p><em>Disadvantage on Strength, Endurance and Agility rolls.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

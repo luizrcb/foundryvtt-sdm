@@ -26,7 +26,7 @@
   "description": "<p>Says it so that it sounds true.</p><p><em>+2 Prestige (social defense).</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

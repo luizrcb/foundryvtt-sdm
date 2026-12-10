@@ -26,7 +26,7 @@
   "description": "<p>The hands know before the mind does.</p><p><em>-1 to all saves.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

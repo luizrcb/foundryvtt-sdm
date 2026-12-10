@@ -33,7 +33,7 @@
   "description": "<p>Loose, quick, hard to corner.</p><p><em>+1 Agility.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

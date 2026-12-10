@@ -34,7 +34,7 @@
   "description": "<p>More at home on the other side of the world.</p><p><em>Only while in the Noosphere: +1 Thought.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

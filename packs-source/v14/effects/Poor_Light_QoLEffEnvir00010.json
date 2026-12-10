@@ -23,7 +23,7 @@
   "description": "<p>Shapes, and guesses about shapes.</p><p><em>Sees only 2 spaces.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

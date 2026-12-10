@@ -33,7 +33,7 @@
   "description": "<p>Thin air and a long way down.</p><p><em>-1 Initiative; -1 Speed.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

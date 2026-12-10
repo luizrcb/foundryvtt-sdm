@@ -33,7 +33,7 @@
   "description": "<p>Every wound it takes feeds the next blow.</p><p><em>Gains a blood die when it takes damage; +1 blood die maximum.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

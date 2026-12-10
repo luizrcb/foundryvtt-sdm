@@ -47,7 +47,7 @@
   "description": "<p>It was quiet, and then it was not.</p><p><em>-2 Defense; -2 Initiative; -1 to attacks.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

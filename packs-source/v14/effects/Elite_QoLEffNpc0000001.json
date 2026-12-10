@@ -33,7 +33,7 @@
   "description": "<p>The one the others take orders from.</p><p><em>+1 Defense; life maximum +@level.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

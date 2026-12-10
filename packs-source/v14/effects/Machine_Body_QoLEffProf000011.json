@@ -30,7 +30,7 @@
   "description": "<p>Bolts, oil, and a will that runs on either.</p><p><em>Immune to poison and psychic; ×2 electric.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},
