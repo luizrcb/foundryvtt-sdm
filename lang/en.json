@@ -1763,7 +1763,7 @@
   "SDM.Effect.CopyItemReference": "Copy the reference",
   "SDM.Effect.ItemReference": "Effects of other items or of the actor read this item as",
   "SDM.Effect.ItemReferenceCopied": "Copied {reference}",
-  "SDM.Effect.OnBearer": "Applies to its bearer",
+  "SDM.Effect.OnActor": "Applied to the actor",
   "SDM.Effect.OnItem": "Stays on the item",
   "SDM.Effect.Source": "Source",
   "SDM.Effect.Temporary": "Temporary",

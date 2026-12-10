@@ -10,7 +10,7 @@ export const EFFECT_INDEX_FIELDS = ['transfer'];
 
 /**
  * The window that lists an effects pack. Same as the core one, except each entry shows the effect's
- * reach: an effect that follows its item to the bearer (transfer) or one that stays on the item.
+ * reach: an effect that follows its item to the actor (transfer) or one that stays on the item.
  */
 export class SdmEffectCompendium extends Compendium {
   /** @override */
