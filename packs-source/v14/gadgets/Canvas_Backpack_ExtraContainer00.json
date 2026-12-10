@@ -73,7 +73,10 @@
     "packed_remaining_items": 10,
     "is_supply": false,
     "supply_type": "",
-    "categories": [],
+    "categories": [
+      "survival",
+      "travel"
+    ],
     "capacity": {
       "max": 5
     },
