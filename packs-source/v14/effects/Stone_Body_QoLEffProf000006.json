@@ -32,11 +32,7 @@
   "transfer": false,
   "statuses": [],
   "showIcon": 1,
-  "flags": {
-    "sdm": {
-      "temporary": true
-    }
-  },
+  "flags": {},
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,
