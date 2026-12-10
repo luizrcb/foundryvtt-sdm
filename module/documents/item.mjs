@@ -1118,8 +1118,9 @@ export class SdmItem extends Item {
 
   /**
    * Equipping this item would take more hands than the actor has: offer to unequip only what is
-   * needed (weapons and shields first; hallmarks and the bearer's mirrored weapon last). A "no"
-   * keeps the item readied anyway: the sheet shows it in red and rolls suggest disadvantage.
+   * needed — what is armed first when a weapon or shield comes in, the rest of the gear first when
+   * it is a tool, a book or a lantern — with hallmarks and the bearer's mirrored weapon last. A
+   * "no" keeps the item readied anyway: the sheet shows it in red and rolls suggest disadvantage.
    */
   async #makeRoomForHands() {
     const actor = this.parent;
@@ -1127,16 +1128,18 @@ export class SdmItem extends Item {
     const over = handsUsed(actor) + taken - (Number(actor?.system?.hands) || 0);
     if (!actor || taken <= 0 || over <= 0) return;
 
-    const isWeaponOrShield = item => {
+    // What is held to fight with: a weapon (its feature included) or armor that takes a hand (a
+    // shield). A readied tome, lantern or tool is gear, even when its type is a ward.
+    const isArmed = item => {
       const system = item.system ?? {};
       return (
         system.type === GearType.WEAPON ||
-        system.type === GearType.ARMOR ||
-        system.type === GearType.WARD ||
-        !!system.features?.has?.('weapon')
+        !!system.features?.has?.('weapon') ||
+        (system.type === GearType.ARMOR && handsTaken(item) > 0)
       );
     };
     const isProtected = item => !!item.system?.is_hallmark || isBondMirror(item);
+    const incomingArmed = isArmed(this);
     const candidates = actor.items
       .filter(
         item =>
@@ -1147,10 +1150,11 @@ export class SdmItem extends Item {
           !isWeaponForm(item)
       )
       .sort((a, b) => {
-        // The protected (hallmarks, the bearer's mirror) last; then weapons/shields; then the
-        // smaller ones, so the fewest hands are freed
+        // The protected (hallmarks, the bearer's mirror) last; then what the item coming in is:
+        // arming frees a hand from what is armed (a swap), anything else from the rest of the gear
+        // (stow the other tool, keep the sword); then the smaller ones, so the fewest hands go
         if (isProtected(a) !== isProtected(b)) return isProtected(a) ? 1 : -1;
-        if (isWeaponOrShield(a) !== isWeaponOrShield(b)) return isWeaponOrShield(a) ? -1 : 1;
+        if (isArmed(a) !== isArmed(b)) return isArmed(a) === incomingArmed ? -1 : 1;
         return handsTaken(a) - handsTaken(b) || (a.sort || 0) - (b.sort || 0);
       });
     if (!candidates.length) return;
