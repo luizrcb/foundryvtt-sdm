@@ -453,6 +453,7 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
     },
     actions: {
       refillRideStats: this._onRefillRideStats,
+      previewSound: this._onPreviewSound,
       onEditImage: this._onEditImage,
       onEditPowerImage: this._onEditPowerImage,
       viewDoc: this._viewEffect,
@@ -1103,6 +1104,21 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
    * @returns {Promise}
    * @protected
    */
+  /** The Sound field's icon: plays what is typed there, for the Referee. */
+  static async _onPreviewSound(event, target) {
+    const input = target.closest('.v2-visual-sound')?.querySelector('input[name="flags.sdm.visualSound"]');
+    const value = `${input?.value ?? ''}`.trim();
+    if (!value) return;
+    if (globalThis.Sequencer?.Database) {
+      try {
+        return new Sequence().sound().file(value).globalSound().play({ local: true });
+      } catch (error) {
+        console.warn('SDM | the sound preview failed', error);
+      }
+    }
+    if (value.includes('/')) return foundry.audio.AudioHelper.play({ src: value, volume: 0.8 }, false);
+  }
+
   static async _onEditImage(event, target) {
     const attr = target.dataset.edit;
     const current = foundry.utils.getProperty(this.document, attr);
