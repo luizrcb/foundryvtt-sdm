@@ -14,10 +14,12 @@ import {
 import {
   damageSound,
   momentSound,
+  rangeBand,
   themeCast,
   themeImpact,
   weaponSoundFor
 } from '../helpers/soundRules.mjs';
+import { tokenFor } from '../helpers/zones.mjs';
 import {
   effectIntensity,
   lastingEffectsOn,
@@ -67,6 +69,21 @@ async function loadItemSounds() {
 
 function intensity() {
   return effectIntensity();
+}
+
+/** What a sound rule matches on: who attacks, with what, how far, and what it hurts. */
+function soundContext({ item = null, token = null, target = null, attack = '' } = {}) {
+  const actor = item?.actor ?? token?.actor ?? null;
+  return {
+    actor: actor?.type ?? '',
+    tags: [...(actor?.system?.tags ?? [])].map(String),
+    attack,
+    weaponPresent: !!item,
+    weaponKind: item ? weaponKind(item.name, [...(item.system?.features ?? [])]) : '',
+    weaponFeatures: [...(item?.system?.features ?? [])].map(String),
+    damageType: declaredDamageType(item) || '',
+    range: rangeBand({ item, source: token, target })
+  };
 }
 
 /**
@@ -575,14 +592,19 @@ function onDamage({
   // a theme sound apart), then the theme's. Healing with no source keeps the generic heal
   const known = !!(source || sourceTheme || sourceSound);
   const typed = !healing && !sourceTheme ? damageSounds(sourceDamageType) : [];
+  const context = {
+    actor: token?.actor?.type ?? '',
+    tags: [...(token?.actor?.system?.tags ?? [])].map(String),
+    damageType: sourceDamageType
+  };
   const sound =
     sourceSound ||
-    damageSound(sourceDamageType) ||
+    damageSound(sourceDamageType, context) ||
     typed[0] ||
-    (healing && !known ? momentSound('heal') : themeImpact(theme));
+    (healing && !known ? momentSound('heal', context) : themeImpact(theme, context));
   const soundFallbacks = healing
     ? ['psfx.casting.generic.001', 'psfx.casting.on-token.001']
-    : [...typed.slice(1), themeImpact(theme), 'psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1'];
+    : [...typed.slice(1), themeImpact(theme, context), 'psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1'];
   // Reduced: no damage flashes (the aura rings go too), but the sound still plays
   if (intensity() !== 'full') {
     playSound(sound, { token, fallbacks: soundFallbacks });
@@ -807,7 +829,7 @@ function soundOnce(message, key) {
 }
 
 /** An attack: the weapon's swing or shot; a power's cast (once, also for an attack made with a power). */
-function onAttackSound({ item, power = '', token, message, attack = '' } = {}) {
+function onAttackSound({ item, power = '', token, message, attack = '', targets = [] } = {}) {
   if (!soundOn() || intensity() === 'off') return;
   if (!soundOnce(message, 'cast')) return;
   const ownSound = itemSound(item, power);
@@ -816,9 +838,10 @@ function onAttackSound({ item, power = '', token, message, attack = '' } = {}) {
     return;
   }
   const generic = !item || isUnarmedItem(item);
+  const context = soundContext({ item, token, target: tokenFor(targets?.[0]), attack });
   if (generic) {
     const type = `${attack || 'melee'}`.toLowerCase();
-    const ranged = type !== 'melee';
+    const ranged = context.range ? context.range !== 'close' : type !== 'melee';
     // Oldtech is Long Ago machinery and fantascience its stranger cousin: energy, never gunfire
     const shot =
       type === 'oldtech'
@@ -827,11 +850,11 @@ function onAttackSound({ item, power = '', token, message, attack = '' } = {}) {
           ? 'laser'
           : 'arrow';
     // An older PSFX without the oldtech crackle: energy strands, else the hum
-    playSound(weaponSoundFor(ranged ? shot : 'slash', ranged), { token, fallbacks: ['psfx.ranged-magic.generic.energy-strands.001.30ft', 'psfx.casting.sound.001'] });
+    playSound(weaponSoundFor(ranged ? shot : 'slash', ranged, context), { token, fallbacks: ['psfx.ranged-magic.generic.energy-strands.001.30ft', 'psfx.casting.sound.001'] });
     return;
   }
   if (power || item.system?.type === 'power') {
-    return playSound(themeCast(themeOfItem(item, power ? 'power' : '')), { token });
+    return playSound(themeCast(themeOfItem(item, power ? 'power' : ''), context), { token });
   }
   const kindOfWeapon = weaponKind(item.name, [...(item.system?.features ?? [])]);
   // A gun or a bow shoots even at close range
@@ -839,10 +862,10 @@ function onAttackSound({ item, power = '', token, message, attack = '' } = {}) {
   // An energy weapon (typed radiant, electric, psychic…) or oldtech machinery hums, it doesn't bang
   const energy = weaponEnergy(item);
   if (energy) {
-    playSound(weaponSoundFor(ranged ? (energy === 'tech' ? 'oldtech' : 'laser') : 'energy', ranged), { token, fallbacks: ['psfx.ranged-magic.generic.energy-strands.001.30ft', 'psfx.casting.sound.001'] });
+    playSound(weaponSoundFor(ranged ? (energy === 'tech' ? 'oldtech' : 'laser') : 'energy', ranged, context), { token, fallbacks: ['psfx.ranged-magic.generic.energy-strands.001.30ft', 'psfx.casting.sound.001'] });
     return;
   }
-  playSound(weaponSoundFor(kindOfWeapon, ranged), { token });
+  playSound(weaponSoundFor(kindOfWeapon, ranged, context), { token });
 }
 
 /** A power cast: its theme's cast sound (the attack's own hook already did it for an attack with a power). */
