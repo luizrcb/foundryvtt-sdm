@@ -79,7 +79,8 @@
     ],
     "container": "",
     "triggers": [],
-    "counters": {}
+    "counters": {},
+    "hands": 1
   },
   "effects": [],
   "sort": 1041,
