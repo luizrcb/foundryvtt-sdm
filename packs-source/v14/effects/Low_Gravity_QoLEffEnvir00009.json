@@ -40,7 +40,7 @@
   "description": "<p>Every step is a small negotiation with the ground.</p><p><em>+1 Speed; +1 to chases; ignores 2 points of burden penalty.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

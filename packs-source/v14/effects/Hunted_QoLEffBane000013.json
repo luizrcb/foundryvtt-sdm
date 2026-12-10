@@ -33,7 +33,7 @@
   "description": "<p>Something is always behind.</p><p><em>-2 to reactions; -1 Initiative.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

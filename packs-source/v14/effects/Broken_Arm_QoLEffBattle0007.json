@@ -33,7 +33,7 @@
   "description": "<p>It still holds the weapon. Barely.</p><p><em>-1 hand; disadvantage on Strength rolls.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

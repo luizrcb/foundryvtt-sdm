@@ -26,7 +26,7 @@
   "description": "<p>Hits land and mostly stop there.</p><p><em>+1 Defense.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

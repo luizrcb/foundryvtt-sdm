@@ -40,7 +40,7 @@
   "description": "<p>Hot, weak, and stubborn.</p><p><em>-1 Endurance; -1 to all saves.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

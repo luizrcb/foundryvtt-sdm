@@ -28,7 +28,7 @@
   "description": "<p>It was furniture until it decided otherwise.</p><p><em>Takes only the minimum of physical and energy damage rolls.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

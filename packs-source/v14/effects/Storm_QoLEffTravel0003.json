@@ -33,7 +33,7 @@
   "description": "<p>The road becomes a suggestion.</p><p><em>Caravan: -1 Speed; -1 Initiative.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

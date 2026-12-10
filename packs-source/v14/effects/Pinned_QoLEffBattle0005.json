@@ -26,7 +26,7 @@
   "description": "<p>Held down and going nowhere.</p><p><em>Restrained; -2 Defense.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [
     "restrain"
   ],

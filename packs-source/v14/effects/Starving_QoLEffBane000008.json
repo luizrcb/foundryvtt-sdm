@@ -33,7 +33,7 @@
   "description": "<p>Nothing left to burn.</p><p><em>-1 maximum life; -1 to all saves.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

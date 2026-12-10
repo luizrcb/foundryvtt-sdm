@@ -29,7 +29,7 @@
   "description": "<p>It brings its own winter.</p><p><em>Immune to cold; ×2 fire.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

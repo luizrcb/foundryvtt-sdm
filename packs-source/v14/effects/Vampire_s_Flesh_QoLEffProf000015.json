@@ -31,7 +31,7 @@
   "description": "<p>Old, elegant, and very hard to finish.</p><p><em>½ physical; immune to necrotic; ×2 radiant.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

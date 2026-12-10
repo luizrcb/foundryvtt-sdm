@@ -33,7 +33,7 @@
   "description": "<p>Fortune keeps a seat for it.</p><p><em>+1 hero die (maximum and current).</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

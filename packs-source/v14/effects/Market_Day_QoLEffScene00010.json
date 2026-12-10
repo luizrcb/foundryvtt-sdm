@@ -40,7 +40,7 @@
   "description": "<p>Everyone is here, and everyone is buying.</p><p><em>+1 Prestige; +1 Charisma.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

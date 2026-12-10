@@ -33,7 +33,7 @@
   "description": "<p>A chair, a lamp, and no hurry at all.</p><p><em>-2 mental defense; disadvantage on Thought rolls.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

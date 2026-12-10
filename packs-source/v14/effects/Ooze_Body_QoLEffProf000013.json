@@ -30,7 +30,7 @@
   "description": "<p>No bones to break and no mind to reach.</p><p><em>½ slashing and piercing; immune to psychic.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

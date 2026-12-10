@@ -40,7 +40,7 @@
   "description": "<p>Someone said the right thing at the right time.</p><p><em>+1 to attacks; +1 to all saves.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

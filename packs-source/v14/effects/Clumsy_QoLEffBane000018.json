@@ -26,7 +26,7 @@
   "description": "<p>One hand is busy staying out of the way.</p><p><em>-1 hand.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

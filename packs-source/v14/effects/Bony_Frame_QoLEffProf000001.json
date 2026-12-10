@@ -30,7 +30,7 @@
   "description": "<p>Bones wired together with wire and spite; an edge slips between the ribs.</p><p><em>½ slashing and piercing; ×2 blunt.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

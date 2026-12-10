@@ -26,7 +26,7 @@
   "description": "<p>A hot meal, a full belly, and no hurry.</p><p><em>+1 maximum life.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

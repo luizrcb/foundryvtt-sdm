@@ -26,7 +26,7 @@
   "description": "<p>Its blows land like an apology.</p><p><em>-1 damage.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

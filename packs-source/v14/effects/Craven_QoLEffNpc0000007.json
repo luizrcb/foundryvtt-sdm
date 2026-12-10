@@ -26,7 +26,7 @@
   "description": "<p>It will run, and it will tell everyone.</p><p><em>-2 morale.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

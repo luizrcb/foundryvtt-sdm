@@ -31,7 +31,7 @@
   "description": "<p>Most of it is somewhere else.</p><p><em>½ physical; immune to poison; ×2 radiant.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

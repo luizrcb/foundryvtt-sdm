@@ -33,7 +33,7 @@
   "description": "<p>Everything is slower except the panic.</p><p><em>-1 Speed; -2 to ranged attacks.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

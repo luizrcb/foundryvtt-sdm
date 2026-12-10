@@ -28,7 +28,7 @@
   "description": "<p>Smoke, herbs, and a line nobody crosses.</p><p><em>½ poison and acid against hazards only.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

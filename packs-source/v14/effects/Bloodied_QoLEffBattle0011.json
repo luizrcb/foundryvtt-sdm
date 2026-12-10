@@ -27,7 +27,7 @@
   "description": "<p>It is still standing. That is the problem.</p><p><em>While hurt: -1 to all saves.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {

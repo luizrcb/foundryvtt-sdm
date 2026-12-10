@@ -27,7 +27,7 @@
   "description": "<p>Glass, paper, or a hostage: one good hit decides it.</p><p><em>×2 physical.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

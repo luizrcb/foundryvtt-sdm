@@ -37,7 +37,7 @@
   "description": "<p>Wounds close while you watch — unless the wound is still burning.</p><p><em>½ physical; ×2 fire and acid. Heals 1d6 at the start of its turn unless burning or corroded.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

@@ -26,7 +26,7 @@
   "description": "<p>Something in the blood that the blood does not like.</p><p><em>-1 to corruption rolls.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},

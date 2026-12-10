@@ -33,7 +33,7 @@
   "description": "<p>It is here to lose.</p><p><em>Life maximum 1; life capped at 1.</em></p>",
   "origin": null,
   "tint": "#ffffff",
-  "transfer": false,
+  "transfer": true,
   "statuses": [],
   "showIcon": 1,
   "flags": {},
