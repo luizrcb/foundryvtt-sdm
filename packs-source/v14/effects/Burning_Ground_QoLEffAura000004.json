@@ -1,0 +1,67 @@
+{
+  "folder": "ExtraFldAuras001",
+  "name": "Burning Ground",
+  "_id": "QoLEffAura000004",
+  "img": "icons/svg/fire.svg",
+  "type": "base",
+  "system": {
+    "changes": [],
+    "aura": {
+      "enabled": true,
+      "band": "close",
+      "spaces": 0,
+      "distance": 0,
+      "disposition": "any",
+      "tags": [],
+      "applyToSelf": false,
+      "canStack": false,
+      "bestFormula": "",
+      "evaluateOnSource": true,
+      "walls": true,
+      "combatOnly": false,
+      "spend": "",
+      "showRadius": false,
+      "animation": "",
+      "lightPreset": "none",
+      "lightBright": 2,
+      "lightDim": 4,
+      "lightAnimation": ""
+    },
+    "roundDamage": {
+      "formula": "1d6",
+      "target": "inside",
+      "damageType": "fire"
+    }
+  },
+  "disabled": false,
+  "start": null,
+  "duration": {
+    "value": null,
+    "units": "seconds",
+    "expiry": null,
+    "expired": false
+  },
+  "description": "<p>The floor is no longer an option.</p><p><em>Everyone in close range takes 1d6 fire at the start of each round.</em></p>",
+  "origin": null,
+  "tint": "#ffffff",
+  "transfer": false,
+  "statuses": [],
+  "showIcon": 1,
+  "flags": {
+    "sdm": {
+      "temporary": true
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "createdTime": 1796300000000,
+    "modifiedTime": 1796300000000,
+    "lastModifiedBy": null
+  },
+  "_key": "!effects!QoLEffAura000004"
+}

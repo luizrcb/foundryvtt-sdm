@@ -1,0 +1,49 @@
+{
+  "folder": "ExtraFldGear0001",
+  "name": "Environmental Seal",
+  "_id": "QoLEffGear000009",
+  "img": "icons/svg/padlock.svg",
+  "type": "base",
+  "system": {
+    "changes": [
+      {
+        "key": "system.features",
+        "type": "add",
+        "value": "environmental",
+        "priority": null,
+        "phase": "initial"
+      }
+    ]
+  },
+  "disabled": false,
+  "start": null,
+  "duration": {
+    "value": null,
+    "units": "seconds",
+    "expiry": null,
+    "expired": false
+  },
+  "description": "<p>Rubber gaskets, filters, and seams someone trusts.</p><p><em>While readied: half acid and poison.</em></p>",
+  "origin": null,
+  "tint": "#ffffff",
+  "transfer": false,
+  "statuses": [],
+  "showIcon": 1,
+  "flags": {
+    "sdm": {
+      "temporary": true
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "createdTime": 1796300000000,
+    "modifiedTime": 1796300000000,
+    "lastModifiedBy": null
+  },
+  "_key": "!effects!QoLEffGear000009"
+}

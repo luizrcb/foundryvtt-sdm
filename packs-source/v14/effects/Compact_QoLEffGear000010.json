@@ -1,0 +1,49 @@
+{
+  "folder": "ExtraFldGear0001",
+  "name": "Compact",
+  "_id": "QoLEffGear000010",
+  "img": "icons/svg/item-bag.svg",
+  "type": "base",
+  "system": {
+    "changes": [
+      {
+        "key": "system.slots_override",
+        "type": "add",
+        "value": -1,
+        "priority": null,
+        "phase": "initial"
+      }
+    ]
+  },
+  "disabled": false,
+  "start": null,
+  "duration": {
+    "value": null,
+    "units": "seconds",
+    "expiry": null,
+    "expired": false
+  },
+  "description": "<p>It folds into spaces that should not exist.</p><p><em>One inventory slot less.</em></p>",
+  "origin": null,
+  "tint": "#ffffff",
+  "transfer": false,
+  "statuses": [],
+  "showIcon": 1,
+  "flags": {
+    "sdm": {
+      "temporary": true
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "createdTime": 1796300000000,
+    "modifiedTime": 1796300000000,
+    "lastModifiedBy": null
+  },
+  "_key": "!effects!QoLEffGear000010"
+}

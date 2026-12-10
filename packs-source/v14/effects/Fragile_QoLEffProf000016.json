@@ -1,0 +1,50 @@
+{
+  "folder": "ExtraFldProfil01",
+  "name": "Fragile",
+  "_id": "QoLEffProf000016",
+  "img": "icons/svg/downgrade.svg",
+  "type": "base",
+  "system": {
+    "changes": [],
+    "resistances": {
+      "immune": [],
+      "minimum": [],
+      "half": [],
+      "double": [
+        "physical"
+      ],
+      "hazards": false
+    }
+  },
+  "disabled": false,
+  "start": null,
+  "duration": {
+    "value": null,
+    "units": "seconds",
+    "expiry": null,
+    "expired": false
+  },
+  "description": "<p>Glass, paper, or a hostage: one good hit decides it.</p><p><em>×2 physical.</em></p>",
+  "origin": null,
+  "tint": "#ffffff",
+  "transfer": false,
+  "statuses": [],
+  "showIcon": 1,
+  "flags": {
+    "sdm": {
+      "temporary": true
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "createdTime": 1796300000000,
+    "modifiedTime": 1796300000000,
+    "lastModifiedBy": null
+  },
+  "_key": "!effects!QoLEffProf000016"
+}
