@@ -83,7 +83,8 @@
       "holy_fool",
       "healing",
       "damage"
-    ]
+    ],
+    "hands": 1
   },
   "effects": [
     {
