@@ -1,3 +1,22 @@
+import { isAura } from './auras.mjs';
+
+/**
+ * Whether an effect follows its item to the bearer (transfer) or stays on the item itself — the mark
+ * the effect lists and the effect's own sheet show after its name.
+ * Only where the core asks the question: an effect on an actor always has transfer off (the core sets
+ * it), so the mark would say "stays on the item" about an actor's own effect.
+ * @param {ActiveEffect|object} effect    The effect, or its index entry in a compendium pack
+ * @param {boolean} [skipOnModOrAura]     Lists with the mod and aura marks pass true: those marks
+ *                                        already say the effect belongs to the item
+ * @return {'bearer'|'item'|''}           '' when the list shows no mark
+ */
+export function effectTransferMark(effect, skipOnModOrAura = false) {
+  if (!effect) return '';
+  if (effect.parent?.documentName === 'Actor') return '';
+  if (skipOnModOrAura && (effect.system?.isItemMod || isAura(effect))) return '';
+  return effect.transfer === false ? 'item' : 'bearer';
+}
+
 /**
  * Prepare the data structure for Active Effects which are currently embedded in an Actor or Item.
  * @param {ActiveEffect[]} effects    A collection or generator of Active Effect documents to prepare sheet data for

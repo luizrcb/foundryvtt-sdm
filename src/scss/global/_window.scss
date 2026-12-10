@@ -3941,6 +3941,17 @@ a.sdm-proto-link {
     opacity: 0.7;
   }
 }
+// An effect's reach: it follows its item to the bearer (transfer) or stays on the item. The icon
+// carries the meaning; the color comes from the list around it, so it reads on either theme.
+.sdm-transfer-mark {
+  margin-left: 4px;
+  font-size: 0.8em;
+  color: inherit;
+  opacity: 0.6;
+  &.is-item {
+    opacity: 0.9;
+  }
+}
 .sdm-mod-list {
   display: flex;
   flex-wrap: wrap;

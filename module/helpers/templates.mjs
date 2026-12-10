@@ -5,6 +5,7 @@ export const templatePath = $$;
 const templatesToLoad = [
   $$('counters'),
   $$('parts/tag-chips'),
+  $$('parts/effect-transfer-mark'),
   $$('item/triggers'),
   $$('item/trigger-actions'),
   $$('actor/counter-chips'),
@@ -57,6 +58,7 @@ const templatesToLoad = [
   $$('compendium/browser-results'),
   $$('compendium/browser-filter-set'),
   $$('compendium/browser-entry'),
+  $$('compendium/effect-index-entry'),
   $$('compendium/browser-footer'),
   $$('app/map-editor'),
   $$('app/tile/senses'),

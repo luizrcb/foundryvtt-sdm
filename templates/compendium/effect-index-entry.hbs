@@ -1,0 +1,13 @@
+{{!-- The core's own entry for a pack (templates/sidebar/apps/compendium/index-partial.hbs), with the
+      effect's reach: it follows its item to the bearer (transfer) or stays on the item itself --}}
+<li class="directory-item entry document {{@root.documentCls}} flexrow" data-entry-id="{{_id}}">
+    {{#if thumb}}
+    <img class="thumbnail" src="{{thumb}}" alt="{{name}}" loading="lazy">
+    {{else if img}}
+    <img class="thumbnail" src="{{img}}" alt="{{name}}" loading="lazy">
+    {{else}}
+    <i class="{{@root.sidebarIcon}}" inert></i>
+    {{/if}}
+    <a class="entry-name ellipsis" data-action="activateEntry">{{name}}</a>
+    {{> ($$ "parts/effect-transfer-mark") effect=this}}
+</li>
