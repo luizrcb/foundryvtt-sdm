@@ -6,7 +6,7 @@
   "img": "icons/containers/bags/satchel-leather-grey.webp",
   "system": {
     "readied": false,
-    "cost": 40,
+    "cost": 25,
     "cost_frequency": "",
     "description": "<p>Flat, stiff-sided, with a strap long enough to swing out of the way of the compass.</p>",
     "quantity": 1,
@@ -75,7 +75,7 @@
     "supply_type": "",
     "categories": [],
     "capacity": {
-      "max": 4
+      "max": 3
     },
     "container": "",
     "triggers": [],
