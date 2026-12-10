@@ -1,0 +1,70 @@
+{
+  "folder": "ExtraFldAuras001",
+  "name": "Obscuring Fog",
+  "_id": "QoLEffAura000006",
+  "img": "icons/svg/wall-direction.svg",
+  "type": "base",
+  "system": {
+    "changes": [
+      {
+        "key": "system.ranged.bonus",
+        "type": "add",
+        "value": -2,
+        "priority": null,
+        "phase": "initial"
+      }
+    ],
+    "aura": {
+      "enabled": true,
+      "band": "medium",
+      "spaces": 0,
+      "distance": 0,
+      "disposition": "any",
+      "tags": [],
+      "applyToSelf": false,
+      "canStack": false,
+      "bestFormula": "",
+      "evaluateOnSource": true,
+      "walls": true,
+      "combatOnly": false,
+      "spend": "",
+      "showRadius": false,
+      "animation": "",
+      "lightPreset": "none",
+      "lightBright": 2,
+      "lightDim": 4,
+      "lightAnimation": ""
+    }
+  },
+  "disabled": false,
+  "start": null,
+  "duration": {
+    "value": null,
+    "units": "seconds",
+    "expiry": null,
+    "expired": false
+  },
+  "description": "<p>The fog comes from nowhere and stays.</p><p><em>Everyone in medium range: -2 to ranged attacks.</em></p>",
+  "origin": null,
+  "tint": "#ffffff",
+  "transfer": false,
+  "statuses": [],
+  "showIcon": 1,
+  "flags": {
+    "sdm": {
+      "temporary": true
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "createdTime": 1796300000000,
+    "modifiedTime": 1796300000000,
+    "lastModifiedBy": null
+  },
+  "_key": "!effects!QoLEffAura000006"
+}

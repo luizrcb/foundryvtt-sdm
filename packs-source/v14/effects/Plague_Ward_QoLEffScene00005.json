@@ -1,0 +1,51 @@
+{
+  "folder": "ExtraFldScenes01",
+  "name": "Plague Ward",
+  "_id": "QoLEffScene00005",
+  "img": "icons/svg/pill.svg",
+  "type": "base",
+  "system": {
+    "changes": [],
+    "resistances": {
+      "immune": [],
+      "minimum": [],
+      "half": [
+        "poison",
+        "acid"
+      ],
+      "double": [],
+      "hazards": true
+    }
+  },
+  "disabled": false,
+  "start": null,
+  "duration": {
+    "value": null,
+    "units": "seconds",
+    "expiry": null,
+    "expired": false
+  },
+  "description": "<p>Smoke, herbs, and a line nobody crosses.</p><p><em>½ poison and acid against hazards only.</em></p>",
+  "origin": null,
+  "tint": "#ffffff",
+  "transfer": false,
+  "statuses": [],
+  "showIcon": 1,
+  "flags": {
+    "sdm": {
+      "temporary": true
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "createdTime": 1796300000000,
+    "modifiedTime": 1796300000000,
+    "lastModifiedBy": null
+  },
+  "_key": "!effects!QoLEffScene00005"
+}

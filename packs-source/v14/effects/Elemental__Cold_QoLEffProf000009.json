@@ -1,0 +1,52 @@
+{
+  "folder": "ExtraFldProfil01",
+  "name": "Elemental: Cold",
+  "_id": "QoLEffProf000009",
+  "img": "icons/svg/frozen.svg",
+  "type": "base",
+  "system": {
+    "changes": [],
+    "resistances": {
+      "immune": [
+        "cold"
+      ],
+      "minimum": [],
+      "half": [],
+      "double": [
+        "fire"
+      ],
+      "hazards": false
+    }
+  },
+  "disabled": false,
+  "start": null,
+  "duration": {
+    "value": null,
+    "units": "seconds",
+    "expiry": null,
+    "expired": false
+  },
+  "description": "<p>It brings its own winter.</p><p><em>Immune to cold; ×2 fire.</em></p>",
+  "origin": null,
+  "tint": "#ffffff",
+  "transfer": false,
+  "statuses": [],
+  "showIcon": 1,
+  "flags": {
+    "sdm": {
+      "temporary": true
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "createdTime": 1796300000000,
+    "modifiedTime": 1796300000000,
+    "lastModifiedBy": null
+  },
+  "_key": "!effects!QoLEffProf000009"
+}

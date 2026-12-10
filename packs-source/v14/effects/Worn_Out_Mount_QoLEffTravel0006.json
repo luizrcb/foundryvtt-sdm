@@ -1,0 +1,56 @@
+{
+  "folder": "ExtraFldTravel01",
+  "name": "Worn-Out Mount",
+  "_id": "QoLEffTravel0006",
+  "img": "icons/svg/pawprint.svg",
+  "type": "base",
+  "system": {
+    "changes": [
+      {
+        "key": "system.speed",
+        "type": "add",
+        "value": -1,
+        "priority": null,
+        "phase": "initial"
+      },
+      {
+        "key": "system.supply",
+        "type": "add",
+        "value": "1",
+        "priority": null,
+        "phase": "initial"
+      }
+    ]
+  },
+  "disabled": false,
+  "start": null,
+  "duration": {
+    "value": null,
+    "units": "seconds",
+    "expiry": null,
+    "expired": false
+  },
+  "description": "<p>It has done this road too many times.</p><p><em>Mount: -1 Speed; +1 supply.</em></p>",
+  "origin": null,
+  "tint": "#ffffff",
+  "transfer": false,
+  "statuses": [],
+  "showIcon": 1,
+  "flags": {
+    "sdm": {
+      "temporary": true
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "createdTime": 1796300000000,
+    "modifiedTime": 1796300000000,
+    "lastModifiedBy": null
+  },
+  "_key": "!effects!QoLEffTravel0006"
+}
