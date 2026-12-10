@@ -108,6 +108,13 @@
         {{selectOptions sizeUnits localize=true selected=system.size.unit}}
       </select>
     </label>
+    {{#unless (eq system.size.unit 'cash')}}
+    <label class="v2-field" data-tooltip="{{localize 'SDM.HandsTakenHint'}}">
+      <span class="v2-label">{{localize 'SDM.Hands'}}</span>
+      <input type="number" name="system.hands" value="{{system.hands}}" min="0" max="99" step="1"
+        data-dtype="Number" {{#if handsLocked}}disabled{{/if}} />
+    </label>
+    {{/unless}}
     {{#if (eq system.type 'container')}}
     <label class="v2-field" data-tooltip="{{localize 'SDM.UnitStones'}}">
       <span class="v2-label">{{localize 'SDM.GearContainer.Capacity'}}</span>

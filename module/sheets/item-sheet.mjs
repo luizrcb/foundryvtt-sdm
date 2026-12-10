@@ -8,7 +8,7 @@ import { getCounters, promptNewCounter, removeCounter, resetCounters, stepCounte
 import { getHallmarkUpgradeSummary, openHallmarkUpgradeDialog } from '../app/level-upgrades.mjs';
 import { isWeaponForm } from '../helpers/bonds.mjs';
 import { makeNpcFriendly } from '../items/petItem.mjs';
-import { hasPowerAlbum } from '../helpers/itemUtils.mjs';
+import { hasPowerAlbum, isUnarmedDamageItem } from '../helpers/itemUtils.mjs';
 import { isLightSource, LIGHT_PRESET_CHOICES, POWER_LIGHT_PRESET_CHOICES } from '../helpers/lights.mjs';
 import { isAnimatable as isAnimatableItem } from '../helpers/animatedItems.mjs';
 import { giveTemporaryLife, isUsable } from '../app/use-item.mjs';
@@ -674,6 +674,11 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       abilities: CONFIG.SDM.getOrderedAbilities(),
       isGM: game.user.isGM,
       isWeaponForm: isWeaponForm(this.item),
+      // Hands the gear takes: a feature fixes the number (hands free, two-handed, implant, a natural
+      // weapon) and the field is disabled; otherwise it is the item's own or its type's (a weapon 1)
+      handsLocked:
+        ['natural', 'hands_free', 'implant', 'two_handed'].some(feature => this.item.system.features?.has?.(feature)) ||
+        isUnarmedDamageItem(this.item),
       hallmarkXpToNextLevel: getXpToNextLevel(this.item.system.hallmark?.experience ?? 0),
       // Mods gained as hallmark upgrades (outside the mod slots)
       // How other effects read this item's values once an actor has it: @items.<type>:<identifier>.<path>

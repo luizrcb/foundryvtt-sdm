@@ -223,6 +223,16 @@ export class SdmItem extends Item {
       }
     }
 
+    // The sheet shows the hands the gear takes (the derived number when it has none of its own):
+    // saving it unchanged must not turn the derivation into a stored number
+    if (
+      changes.system?.hands !== undefined &&
+      this._source.system.hands == null &&
+      Number(changes.system.hands) === Number(this.system.hands)
+    ) {
+      delete changes.system.hands;
+    }
+
     // Attributes edited by hand are kept: the table no longer fills them on the first animation
     if (changes.system?.attributes !== undefined && !options[SYNC_OPTION]) {
       foundry.utils.setProperty(changes, 'system.animation.filled', true);
