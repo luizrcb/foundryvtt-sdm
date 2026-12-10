@@ -1,19 +1,38 @@
 /**
- * Sound rules (Referee): one row per moment the system plays a sound for — damage taken, each
- * weapon kind, each theme's cast and impact, and the moments (deploy, recall, heal, light…).
+ * Sound rules (Referee): the list of conditions the system checks before its built-in tables, and
+ * one row per default it can override.
  *
- * Every row shows the default it uses when left empty (the PSFX paths the system always used).
- * Typing another entry — a PSFX path, an SSE group, a file — overrides just that row. Nothing is
- * required: an empty world sounds exactly as it did before.
+ * A custom rule matches on what the moment knows: who acts (character/npc, creature tags), the
+ * attack (kind, weapon, features, band), the damage type and the theme. Rules are tried in order;
+ * the first one that matches plays. With no rule, the defaults below decide, exactly as before.
  */
 
 import { $l10n } from '../helpers/globalUtils.mjs';
-import { SOUND_RULES, SOUND_RULE_GROUPS, soundRules } from '../helpers/soundRules.mjs';
+import { customSoundRules, SOUND_RULES, SOUND_RULE_GROUPS, soundRules } from '../helpers/soundRules.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { psfxSoundPaths } from '../integrations/visualEffects.mjs';
 import { sseSoundPaths } from '../integrations/sse.mjs';
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
+
+const ATTACKS = { '': 'SDM.SoundRuleAny', melee: 'SDM.AttackMelee', ranged: 'SDM.AttackRanged', oldtech: 'SDM.AttackOldtech', fantascience: 'SDM.AttackFantascience' };
+const ACTORS = { '': 'SDM.SoundRuleAny', character: 'TYPES.Actor.character', npc: 'TYPES.Actor.npc' };
+const MOMENTS = {
+  '': 'SDM.SoundRuleAny',
+  attack: 'SDM.SoundRuleMomentAttack',
+  damage: 'SDM.SoundRuleDamage',
+  cast: 'SDM.SoundRuleCast',
+  impact: 'SDM.SoundRuleImpact',
+  use: 'SDM.SoundRuleMomentUse',
+  area: 'SDM.SoundRuleMomentArea',
+  aura: 'SDM.SoundRuleMomentAura',
+  ambient: 'SDM.SoundRuleMomentAmbient',
+  heal: 'SDM.SoundMomentHeal',
+  deploy: 'SDM.SoundMomentDeploy',
+  recall: 'SDM.SoundMomentRecall',
+  light: 'SDM.SoundMomentLight'
+};
+const RANGES = { '': 'SDM.SoundRuleAny', close: 'SDM.RangeClose', short: 'SDM.RangeShort', medium: 'SDM.RangeMedium', long: 'SDM.RangeLong' };
 
 export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -21,13 +40,17 @@ export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV
     classes: ['sdm', 'sdm-sound-config'],
     tag: 'form',
     window: { title: 'SDM.SoundConfigTitle', icon: 'fa-solid fa-volume-high', resizable: true },
-    position: { width: 820, height: 680 },
+    position: { width: 900, height: 720 },
     form: { submitOnChange: false, closeOnSubmit: false },
     actions: {
       play: SoundConfig.#onPlay,
       clear: SoundConfig.#onClear,
       reset: SoundConfig.#onReset,
-      save: SoundConfig.#onSave
+      save: SoundConfig.#onSave,
+      addRule: SoundConfig.#onAddRule,
+      removeRule: SoundConfig.#onRemoveRule,
+      upRule: SoundConfig.#onUpRule,
+      downRule: SoundConfig.#onDownRule
     }
   };
 
@@ -35,16 +58,37 @@ export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV
     form: { template: templatePath('app/sound-config'), scrollable: ['.sdm-sound-config-body'] }
   };
 
+  rules = [];
+
   static open() {
     if (!game.user.isGM) return null;
     const app = (SoundConfig._instance ??= new SoundConfig());
+    app.rules = foundry.utils.deepClone(customSoundRules());
     app.render(true);
     return app;
   }
 
   async _prepareContext() {
     const stored = soundRules();
+    if (!this.rules.length && !this._loaded) {
+      this.rules = foundry.utils.deepClone(customSoundRules());
+      this._loaded = true;
+    }
     return {
+      rules: this.rules.map((rule, index) => ({
+        ...rule,
+        index,
+        when: rule.when ?? {},
+        tags: (rule.when?.tags ?? []).join(', '),
+        features: (rule.when?.weaponFeatures ?? []).join(', ')
+      })),
+      choices: {
+        actor: ACTORS,
+        attack: ATTACKS,
+        moment: MOMENTS,
+        range: RANGES,
+        damage: { '': 'SDM.SoundRuleAny', ...CONFIG.SDM.damageTypes }
+      },
       groups: SOUND_RULE_GROUPS.map(group => ({
         id: group.id,
         label: group.label,
@@ -54,11 +98,37 @@ export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV
     };
   }
 
-  static #input(target) {
-    return target.closest('tr')?.querySelector('input[data-rule]') ?? null;
+  /** The custom rules as they are in the window now (unsaved edits included). */
+  #collect() {
+    const rules = [];
+    for (const row of this.element.querySelectorAll('[data-rule-index]')) {
+      const get = field => row.querySelector(`[data-field="${field}"]`);
+      const when = {};
+      for (const field of ['moment', 'actor', 'attack', 'range', 'damage']) {
+        const value = `${get(field)?.value ?? ''}`.trim();
+        if (value) when[field === 'damage' ? 'damageType' : field] = value;
+      }
+      const weapon = `${get('weaponKind')?.value ?? ''}`.trim();
+      if (weapon) when.weaponKind = weapon;
+      const tags = `${get('tags')?.value ?? ''}`.split(',').map(tag => tag.trim()).filter(Boolean);
+      if (tags.length) when.tags = tags;
+      const features = `${get('features')?.value ?? ''}`.split(',').map(feature => feature.trim()).filter(Boolean);
+      if (features.length) when.weaponFeatures = features;
+      rules.push({
+        id: row.dataset.id || foundry.utils.randomID(),
+        enabled: !!get('enabled')?.checked,
+        when,
+        sound: `${get('sound')?.value ?? ''}`.trim()
+      });
+    }
+    this.rules = rules;
+    return rules;
   }
 
-  /** The row's entry, or its default, played locally so the Referee can compare. */
+  static #input(target) {
+    return target.closest('tr, .sdm-sound-rule')?.querySelector('input[data-rule], input[data-field="sound"]') ?? null;
+  }
+
   static async #onPlay(event, target) {
     const input = SoundConfig.#input(target);
     const key = input?.dataset.rule ?? '';
@@ -82,6 +152,32 @@ export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV
     input.focus();
   }
 
+  static #onAddRule() {
+    this.#collect();
+    this.rules.push({ id: foundry.utils.randomID(), enabled: true, when: {}, sound: '' });
+    this.render();
+  }
+
+  static #onRemoveRule(event, target) {
+    this.#collect();
+    this.rules.splice(Number(target.dataset.index), 1);
+    this.render();
+  }
+
+  static #onUpRule(event, target) {
+    this.#collect();
+    const index = Number(target.dataset.index);
+    if (index > 0) [this.rules[index - 1], this.rules[index]] = [this.rules[index], this.rules[index - 1]];
+    this.render();
+  }
+
+  static #onDownRule(event, target) {
+    this.#collect();
+    const index = Number(target.dataset.index);
+    if (index < this.rules.length - 1) [this.rules[index + 1], this.rules[index]] = [this.rules[index], this.rules[index + 1]];
+    this.render();
+  }
+
   static async #onReset() {
     const confirmed = await DialogV2.confirm({
       window: { title: $l10n('SDM.SoundConfigTitle') },
@@ -89,17 +185,19 @@ export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV
     });
     if (!confirmed) return;
     await game.settings.set('sdm', 'soundRules', {});
+    this.rules = [];
     ui.notifications.info($l10n('SDM.SoundConfigSaved'));
     this.render();
   }
 
   static async #onSave() {
-    const rules = {};
+    const rules = this.#collect().filter(rule => rule.sound);
+    const fixed = {};
     for (const input of this.element.querySelectorAll('input[data-rule]')) {
       const value = `${input.value ?? ''}`.trim();
-      if (value) rules[input.dataset.rule] = value;
+      if (value) fixed[input.dataset.rule] = value;
     }
-    await game.settings.set('sdm', 'soundRules', rules);
+    await game.settings.set('sdm', 'soundRules', { ...fixed, rules });
     ui.notifications.info($l10n('SDM.SoundConfigSaved'));
     this.render();
   }

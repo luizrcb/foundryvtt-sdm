@@ -1,6 +1,37 @@
 <div class="sdm-sound-config-root flexcol">
   <p class="notes">{{localize "SDM.SoundConfigHint"}}</p>
   <div class="sdm-sound-config-body flexcol">
+    <fieldset class="sdm-sound-group sdm-sound-custom">
+      <legend>{{localize "SDM.SoundRulesCustom"}}
+        <button type="button" class="sdm-icon-button" data-action="addRule" data-tooltip="SDM.SoundRuleAdd" aria-label="{{localize 'SDM.SoundRuleAdd'}}"><i class="fa-solid fa-plus" inert></i></button>
+      </legend>
+      {{#if rules.length}}
+      {{#each rules as |rule|}}
+      <div class="sdm-sound-rule" data-rule-index="{{rule.index}}" data-id="{{rule.id}}">
+        <div class="sdm-sound-rule-line">
+          <input type="checkbox" data-field="enabled" {{checked rule.enabled}} aria-label="{{localize 'SDM.SoundRuleEnabled'}}">
+          <select data-field="moment">{{selectOptions @root.choices.moment selected=rule.when.moment localize=true}}</select>
+          <select data-field="actor">{{selectOptions @root.choices.actor selected=rule.when.actor localize=true}}</select>
+          <select data-field="attack">{{selectOptions @root.choices.attack selected=rule.when.attack localize=true}}</select>
+          <select data-field="range">{{selectOptions @root.choices.range selected=rule.when.range localize=true}}</select>
+          <select data-field="damage">{{selectOptions @root.choices.damage selected=rule.when.damageType localize=true}}</select>
+        </div>
+        <div class="sdm-sound-rule-line">
+          <input type="text" data-field="weaponKind" value="{{rule.when.weaponKind}}" placeholder="{{localize 'SDM.SoundRuleWeapon'}}">
+          <input type="text" data-field="features" value="{{rule.features}}" placeholder="{{localize 'SDM.SoundRuleFeatures'}}">
+          <input type="text" data-field="tags" value="{{rule.tags}}" placeholder="{{localize 'SDM.SoundRuleTags'}}">
+          <input type="text" data-field="sound" value="{{rule.sound}}" list="sdm-sound-suggestions" placeholder="{{localize 'SDM.SoundRuleSound'}}">
+          <button type="button" class="sdm-icon-button" data-action="play" data-tooltip="SDM.SoundRulePlay" aria-label="{{localize 'SDM.SoundRulePlay'}}"><i class="fa-solid fa-play" inert></i></button>
+          <button type="button" class="sdm-icon-button" data-action="upRule" data-index="{{rule.index}}" data-tooltip="SDM.SoundRuleUp" aria-label="{{localize 'SDM.SoundRuleUp'}}"><i class="fa-solid fa-arrow-up" inert></i></button>
+          <button type="button" class="sdm-icon-button" data-action="downRule" data-index="{{rule.index}}" data-tooltip="SDM.SoundRuleDown" aria-label="{{localize 'SDM.SoundRuleDown'}}"><i class="fa-solid fa-arrow-down" inert></i></button>
+          <button type="button" class="sdm-icon-button" data-action="removeRule" data-index="{{rule.index}}" data-tooltip="SDM.SoundRuleRemove" aria-label="{{localize 'SDM.SoundRuleRemove'}}"><i class="fa-solid fa-xmark" inert></i></button>
+        </div>
+      </div>
+      {{/each}}
+      {{else}}
+      <p class="notes">{{localize "SDM.SoundRulesCustomHint"}}</p>
+      {{/if}}
+    </fieldset>
     {{#each groups as |group|}}
     <fieldset class="sdm-sound-group">
       <legend>{{localize group.label}}</legend>

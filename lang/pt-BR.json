@@ -5321,5 +5321,22 @@
   "SDM.SoundMomentSummon": "Invocar",
   "SDM.SoundMomentRaise": "Erguer",
   "SDM.SoundMomentDismiss": "Dispensar",
-  "SDM.SoundMomentDismissRaised": "Dispensar erguido"
+  "SDM.SoundMomentDismissRaised": "Dispensar erguido",
+  "SDM.SoundRulesCustom": "Regras",
+  "SDM.SoundRulesCustomHint": "Nenhuma regra ainda: valem os padrões abaixo.",
+  "SDM.SoundRuleAdd": "Adicionar regra",
+  "SDM.SoundRuleRemove": "Remover",
+  "SDM.SoundRuleUp": "Subir",
+  "SDM.SoundRuleDown": "Descer",
+  "SDM.SoundRuleEnabled": "Ativa",
+  "SDM.SoundRuleSound": "Som",
+  "SDM.SoundRuleWeapon": "Tipo de arma",
+  "SDM.SoundRuleFeatures": "Features (vírgula)",
+  "SDM.SoundRuleTags": "Tags de criatura (vírgula)",
+  "SDM.SoundRuleAny": "Qualquer",
+  "SDM.SoundRuleMomentAttack": "Ataque",
+  "SDM.SoundRuleMomentUse": "Uso",
+  "SDM.SoundRuleMomentArea": "Área",
+  "SDM.SoundRuleMomentAura": "Aura",
+  "SDM.SoundRuleMomentAmbient": "Ambiente"
 }

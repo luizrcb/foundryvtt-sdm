@@ -35,6 +35,7 @@
       <label class="v2-visual-theme v2-visual-sound" data-tooltip="{{localize 'SDM.VisualSoundHint'}}">
         <i class="fa-solid fa-volume-high" inert></i>
         <input type="text" name="flags.sdm.visualSound" value="{{flags.sdm.visualSound}}" list="sdm-visual-sounds-{{item.id}}" autocomplete="off" />
+        <button type="button" class="sdm-icon-button" data-action="previewSound" data-tooltip="SDM.SoundRulePlay" aria-label="{{localize 'SDM.SoundRulePlay'}}"><i class="fa-solid fa-play" inert></i></button>
         <datalist id="sdm-visual-sounds-{{item.id}}">
           {{#each @root.visualSounds}}<option value="{{this}}"></option>{{/each}}
         </datalist>

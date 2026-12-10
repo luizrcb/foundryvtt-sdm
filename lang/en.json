@@ -5316,5 +5316,22 @@
   "SDM.SoundMomentSummon": "Summon",
   "SDM.SoundMomentRaise": "Raise",
   "SDM.SoundMomentDismiss": "Dismiss",
-  "SDM.SoundMomentDismissRaised": "Dismiss raised"
+  "SDM.SoundMomentDismissRaised": "Dismiss raised",
+  "SDM.SoundRulesCustom": "Rules",
+  "SDM.SoundRulesCustomHint": "No rules yet: the defaults below apply.",
+  "SDM.SoundRuleAdd": "Add rule",
+  "SDM.SoundRuleRemove": "Remove",
+  "SDM.SoundRuleUp": "Move up",
+  "SDM.SoundRuleDown": "Move down",
+  "SDM.SoundRuleEnabled": "Enabled",
+  "SDM.SoundRuleSound": "Sound",
+  "SDM.SoundRuleWeapon": "Weapon kind",
+  "SDM.SoundRuleFeatures": "Features (comma)",
+  "SDM.SoundRuleTags": "Creature tags (comma)",
+  "SDM.SoundRuleAny": "Any",
+  "SDM.SoundRuleMomentAttack": "Attack",
+  "SDM.SoundRuleMomentUse": "Use",
+  "SDM.SoundRuleMomentArea": "Area",
+  "SDM.SoundRuleMomentAura": "Aura",
+  "SDM.SoundRuleMomentAmbient": "Ambient"
 }
