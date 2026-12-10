@@ -181,6 +181,18 @@ export class SdmActor extends Actor {
       setProperty(changes, 'prototypeToken.name', changes.name);
     }
 
+    // A token's own sheet gives the token on the grid the same look while they were the same
+    // (a token art set on purpose is left alone)
+    if (
+      this.isToken &&
+      this.token &&
+      changes.img !== undefined &&
+      changes.img !== this.img &&
+      this.token.texture.src === this.img
+    ) {
+      options.sdmTokenImg = changes.img;
+    }
+
     // Character levels gained grant upgrades to choose (each level only once)
     if (
       this.type === ActorType.CHARACTER &&
@@ -213,6 +225,11 @@ export class SdmActor extends Actor {
     const token = this.token;
     if (token && userId === game.user.id && changed.name !== undefined && token.name !== this.name) {
       await token.update({ name: this.name });
+    }
+
+    // Its image too: the grid draws the token's own art, not the actor's portrait
+    if (token && userId === game.user.id && options.sdmTokenImg !== undefined && token.texture.src !== options.sdmTokenImg) {
+      await token.update({ 'texture.src': options.sdmTokenImg });
     }
 
     const shouldPlayLevelUpSound = game.settings.get('sdm', 'shouldPlayLevelUpSoundFx');
