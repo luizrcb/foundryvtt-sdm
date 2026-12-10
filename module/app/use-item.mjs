@@ -8,7 +8,7 @@ import { lastChargeUpdate } from '../helpers/itemUtils.mjs';
 import { counterMax, counterReset } from '../helpers/counters.mjs';
 import { canRefillUses, getUsesCounter, spendUsesUpdate, usesLeft } from '../helpers/itemUses.mjs';
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
-import { effectOwnedByItem } from '../helpers/effects.mjs';
+import { actionEffectIds, effectOwnedByItem } from '../helpers/effects.mjs';
 import { deleteEffects } from '../helpers/deleteEffects.mjs';
 import { getItemIdentifier } from '../helpers/effectReferences.mjs';
 import { pickItemOfKind, putEffectsOnItem } from '../helpers/itemEffects.mjs';
@@ -669,7 +669,7 @@ export function describeUse(item) {
   if (use.temp_life?.trim()) lines.push($fmt('SDM.Use.TempLife', { formula: esc(use.temp_life) }));
   // The effects it sends: an oil's (onto the item picked then) and the ones its actions name
   const named = hasUseActions(use.actions)
-    ? [...new Set([...(use.actions.effects ?? []), use.actions.effect].filter(Boolean))].map(id => item.effects?.get?.(id)).filter(Boolean)
+    ? actionEffectIds(use.actions).map(id => item.effects?.get?.(id)).filter(Boolean)
     : [];
   const effects = [...(use.onto ? ontoEffects(item) : []), ...named];
   if (effects.length) {
@@ -881,7 +881,7 @@ export async function useItem(item) {
   // The Use's own actions (the same list as triggers'), as if a trigger of this item fired; an effect
   // it names lasts as long as the Use says ("for 1 day") when the action sets no duration
   const useTrigger = { ...use.actions, text: '' };
-  const namesEffects = !!(useTrigger.effect || (useTrigger.effects ?? []).length);
+  const namesEffects = actionEffectIds(useTrigger).length > 0;
   if (namesEffects && !useTrigger.effect_duration && Number(use.duration?.value) > 0) {
     useTrigger.effect_duration = Number(use.duration.value);
     useTrigger.effect_duration_units = use.duration.units || '';
