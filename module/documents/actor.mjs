@@ -188,7 +188,11 @@ export class SdmActor extends Actor {
     // A linked actor's tokens on the grid take its new name, and its new image while their art was
     // the same (the actor's own image to compare against, before the update)
     if (!this.isToken && (changes.img !== undefined || changes.name !== undefined)) {
-      options.sdmLookBefore = { img: this.img };
+      options.sdmLookBefore = {
+        img: this.img,
+        // A prototype token passed in the same update (a summoned copy) is its own choice
+        protoInUpdate: getProperty(changes, 'prototypeToken.texture.src') !== undefined
+      };
     }
 
     // Character levels gained grant upgrades to choose (each level only once)
@@ -231,20 +235,42 @@ export class SdmActor extends Actor {
     }
 
     // A linked actor's tokens on the grid take its new name, and its new image while their art was
-    // the same (the prototype token follows in _preUpdate)
+    // the same; the ones whose art was different are asked about (the prototype token follows in
+    // _preUpdate)
     if (!this.isToken && userId === game.user.id && options.sdmLookBefore && !options.sdmForm) {
+      const before = options.sdmLookBefore.img;
       const linked = game.scenes.contents.flatMap(scene =>
         scene.tokens.filter(t => t.actorLink && t.actorId === this.id)
       );
+      const different = [];
       for (const linkedToken of linked) {
         const update = {};
-        if (changed.img !== undefined && linkedToken.texture.src === options.sdmLookBefore.img) {
-          update['texture.src'] = this.img;
+        if (changed.img !== undefined) {
+          if (linkedToken.texture.src === before) update['texture.src'] = this.img;
+          else if (linkedToken.texture.src !== this.img) different.push(linkedToken);
         }
         if (changed.name !== undefined && linkedToken.name !== this.name) {
           update.name = this.name;
         }
         if (!foundry.utils.isEmpty(update)) await linkedToken.update(update);
+      }
+      // The prototype token's own art may differ too
+      const protoDiffers = changed.img !== undefined &&
+        !options.sdmLookBefore.protoInUpdate &&
+        this.prototypeToken.texture.src !== this.img;
+      if (different.length || protoDiffers) {
+        const yes = await foundry.applications.api.DialogV2.confirm({
+          window: { title: this.name },
+          content: `<p>${$l10n('SDM.TokenArtUpdate')}</p>`,
+          modal: true,
+          rejectClose: false,
+          yes: { label: $l10n('SDM.ButtonYes') },
+          no: { label: $l10n('SDM.ButtonNo') }
+        });
+        if (yes) {
+          for (const linkedToken of different) await linkedToken.update({ 'texture.src': this.img });
+          if (protoDiffers) await this.update({ 'prototypeToken.texture.src': this.img });
+        }
       }
     }
 
