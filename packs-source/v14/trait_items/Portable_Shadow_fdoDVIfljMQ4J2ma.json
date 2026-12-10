@@ -79,7 +79,8 @@
       "ghost",
       "damage",
       "daemon"
-    ]
+    ],
+    "hands": 1
   },
   "effects": [],
   "sort": 0,
