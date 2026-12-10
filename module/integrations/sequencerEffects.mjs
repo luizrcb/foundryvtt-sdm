@@ -580,7 +580,9 @@ function onDamage({
   source = '',
   sourceTheme = '',
   sourceSound = '',
-  sourceDamageType = ''
+  sourceDamageType = '',
+  sourceKind = '',
+  sourceFeatures = []
 } = {}) {
   if (intensity() === 'off' || !(amount > 0)) return;
   // The item's own theme (its sheet's field) decides, then the damage type it declares, even over a
@@ -595,7 +597,9 @@ function onDamage({
   const context = {
     actor: token?.actor?.type ?? '',
     tags: [...(token?.actor?.system?.tags ?? [])].map(String),
-    damageType: sourceDamageType
+    damageType: sourceDamageType,
+    weaponKind: `${sourceKind ?? ''}`.trim(),
+    weaponFeatures: [...(sourceFeatures ?? [])].map(String)
   };
   const sound =
     sourceSound ||

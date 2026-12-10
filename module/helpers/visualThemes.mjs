@@ -374,7 +374,10 @@ export function itemEffectSource(item) {
     theme: `${item.system?.visualTheme ?? ''}`.trim() || (damageType || !isPowerItem(item) ? '' : itemTextTheme(item)),
     sound: `${item.getFlag?.('sdm', 'visualSound') ?? ''}`.trim(),
     // What its damage is: the look of the impact it causes
-    damageType
+    damageType,
+    // What the item is, for the sound rules (a natural weapon strikes like a claw)
+    kind: weaponKind(item.name ?? '', [...(item.system?.features ?? [])]),
+    features: [...(item.system?.features ?? [])].map(String)
   };
 }
 
