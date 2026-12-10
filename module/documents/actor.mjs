@@ -160,8 +160,8 @@ export class SdmActor extends Actor {
       }
     }
 
-    // The prototype token follows the actor's image and name while they were the same
-    // (a token art or a token name set on purpose is left alone)
+    // The prototype token follows the actor's image (while it was the same) and name (an image or
+    // name set on purpose for the prototype in the same update is left alone)
     const proto = this.prototypeToken;
     const { getProperty, setProperty } = foundry.utils;
     if (
@@ -175,7 +175,6 @@ export class SdmActor extends Actor {
     if (
       changes.name !== undefined &&
       changes.name !== this.name &&
-      proto?.name === this.name &&
       getProperty(changes, 'prototypeToken.name') === undefined
     ) {
       setProperty(changes, 'prototypeToken.name', changes.name);
@@ -184,6 +183,12 @@ export class SdmActor extends Actor {
     // A token's own sheet always gives the token on the grid its new image
     if (this.isToken && this.token && changes.img !== undefined && changes.img !== this.img) {
       options.sdmTokenImg = changes.img;
+    }
+
+    // A linked actor's tokens on the grid take its new name, and its new image while their art was
+    // the same (the actor's own image to compare against, before the update)
+    if (!this.isToken && (changes.img !== undefined || changes.name !== undefined)) {
+      options.sdmLookBefore = { img: this.img };
     }
 
     // Character levels gained grant upgrades to choose (each level only once)
@@ -223,6 +228,24 @@ export class SdmActor extends Actor {
     // Its image too: the grid draws the token's own art, not the actor's portrait
     if (token && userId === game.user.id && options.sdmTokenImg !== undefined && token.texture.src !== options.sdmTokenImg) {
       await token.update({ 'texture.src': options.sdmTokenImg });
+    }
+
+    // A linked actor's tokens on the grid take its new name, and its new image while their art was
+    // the same (the prototype token follows in _preUpdate)
+    if (!this.isToken && userId === game.user.id && options.sdmLookBefore && !options.sdmForm) {
+      const linked = game.scenes.contents.flatMap(scene =>
+        scene.tokens.filter(t => t.actorLink && t.actorId === this.id)
+      );
+      for (const linkedToken of linked) {
+        const update = {};
+        if (changed.img !== undefined && linkedToken.texture.src === options.sdmLookBefore.img) {
+          update['texture.src'] = this.img;
+        }
+        if (changed.name !== undefined && linkedToken.name !== this.name) {
+          update.name = this.name;
+        }
+        if (!foundry.utils.isEmpty(update)) await linkedToken.update(update);
+      }
     }
 
     const shouldPlayLevelUpSound = game.settings.get('sdm', 'shouldPlayLevelUpSoundFx');
