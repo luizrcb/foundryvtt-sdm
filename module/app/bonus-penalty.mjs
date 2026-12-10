@@ -138,7 +138,11 @@ function markUnreachable(html) {
     note.className = 'sdm-unreachable-note';
     footer.before(note);
   }
-  const key = noLine ? 'SDM.Zones.NoLineOfEffectNote' : 'SDM.Zones.UnreachableNote';
+  const key = noLine
+    ? blocked
+      ? 'SDM.Zones.NoLineOfEffectAsk'
+      : 'SDM.Zones.NoLineOfEffectNote'
+    : 'SDM.Zones.UnreachableNote';
   note.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${foundry.utils.escapeHTML(game.i18n.localize(key))}`;
 }
 
