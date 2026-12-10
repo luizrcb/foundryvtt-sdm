@@ -1,10 +1,11 @@
 <div class="sdm-sound-config-root flexcol">
   <p class="notes">{{localize "SDM.SoundConfigHint"}}</p>
   <div class="sdm-sound-config-body flexcol">
-    <fieldset class="sdm-sound-group sdm-sound-custom">
-      <legend>{{localize "SDM.SoundRulesCustom"}}
-        <button type="button" class="sdm-icon-button" data-action="addRule" data-tooltip="SDM.SoundRuleAdd" aria-label="{{localize 'SDM.SoundRuleAdd'}}"><i class="fa-solid fa-plus" inert></i></button>
-      </legend>
+    <details class="sdm-sound-group sdm-sound-custom" open>
+      <summary>{{localize "SDM.SoundRulesCustom"}}</summary>
+      <div class="sdm-sound-rule-toolbar">
+        <button type="button" class="sdm-icon-button" data-action="addRule" data-tooltip="SDM.SoundRuleAdd" aria-label="{{localize 'SDM.SoundRuleAdd'}}"><i class="fa-solid fa-plus" inert></i> {{localize "SDM.SoundRuleAdd"}}</button>
+      </div>
       {{#if rules.length}}
       {{#each rules as |rule|}}
       <div class="sdm-sound-rule" data-rule-index="{{rule.index}}" data-id="{{rule.id}}">
@@ -31,10 +32,10 @@
       {{else}}
       <p class="notes">{{localize "SDM.SoundRulesCustomHint"}}</p>
       {{/if}}
-    </fieldset>
+    </details>
     {{#each groups as |group|}}
-    <fieldset class="sdm-sound-group">
-      <legend>{{localize group.label}}</legend>
+    <details class="sdm-sound-group">
+      <summary>{{localize group.label}}</summary>
       <table class="sdm-sound-rules">
         <tbody>
           {{#each group.rows as |row|}}
@@ -57,7 +58,7 @@
           {{/each}}
         </tbody>
       </table>
-    </fieldset>
+    </details>
     {{/each}}
   </div>
   <datalist id="sdm-sound-suggestions">
