@@ -1320,9 +1320,17 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     context.tokenDisposition = null;
     if (context.protoLink) {
       const current = Number(this.actor.prototypeToken?.disposition ?? CONST.TOKEN_DISPOSITIONS.NEUTRAL);
-      const step = TOKEN_DISPOSITION_STEPS.find(entry => entry.value === current) ?? TOKEN_DISPOSITION_STEPS[0];
+      const index = Math.max(TOKEN_DISPOSITION_STEPS.findIndex(entry => entry.value === current), 0);
+      const at = offset =>
+        TOKEN_DISPOSITION_STEPS[(index + offset + TOKEN_DISPOSITION_STEPS.length) % TOKEN_DISPOSITION_STEPS.length];
+      const step = TOKEN_DISPOSITION_STEPS[index];
       const color = CONFIG.Canvas.dispositionColors[step.tone] ?? 0xffffff;
-      context.tokenDisposition = { ...step, color: `#${color.toString(16).padStart(6, '0')}` };
+      context.tokenDisposition = {
+        ...step,
+        color: `#${color.toString(16).padStart(6, '0')}`,
+        forward: at(1).label,
+        back: at(-1).label
+      };
     }
 
     if (this.actor.type === 'character') {
