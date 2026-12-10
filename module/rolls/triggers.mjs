@@ -17,6 +17,7 @@ import { summonAction } from '../helpers/summons.mjs';
 import { noosphereAction } from '../helpers/noosphere.mjs';
 import { damageKindOfItem, resolveDamage } from '../helpers/damage.mjs';
 import { itemEffectSource } from '../helpers/visualThemes.mjs';
+import { actionEffectIds } from '../helpers/effects.mjs';
 
 /**
  * Roll triggers of gear, highlighted on chat cards:
@@ -383,11 +384,9 @@ function withOvercharge(trigger, overcharged) {
   return changed ?? trigger;
 }
 
-/** The effects an action copies: its list, or the older single one. */
+/** The effects an action copies: its list, or the older single one (a comma string reads as ids). */
 function triggerEffectIds(trigger) {
-  const ids = [...(trigger?.effects ?? [])].filter(Boolean);
-  if (!ids.length && trigger?.effect) ids.push(trigger.effect);
-  return ids;
+  return actionEffectIds(trigger);
 }
 
 // `targets`: the roll's own target (a damage roll from the card of an attack that hit it), used instead
