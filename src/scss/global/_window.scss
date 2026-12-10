@@ -3630,6 +3630,11 @@ a.sdm-disposition-step {
   font-size: calc(0.8em + 2px);
   cursor: pointer;
   text-decoration: none;
+
+  // Light parchment washes the pale tones out: darken the face a little (the dark theme shows them as they are)
+  .theme-light & {
+    filter: brightness(0.72) saturate(1.15);
+  }
 }
 
 a.sdm-proto-link {
