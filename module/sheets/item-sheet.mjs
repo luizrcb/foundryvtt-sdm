@@ -675,10 +675,12 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       isGM: game.user.isGM,
       isWeaponForm: isWeaponForm(this.item),
       // Hands the gear takes: a feature fixes the number (hands free, two-handed, implant, a natural
-      // weapon) and the field is disabled; otherwise it is the item's own or its type's (a weapon 1)
+      // weapon) or an effect changes it, and the field is disabled; otherwise it is the item's own or
+      // its type's (a weapon 1)
       handsLocked:
         ['natural', 'hands_free', 'implant', 'two_handed'].some(feature => this.item.system.features?.has?.(feature)) ||
-        isUnarmedDamageItem(this.item),
+        isUnarmedDamageItem(this.item) ||
+        this.item.overrides?.system?.hands !== undefined,
       hallmarkXpToNextLevel: getXpToNextLevel(this.item.system.hallmark?.experience ?? 0),
       // Mods gained as hallmark upgrades (outside the mod slots)
       // How other effects read this item's values once an actor has it: @items.<type>:<identifier>.<path>
