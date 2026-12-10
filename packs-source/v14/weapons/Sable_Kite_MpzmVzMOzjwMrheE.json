@@ -98,7 +98,8 @@
       "speed": 1,
       "damageSource": "weapon",
       "filled": true
-    }
+    },
+    "hands": 0
   },
   "effects": [],
   "sort": 0,
