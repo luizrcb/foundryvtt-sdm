@@ -262,7 +262,7 @@
     },
     {
       "name": "Blood: None",
-      "_id": "ExtraEffectBlood0",
+      "_id": "ExtraEffect00029",
       "img": "icons/creatures/magical/construct-stone-earth-gray.webp",
       "type": "base",
       "system": {
@@ -299,11 +299,11 @@
         "lastModifiedBy": null
       },
       "sort": 0,
-      "_key": "!items.effects!KdbRc0hfAdefwDOL.ExtraEffectBlood0"
+      "_key": "!items.effects!KdbRc0hfAdefwDOL.ExtraEffect00029"
     },
     {
       "name": "EM: Faint",
-      "_id": "ExtraEffectEm0",
+      "_id": "ExtraEffect00033",
       "img": "icons/commodities/tech/electronics-tech-sensor-steel.webp",
       "type": "base",
       "system": {
@@ -340,7 +340,7 @@
         "lastModifiedBy": null
       },
       "sort": 0,
-      "_key": "!items.effects!KdbRc0hfAdefwDOL.ExtraEffectEm0"
+      "_key": "!items.effects!KdbRc0hfAdefwDOL.ExtraEffect00033"
     }
   ],
   "sort": 0,

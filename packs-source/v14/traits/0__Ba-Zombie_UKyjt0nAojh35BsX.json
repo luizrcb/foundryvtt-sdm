@@ -121,7 +121,7 @@
     },
     {
       "name": "Blood: Dried",
-      "_id": "ExtraEffectDried1",
+      "_id": "ExtraEffect00028",
       "img": "icons/commodities/bones/bones-broken-rib-tan.webp",
       "type": "base",
       "system": {
@@ -158,7 +158,7 @@
         "lastModifiedBy": null
       },
       "sort": 0,
-      "_key": "!items.effects!UKyjt0nAojh35BsX.ExtraEffectDried1"
+      "_key": "!items.effects!UKyjt0nAojh35BsX.ExtraEffect00028"
     }
   ],
   "sort": 0,
