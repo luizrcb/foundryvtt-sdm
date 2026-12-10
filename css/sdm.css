@@ -3542,6 +3542,24 @@ button.sdm-chromatype-dice {
   color: var(--sdm-c-violet, #7a4fb5);
 }
 
+.sdm-disposition {
+  display: inline-flex;
+  gap: 2px;
+  margin: 0 4px;
+  vertical-align: middle;
+}
+
+.sdm-disposition .sdm-disposition-step {
+  font-size: calc(0.8em + 2px);
+  opacity: 0.35;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.sdm-disposition .sdm-disposition-step:hover, .sdm-disposition .sdm-disposition-step.is-current {
+  opacity: 1;
+}
+
 a.sdm-proto-link {
   margin-left: 4px;
   font-size: calc(0.8em + 2px);

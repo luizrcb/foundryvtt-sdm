@@ -3293,6 +3293,7 @@
   "SDM.TemporaryLife": "Vida Temporária",
   "SDM.ToggleModeLabel": "Modo de Edição / Modo de Jogo",
   "SDM.TokenArtUpdate": "A arte do token é diferente da imagem. Atualizá-la também?",
+  "SDM.TokenDisposition.Hint": "Disposição do token: Shift+clique avança, Shift+botão direito volta.",
   "SDM.Total": "total",
   "SDM.TotalCharged": "Total Cobrado",
   "SDM.TotalSuppliesConsumed": "Total de suprimentos consumidos",
