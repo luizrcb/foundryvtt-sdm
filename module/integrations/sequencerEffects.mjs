@@ -23,6 +23,7 @@ import {
   automatedAnimationsActive,
   visualsOn
 } from './visualEffects.mjs';
+import { cuePath, damageCue, loadSse, sseActive, sseSound, themeCue, weaponCue } from './sse.mjs';
 import { UnarmedDamageItem } from '../helpers/itemUtils.mjs';
 
 /**
@@ -66,16 +67,22 @@ function intensity() {
   return effectIntensity();
 }
 
-/** Sounds need PSFX (Peri's Sound Effects, free): without it, everything stays silent. */
+/** Sounds need Sequencer and a library (SSE or PSFX): without either, everything stays silent. */
 function soundOn() {
-  return visualsOn() && psfxActive();
+  return visualsOn() && (psfxActive() || sseActive());
 }
 
-/** A sound that exists in the installed PSFX: the requested one, else the first fallback. */
+/** A sound file (the system's, a module's, an upload) rather than a database entry. */
+function isSoundFile(candidate) {
+  return `${candidate}`.includes('/') && /\.(ogg|mp3|wav|webm|flac|m4a)$/i.test(`${candidate}`);
+}
+
+/** A sound that exists: a file, an SSE or PSFX entry; the requested one, else the first fallback. */
 function resolveSound(file, fallbacks = []) {
   const db = globalThis.Sequencer?.Database;
   for (const candidate of [file, ...fallbacks]) {
     if (!candidate) continue;
+    if (isSoundFile(candidate)) return candidate;
     try {
       if (!db?.entryExists || db.entryExists(candidate)) return candidate;
     } catch {
@@ -281,7 +288,10 @@ function startAmbient(region, item, theme) {
         y: region.bounds.y + region.bounds.height / 2
       }
     : null;
-  const sound = itemSound(item) || themeSounds(theme).cast;
+  const sound =
+    itemSound(item) ||
+    cuePath(theme === 'tech' ? { role: 'loop', domain: 'machine' } : null) ||
+    themeSounds(theme).cast;
   const tick = () =>
     playSound(sound, {
       point: at,
@@ -529,7 +539,11 @@ function onEffectCreated(effect, data, userId) {
     ?.getActiveTokens?.(false, false)
     ?.find(placeable => placeable.document?.parent === canvas?.scene);
   if (!token) return;
-  const sound = effectAsset(effect.name)?.sound || themeSounds(auraTheme(effect)).cast;
+  const theme = auraTheme(effect);
+  const sound =
+    effectAsset(effect.name)?.sound ||
+    cuePath(theme === 'tech' ? { role: 'cast', domain: 'body', energy: 'force' } : null) ||
+    themeSounds(theme).cast;
   playSound(sound, { token, fallbacks: ['psfx.casting.generic.001'] });
 }
 
@@ -545,7 +559,7 @@ function onHazard({ token, damage = 0, condition = '', damageType = '' } = {}) {
   const theme = guessVisualTheme(condition ?? '', '', [], { hint: damageType, fallback: 'physical' });
   oneShot(themeAssets(theme).impact, {
     token,
-    sound: themeSounds(theme).impact,
+    sound: sseSound(damageCue(damageType), themeSounds(theme).impact),
     soundFallbacks: ['psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1']
   });
 }
@@ -569,8 +583,12 @@ function onDamage({
   // a theme sound apart), then the theme's. Healing with no source keeps the generic heal
   const known = !!(source || sourceTheme || sourceSound);
   const typed = !healing && !sourceTheme ? damageSounds(sourceDamageType) : [];
+  const sse = healing ? '' : cuePath(damageCue(sourceDamageType));
   const sound =
-    sourceSound || typed[0] || (healing && !known ? MOMENT_SOUNDS.heal : themeSounds(theme).impact);
+    sourceSound ||
+    sse ||
+    typed[0] ||
+    (healing && !known ? MOMENT_SOUNDS.heal : themeSounds(theme).impact);
   const soundFallbacks = healing
     ? ['psfx.casting.generic.001', 'psfx.casting.on-token.001']
     : [...typed.slice(1), themeSounds(theme).impact, 'psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1'];
@@ -591,7 +609,7 @@ function onDeploy({ item, token } = {}) {
     item?.type === 'mount'
       ? MOMENT_SOUNDS.deployRide
       : item?.type === 'vehicle'
-        ? MOMENT_SOUNDS.deployVehicle
+        ? sseSound({ category: 'vehicle', moment: 'deployVehicle' }, MOMENT_SOUNDS.deployVehicle)
         : MOMENT_SOUNDS.deploy;
   oneShot(MOMENT_ASSETS.deploy, {
     token,
@@ -601,12 +619,13 @@ function onDeploy({ item, token } = {}) {
 }
 
 function onRecall({ item, token } = {}) {
+  const recall = sseSound({ category: 'misc', moment: 'recall' }, '');
   const sound =
     item?.type === 'mount'
-      ? MOMENT_SOUNDS.recallRide
+      ? recall || MOMENT_SOUNDS.recallRide
       : item?.type === 'vehicle'
-        ? MOMENT_SOUNDS.recallVehicle
-        : MOMENT_SOUNDS.recall;
+        ? recall || MOMENT_SOUNDS.recallVehicle
+        : recall || MOMENT_SOUNDS.recall;
   oneShot(MOMENT_ASSETS.recall, {
     token,
     sound,
@@ -726,7 +745,7 @@ function onSplash({ item, hits = [] } = {}) {
       token: actor
         ?.getActiveTokens?.(false, false)
         ?.find(t => t.document?.parent === canvas?.scene),
-      sound: MOMENT_SOUNDS.splash
+      sound: sseSound({ role: 'impact', domain: 'hazard', energy: 'kinetic' }, MOMENT_SOUNDS.splash)
     });
 }
 
@@ -740,7 +759,9 @@ function onAreaPlaced({ region, item, shape, token } = {}) {
   const theme = themeOfItem(item);
   // Every item area makes its burst sound; the circle/square/ring visual is AA's, the cone/line one is here
   const inside = [...(region.tokens ?? [])][0]?.object ?? null;
-  playSound(itemSound(item) || themeSounds(theme).impact, {
+  // A placed area bursts: an explosion, not the theme's cast
+  const burstCue = theme === 'tech' ? { role: 'impact', domain: 'hazard', energy: 'kinetic' } : null;
+  playSound(itemSound(item) || cuePath(burstCue) || themeSounds(theme).impact, {
     fallbacks: [
       'psfx.casting.generic.001',
       'psfx.impacts.bludgeoning.v1',
@@ -817,12 +838,21 @@ function onAttackSound({ item, power = '', token, message, attack = '' } = {}) {
         : type === 'fantascience' || type === 'magitech'
           ? 'laser'
           : 'arrow';
+    // Only machinery hums: a plain bow or a thrown rock keeps its own sound
+    const techType =
+      type === 'oldtech'
+        ? 'oldtech'
+        : type === 'fantascience' || type === 'magitech'
+          ? 'fantascience'
+          : '';
+    const cue = ranged && techType ? weaponCue({ tech: techType, ranged }) : null;
     // An older PSFX without the oldtech crackle: energy strands, else the hum
-    playSound(weaponSound(ranged ? shot : 'slash', ranged), { token, fallbacks: ['psfx.ranged-magic.generic.energy-strands.001.30ft', 'psfx.casting.sound.001'] });
+    playSound(sseSound(cue, weaponSound(ranged ? shot : 'slash', ranged)), { token, fallbacks: ['psfx.ranged-magic.generic.energy-strands.001.30ft', 'psfx.casting.sound.001'] });
     return;
   }
   if (power || item.system?.type === 'power') {
-    return playSound(themeSounds(themeOfItem(item, power ? 'power' : '')).cast, { token });
+    const theme = themeOfItem(item, power ? 'power' : '');
+    return playSound(sseSound(themeCue(theme), themeSounds(theme).cast), { token });
   }
   const kindOfWeapon = weaponKind(item.name, [...(item.system?.features ?? [])]);
   // A gun or a bow shoots even at close range
@@ -830,7 +860,8 @@ function onAttackSound({ item, power = '', token, message, attack = '' } = {}) {
   // An energy weapon (typed radiant, electric, psychic…) or oldtech machinery hums, it doesn't bang
   const energy = weaponEnergy(item);
   if (energy) {
-    playSound(weaponSound(ranged ? (energy === 'tech' ? 'oldtech' : 'laser') : 'energy', ranged), { token, fallbacks: ['psfx.ranged-magic.generic.energy-strands.001.30ft', 'psfx.casting.sound.001'] });
+    const cue = weaponCue({ tech: energy === 'tech' ? 'oldtech' : '', ranged });
+    playSound(sseSound(cue, weaponSound(ranged ? (energy === 'tech' ? 'oldtech' : 'laser') : 'energy', ranged)), { token, fallbacks: ['psfx.ranged-magic.generic.energy-strands.001.30ft', 'psfx.casting.sound.001'] });
     return;
   }
   playSound(weaponSound(kindOfWeapon, ranged), { token });
@@ -840,9 +871,9 @@ function onAttackSound({ item, power = '', token, message, attack = '' } = {}) {
 function onPowerSound({ item, power = '', token, message } = {}) {
   if (!item || !soundOn() || intensity() === 'off') return;
   if (!soundOnce(message, 'cast')) return;
+  const theme = themeOfItem(item, item.system?.powers?.length ? 'album' : 'power');
   playSound(
-    itemSound(item, power) ||
-      themeSounds(themeOfItem(item, item.system?.powers?.length ? 'album' : 'power')).cast,
+    itemSound(item, power) || sseSound(themeCue(theme), themeSounds(theme).cast),
     { token, fallbacks: ['psfx.casting.generic.001'] }
   );
 }
@@ -857,7 +888,8 @@ function onUseSound({ item, token, region = null } = {}) {
   const harmType = `${item.system?.use?.harm_type ?? ''}`.trim();
   const typed = harmType ? damageSounds(harmType) : [];
   const base = heals ? MOMENT_SOUNDS.heal : themeSounds(theme).impact;
-  playSound(typed[0] ?? itemSound(item) ?? base, {
+  const sse = cuePath(damageCue(harmType) ?? themeCue(theme));
+  playSound(sse || typed[0] || itemSound(item) || base, {
     token,
     fallbacks: heals
       ? [...typed.slice(1), base, 'psfx.casting.generic.001']
@@ -916,6 +948,7 @@ function refreshPersistent() {
 
 export function setupSequencerEffects() {
   loadItemSounds();
+  loadSse();
   Hooks.on('canvasReady', loadItemSounds);
   Hooks.on('sdm.hazard', onHazard);
   Hooks.on('sdm.damageApplied', onDamage);
