@@ -1,0 +1,23 @@
+{
+  "type": "ActiveEffect",
+  "folder": "ExtraFolderEffct",
+  "name": "Body",
+  "color": null,
+  "sorting": "a",
+  "_id": "ExtraFldBody0001",
+  "description": "",
+  "sort": 0,
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.370",
+    "systemId": "sdm",
+    "systemVersion": "1.12.0",
+    "createdTime": 1796300000000,
+    "modifiedTime": 1796300000000,
+    "lastModifiedBy": null
+  },
+  "_key": "!folders!ExtraFldBody0001"
+}
