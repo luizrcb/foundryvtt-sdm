@@ -26,13 +26,15 @@ export function applyDamageHtml(total, source = '', effect = '', kind = {}) {
   if (amount <= 0) return '';
   const theme = effect?.theme ?? '';
   const sound = effect?.sound ?? '';
+  const kindOf = effect?.kind ?? '';
+  const features = (effect?.features ?? []).join(',');
   // What it is (optional), for the target's resistance when the button applies it
   const kindData =
     `${kind.type ? ` data-damage-type="${esc(kind.type)}"` : ''}` +
     `${kind.type && kind.ignores ? ` data-ignores="${esc(kind.ignores)}"` : ''}` +
     `${kind.type && kind.minimum ? ` data-min="${Number(kind.minimum) || 0}"` : ''}`;
   const button = (mode, label, tooltip) =>
-    `<button type="button" data-action="sdmApplyDamage" data-mode="${mode}" data-amount="${amount}" data-source="${esc(source)}" data-source-theme="${esc(theme)}" data-source-sound="${esc(sound)}"${kindData} data-tooltip="${esc(game.i18n.localize(tooltip))}">${esc(label)}</button>`;
+    `<button type="button" data-action="sdmApplyDamage" data-mode="${mode}" data-amount="${amount}" data-source="${esc(source)}" data-source-theme="${esc(theme)}" data-source-sound="${esc(sound)}" data-source-kind="${esc(kindOf)}" data-source-features="${esc(features)}"${kindData} data-tooltip="${esc(game.i18n.localize(tooltip))}">${esc(label)}</button>`;
   return (
     `<div class="sdm-apply-damage">` +
     button('full', `−${amount}`, 'SDM.ChatContextDamage') +
@@ -61,7 +63,9 @@ export function sourceOfMessage(message) {
     name,
     theme: `${flags.sourceTheme ?? ''}`.trim(),
     sound: `${flags.sourceSound ?? ''}`.trim(),
-    damageType: `${flags.damageType ?? ''}`.trim()
+    damageType: `${flags.damageType ?? ''}`.trim(),
+    kind: `${flags.sourceKind ?? ''}`.trim(),
+    features: [...(flags.sourceFeatures ?? [])]
   };
 }
 
@@ -140,7 +144,9 @@ export function bindApplyDamage(html) {
         name: button.dataset.source ?? '',
         theme: button.dataset.sourceTheme ?? '',
         sound: button.dataset.sourceSound ?? '',
-        damageType: button.dataset.damageType ?? ''
+        damageType: button.dataset.damageType ?? '',
+        kind: button.dataset.sourceKind ?? '',
+        features: `${button.dataset.sourceFeatures ?? ''}`.split(',').filter(Boolean)
       };
       // What the roll was (optional): the target's resistance applies to it
       const kind = button.dataset.damageType
@@ -223,7 +229,14 @@ export function bindAreaApply(message, html) {
   const effectSource = cardItem
     ? { ...itemEffectSource(cardItem), ...(rolledType ? { damageType: rolledType } : {}) }
     : flags.source || rolledType
-      ? { name: `${flags.source ?? ''}`, theme: `${flags.sourceTheme ?? ''}`, sound: `${flags.sourceSound ?? ''}`, damageType: rolledType }
+      ? {
+          name: `${flags.source ?? ''}`,
+          theme: `${flags.sourceTheme ?? ''}`,
+          sound: `${flags.sourceSound ?? ''}`,
+          damageType: rolledType,
+          kind: `${flags.sourceKind ?? ''}`,
+          features: [...(flags.sourceFeatures ?? [])]
+        }
       : '';
   const shares = [...box.querySelectorAll('.sdm-area-share')];
   const pending = [];

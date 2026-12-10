@@ -567,7 +567,14 @@ export default class SDMRoll {
       flags.sdm = {
         ...(flags.sdm ?? {}),
         source: this.#sourceName,
-        ...(effectSource ? { sourceTheme: effectSource.theme, sourceSound: effectSource.sound } : {})
+        ...(effectSource
+          ? {
+              sourceTheme: effectSource.theme,
+              sourceSound: effectSource.sound,
+              ...(effectSource.kind ? { sourceKind: effectSource.kind } : {}),
+              ...(effectSource.features?.length ? { sourceFeatures: effectSource.features } : {})
+            }
+          : {})
       };
 
     // Its damage type (optional), for the apply buttons and the hero dice corrections of this card
