@@ -155,6 +155,7 @@ import { registerNoosphereTokenClasses } from './documents/token.mjs';
 import { noosphereApi, noosphereLevelOf, setupNoosphere, switchPlaneView } from './helpers/noosphere.mjs';
 
 import CompendiumBrowser from './app/compendium-browser.mjs';
+import { EFFECT_INDEX_FIELDS, registerEffectCompendium } from './app/effect-compendium.mjs';
 import { $fmt, $l10n } from './helpers/globalUtils.mjs';
 import { addBonusPenalty, markRangePenalty } from './app/bonus-penalty.mjs';
 
@@ -930,6 +931,9 @@ Hooks.once('init', function () {
   // What the core ActiveEffectRegistry does with expired effects ("update" marks them expired)
   CONFIG.ActiveEffect.expiryAction = game.settings.get('sdm', 'effectExpiryAction');
 
+  // An effect's reach in a pack's index: effect lists show it as an icon (transfer or not)
+  CONFIG.ActiveEffect.compendiumIndexFields = [...(CONFIG.ActiveEffect.compendiumIndexFields ?? []), ...EFFECT_INDEX_FIELDS];
+
   /**
    * Set an initiative formula for the system
    * @type {String}
@@ -1007,6 +1011,11 @@ Hooks.once('init', function () {
   setupEscalatorDiePositionBroadcast();
   //Preload Handlebars templates.
   return preloadHandlebarsTemplates();
+});
+
+// The effects packs list their effects with the reach mark (before the UI creates the pack windows)
+Hooks.once('setup', () => {
+  registerEffectCompendium();
 });
 
 /* -------------------------------------------- */

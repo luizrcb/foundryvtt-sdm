@@ -5,7 +5,7 @@
     <img class="gold-icon" src="{{img}}" alt="{{name}}">
     <div class="name-stacked">
       <div class="title flex flex-between">
-        <span>{{name}}</span>
+        <span>{{name}}{{#if (eq documentClass 'ActiveEffect')}}{{> ($$ "parts/effect-transfer-mark") effect=this}}{{/if}}</span>
         <span class="item-cost">{{costSubtitle}}</span>
       </div>
       <div class="subtitle flex flex-between">

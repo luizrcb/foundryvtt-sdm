@@ -389,6 +389,8 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
       // conditions the effect applies
       flags: { sdm: foundry.utils.deepClone(doc.flags?.sdm ?? {}) },
       statuses: [...(doc.statuses ?? [])],
+      // An effect's reach: it follows its item to the bearer (transfer) or stays on the item
+      transfer: documentClass === 'ActiveEffect' ? doc.transfer !== false : null,
       uuid: uuid,
       isWorldItem: isWorld,
       packId: packId,
@@ -410,7 +412,7 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
    */
   static #cacheStamp() {
     const babele = game.modules.get('babele');
-    return [game.system.id, game.system.version, game.i18n.lang, babele?.active ? babele.version : '', 'v2'].join('|');
+    return [game.system.id, game.system.version, game.i18n.lang, babele?.active ? babele.version : '', 'v3'].join('|');
   }
 
   /** Throw the memory cache away (the Referee's reset in the settings): the next open reads the packs again. */

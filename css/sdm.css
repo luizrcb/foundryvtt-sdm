@@ -3873,6 +3873,17 @@ a.sdm-proto-link.warn {
   opacity: 0.7;
 }
 
+.sdm-transfer-mark {
+  margin-left: 4px;
+  font-size: 0.8em;
+  color: inherit;
+  opacity: 0.6;
+}
+
+.sdm-transfer-mark.is-item {
+  opacity: 0.9;
+}
+
 .sdm-mod-list {
   display: flex;
   flex-wrap: wrap;

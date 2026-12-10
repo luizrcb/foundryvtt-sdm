@@ -30,6 +30,10 @@ export default class SdmActiveEffectConfig14 extends ActiveEffectConfig {
     const { footer, ...parts } = foundry.utils.mergeObject(
       super.PARTS,
       {
+        // The effect's own sheet says the same as the lists: where the effect applies
+        header: {
+          template: templatePath('app/active-effect/header')
+        },
         details: {
           template: templatePath('app/active-effect/details'),
           scrollable: ['']
