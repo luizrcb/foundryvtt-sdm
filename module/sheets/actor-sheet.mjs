@@ -3228,22 +3228,27 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     event.stopPropagation();
     if (!game.user.isGM || !event.shiftKey) return;
     const values = TOKEN_DISPOSITION_STEPS.map(step => step.value);
-    // A token's own sheet (an individual profile) changes that token; an actor sheet changes the
-    // prototype and, when linked, the tokens already on the active scene
+    // A token's own sheet (an individual profile) changes that token and the actor's prototype; an
+    // actor sheet changes the prototype and the actor's tokens already on the active scene
     const source = this.actor.isToken ? this.actor.token : this.actor.prototypeToken;
     const current = Number(source?.disposition ?? CONST.TOKEN_DISPOSITIONS.NEUTRAL);
     const direction = event.button === 2 ? -1 : 1;
     const value = values[(values.indexOf(current) + direction + values.length) % values.length];
     if (value === undefined || value === current) return;
     if (this.actor.isToken) {
-      if (!this.actor.token) return;
-      await this.actor.token.update({ disposition: value });
+      const token = this.actor.token;
+      if (!token) return;
+      await token.update({ disposition: value });
+      // The actor's prototype takes it too, so the tokens placed from now on match
+      const base = token.baseActor;
+      if (base) await base.update({ 'prototypeToken.disposition': value });
       this.render();
       return;
     }
     await this.actor.update({ 'prototypeToken.disposition': value });
-    if (!this.actor.prototypeToken?.actorLink || !canvas.scene) return;
-    const tokens = canvas.scene.tokens.filter(token => token.actorLink && token.actorId === this.actor.id);
+    // The actor's tokens already on the active scene take it too, linked or not
+    if (!canvas.scene) return;
+    const tokens = canvas.scene.tokens.filter(token => token.actorId === this.actor.id);
     for (const token of tokens) {
       if (token.disposition !== value) await token.update({ disposition: value });
     }
