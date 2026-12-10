@@ -207,6 +207,14 @@ export class SdmActor extends Actor {
   /** @override */
   async _onUpdate(changed, options, userId) {
     await super._onUpdate(changed, options, userId);
+
+    // A token's own sheet renames the token on the grid too: the nameplate reads the token's name,
+    // and Foundry copies it from the actor only when the token is created
+    const token = this.token;
+    if (token && userId === game.user.id && changed.name !== undefined && token.name !== this.name) {
+      await token.update({ name: this.name });
+    }
+
     const shouldPlayLevelUpSound = game.settings.get('sdm', 'shouldPlayLevelUpSoundFx');
     const levelUpSoundFx = game.settings.get('sdm', 'levelUpSoundFx');
     const properties = ['player_experience', 'debt', 'wealth', 'revenue', 'expense', 'experience'];
