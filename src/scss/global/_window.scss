@@ -3624,24 +3624,12 @@ button.sdm-chromatype-dice {
   color: var(--sdm-c-violet, #7a4fb5);
 }
 
-// Actor sheet (Referee): the prototype token disposition, a face per step next to the name
-.sdm-disposition {
-  display: inline-flex;
-  gap: 2px;
+// Actor sheet (Referee): the prototype token disposition, one face (the current one) next to the name
+a.sdm-disposition-step {
   margin: 0 4px;
-  vertical-align: middle;
-
-  .sdm-disposition-step {
-    font-size: calc(0.8em + 2px);
-    opacity: 0.35;
-    cursor: pointer;
-    text-decoration: none;
-
-    &:hover,
-    &.is-current {
-      opacity: 1;
-    }
-  }
+  font-size: calc(0.8em + 2px);
+  cursor: pointer;
+  text-decoration: none;
 }
 
 a.sdm-proto-link {
