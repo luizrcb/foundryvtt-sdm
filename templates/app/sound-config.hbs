@@ -1,0 +1,39 @@
+<div class="sdm-sound-config-root flexcol">
+  <p class="notes">{{localize "SDM.SoundConfigHint"}}</p>
+  <div class="sdm-sound-config-body flexcol">
+    {{#each groups as |group|}}
+    <fieldset class="sdm-sound-group">
+      <legend>{{localize group.label}}</legend>
+      <table class="sdm-sound-rules">
+        <tbody>
+          {{#each group.rows as |row|}}
+          <tr>
+            <td class="sdm-sound-rule-label">
+              <span>{{localize row.label}}</span>
+              {{#if row.detail}}<small>{{localize row.detail}}</small>{{/if}}
+            </td>
+            <td class="sdm-sound-rule-value">
+              <input type="text" data-rule="{{row.key}}" value="{{row.value}}" placeholder="{{row.default}}"
+                     autocomplete="off" list="sdm-sound-suggestions" aria-label="{{localize row.label}}">
+            </td>
+            <td class="sdm-sound-rule-actions">
+              <button type="button" class="sdm-icon-button" data-action="play"
+                      data-tooltip="SDM.SoundRulePlay" aria-label="{{localize 'SDM.SoundRulePlay'}}"><i class="fa-solid fa-play" inert></i></button>
+              <button type="button" class="sdm-icon-button" data-action="clear"
+                      data-tooltip="SDM.SoundRuleClear" aria-label="{{localize 'SDM.SoundRuleClear'}}"><i class="fa-solid fa-rotate-left" inert></i></button>
+            </td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </fieldset>
+    {{/each}}
+  </div>
+  <datalist id="sdm-sound-suggestions">
+    {{#each suggestions as |path|}}<option value="{{path}}"></option>{{/each}}
+  </datalist>
+  <footer class="form-footer">
+    <button type="button" class="sdm-primary" data-action="save"><i class="fa-solid fa-floppy-disk" inert></i> {{localize "SDM.SoundRuleSave"}}</button>
+    <button type="button" data-action="reset"><i class="fa-solid fa-trash" inert></i> {{localize "SDM.SoundRuleResetAll"}}</button>
+  </footer>
+</div>

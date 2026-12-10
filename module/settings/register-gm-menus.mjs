@@ -1,3 +1,4 @@
+import SoundConfig from '../app/sound-config.mjs';
 import {
   SDMClientSettingsConfig,
   SDMWorldSettingsConfig
@@ -18,6 +19,24 @@ export function registerSDMGMSettingMenus() {
     label: 'SDM.Menu.World.Label',
     icon: 'fa-solid fa-gears',
     type: SDMWorldSettingsConfig,
+    restricted: true
+  });
+
+  // What plays at each moment: the Referee's overrides for the default sound tables.
+  game.settings.register('sdm', 'soundRules', {
+    name: 'SDM.SoundConfigTitle',
+    scope: 'world',
+    config: false,
+    type: Object,
+    default: {}
+  });
+
+  game.settings.registerMenu('sdm', '02-sound', {
+    name: 'SDM.SoundConfigName',
+    label: 'SDM.SoundConfigLabel',
+    hint: 'SDM.SoundConfigHint',
+    icon: 'fa-solid fa-volume-high',
+    type: SoundConfig,
     restricted: true
   });
 }
