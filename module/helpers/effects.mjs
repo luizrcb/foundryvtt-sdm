@@ -1,19 +1,15 @@
-import { isAura } from './auras.mjs';
-
 /**
  * Whether an effect follows its item to the actor (transfer) or stays on the item itself — the mark
- * the effect lists and the effect's own sheet show after its name.
+ * the effect's own sheet and the compendia show. Effect lists leave it out: they only hold effects
+ * already on the actor or on the item.
  * Only where the core asks the question: an effect on an actor always has transfer off (the core sets
  * it), so the mark would say "stays on the item" about an actor's own effect.
  * @param {ActiveEffect|object} effect    The effect, or its index entry in a compendium pack
- * @param {boolean} [skipOnModOrAura]     Lists with the mod and aura marks pass true: those marks
- *                                        already say the effect belongs to the item
- * @return {'actor'|'item'|''}            '' when the list shows no mark
+ * @return {'actor'|'item'|''}            '' when there is no mark to show
  */
-export function effectTransferMark(effect, skipOnModOrAura = false) {
+export function effectTransferMark(effect) {
   if (!effect) return '';
   if (effect.parent?.documentName === 'Actor') return '';
-  if (skipOnModOrAura && (effect.system?.isItemMod || isAura(effect))) return '';
   return effect.transfer === false ? 'item' : 'actor';
 }
 
