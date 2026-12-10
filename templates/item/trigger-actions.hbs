@@ -14,7 +14,7 @@
     <label class="{{#if trigger.table}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.TableHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.Table'}}</span>
       <input class="sdm-trigger-table" type="text" name="{{prefix}}table" value="{{trigger.table}}" placeholder="{{localize 'SDM.Trigger.TablePlaceholder'}}" /></label>
     <label class="{{#if trigger.effects.length}}filled{{/if}}" data-tooltip="{{localize 'SDM.Trigger.EffectHint'}}"><span class="sdm-action-caption">{{localize 'SDM.Trigger.Effect'}}</span>
-      <select name="{{prefix}}effects" multiple>{{selectOptions @root.triggerEffectChoices selected=trigger.effects}}</select>
+      <multi-select name="{{prefix}}effects">{{selectOptions @root.triggerEffectChoices selected=trigger.effects}}</multi-select>
       {{!-- Details of an action only show once an effect is picked --}}
       {{#if trigger.effects.length}}
       <select name="{{prefix}}effect_target">{{selectOptions @root.triggerEffectItemTargets selected=trigger.effect_target localize=true}}</select>
