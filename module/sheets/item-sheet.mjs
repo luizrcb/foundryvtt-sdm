@@ -36,7 +36,7 @@ import {
   canAnimateWithoutApproval
 } from '../helpers/animatedItems.mjs';
 import { ActorType, DEFAULT_PET_ICON, GearType, ItemStatusType, ItemType } from '../helpers/constants.mjs';
-import { prepareActiveEffectCategories } from '../helpers/effects.mjs';
+import { actionEffectIds, prepareActiveEffectCategories } from '../helpers/effects.mjs';
 import { $fmt, $l10n, constructHTMLButton } from '../helpers/globalUtils.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { bindNumberInputs, unformatNumberInputs, reformatNumberInputs } from '../helpers/numberFormat.mjs';
@@ -156,16 +156,6 @@ function triggerItemChoices(item, triggers = item?.system?.triggers ?? []) {
 }
 
 
-/** The ids of the effects an action copies (a list, never a string spread into characters). */
-function actionEffects(action) {
-  const raw = action?.effects;
-  if ((raw === undefined) || (raw === null)) return [];
-  return (Array.isArray(raw) ? raw : [raw])
-    .flatMap(value => `${value ?? ''}`.split(','))
-    .map(id => id.trim())
-    .filter(Boolean);
-}
-
 /**
  * The choices of the roll triggers editor (item Effects tab, item mod's effect sheet): rolls,
  * conditions, actions and the item pickers, for `item` and these `triggers`.
@@ -220,14 +210,14 @@ export function triggerEditorContext(item, triggers = []) {
       triggerEffects: Object.fromEntries([
         ['', ''],
         ...parentEffects,
-        ...[triggers.flatMap(trigger => [trigger.effect, ...actionEffects(trigger)])]
+        ...[triggers.flatMap(trigger => actionEffectIds(trigger))]
           .filter(id => id && !parentEffects.some(([known]) => known === id))
           .map(id => [id, id])
       ]),
       // The same choices for the effects' multiple select (no empty entry)
       triggerEffectChoices: Object.fromEntries([
         ...parentEffects,
-        ...[triggers.flatMap(trigger => [trigger.effect, ...actionEffects(trigger)])]
+        ...[triggers.flatMap(trigger => actionEffectIds(trigger))]
           .filter(id => id && !parentEffects.some(([known]) => known === id))
           .map(id => [id, id])
       ]),

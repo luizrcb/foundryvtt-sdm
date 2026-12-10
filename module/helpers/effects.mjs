@@ -81,15 +81,23 @@ function actionListsOf(source) {
   return lists;
 }
 
-/** The ids of the effects an action copies: a list, or (older builds) one comma-joined string. */
-function actionEffectIds(action) {
-  const raw = action?.effects;
-  if ((raw === undefined) || (raw === null)) return [];
-  const values = Array.isArray(raw) ? raw : [raw];
+/** The ids of a list of effect references, splitting the comma-joined strings older builds saved. */
+function effectIdsOf(values) {
   return values
     .flatMap(value => `${value ?? ''}`.split(','))
     .map(id => id.trim())
     .filter(Boolean);
+}
+
+/**
+ * The effects an action copies: its `effects` list, or the older single `effect` when that list is
+ * empty. A value a multi-select saved as one comma-joined string reads as one id per entry.
+ */
+export function actionEffectIds(action) {
+  const raw = action?.effects;
+  const effects = Array.isArray(raw) ? raw : ((raw === undefined) || (raw === null)) ? [] : [raw];
+  const ids = effects.length ? effectIdsOf(effects) : effectIdsOf([action?.effect]);
+  return [...new Set(ids)];
 }
 
 /**
@@ -103,17 +111,17 @@ export function migrateItemEffectsData(source) {
   for (const list of actionListsOf(source)) {
     for (const action of list) {
       if (!action || typeof action !== 'object') continue;
-      // A multi-select that saved its value as one comma-joined string (older builds): one id per entry
-      if ((action.effects !== undefined) && (action.effects !== null)) {
-        const ids = actionEffectIds(action);
-        const current = Array.isArray(action.effects) ? action.effects : [action.effects];
-        if ((ids.length !== current.length) || ids.some((id, index) => `${current[index]}` !== id)) action.effects = ids;
+      const raw = action.effects;
+      const listed = (raw !== undefined) && (raw !== null);
+      if (!action.effect && !listed) continue;
+      // The old single effect joins the list, and a multi-select saved as one comma-joined string
+      // (older builds) splits back into one id per entry
+      const current = !listed ? [] : Array.isArray(raw) ? raw : [raw];
+      const ids = [...new Set([...effectIdsOf(action.effect ? [action.effect] : []), ...effectIdsOf(current)])];
+      if (action.effect || (ids.length !== current.length) || ids.some((id, index) => `${current[index]}` !== id)) {
+        action.effects = ids;
+        action.effect = '';
       }
-      if (!action.effect) continue;
-      const effects = Array.isArray(action.effects) ? action.effects : [];
-      if (!effects.includes(action.effect)) effects.push(action.effect);
-      action.effects = effects;
-      action.effect = '';
     }
   }
   const system = source?.system ?? {};
