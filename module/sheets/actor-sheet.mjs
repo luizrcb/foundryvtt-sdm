@@ -1325,11 +1325,14 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         TOKEN_DISPOSITION_STEPS[(index + offset + TOKEN_DISPOSITION_STEPS.length) % TOKEN_DISPOSITION_STEPS.length];
       const step = TOKEN_DISPOSITION_STEPS[index];
       const color = CONFIG.Canvas.dispositionColors[step.tone] ?? 0xffffff;
+      const disposition = label => game.i18n.localize(label);
       context.tokenDisposition = {
         ...step,
         color: `#${color.toString(16).padStart(6, '0')}`,
-        forward: at(1).label,
-        back: at(-1).label
+        tooltip: `${disposition(step.label)}<br>${game.i18n.format('SDM.TokenDisposition.Hint', {
+          forward: disposition(at(1).label),
+          back: disposition(at(-1).label)
+        })}`
       };
     }
 
