@@ -221,7 +221,9 @@ async function runAction(action, trigger, { actor = null, message = null, roll =
       await ChatMessage.create({
         content,
         speaker: { alias: trigger.name || $l10n('SDM.WorldTriggers') },
-        ...(action.whisper ? { whisper: ChatMessage.getWhisperRecipients('GM').map(u => u.id) } : {})
+        ...(action.whisper
+          ? { whisper: ChatMessage.getWhisperRecipients('GM').map(u => u.id), flags: { sdm: { visibility: 'gm' } } }
+          : {})
       });
       return;
     }

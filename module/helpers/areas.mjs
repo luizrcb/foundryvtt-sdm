@@ -1941,7 +1941,7 @@ export async function hazardEvent(behavior, token, eventName = '') {
         {
           speaker: ChatMessage.getSpeaker({ alias: behavior.name || behavior.region?.name || '' }),
           flavor: $fmt('SDM.Hazard.HealFlavor', { name: behavior.name || behavior.region?.name || '', target: token.name }),
-          flags: { sdm: { hazardRoll: true, noHeroDice: true } }
+          flags: { sdm: { hazardRoll: true, noHeroDice: true, visibility: 'gm' } }
         },
         { messageMode: 'gm' }
       );
@@ -1992,7 +1992,7 @@ export async function hazardEvent(behavior, token, eventName = '') {
         {
           speaker: ChatMessage.getSpeaker({ alias: behavior.name || behavior.region?.name || '' }),
           flavor: $fmt('SDM.Hazard.RollFlavor', { name: behavior.name || behavior.region?.name || '', target: token.name }),
-          flags: { sdm: { hazardRoll: true, noHeroDice: true } }
+          flags: { sdm: { hazardRoll: true, noHeroDice: true, visibility: 'gm' } }
         },
         { messageMode: 'gm' }
       );

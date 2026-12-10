@@ -948,6 +948,7 @@ function onPreUpdateToken(doc, changes, options, userId) {
     ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ token: doc }),
       whisper: game.users.filter(user => user.isGM).map(user => user.id),
+      flags: { sdm: { visibility: 'gm' } },
       content: `<p><i class="fa-solid fa-arrows-left-right-to-line"></i> ${esc(game.i18n.format('SDM.Zones.ReachEntered', { name: doc.name, enemies: describeEnemies(doc, freshReach) }))}</p>`
     });
   }
@@ -957,6 +958,7 @@ function onPreUpdateToken(doc, changes, options, userId) {
   ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ token: doc }),
     whisper: game.users.filter(user => user.isGM).map(user => user.id),
+    flags: { sdm: { visibility: 'gm' } },
     content: `<p><i class="fa-solid fa-person-running"></i> ${esc(game.i18n.format(statuses.has('flee') ? 'SDM.Zones.FreeAttackFlee' : 'SDM.Zones.FreeAttack', { name: doc.name, enemies: describeEnemies(doc, fresh) }))}</p>`
   });
 }

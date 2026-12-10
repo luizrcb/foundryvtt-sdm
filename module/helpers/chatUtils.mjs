@@ -137,6 +137,17 @@ export async function createChatMessage({
 
     chatData = ChatMessage.applyMode(chatData, rollMode);
 
+    // Whispered to the Referees: the card says so even when the roller is the only Referee (a self
+    // roll has the same whisper list — only the author)
+    if (
+      rollMode !== 'self' &&
+      rollMode !== 'blind' &&
+      chatData.whisper?.length &&
+      chatData.whisper.every(id => game.users.get(id)?.isGM)
+    ) {
+      chatData.flags = { ...(chatData.flags ?? {}), sdm: { ...(chatData.flags?.sdm ?? {}), visibility: 'gm' } };
+    }
+
     return ChatMessage.create(chatData);
   } catch (e) {
     console.error('createChatMessage: Failed to create message', e);
