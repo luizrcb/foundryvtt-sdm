@@ -212,7 +212,7 @@
   "effects": [
     {
       "name": "Blood Sense",
-      "_id": "ExtraEffectBloodSense1",
+      "_id": "ExtraEffect00036",
       "img": "icons/skills/wounds/blood-drip-droplet-red.webp",
       "type": "base",
       "system": {
@@ -263,7 +263,7 @@
         "lastModifiedBy": null
       },
       "sort": 0,
-      "_key": "!actors.effects!ExtraBeast020000.ExtraEffectBloodSense1"
+      "_key": "!actors.effects!ExtraBeast020000.ExtraEffect00036"
     }
   ],
   "folder": "ExtraFolderCreat",
