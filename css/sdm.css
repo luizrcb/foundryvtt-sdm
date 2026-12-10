@@ -3549,6 +3549,10 @@ a.sdm-disposition-step {
   text-decoration: none;
 }
 
+.theme-light a.sdm-disposition-step {
+  filter: brightness(0.72) saturate(1.15);
+}
+
 a.sdm-proto-link {
   margin-left: 4px;
   font-size: calc(0.8em + 2px);
