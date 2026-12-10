@@ -853,7 +853,7 @@ async function effectOnItemAction(holder, actor, trigger, targets = null, effect
     target = resolveTriggerItem(holder, actor, which, item => item?.type === ItemType.GEAR);
     if (!target) return missingItem(holder, which);
   }
-  const effect = holder.effects?.get?.(effectId || trigger.effect);
+  const effect = holder.effects?.get?.(effectId || actionEffectIds(trigger)[0] || '');
   if (!effect) return;
   const data = effect.toObject();
   data.origin = holder.uuid;

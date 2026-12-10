@@ -7,7 +7,7 @@ import { featureEnabled } from './helpers/features.mjs';
 import { describeUse, showsUse } from './app/use-item.mjs';
 import { isAnimatable, isAnimationBlocked } from './helpers/animatedItems.mjs';
 import { auraSourceName, isAura } from './helpers/auras.mjs';
-import { effectTransferMark } from './helpers/effects.mjs';
+import { actionEffectIds, effectTransferMark } from './helpers/effects.mjs';
 import { isWeaponForm } from './helpers/bonds.mjs';
 
 export function registerHandlebarsHelpers() {
@@ -86,6 +86,8 @@ export function registerHandlebarsHelpers() {
   $$('sdmModTooltip', effect => modTooltip(effect));
   // The effect's reach: it follows its item to the actor (transfer) or stays on the item itself
   $$('sdmTransferMark', effect => effectTransferMark(effect));
+  // The effects a trigger's action copies (ids; an older single field or a comma-joined value reads too)
+  $$('sdmEffectIds', action => actionEffectIds(action));
   $$('sdmItemMods', item => itemMods(item));
   $$('sdmModAt', (item, index) => itemMods(item).filter(mod => !mod.upgrade)[Number(index) - 1]?.name ?? index);
   // Use icon tooltip: what using a consumable does and what it spends
