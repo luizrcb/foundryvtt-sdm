@@ -1768,7 +1768,7 @@
   "SDM.Effect.CopyItemReference": "Copiar a referência",
   "SDM.Effect.ItemReference": "Efeitos de outros itens ou do ator leem este item como",
   "SDM.Effect.ItemReferenceCopied": "{reference} copiado",
-  "SDM.Effect.OnBearer": "Aplica ao portador",
+  "SDM.Effect.OnActor": "Aplicado ao ator",
   "SDM.Effect.OnItem": "Fica no item",
   "SDM.Effect.Source": "Origem",
   "SDM.Effect.Temporary": "Temporário",
