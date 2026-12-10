@@ -40,3 +40,93 @@
   //   color: colors.$text-primary;
   // }
 }
+
+/* Sound rules (app/sound-config.mjs) */
+.sdm-sound-config {
+  .window-content {
+    overflow: hidden;
+  }
+
+  .sdm-sound-config-root {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .sdm-sound-config-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+  }
+
+  .sdm-sound-group {
+    margin: 0 0 0.4rem;
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+  }
+
+  .sdm-sound-rule-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0.25rem 0;
+  }
+
+  .sdm-sound-rules {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .sdm-sound-rule-label {
+    width: 34%;
+    padding: 0.15rem 0.35rem;
+
+    small {
+      margin-left: 0.35rem;
+      opacity: 0.7;
+    }
+  }
+
+  .sdm-sound-rule-value {
+    padding: 0.15rem 0.35rem;
+
+    input {
+      width: 100%;
+    }
+  }
+
+  .sdm-sound-rule-actions {
+    width: 1%;
+    padding: 0.15rem 0.25rem;
+    white-space: nowrap;
+  }
+
+  .sdm-sound-rule {
+    padding: 0.3rem 0;
+    border-bottom: 1px solid var(--color-border-light-tertiary, #ccc);
+  }
+
+  .sdm-sound-rule-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-bottom: 0.25rem;
+
+    select,
+    input[type='text'] {
+      flex: 1 1 9rem;
+      min-width: 6rem;
+    }
+
+    input[data-field='sound'] {
+      flex: 3 1 18rem;
+    }
+  }
+
+  .form-footer {
+    display: flex;
+    gap: 0.5rem;
+  }
+}
