@@ -6,7 +6,7 @@
   "img": "icons/containers/bags/pack-leather-red.webp",
   "system": {
     "readied": false,
-    "cost": 80,
+    "cost": 110,
     "cost_frequency": "",
     "description": "<p>Two bags and a yoke. The beast carries them, and you carry the beast.</p>",
     "quantity": 1,
