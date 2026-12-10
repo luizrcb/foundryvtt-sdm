@@ -81,6 +81,14 @@ import {
   ZONE_BANDS
 } from '../helpers/zones.mjs';
 
+/** The token dispositions, in the order the sheet moves through them (Shift+click goes forward). */
+const TOKEN_DISPOSITION_STEPS = [
+  { value: CONST.TOKEN_DISPOSITIONS.NEUTRAL, icon: 'fa-face-meh', tone: 'NEUTRAL', label: 'TOKEN.DISPOSITION.NEUTRAL' },
+  { value: CONST.TOKEN_DISPOSITIONS.FRIENDLY, icon: 'fa-face-smile', tone: 'FRIENDLY', label: 'TOKEN.DISPOSITION.FRIENDLY' },
+  { value: CONST.TOKEN_DISPOSITIONS.SECRET, icon: 'fa-user-ninja', tone: 'SECRET', label: 'TOKEN.DISPOSITION.SECRET' },
+  { value: CONST.TOKEN_DISPOSITIONS.HOSTILE, icon: 'fa-face-angry', tone: 'HOSTILE', label: 'TOKEN.DISPOSITION.HOSTILE' }
+];
+
 /** Options for an attack's item select: "Rifle (short, 2d6)", "Fireball (power, medium, 3d6)". */
 function attackItemChoices(actor, entries = attackItems(actor)) {
   return entries.map(entry => {
@@ -218,6 +226,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       levelUpNPC: this._onLevelUpNPC,
       configureNpcTable: this._onConfigureNpcTable,
       toggleProtoLink: this._onToggleProtoLink,
+      cycleTokenDisposition: this._onCycleTokenDisposition,
       investXp: this._onInvestXp,
       showProgressLog: this._onShowProgressLog,
       chooseUpgrade: this._onChooseUpgrade,
@@ -1307,6 +1316,18 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         tooltip: game.i18n.localize(linked ? 'SDM.ProtoLink.LinkedHint' : 'SDM.ProtoLink.UnlinkedHint')
       };
     }
+    // Referee: the prototype token's disposition, a face per step by the name (Shift+click moves it)
+    context.tokenDisposition = null;
+    if (context.protoLink) {
+      const colors = CONFIG.Canvas.dispositionColors;
+      context.tokenDisposition = {
+        current: Number(this.actor.prototypeToken?.disposition ?? CONST.TOKEN_DISPOSITIONS.NEUTRAL),
+        options: TOKEN_DISPOSITION_STEPS.map(step => ({
+          ...step,
+          color: `#${(colors[step.tone] ?? 0xffffff).toString(16).padStart(6, '0')}`
+        }))
+      };
+    }
 
     if (this.actor.type === 'character') {
       const heroDiceType =
@@ -1597,6 +1618,10 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         const doc = chip.dataset.action === 'stepActorCounter' ? this.actor : this._getEmbeddedDocument(chip);
         if (doc) await stepCounter(doc, chip.dataset.key, -1);
       })
+    );
+    // Token disposition: Shift+right-click moves it back (Shift+click is the sheet's action)
+    this.element.querySelectorAll('.sdm-disposition').forEach(list =>
+      list.addEventListener('contextmenu', event => this.constructor._onCycleTokenDisposition.call(this, event))
     );
     this.#disableOverrides();
     bindCollapsibleSections(this);
@@ -3184,6 +3209,25 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       )}</p>`,
       whisper: [game.user.id]
     });
+  }
+
+  /** Referee: Shift+click the faces by the name moves the token disposition forward (right-click goes back). */
+  static async _onCycleTokenDisposition(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!game.user.isGM || !event.shiftKey || this.document.isToken) return;
+    const values = TOKEN_DISPOSITION_STEPS.map(step => step.value);
+    const current = Number(this.actor.prototypeToken?.disposition ?? CONST.TOKEN_DISPOSITIONS.NEUTRAL);
+    const direction = event.button === 2 ? -1 : 1;
+    const value = values[(values.indexOf(current) + direction + values.length) % values.length];
+    if (value === undefined || value === current) return;
+    await this.actor.update({ 'prototypeToken.disposition': value });
+    // A linked token: the actor's tokens already on the active scene follow
+    if (!this.actor.prototypeToken?.actorLink || !canvas.scene) return;
+    const tokens = canvas.scene.tokens.filter(token => token.actorLink && token.actorId === this.actor.id);
+    for (const token of tokens) {
+      if (token.disposition !== value) await token.update({ disposition: value });
+    }
   }
 
   /** Referee: see and change the table the NPC levels up with, and its individual profile. */
