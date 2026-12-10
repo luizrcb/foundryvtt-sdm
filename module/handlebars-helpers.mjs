@@ -85,7 +85,7 @@ export function registerHandlebarsHelpers() {
   $$('sdmIsMod', effect => !!effect?.system?.isItemMod);
   $$('sdmModTooltip', effect => modTooltip(effect));
   // The effect's reach: it follows its item to the actor (transfer) or stays on the item itself
-  $$('sdmTransferMark', (effect, skipOnModOrAura) => effectTransferMark(effect, skipOnModOrAura));
+  $$('sdmTransferMark', effect => effectTransferMark(effect));
   $$('sdmItemMods', item => itemMods(item));
   $$('sdmModAt', (item, index) => itemMods(item).filter(mod => !mod.upgrade)[Number(index) - 1]?.name ?? index);
   // Use icon tooltip: what using a consumable does and what it spends

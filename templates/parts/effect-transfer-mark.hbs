@@ -1,4 +1,3 @@
 {{!-- The effect's reach, as an icon with its hover text: an effect that follows its item to the actor
-      (transfer) or one that stays on the item itself (helpers/effects.mjs: effectTransferMark).
-      Lists that already mark mods and auras pass marks=true: those marks say it belongs to the item. --}}
-{{#if (sdmTransferMark effect marks)}}{{#if (eq (sdmTransferMark effect marks) 'item')}}<i class="fa-solid fa-tag sdm-transfer-mark is-item" data-tooltip="{{localize 'SDM.Effect.OnItem'}}"></i>{{else}}<i class="fa-solid fa-user sdm-transfer-mark" data-tooltip="{{localize 'SDM.Effect.OnActor'}}"></i>{{/if}}{{/if}}
+      (transfer) or one that stays on the item itself (helpers/effects.mjs: effectTransferMark) --}}
+{{#if (sdmTransferMark effect)}}{{#if (eq (sdmTransferMark effect) 'item')}}<i class="fa-solid fa-tag sdm-transfer-mark is-item" data-tooltip="{{localize 'SDM.Effect.OnItem'}}"></i>{{else}}<i class="fa-solid fa-user sdm-transfer-mark" data-tooltip="{{localize 'SDM.Effect.OnActor'}}"></i>{{/if}}{{/if}}
