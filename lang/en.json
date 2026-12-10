@@ -3337,6 +3337,7 @@
   "SDM.TemporaryLife": "Temporary Life",
   "SDM.ToggleModeLabel": "Edit Mode / Play Mode",
   "SDM.TokenArtUpdate": "The token art is different from the image. Update it too?",
+  "SDM.TokenDisposition.Hint": "Shift+click forward, Shift+right-click back.",
   "SDM.Total": "total",
   "SDM.TotalCharged": "Total Charged",
   "SDM.TotalSuppliesConsumed": "Total supplies consumed",
