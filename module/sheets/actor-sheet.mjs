@@ -1316,17 +1316,13 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         tooltip: game.i18n.localize(linked ? 'SDM.ProtoLink.LinkedHint' : 'SDM.ProtoLink.UnlinkedHint')
       };
     }
-    // Referee: the prototype token's disposition, a face per step by the name (Shift+click moves it)
+    // Referee: the prototype token's disposition as one face by the name (Shift+click moves it)
     context.tokenDisposition = null;
     if (context.protoLink) {
-      const colors = CONFIG.Canvas.dispositionColors;
-      context.tokenDisposition = {
-        current: Number(this.actor.prototypeToken?.disposition ?? CONST.TOKEN_DISPOSITIONS.NEUTRAL),
-        options: TOKEN_DISPOSITION_STEPS.map(step => ({
-          ...step,
-          color: `#${(colors[step.tone] ?? 0xffffff).toString(16).padStart(6, '0')}`
-        }))
-      };
+      const current = Number(this.actor.prototypeToken?.disposition ?? CONST.TOKEN_DISPOSITIONS.NEUTRAL);
+      const step = TOKEN_DISPOSITION_STEPS.find(entry => entry.value === current) ?? TOKEN_DISPOSITION_STEPS[0];
+      const color = CONFIG.Canvas.dispositionColors[step.tone] ?? 0xffffff;
+      context.tokenDisposition = { ...step, color: `#${color.toString(16).padStart(6, '0')}` };
     }
 
     if (this.actor.type === 'character') {
@@ -1620,8 +1616,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       })
     );
     // Token disposition: Shift+right-click moves it back (Shift+click is the sheet's action)
-    this.element.querySelectorAll('.sdm-disposition').forEach(list =>
-      list.addEventListener('contextmenu', event => this.constructor._onCycleTokenDisposition.call(this, event))
+    this.element.querySelectorAll('.sdm-disposition-step').forEach(step =>
+      step.addEventListener('contextmenu', event => this.constructor._onCycleTokenDisposition.call(this, event))
     );
     this.#disableOverrides();
     bindCollapsibleSections(this);
