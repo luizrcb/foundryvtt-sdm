@@ -102,7 +102,8 @@
         "synthetic"
       ],
       "requires_target": true
-    }
+    },
+    "hands": 1
   },
   "effects": [],
   "sort": 0,

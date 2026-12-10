@@ -96,7 +96,8 @@
         "light_duration": 1,
         "light_duration_units": "hours"
       }
-    }
+    },
+    "hands": 1
   },
   "effects": [],
   "sort": 0,

@@ -81,7 +81,8 @@
     ],
     "range": {
       "value": "medium"
-    }
+    },
+    "hands": 1
   },
   "effects": [],
   "sort": 0,

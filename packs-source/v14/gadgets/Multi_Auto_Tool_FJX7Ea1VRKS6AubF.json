@@ -81,7 +81,8 @@
     ],
     "replenish": {
       "value": 2
-    }
+    },
+    "hands": 1
   },
   "effects": [],
   "sort": 0,
