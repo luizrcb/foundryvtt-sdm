@@ -279,7 +279,7 @@ async function postWeekTally(weeks) {
     content:
       `<p><i class="fa-solid fa-calendar-week"></i> ${text}</p>` +
       `<div class="sdm-week-tally"><button type="button" class="sdm-primary" data-action="sdmWeekTallyRest"><i class="fa-solid fa-bed"></i> ${$l10n('SDM.Once.DaysWeekTallyRest')}</button></div>`,
-    flags: { sdm: { weekTally: weeks } }
+    flags: { sdm: { weekTally: weeks, visibility: 'gm' } }
   });
 }
 

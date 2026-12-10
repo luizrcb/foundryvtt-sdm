@@ -378,22 +378,26 @@ export function bindHeroHeal(message, html) {
 
 /**
  * Every message says who can see it: blind (only the Referee sees the result), Referee only
- * (whispered to the Referees), or private (whispered to others) — in the title of the system's cards,
- * in the message's header for the others (plain rolls, summons, splashes, hazard rolls…). Public
- * messages show nothing.
+ * (whispered to the Referees), to itself (a self roll: only the roller) or private (whispered to
+ * others) — in the title of the system's cards, in the message's header for the others (plain rolls,
+ * summons, splashes, hazard rolls…). Public messages show nothing.
  */
 export function addVisibilityLabel(message, html) {
   if (html.querySelector('.sdm-visibility')) return;
   const whisper = message.whisper ?? [];
   let kind = '';
   if (message.blind) kind = 'blind';
+  // The system whispered it to the Referees: with a single Referee that looks just like a self roll
+  else if (message.flags?.sdm?.visibility === 'gm') kind = 'gm';
+  else if (whisper.length === 1 && whisper[0] === message.author?.id) kind = 'self';
   else if (whisper.length && whisper.every(id => game.users.get(id)?.isGM)) kind = 'gm';
   else if (whisper.length) kind = 'private';
   if (!kind) return;
+  const icon = { blind: 'fa-eye-slash', gm: 'fa-user-secret', self: 'fa-user', private: 'fa-user-secret' }[kind];
   const label = document.createElement('span');
   label.className = `sdm-visibility sdm-visibility-${kind}`;
   label.dataset.tooltip = game.i18n.localize(`SDM.Card.Visibility.${kind}Hint`);
-  label.innerHTML = `<i class="fa-solid ${kind === 'blind' ? 'fa-eye-slash' : 'fa-user-secret'}"></i> ${esc(game.i18n.localize(`SDM.Card.Visibility.${kind}`))}`;
+  label.innerHTML = `<i class="fa-solid ${icon}"></i> ${esc(game.i18n.localize(`SDM.Card.Visibility.${kind}`))}`;
   const title = html.querySelector('.sdm-card .sdm-card-title');
   if (title) return title.append(label);
   const sender = html.querySelector('.message-header .message-sender');
