@@ -89,7 +89,8 @@
         "roll_formula": "1d6",
         "text": "Find your way: works on 1–5"
       }
-    }
+    },
+    "hands": 1
   },
   "effects": [],
   "sort": 0,

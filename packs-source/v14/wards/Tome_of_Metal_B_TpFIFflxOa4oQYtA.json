@@ -78,7 +78,8 @@
     "supply_type": "",
     "categories": [
       "power"
-    ]
+    ],
+    "hands": 1
   },
   "effects": [],
   "sort": 0,

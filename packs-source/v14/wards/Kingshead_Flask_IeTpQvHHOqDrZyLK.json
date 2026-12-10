@@ -81,7 +81,8 @@
     "charges": {
       "value": 0,
       "max": 12
-    }
+    },
+    "hands": 1
   },
   "effects": [],
   "sort": 0,
