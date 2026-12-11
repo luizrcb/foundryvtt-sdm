@@ -1683,12 +1683,14 @@ export class SdmActor extends Actor {
         icon: '<i class="fa-solid fa-box-archive"></i>',
         visible: target => {
           const item = this.sheet._getEmbeddedDocument(target);
+          // Only readied: a packed item takes an action to ready first
           return (
             item.type === ItemType.GEAR &&
             !item.system.type &&
             item.system.starting_kit &&
             item.system.packed_remaining_items > 0 &&
-            item.system.status !== 'broken'
+            item.system.status !== 'broken' &&
+            !!item.system.readied
           );
         },
         onClick: async (event, target) => {
