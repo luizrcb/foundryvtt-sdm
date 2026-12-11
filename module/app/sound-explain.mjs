@@ -18,6 +18,7 @@ import {
   weaponEnergy
 } from '../helpers/visualThemes.mjs';
 import {
+  addCustomSoundRule,
   matchedSoundRule,
   rangeBand,
   soundRule,
@@ -79,6 +80,17 @@ function conditions(context, { rangeUnknown = false } = {}) {
   add('weaponFeatures', context.weaponFeatures);
   add('tags', context.tags);
   return lines;
+}
+
+/** The context as a custom rule's `when`: only the fields the rule editor shows, non-empty. */
+function ruleWhen(context) {
+  const when = {};
+  for (const field of ['moment', 'actor', 'attack', 'range', 'damageType', 'weaponPresent', 'weaponKind', 'weaponFeatures', 'tags']) {
+    const value = context[field];
+    if (value == null || value === '' || (Array.isArray(value) && !value.length)) continue;
+    when[field] = Array.isArray(value) ? [...value] : value;
+  }
+  return when;
 }
 
 function attackCase(item) {
@@ -206,16 +218,24 @@ export function openSoundExplain(item) {
   cases.push(damageCase(item));
 
   const rows = cases
-    .map(data => {
+    .map((data, index) => {
       const cond = conditions(data.context, { rangeUnknown: data.rangeUnknown }).map(esc).join('<br>');
       const sound = `${data.sound ?? ''}`;
       const play = sound
         ? `<button type="button" class="sdm-icon-button" data-sound="${esc(sound)}" data-tooltip="${esc($l10n('SDM.SoundRulePlay'))}" aria-label="${esc($l10n('SDM.SoundRulePlay'))}"><i class="fa-solid fa-play" inert></i></button>`
         : '';
+      const canCreate =
+        sound &&
+        data.source !== 'item' &&
+        data.source !== 'preset' &&
+        ['attack', 'damage'].includes(data.context.moment);
+      const create = canCreate
+        ? `<button type="button" class="sdm-icon-button" data-create-rule="${index}" data-tooltip="${esc($l10n('SDM.SoundExplainCreate'))}" aria-label="${esc($l10n('SDM.SoundExplainCreate'))}"><i class="fa-solid fa-plus" inert></i></button>`
+        : '';
       return (
         `<tr><td><strong>${esc(data.label)}</strong><br><code>${esc(data.key)}</code></td>` +
         `<td><code>${cond}</code></td>` +
-        `<td>${play} ${esc(sourceName(data))}<br><code>${sound ? esc(sound) : '—'}</code></td></tr>`
+        `<td>${play}${create} ${esc(sourceName(data))}<br><code>${sound ? esc(sound) : '—'}</code></td></tr>`
       );
     })
     .join('');
@@ -255,6 +275,24 @@ export function openSoundExplain(item) {
       button.addEventListener('click', event => {
         event.preventDefault();
         preview(button.dataset.sound);
+      });
+    }
+    for (const button of dialog.element?.querySelectorAll('button[data-create-rule]') ?? []) {
+      button.addEventListener('click', async event => {
+        event.preventDefault();
+        const data = cases[Number(button.dataset.createRule)];
+        if (!data) return;
+        button.disabled = true;
+        try {
+          await addCustomSoundRule(ruleWhen(data.context), data.sound);
+          ui.notifications.info($l10n('SDM.SoundExplainRuleAdded'));
+          dialog.close();
+          const { default: SoundConfig } = await import('./sound-config.mjs');
+          SoundConfig.open();
+        } catch (error) {
+          console.warn('SDM | the sound rule could not be created', error);
+          button.disabled = false;
+        }
       });
     }
   });

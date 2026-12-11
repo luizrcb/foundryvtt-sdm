@@ -257,6 +257,22 @@ export function customSoundRules() {
   return Array.isArray(rules) ? rules : [];
 }
 
+/** Add a custom rule and save it: first by default, so it wins for its conditions. */
+export async function addCustomSoundRule(when = {}, sound = '', { first = true } = {}) {
+  const stored = foundry.utils.deepClone(soundRules());
+  const rules = Array.isArray(stored.rules) ? stored.rules : [];
+  const rule = {
+    id: foundry.utils.randomID(),
+    enabled: true,
+    when: { ...when },
+    sound: `${sound ?? ''}`.trim()
+  };
+  if (first) rules.unshift(rule);
+  else rules.push(rule);
+  await game.settings.set('sdm', 'soundRules', { ...stored, rules });
+  return rule;
+}
+
 /** The first custom rule that fits, in order: its rule, its position and its sound (else null). */
 export function matchedSoundRule(context = {}) {
   const rules = customSoundRules();
