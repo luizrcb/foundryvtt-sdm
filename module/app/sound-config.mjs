@@ -17,7 +17,7 @@ import {
 } from '../helpers/soundRules.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { psfxSoundPaths } from '../integrations/visualEffects.mjs';
-import { sseSoundPaths } from '../integrations/sse.mjs';
+import { ssePath, sseSoundPaths } from '../integrations/sse.mjs';
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 
@@ -174,14 +174,16 @@ export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV
     const key = input?.dataset.rule ?? '';
     const value = `${input?.value ?? ''}`.trim() || (key ? soundRuleDefault(key) : '');
     if (!value) return ui.notifications.warn($l10n('SDM.SoundConfigNeedSound'));
+    // An exact SSE id (`sse.misc.teleport.02`) is a catalogue id, not a database path: play its file
+    const file = ssePath(value) || value;
     if (globalThis.Sequencer?.Database) {
       try {
-        return new Sequence().sound().file(value).globalSound().play({ local: true });
+        return new Sequence().sound().file(file).globalSound().play({ local: true });
       } catch (error) {
         console.warn('SDM | the sound preview failed', error);
       }
     }
-    if (value.includes('/')) return foundry.audio.AudioHelper.play({ src: value, volume: 0.8 }, false);
+    if (file.includes('/')) return foundry.audio.AudioHelper.play({ src: file, volume: 0.8 }, false);
     return ui.notifications.warn($l10n('SDM.SoundConfigNeedSequencer'));
   }
 

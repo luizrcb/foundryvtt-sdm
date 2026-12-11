@@ -16,7 +16,7 @@ import { isSentientRide, refillRideStats, rideTable } from '../helpers/rideStats
 import { getUsesCounter, USES_MODES } from '../helpers/itemUses.mjs';
 import { animationPaths, itemKind, itemVisualTheme, visualThemeChoices } from '../helpers/visualThemes.mjs';
 import { psfxSoundPaths } from '../integrations/visualEffects.mjs';
-import { sseSoundPaths } from '../integrations/sse.mjs';
+import { ssePath, sseSoundPaths } from '../integrations/sse.mjs';
 import { hasCharges as triggerHasCharges, isCastable } from '../rolls/triggers.mjs';
 import {
   animateItem,
@@ -1138,14 +1138,16 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
     const input = target.closest('.v2-visual-sound')?.querySelector('input');
     const value = `${input?.value ?? ''}`.trim();
     if (!value) return;
+    // An exact SSE id (`sse.misc.teleport.02`) is a catalogue id, not a database path: play its file
+    const file = ssePath(value) || value;
     if (globalThis.Sequencer?.Database) {
       try {
-        return new Sequence().sound().file(value).globalSound().play({ local: true });
+        return new Sequence().sound().file(file).globalSound().play({ local: true });
       } catch (error) {
         console.warn('SDM | the sound preview failed', error);
       }
     }
-    if (value.includes('/')) return foundry.audio.AudioHelper.play({ src: value, volume: 0.8 }, false);
+    if (file.includes('/')) return foundry.audio.AudioHelper.play({ src: file, volume: 0.8 }, false);
   }
 
   /** The Sound field's info icon: what will play for this item, and the conditions a rule sees. */

@@ -25,6 +25,7 @@ import {
   soundRules
 } from '../helpers/soundRules.mjs';
 import { presetItemSound } from '../integrations/sequencerEffects.mjs';
+import { ssePath } from '../integrations/sse.mjs';
 
 const { DialogV2 } = foundry.applications.api;
 const esc = value => foundry.utils.escapeHTML(`${value ?? ''}`);
@@ -198,14 +199,16 @@ function sourceName(data) {
 
 function preview(sound) {
   if (!sound) return;
+  // An exact SSE id (`sse.misc.teleport.02`) is a catalogue id, not a database path: play its file
+  const file = ssePath(sound) || sound;
   if (globalThis.Sequencer?.Database) {
     try {
-      return new Sequence().sound().file(sound).globalSound().play({ local: true });
+      return new Sequence().sound().file(file).globalSound().play({ local: true });
     } catch (error) {
       console.warn('SDM | the sound preview failed', error);
     }
   }
-  if (sound.includes('/')) return foundry.audio.AudioHelper.play({ src: sound, volume: 0.8 }, false);
+  if (file.includes('/')) return foundry.audio.AudioHelper.play({ src: file, volume: 0.8 }, false);
   return null;
 }
 
