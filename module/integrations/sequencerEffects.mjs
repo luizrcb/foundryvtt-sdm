@@ -289,7 +289,7 @@ function startAmbient(region, item, theme) {
         y: region.bounds.y + region.bounds.height / 2
       }
     : null;
-  const sound = itemSound(item) || themeCast(theme);
+  const sound = itemSound(item) || themeCast(theme, { moment: 'ambient' });
   const tick = () =>
     playSound(sound, {
       point: at,
@@ -526,6 +526,19 @@ function syncEffectLoops() {
   }
 }
 
+/** The actor and tags of a token, for a moment's rule conditions. */
+function tokenContext(token) {
+  return {
+    actor: token?.actor?.type ?? '',
+    tags: [...(token?.actor?.system?.tags ?? [])].map(String)
+  };
+}
+
+/** A moment's context: its moment, and the actor and tags of the token it happened to. */
+function momentContext(token, moment) {
+  return { ...tokenContext(token), moment };
+}
+
 /** A lasting effect applied: its sound, once (the creating client's game). */
 function onEffectCreated(effect, data, userId) {
   if (game.user?.id !== userId || isAuraCopy(effect)) return;
@@ -537,7 +550,9 @@ function onEffectCreated(effect, data, userId) {
     ?.getActiveTokens?.(false, false)
     ?.find(placeable => placeable.document?.parent === canvas?.scene);
   if (!token) return;
-  const sound = effectAsset(effect.name)?.sound || themeCast(auraTheme(effect));
+  const sound =
+    effectAsset(effect.name)?.sound ||
+    themeCast(auraTheme(effect), momentContext(token, 'aura'));
   playSound(sound, { token, fallbacks: ['psfx.casting.generic.001'] });
 }
 
@@ -553,7 +568,7 @@ function onHazard({ token, damage = 0, condition = '', damageType = '' } = {}) {
   const theme = guessVisualTheme(condition ?? '', '', [], { hint: damageType, fallback: 'physical' });
   oneShot(themeAssets(theme).impact, {
     token,
-    sound: themeImpact(theme),
+    sound: themeImpact(theme, { ...momentContext(token, 'hazard'), damageType }),
     soundFallbacks: ['psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1']
   });
 }
@@ -582,6 +597,8 @@ function onDamage({
   const context = {
     actor: token?.actor?.type ?? '',
     tags: [...(token?.actor?.system?.tags ?? [])].map(String),
+    // Healing is its own moment: a rule for damage taken never colors a cure
+    moment: healing ? 'heal' : 'damage',
     damageType: sourceDamageType,
     weaponKind: `${sourceKind ?? ''}`.trim(),
     weaponFeatures: [...(sourceFeatures ?? [])].map(String)
@@ -609,10 +626,10 @@ function onDamage({
 function onDeploy({ item, token } = {}) {
   const sound =
     item?.type === 'mount'
-      ? momentSound('deployRide')
+      ? momentSound('deployRide', momentContext(token, 'deploy'))
       : item?.type === 'vehicle'
-        ? momentSound('deployVehicle')
-        : momentSound('deploy');
+        ? momentSound('deployVehicle', momentContext(token, 'deploy'))
+        : momentSound('deploy', momentContext(token, 'deploy'));
   oneShot(MOMENT_ASSETS.deploy, {
     token,
     sound,
@@ -623,10 +640,10 @@ function onDeploy({ item, token } = {}) {
 function onRecall({ item, token } = {}) {
   const sound =
     item?.type === 'mount'
-      ? momentSound('recallRide')
+      ? momentSound('recallRide', momentContext(token, 'recall'))
       : item?.type === 'vehicle'
-        ? momentSound('recallVehicle')
-        : momentSound('recall');
+        ? momentSound('recallVehicle', momentContext(token, 'recall'))
+        : momentSound('recall', momentContext(token, 'recall'));
   oneShot(MOMENT_ASSETS.recall, {
     token,
     sound,
@@ -638,7 +655,7 @@ function onLightLeft({ token, light = null } = {}) {
   oneShot(MOMENT_ASSETS.light, {
     token,
     point: light?.x != null ? { x: light.x, y: light.y } : null,
-    sound: momentSound('light')
+    sound: momentSound('light', momentContext(token, 'light'))
   });
 }
 
@@ -646,7 +663,7 @@ function onLightPickedUp({ token, light = null } = {}) {
   oneShot(MOMENT_ASSETS.light, {
     token,
     point: light?.x != null ? { x: light.x, y: light.y } : null,
-    sound: momentSound('light')
+    sound: momentSound('light', momentContext(token, 'light'))
   });
 }
 
@@ -657,14 +674,14 @@ function onAuraEnter({ token, effect, source = '' } = {}) {
     fallback: 'psychic'
   });
   const path = themeAssets(theme).burst;
-  oneShot(path, { token, tint: tintFor(path, theme), sound: momentSound('sparkle') });
+  oneShot(path, { token, tint: tintFor(path, theme), sound: momentSound('sparkle', momentContext(token, 'aura')) });
 }
 
 /** Entering or leaving the Noosphere: a mental shimmer. */
 function onNoosphere({ tokens = [] } = {}, direction = 'enter') {
   const token = tokens[0];
   if (!token || !soundOn() || intensity() === 'off') return;
-  playSound(direction === 'leave' ? momentSound('noosphereLeave') : momentSound('noosphereEnter'), {
+  playSound(direction === 'leave' ? momentSound('noosphereLeave', momentContext(token, 'noosphere')) : momentSound('noosphereEnter', momentContext(token, 'noosphere')), {
     token,
     fallbacks: ['psfx.casting.generic.001']
   });
@@ -674,7 +691,7 @@ function onNoosphere({ tokens = [] } = {}, direction = 'enter') {
 function onForm({ tokens = [] } = {}, take = true) {
   const token = tokens[0];
   if (!token || !soundOn() || intensity() === 'off') return;
-  playSound(take ? momentSound('formTake') : momentSound('formEnd'), {
+  playSound(take ? momentSound('formTake', momentContext(token, 'form')) : momentSound('formEnd', momentContext(token, 'form')), {
     token,
     fallbacks: ['psfx.casting.generic.001']
   });
@@ -684,7 +701,7 @@ function onForm({ tokens = [] } = {}, take = true) {
 function onSummon({ tokens = [], raised = false } = {}) {
   const token = tokens[0];
   if (!token || !soundOn() || intensity() === 'off') return;
-  playSound(raised ? momentSound('raise') : momentSound('summon'), {
+  playSound(raised ? momentSound('raise', momentContext(token, 'summon')) : momentSound('summon', momentContext(token, 'summon')), {
     token,
     fallbacks: ['psfx.casting.generic.001']
   });
@@ -694,7 +711,7 @@ function onSummon({ tokens = [], raised = false } = {}) {
 function onDismiss({ tokens = [], raised = false } = {}) {
   const token = tokens[0];
   if (!token || !soundOn() || intensity() === 'off') return;
-  playSound(raised ? momentSound('dismissRaised') : momentSound('dismiss'), {
+  playSound(raised ? momentSound('dismissRaised', momentContext(token, 'dismiss')) : momentSound('dismiss', momentContext(token, 'dismiss')), {
     token,
     fallbacks: ['psfx.casting.generic.001']
   });
@@ -818,7 +835,7 @@ function onAreaPlaced({ region, item, shape, token } = {}) {
   const theme = themeOfItem(item);
   // Every item area makes its burst sound; the circle/square/ring visual is AA's, the cone/line one is here
   const inside = [...(region.tokens ?? [])][0]?.object ?? null;
-  playSound(itemSound(item) || themeImpact(theme), {
+  playSound(itemSound(item) || themeImpact(theme, momentContext(inside ?? token, 'area')), {
     fallbacks: [
       'psfx.casting.generic.001',
       'psfx.impacts.bludgeoning.v1',
@@ -942,12 +959,14 @@ function onUseSound({ item, token, region = null } = {}) {
   // What its Harm damage is (the Damage type field): that type's hit comes first, whatever the Use is
   const harmType = `${item.system?.use?.harm_type ?? ''}`.trim();
   const typed = harmType ? damageSounds(harmType) : [];
-  const base = heals ? momentSound('heal') : themeImpact(theme);
-  playSound(damageSound(harmType) || typed[0] || itemSound(item) || base, {
+  // Using it is its own moment, with the damage it deals (what it heals is not a damage type)
+  const context = { ...momentContext(token, 'use'), damageType: harmType };
+  const base = heals ? momentSound('heal', context) : themeImpact(theme, context);
+  playSound(damageSound(harmType, context) || typed[0] || itemSound(item) || base, {
     token,
     fallbacks: heals
       ? [...typed.slice(1), base, 'psfx.casting.generic.001']
-      : [...typed.slice(1), themeImpact(theme), 'psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1']
+      : [...typed.slice(1), themeImpact(theme, context), 'psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1']
   });
 }
 

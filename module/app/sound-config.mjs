@@ -22,15 +22,20 @@ const MOMENTS = {
   attack: 'SDM.SoundRuleMomentAttack',
   damage: 'SDM.SoundRuleDamage',
   cast: 'SDM.SoundRuleCast',
-  impact: 'SDM.SoundRuleImpact',
-  use: 'SDM.SoundRuleMomentUse',
   area: 'SDM.SoundRuleMomentArea',
+  use: 'SDM.SoundRuleMomentUse',
   aura: 'SDM.SoundRuleMomentAura',
   ambient: 'SDM.SoundRuleMomentAmbient',
+  hazard: 'SDM.SoundRuleMomentHazard',
   heal: 'SDM.SoundMomentHeal',
+  summon: 'SDM.SoundRuleMomentSummon',
+  dismiss: 'SDM.SoundRuleMomentDismiss',
   deploy: 'SDM.SoundMomentDeploy',
   recall: 'SDM.SoundMomentRecall',
-  light: 'SDM.SoundMomentLight'
+  light: 'SDM.SoundMomentLight',
+  splash: 'SDM.SoundRuleMomentSplash',
+  form: 'SDM.SoundRuleMomentForm',
+  noosphere: 'SDM.SoundRuleMomentNoosphere'
 };
 const RANGES = { '': 'SDM.SoundRuleAny', close: 'SDM.RangeClose', short: 'SDM.RangeShort', medium: 'SDM.RangeMedium', long: 'SDM.RangeLong' };
 // An attack with no weapon (an NPC's own damage), or with one

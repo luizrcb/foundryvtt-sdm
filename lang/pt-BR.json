@@ -5344,5 +5344,11 @@
   "SDM.SoundRuleMomentUse": "Uso",
   "SDM.SoundRuleMomentArea": "Área",
   "SDM.SoundRuleMomentAura": "Aura",
-  "SDM.SoundRuleMomentAmbient": "Ambiente"
+  "SDM.SoundRuleMomentAmbient": "Ambiente",
+  "SDM.SoundRuleMomentHazard": "Perigo",
+  "SDM.SoundRuleMomentSummon": "Invocar",
+  "SDM.SoundRuleMomentDismiss": "Dispensar",
+  "SDM.SoundRuleMomentSplash": "Respingo",
+  "SDM.SoundRuleMomentForm": "Forma",
+  "SDM.SoundRuleMomentNoosphere": "Noösfera"
 }
