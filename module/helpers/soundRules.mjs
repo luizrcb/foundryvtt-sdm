@@ -1,16 +1,19 @@
 /**
  * Sound rules: what plays at each moment, and the Referee's overrides for it.
  *
- * The defaults are exactly the tables in helpers/visualThemes.mjs (PSFX when it is installed). A
- * Referee may replace any of them with another entry — a PSFX path, an SSE group, a file — and the
- * override is stored in the world setting `soundRules` as `{ [key]: value }`. An empty value means
- * "the default", so a world that never opens the configuration sounds like it always did.
+ * The defaults come from the selected library: PSFX (helpers/visualThemes.mjs) or SSE
+ * (helpers/sseCues.mjs); Auto uses SSE when it is installed, PSFX otherwise. A Referee may replace
+ * any rule with another entry — a PSFX path, an SSE group, a file — and the override is stored in
+ * the world setting `soundRules` as `{ [key]: value }`. An empty value means the selected library's
+ * default, so a world with no overrides sounds from that library alone.
  *
  * Every library is optional: these functions only choose a path; playing it is the integration's
  * business.
  */
 
+import { cuePath, sseActive } from '../integrations/sse.mjs';
 import { ZONE_BANDS, measureTokens } from './zones.mjs';
+import { SSE_CUES } from './sseCues.mjs';
 import {
   DAMAGE_SOUNDS,
   MOMENT_SOUNDS,
@@ -97,10 +100,33 @@ export function soundRules() {
   }
 }
 
-/** The sound for a rule: the Referee's, else the default it was given. */
+/** The library that supplies the defaults: Auto, PSFX or SSE (a world setting). */
+export function soundLibrary() {
+  let choice = 'auto';
+  try {
+    choice = `${game.settings.get('sdm', 'soundLibrary') ?? 'auto'}`;
+  } catch {
+    /* settings are not ready yet */
+  }
+  return ['auto', 'psfx', 'sse'].includes(choice) ? choice : 'auto';
+}
+
+/** Whether the defaults come from SSE: Auto with SSE installed, or SSE chosen. */
+function sseDefaults() {
+  const choice = soundLibrary();
+  return choice === 'sse' || (choice === 'auto' && sseActive());
+}
+
+/** A rule's default in the selected library: its SSE cue, else the PSFX default. */
+function libraryDefault(key, fallback = '') {
+  if (!sseDefaults()) return fallback;
+  return (SSE_CUES[key] && cuePath(SSE_CUES[key])) || fallback;
+}
+
+/** The sound for a rule: the Referee's, else the selected library's default. */
 export function soundRule(key, fallback = '') {
   const value = `${soundRules()[key] ?? ''}`.trim();
-  return value || fallback;
+  return value || libraryDefault(key, fallback);
 }
 
 /** A damage type's hit sound. */
@@ -149,9 +175,9 @@ export function momentSound(key, context = {}) {
   return resolveSound({ ...context, moment: context.moment ?? key }, fallback);
 }
 
-/** The rule's default, for the window's placeholder. */
+/** The rule's default in the selected library, for the window's placeholder and preview. */
 export function soundRuleDefault(key) {
-  return SOUND_RULES.get(key)?.default ?? '';
+  return libraryDefault(key, SOUND_RULES.get(key)?.default ?? '');
 }
 
 /* ------------------------------ context ------------------------------ */

@@ -1,5 +1,11 @@
 <div class="sdm-sound-config-root flexcol">
   <p class="notes">{{localize "SDM.SoundConfigHint"}}</p>
+  <div class="form-group">
+    <label>{{localize "SDM.SoundLibrary"}}</label>
+    <div class="form-fields">
+      <select data-field="library" data-tooltip="{{localize 'SDM.SoundLibraryHint'}}">{{selectOptions libraries selected=library localize=true}}</select>
+    </div>
+  </div>
   <div class="sdm-sound-config-body flexcol">
     <details class="sdm-sound-group sdm-sound-custom" open>
       <summary>{{localize "SDM.SoundRulesCustom"}}</summary>

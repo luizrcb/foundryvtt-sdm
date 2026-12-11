@@ -70,9 +70,32 @@ export function themeCue(theme = '') {
   return theme === 'tech' ? { role: 'cast', domain: 'weapon', energy: 'energy' } : null;
 }
 
-/** The best sound for a cue: a group path (random variant), else its file, else ''. */
+/** A group's Sequencer path (a variant at random), else the first variant's file, else ''. */
+function groupPath(name) {
+  const plain = `${name ?? ''}`.replace(/^sse\./, '');
+  let variants = [];
+  try {
+    variants = api.variants?.(plain) ?? [];
+  } catch {
+    return '';
+  }
+  if (!variants.length) return '';
+  const group = `sse.${plain}`;
+  try {
+    if (globalThis.Sequencer?.Database?.entryExists?.(group)) return group;
+  } catch {
+    /* the file below still plays */
+  }
+  return api.path?.(variants[0]) ?? '';
+}
+
+/**
+ * The best sound for a cue: a group path (random variant), else its file, else ''.
+ * A cue may name one exact `group` instead of facets (a hit SSE's own fallback would widen).
+ */
 export function cuePath(cue) {
   if (!cue || !api) return '';
+  if (cue.group) return groupPath(cue.group);
   let record = null;
   try {
     record = api.resolve(cue);
@@ -80,13 +103,7 @@ export function cuePath(cue) {
     return '';
   }
   if (!record) return '';
-  const group = `sse.${record.group}`;
-  try {
-    if (globalThis.Sequencer?.Database?.entryExists?.(group)) return group;
-  } catch {
-    /* the file below still plays */
-  }
-  return api.path?.(record.id) ?? '';
+  return groupPath(record.group) || api.path?.(record.id) || '';
 }
 
 /** A cue's sound, or the given fallback (a PSFX path) when SSE cannot answer. */
@@ -104,3 +121,8 @@ export async function sseSoundPaths() {
     return [];
   }
 }
+
+/** The catalogue is read before the first sound, so a cue can answer without waiting. */
+Hooks.once('ready', () => {
+  if (sseActive()) loadSse();
+});

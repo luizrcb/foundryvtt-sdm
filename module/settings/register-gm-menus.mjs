@@ -31,6 +31,15 @@ export function registerSDMGMSettingMenus() {
     default: {}
   });
 
+  // Which library supplies the defaults: Auto (SSE when installed), PSFX or SSE.
+  game.settings.register('sdm', 'soundLibrary', {
+    name: 'SDM.SoundLibrary',
+    scope: 'world',
+    config: false,
+    type: String,
+    default: 'auto'
+  });
+
   game.settings.registerMenu('sdm', '02-sound', {
     name: 'SDM.SoundConfigName',
     label: 'SDM.SoundConfigLabel',

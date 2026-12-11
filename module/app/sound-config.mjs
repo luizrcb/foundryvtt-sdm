@@ -8,7 +8,13 @@
  */
 
 import { $l10n } from '../helpers/globalUtils.mjs';
-import { customSoundRules, SOUND_RULES, SOUND_RULE_GROUPS, soundRules } from '../helpers/soundRules.mjs';
+import {
+  customSoundRules,
+  SOUND_RULE_GROUPS,
+  soundLibrary,
+  soundRuleDefault,
+  soundRules
+} from '../helpers/soundRules.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { psfxSoundPaths } from '../integrations/visualEffects.mjs';
 import { sseSoundPaths } from '../integrations/sse.mjs';
@@ -50,6 +56,8 @@ const USE_DOES = {
   cure: 'SDM.SoundRuleUseCure'
 };
 const FORMS = { '': 'SDM.SoundRuleAny', take: 'SDM.SoundRuleFormTake', end: 'SDM.SoundRuleFormEnd' };
+// Which library supplies the defaults (Auto: SSE when it is installed)
+const LIBRARIES = { auto: 'SDM.SoundLibraryAuto', psfx: 'SDM.SoundLibraryPsfx', sse: 'SDM.SoundLibrarySse' };
 
 export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -111,10 +119,16 @@ export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV
         form: FORMS,
         damage: { '': 'SDM.SoundRuleAny', ...CONFIG.SDM.damageTypes }
       },
+      library: soundLibrary(),
+      libraries: LIBRARIES,
       groups: SOUND_RULE_GROUPS.map(group => ({
         id: group.id,
         label: group.label,
-        rows: group.rows.map(row => ({ ...row, value: `${stored[row.key] ?? ''}` }))
+        rows: group.rows.map(row => ({
+          ...row,
+          default: soundRuleDefault(row.key),
+          value: `${stored[row.key] ?? ''}`
+        }))
       })),
       suggestions: [...new Set([...psfxSoundPaths(), ...(await sseSoundPaths())])].sort()
     };
@@ -158,7 +172,7 @@ export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV
   static async #onPlay(event, target) {
     const input = SoundConfig.#input(target);
     const key = input?.dataset.rule ?? '';
-    const value = `${input?.value ?? ''}`.trim() || SOUND_RULES.get(key)?.default || '';
+    const value = `${input?.value ?? ''}`.trim() || (key ? soundRuleDefault(key) : '');
     if (!value) return ui.notifications.warn($l10n('SDM.SoundConfigNeedSound'));
     if (globalThis.Sequencer?.Database) {
       try {
@@ -223,6 +237,8 @@ export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV
       const value = `${input.value ?? ''}`.trim();
       if (value) fixed[input.dataset.rule] = value;
     }
+    const library = `${this.element.querySelector('[data-field="library"]')?.value ?? 'auto'}`;
+    if (LIBRARIES[library]) await game.settings.set('sdm', 'soundLibrary', library);
     await game.settings.set('sdm', 'soundRules', { ...fixed, rules });
     ui.notifications.info($l10n('SDM.SoundConfigSaved'));
     this.render();

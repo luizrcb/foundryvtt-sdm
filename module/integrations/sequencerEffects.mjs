@@ -112,14 +112,14 @@ function resolveSound(file, fallbacks = []) {
 
 /**
  * The animations test's cue: the tested item's own sound (presets/wtf-sounds.json) when the pack has
- * one, else a generic impact (melee) or cast; at the token, through PSFX like every other sound.
+ * one, else the selected library's blunt impact (melee) or gunshot; at the token, like every sound.
  */
 export function playTestSound(name = '', token = null, menu = 'melee') {
-  const sound = itemSounds.get(name) || '';
-  const fallbacks =
-    menu === 'melee'
-      ? ['psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1', 'psfx.casting.generic.001']
-      : ['psfx.casting.generic.001', 'psfx.casting.on-token.001'];
+  const ranged = menu !== 'melee';
+  const sound = itemSounds.get(name) || (ranged ? weaponSoundFor('gun', true) : damageSound('blunt'));
+  const fallbacks = ranged
+    ? ['psfx.casting.generic.001', 'psfx.casting.on-token.001']
+    : ['psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1', 'psfx.casting.generic.001'];
   return playSound(sound, { token, fallbacks });
 }
 
