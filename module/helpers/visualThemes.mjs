@@ -376,7 +376,7 @@ export function itemEffectSource(item) {
     // What its damage is: the look of the impact it causes
     damageType,
     // What the item is, for the sound rules (a natural weapon strikes like a claw)
-    kind: weaponKind(item.name ?? '', [...(item.system?.features ?? [])]),
+    kind: itemKind(item),
     features: [...(item.system?.features ?? [])].map(String)
   };
 }
@@ -387,17 +387,61 @@ function isPowerItem(item) {
   return item?.system?.type === 'power' || (Array.isArray(powers) && powers.length > 0);
 }
 
+/** The English name a translated (Babele) copy still carries, or ''. */
+export function itemOriginalName(item) {
+  return `${item?.flags?.babele?.originalName ?? ''}`.trim();
+}
+
+/** An item's name with the original English one (a translated copy), for the word lists. */
+export function nameWithOriginal(item) {
+  const name = `${item?.name ?? ''}`.trim();
+  const original = itemOriginalName(item);
+  return original && original !== name ? `${name} ${original}` : name;
+}
+
 /** The theme an item's name, description (its power's) and categories point to, or ''. */
 function itemTextTheme(item) {
   const powers = item?.system?.powers;
   const power =
     Array.isArray(powers) && powers.length ? powers[item.system.powers_current_index || 0] ?? powers[0] : item?.system?.power;
   return guessVisualTheme(
-    `${item?.name ?? ''} ${power?.name ?? ''}`,
+    `${nameWithOriginal(item)} ${power?.name ?? ''}`,
     `${item?.system?.description ?? ''} ${power?.description ?? ''}`,
     [...(item?.system?.categories ?? [])],
     { fallback: '' }
   );
+}
+
+/**
+ * The theme an item plays with: its own Visual theme, else what its damage, categories and text say
+ * (its name, the original English one Babele keeps, its description and its power's). `hint` is the
+ * actor's own damage type, for an attack with no weapon (an NPC's bite).
+ */
+export function itemVisualTheme(item, { kind = '', hint = '' } = {}) {
+  if (!item) return '';
+  const chosen = `${item.system?.visualTheme ?? ''}`.trim();
+  if (chosen) return chosen;
+  const power =
+    kind === 'album'
+      ? (item.system?.powers?.[item.system?.powers_current_index] ?? item.system?.powers?.[0])
+      : null;
+  return guessVisualTheme(
+    `${nameWithOriginal(item)} ${power?.name ?? ''}`,
+    `${item.system?.description ?? ''} ${power?.description ?? ''}`,
+    [...(item.system?.categories ?? [])],
+    {
+      hint: itemDamageType(item) || hint,
+      fallback:
+        item.system?.type === 'power' || kind === 'power' || kind === 'album'
+          ? 'psychic'
+          : 'physical'
+    }
+  );
+}
+
+/** What the guesser takes an item for: 'sword', 'claw', 'gun'… (name, original name, features). */
+export function itemKind(item) {
+  return weaponKind(nameWithOriginal(item), [...(item?.system?.features ?? [])]);
 }
 
 /** A weapon's PSFX path, melee or ranged, by what it is. */
@@ -458,7 +502,11 @@ const THEME_WORDS = [
       'vampirica',
       'putrefacao',
       'podridao',
-      'decomposicao'
+      'podridoes',
+      'podre',
+      'podres',
+      'decomposicao',
+      'decomposicoes'
     ]
   ],
   [
@@ -503,6 +551,10 @@ const THEME_WORDS = [
       'chill',
       'gelo',
       'frio',
+      'gelado',
+      'gelada',
+      'gelido',
+      'gelida',
       'neve',
       'congelar',
       'congelante',
@@ -807,9 +859,19 @@ export function guessVisualTheme(
 export function weaponKind(name = '', features = []) {
   const text = matchText(`${name} ${(features ?? []).join(' ')}`);
   const has = word => new RegExp(`\\b${word}`, 'i').test(text);
-  if (has('unarmed') || has('fist') || has('punho')) return 'unarmed';
+  if (has('unarmed') || has('fist') || has('punho') || has('manopla') || has('gauntlet')) return 'unarmed';
   if (has('claw') || has('pincer') || has('garra') || has('presa')) return 'claw';
   if (has('bite') || has('jaw') || has('teeth') || has('mandibula') || has('dentada')) return 'claw';
+  // Launchers are guns, not spears: "lança-chamas" would otherwise read as "lança" (a spear)
+  if (
+    has('lanca-chamas') ||
+    has('lanca-granadas') ||
+    has('lanca-misseis') ||
+    has('lanca-foguetes') ||
+    has('flamethrower') ||
+    has('launcher')
+  )
+    return 'gun';
   if (
     has('pistol') ||
     has('rifle') ||
@@ -824,10 +886,24 @@ export function weaponKind(name = '', features = []) {
     has('metralhadora') ||
     has('mosquete') ||
     has('carabina') ||
-    has('submetralhadora')
+    has('submetralhadora') ||
+    has('bacamarte')
   )
     return 'gun';
-  if (has('bow') || has('longbow') || has('crossbow') || has('arco') || has('besta') || has('flecha'))
+  if (
+    has('bow') ||
+    has('longbow') ||
+    has('crossbow') ||
+    has('arco') ||
+    has('besta') ||
+    has('flecha') ||
+    has('zarabatana') ||
+    has('blowgun') ||
+    has('funda') ||
+    has('sling') ||
+    has('dardo') ||
+    has('dart')
+  )
     return 'arrow';
   if (
     has('laser') ||
@@ -857,6 +933,8 @@ export function weaponKind(name = '', features = []) {
     has('shiv') ||
     has('adaga') ||
     has('faca') ||
+    has('facao') ||
+    has('facoes') ||
     has('punhal') ||
     has('canivete')
   )
@@ -868,15 +946,39 @@ export function weaponKind(name = '', features = []) {
     has('sabre') ||
     has('katana') ||
     has('machete') ||
+    has('scimitar') ||
     has('espada') ||
     has('lamina') ||
     has('montante') ||
     has('florete') ||
-    has('rapieira')
+    has('rapieira') ||
+    has('cimitarra')
   )
     return 'sword';
-  if (has('axe') || has('machado') || has('machadinha')) return 'axe';
-  if (has('hammer') || has('maul') || has('mallet') || has('martelo') || has('malho')) return 'hammer';
+  if (
+    has('axe') ||
+    has('machado') ||
+    has('machadinha') ||
+    has('foice') ||
+    has('scythe') ||
+    has('cutelo') ||
+    has('cleaver') ||
+    has('podao') ||
+    has('podoes') ||
+    has('picareta') ||
+    has('pickaxe')
+  )
+    return 'axe';
+  if (
+    has('hammer') ||
+    has('maul') ||
+    has('mallet') ||
+    has('sledgehammer') ||
+    has('martelo') ||
+    has('malho') ||
+    has('marreta')
+  )
+    return 'hammer';
   if (has('mace') || has('flail') || has('morningstar') || has('maca') || has('mangual')) return 'mace';
   if (
     has('spear') ||
@@ -884,14 +986,29 @@ export function weaponKind(name = '', features = []) {
     has('javelin') ||
     has('pike') ||
     has('harpoon') ||
+    has('halberd') ||
+    has('glaive') ||
+    has('trident') ||
     has('lanca') ||
     has('arpao') ||
+    has('arpoes') ||
     has('azagaia') ||
     has('pique') ||
-    has('alabarda')
+    has('alabarda') ||
+    has('tridente')
   )
     return 'spear';
-  if (has('staff') || has('quarterstaff') || has('rod') || has('cajado') || has('bastao')) return 'staff';
+  if (
+    has('staff') ||
+    has('quarterstaff') ||
+    has('rod') ||
+    has('cajado') ||
+    has('bastao') ||
+    has('bastoes') ||
+    has('bordao') ||
+    has('bordoes')
+  )
+    return 'staff';
   if (has('whip') || has('chain') || has('flail') || has('chicote') || has('corrente')) return 'slash';
   if (has('club') || has('cudgel') || has('baton') || has('porrete') || has('clava')) return 'club';
   return 'slash';

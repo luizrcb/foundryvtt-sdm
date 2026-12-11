@@ -1,5 +1,5 @@
 import { itemArea } from '../helpers/areas.mjs';
-import { guessVisualTheme } from '../helpers/visualThemes.mjs';
+import { guessVisualTheme, itemOriginalName, nameWithOriginal } from '../helpers/visualThemes.mjs';
 import { isUsable } from '../app/use-item.mjs';
 import { playFallback } from './sequencerEffects.mjs';
 import { UnarmedDamageItem } from '../helpers/itemUtils.mjs';
@@ -221,7 +221,8 @@ async function play({
   const hitTokens = tokensOf(hits);
   if (!once(message, key || animationItem.name)) return;
   const overrideNames = [
-    ...new Set([animationItem.name, item.name, `${power ?? ''}`.trim()].filter(Boolean))
+    // The original English name a translated (Babele) copy keeps: AA's presets are named in English
+    ...new Set([itemOriginalName(item), animationItem.name, item.name, `${power ?? ''}`.trim()].filter(Boolean))
   ];
   try {
     const handler = await globalThis.AutomatedAnimations.playAnimation(sourceToken, animationItem, {
@@ -254,6 +255,7 @@ function isUnarmed(item) {
 /** The item a generic attack uses (no weapon/power, or unarmed): named by attack type. */
 function genericAttackItem(attack = '') {
   const type = `${attack || 'melee'}`.toLowerCase();
+  const ranged = ['ranged', 'oldtech', 'fantascience', 'magitech'].includes(type);
   const name =
     type === 'melee'
       ? 'Generic Melee Attack'
@@ -264,7 +266,14 @@ function genericAttackItem(attack = '') {
           : type === 'magitech'
             ? 'Generic Magitech Attack'
             : 'Generic Ranged Attack';
-  return { name, type: 'gear', system: { features: [] }, flags: {} };
+  // A weapon stand-in: its kind and band pick the swing / shot of the fallback animation
+  const features = ['oldtech', 'fantascience', 'magitech'].includes(type) ? [type] : [];
+  return {
+    name,
+    type: 'gear',
+    system: { type: 'weapon', features, weapon: { range: ranged ? 'medium' : 'close' } },
+    flags: {}
+  };
 }
 
 /** The attack: the weapon or power, its target(s) and those it hit; with its region when placed first. */
@@ -306,7 +315,7 @@ function onPower(payload) {
   const roll = `${power.roll_formula ?? ''}`.trim();
   const targetText = `${power.target ?? ''}`.toLowerCase();
   const theme = guessVisualTheme(
-    `${payload.item?.name ?? ''} ${power.name ?? payload.power ?? ''}`,
+    `${nameWithOriginal(payload.item)} ${power.name ?? payload.power ?? ''}`,
     `${payload.item?.system?.description ?? ''} ${power.description ?? ''}`,
     [...(payload.item?.system?.categories ?? [])],
     { hint: `${power.damage_type ?? ''}`, fallback: 'psychic' }
