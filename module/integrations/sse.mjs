@@ -111,12 +111,26 @@ export function sseSound(cue, fallback = '') {
   return cuePath(cue) || fallback;
 }
 
-/** Every group, for the sound rules and the item sheet's Sound suggestions (a group plays one variant at random). */
+/** The file behind an SSE id or record, or '' when SSE is not loaded. */
+export function ssePath(ref) {
+  try {
+    return api?.path?.(ref) || '';
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Every group (random variant) plus every individual id (one exact file), for the sound rules and
+ * the item sheet's Sound suggestions.
+ */
 export async function sseSoundPaths() {
   const loaded = await loadSse();
   if (!loaded) return [];
   try {
-    return Object.keys(loaded.groups()).map(group => `sse.${group}`);
+    const groups = Object.keys(loaded.groups()).map(group => `sse.${group}`);
+    const variants = (loaded.sounds ?? []).map(sound => sound.id);
+    return [...new Set([...groups, ...variants])].sort();
   } catch {
     return [];
   }

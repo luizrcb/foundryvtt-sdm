@@ -30,6 +30,7 @@ import {
   visualsOn
 } from './visualEffects.mjs';
 import { UnarmedDamageItem } from '../helpers/itemUtils.mjs';
+import { ssePath } from './sse.mjs';
 
 /**
  * Sequencer effects for the moments Automated Animations doesn't cover: lingering areas, hazards,
@@ -102,6 +103,11 @@ function resolveSound(file, fallbacks = []) {
   for (const candidate of [file, ...fallbacks]) {
     if (!candidate) continue;
     try {
+      // An exact SSE id (`sse.misc.teleport.02`) becomes its file path.
+      const sseFile = ssePath(candidate);
+      if (sseFile) return sseFile;
+      // A literal audio file is already playable even though it is not a database entry.
+      if (/\.(?:ogg|mp3|wav|flac|m4a|aif|aiff)$/i.test(candidate)) return candidate;
       if (!db?.entryExists || db.entryExists(candidate)) return candidate;
     } catch {
       /* try the next one */
