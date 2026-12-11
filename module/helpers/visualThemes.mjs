@@ -887,7 +887,9 @@ export function weaponKind(name = '', features = []) {
     has('mosquete') ||
     has('carabina') ||
     has('submetralhadora') ||
-    has('bacamarte')
+    has('bacamarte') ||
+    has('bolter') ||
+    has('disparador')
   )
     return 'gun';
   if (
@@ -1006,11 +1008,22 @@ export function weaponKind(name = '', features = []) {
     has('bastao') ||
     has('bastoes') ||
     has('bordao') ||
-    has('bordoes')
+    has('bordoes') ||
+    has('vara')
   )
     return 'staff';
   if (has('whip') || has('chain') || has('flail') || has('chicote') || has('corrente')) return 'slash';
-  if (has('club') || has('cudgel') || has('baton') || has('porrete') || has('clava')) return 'club';
+  // A net or anything the features call throwing, when nothing more precise matched (a thrown dagger is a dagger)
+  if (has('throwing') || has('arremesso') || has('rede')) return 'thrown';
+  if (
+    has('club') ||
+    has('cudgel') ||
+    has('baton') ||
+    has('cassetete') ||
+    has('porrete') ||
+    has('clava')
+  )
+    return 'club';
   return 'slash';
 }
 
