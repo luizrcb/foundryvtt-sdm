@@ -94,11 +94,12 @@ export function sseSound(cue, fallback = '') {
   return cuePath(cue) || fallback;
 }
 
-/** Every group, for the item sheet's Sound suggestions (a group plays one variant at random). */
-export function sseSoundPaths() {
-  if (!api) return [];
+/** Every group, for the sound rules and the item sheet's Sound suggestions (a group plays one variant at random). */
+export async function sseSoundPaths() {
+  const loaded = await loadSse();
+  if (!loaded) return [];
   try {
-    return Object.keys(api.groups()).map(group => `sse.${group}`);
+    return Object.keys(loaded.groups()).map(group => `sse.${group}`);
   } catch {
     return [];
   }

@@ -660,7 +660,7 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       visualThemes: visualThemeChoices(),
       visualsOn: !!game.modules.get('sequencer')?.active && game.settings.get('sdm', 'enableVisualEffects') !== false,
       // PSFX entries and SSE groups (a group plays one of its files at random)
-      visualSounds: [...psfxSoundPaths(), ...sseSoundPaths()],
+      visualSounds: [...psfxSoundPaths(), ...(await sseSoundPaths())],
       // The Referee's only: the two fields crowd the header
       displayVisualTheme: game.user.isGM && game.settings.get('sdm', 'displayVisualTheme') !== false,
       displayVisualSound: game.user.isGM && game.settings.get('sdm', 'displayVisualSound') !== false,

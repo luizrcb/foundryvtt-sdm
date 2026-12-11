@@ -94,7 +94,7 @@ export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV
         label: group.label,
         rows: group.rows.map(row => ({ ...row, value: `${stored[row.key] ?? ''}` }))
       })),
-      suggestions: [...new Set([...psfxSoundPaths(), ...sseSoundPaths()])].sort()
+      suggestions: [...new Set([...psfxSoundPaths(), ...(await sseSoundPaths())])].sort()
     };
   }
 
