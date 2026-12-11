@@ -40,6 +40,16 @@ const MOMENTS = {
 const RANGES = { '': 'SDM.SoundRuleAny', close: 'SDM.RangeClose', short: 'SDM.RangeShort', medium: 'SDM.RangeMedium', long: 'SDM.RangeLong' };
 // An attack with no weapon (an NPC's own damage), or with one
 const WEAPONS = { '': 'SDM.SoundRuleAny', true: 'SDM.SoundRuleWithWeapon', false: 'SDM.SoundRuleNoWeapon' };
+// What a Use does (its context carries all that apply), and which way a form goes
+const USE_DOES = {
+  '': 'SDM.SoundRuleAny',
+  heal: 'SDM.SoundRuleUseHeals',
+  harm: 'SDM.SoundRuleUseHarms',
+  status: 'SDM.SoundRuleUseStatus',
+  effect: 'SDM.SoundRuleUseEffect',
+  cure: 'SDM.SoundRuleUseCure'
+};
+const FORMS = { '': 'SDM.SoundRuleAny', take: 'SDM.SoundRuleFormTake', end: 'SDM.SoundRuleFormEnd' };
 
 export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -88,7 +98,8 @@ export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV
         when: rule.when ?? {},
         weaponPresent: rule.when?.weaponPresent == null ? '' : `${rule.when.weaponPresent}`,
         tags: (rule.when?.tags ?? []).join(', '),
-        features: (rule.when?.weaponFeatures ?? []).join(', ')
+        features: (rule.when?.weaponFeatures ?? []).join(', '),
+        status: (Array.isArray(rule.when?.status) ? rule.when.status : [rule.when?.status]).filter(Boolean).join(', ')
       })),
       choices: {
         actor: ACTORS,
@@ -96,6 +107,8 @@ export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV
         moment: MOMENTS,
         range: RANGES,
         weapon: WEAPONS,
+        use: USE_DOES,
+        form: FORMS,
         damage: { '': 'SDM.SoundRuleAny', ...CONFIG.SDM.damageTypes }
       },
       groups: SOUND_RULE_GROUPS.map(group => ({
@@ -113,7 +126,7 @@ export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV
     for (const row of this.element.querySelectorAll('[data-rule-index]')) {
       const get = field => row.querySelector(`[data-field="${field}"]`);
       const when = {};
-      for (const field of ['moment', 'actor', 'attack', 'range', 'damage']) {
+      for (const field of ['moment', 'actor', 'attack', 'range', 'damage', 'use', 'form']) {
         const value = `${get(field)?.value ?? ''}`.trim();
         if (value) when[field === 'damage' ? 'damageType' : field] = value;
       }
@@ -121,6 +134,8 @@ export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV
       if (weapon) when.weaponKind = weapon;
       const weaponPresent = `${get('weaponPresent')?.value ?? ''}`.trim();
       if (weaponPresent) when.weaponPresent = weaponPresent === 'true';
+      const statuses = `${get('status')?.value ?? ''}`.split(',').map(status => status.trim()).filter(Boolean);
+      if (statuses.length) when.status = statuses;
       const tags = `${get('tags')?.value ?? ''}`.split(',').map(tag => tag.trim()).filter(Boolean);
       if (tags.length) when.tags = tags;
       const features = `${get('features')?.value ?? ''}`.split(',').map(feature => feature.trim()).filter(Boolean);

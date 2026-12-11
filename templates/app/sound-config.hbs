@@ -17,11 +17,14 @@
           <select data-field="range">{{selectOptions @root.choices.range selected=rule.when.range localize=true}}</select>
           <select data-field="damage">{{selectOptions @root.choices.damage selected=rule.when.damageType localize=true}}</select>
           <select data-field="weaponPresent">{{selectOptions @root.choices.weapon selected=rule.weaponPresent localize=true}}</select>
+          <select data-field="use" data-tooltip="{{localize 'SDM.SoundRuleUse'}}">{{selectOptions @root.choices.use selected=rule.when.use localize=true}}</select>
+          <select data-field="form" data-tooltip="{{localize 'SDM.SoundRuleForm'}}">{{selectOptions @root.choices.form selected=rule.when.form localize=true}}</select>
         </div>
         <div class="sdm-sound-rule-line">
           <input type="text" data-field="weaponKind" value="{{rule.when.weaponKind}}" placeholder="{{localize 'SDM.SoundRuleWeapon'}}">
           <input type="text" data-field="features" value="{{rule.features}}" placeholder="{{localize 'SDM.SoundRuleFeatures'}}">
           <input type="text" data-field="tags" value="{{rule.tags}}" placeholder="{{localize 'SDM.SoundRuleTags'}}">
+          <input type="text" data-field="status" value="{{rule.status}}" placeholder="{{localize 'SDM.SoundRuleStatus'}}" data-tooltip="{{localize 'SDM.SoundRuleStatusHint'}}">
           <input type="text" data-field="sound" value="{{rule.sound}}" list="sdm-sound-suggestions" placeholder="{{localize 'SDM.SoundRuleSound'}}">
           <button type="button" class="sdm-icon-button" data-action="play" data-tooltip="SDM.SoundRulePlay" aria-label="{{localize 'SDM.SoundRulePlay'}}"><i class="fa-solid fa-play" inert></i></button>
           <button type="button" class="sdm-icon-button" data-action="upRule" data-index="{{rule.index}}" data-tooltip="SDM.SoundRuleUp" aria-label="{{localize 'SDM.SoundRuleUp'}}"><i class="fa-solid fa-arrow-up" inert></i></button>

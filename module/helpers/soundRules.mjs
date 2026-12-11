@@ -184,7 +184,10 @@ const CONTEXT_FIELDS = [
   'weaponKind',
   'range',
   'damageType',
-  'theme'
+  'theme',
+  // What a Use does (an array: heals, harms, status, effect, cure) and a form's direction
+  'use',
+  'form'
 ];
 
 /** A condition is empty (any) or must match; arrays must contain the context's value. */
@@ -193,8 +196,13 @@ function ruleMatches(when = {}, context = {}) {
     const wanted = when[field];
     if (wanted == null || wanted === '') continue;
     const actual = context[field];
-    if (Array.isArray(wanted)) {
-      if (!wanted.map(String).includes(`${actual ?? ''}`)) return false;
+    const wantedValues = Array.isArray(wanted) ? wanted.map(String) : null;
+    const actualValues = Array.isArray(actual) ? actual.map(String) : null;
+    if (wantedValues) {
+      if (!wantedValues.every(value => (actualValues ?? [`${actual ?? ''}`]).includes(value))) return false;
+    } else if (actualValues) {
+      // A context with several values (what a Use does) matches the choice it includes
+      if (!actualValues.includes(`${wanted}`)) return false;
     } else if (`${wanted}` !== `${actual ?? ''}`) {
       return false;
     }
@@ -208,6 +216,11 @@ function ruleMatches(when = {}, context = {}) {
   if (features.length) {
     const have = (context.weaponFeatures ?? []).map(String);
     if (!features.every(feature => have.includes(feature))) return false;
+  }
+  const statuses = (Array.isArray(when.status) ? when.status : [when.status]).filter(Boolean).map(String);
+  if (statuses.length) {
+    const have = (context.statuses ?? []).map(String);
+    if (!statuses.every(status => have.includes(status))) return false;
   }
   return true;
 }

@@ -539,6 +539,32 @@ function momentContext(token, moment) {
   return { ...tokenContext(token), moment };
 }
 
+/**
+ * A Use's context: what it does (heals, harms, applies a status or an effect, removes a condition)
+ * and the conditions it names, so a rule can tell a potion from a poison.
+ */
+function useMomentContext(item, token) {
+  const use = item?.system?.use ?? {};
+  const actions = use.actions ?? {};
+  const filled = value => !!`${value ?? ''}`.trim();
+  const status = `${actions.status ?? ''}`.trim();
+  const removes = (use.cures ?? []).map(String);
+  if (status && `${actions.status_mode ?? 'apply'}` === 'remove') removes.push(status);
+  const applies = status && `${actions.status_mode ?? 'apply'}` !== 'remove' ? [status] : [];
+  const does = [];
+  if (filled(use.life) || filled(use.ability) || filled(use.temp_life)) does.push('heal');
+  if (filled(use.harm)) does.push('harm');
+  if (applies.length) does.push('status');
+  if (removes.length) does.push('cure');
+  if (filled(actions.effect) || (actions.effects ?? []).length) does.push('effect');
+  return {
+    ...momentContext(token, 'use'),
+    damageType: `${use.harm_type ?? ''}`.trim(),
+    use: does,
+    statuses: [...new Set([...applies, ...removes])]
+  };
+}
+
 /** A lasting effect applied: its sound, once (the creating client's game). */
 function onEffectCreated(effect, data, userId) {
   if (game.user?.id !== userId || isAuraCopy(effect)) return;
@@ -691,7 +717,8 @@ function onNoosphere({ tokens = [] } = {}, direction = 'enter') {
 function onForm({ tokens = [] } = {}, take = true) {
   const token = tokens[0];
   if (!token || !soundOn() || intensity() === 'off') return;
-  playSound(take ? momentSound('formTake', momentContext(token, 'form')) : momentSound('formEnd', momentContext(token, 'form')), {
+  const context = { ...momentContext(token, 'form'), form: take ? 'take' : 'end' };
+  playSound(take ? momentSound('formTake', context) : momentSound('formEnd', context), {
     token,
     fallbacks: ['psfx.casting.generic.001']
   });
@@ -954,13 +981,11 @@ function onPowerSound({ item, power = '', token, message } = {}) {
 function onUseSound({ item, token, region = null } = {}) {
   if (!item || region || !soundOn() || intensity() === 'off') return;
   const theme = themeOfItem(item);
-  const heals =
-    `${item.system?.use?.life ?? ''}`.trim() || `${item.system?.use?.ability ?? ''}`.trim();
   // What its Harm damage is (the Damage type field): that type's hit comes first, whatever the Use is
-  const harmType = `${item.system?.use?.harm_type ?? ''}`.trim();
+  const context = useMomentContext(item, token);
+  const heals = context.use.includes('heal');
+  const harmType = `${context.damageType ?? ''}`;
   const typed = harmType ? damageSounds(harmType) : [];
-  // Using it is its own moment, with the damage it deals (what it heals is not a damage type)
-  const context = { ...momentContext(token, 'use'), damageType: harmType };
   const base = heals ? momentSound('heal', context) : themeImpact(theme, context);
   playSound(damageSound(harmType, context) || typed[0] || itemSound(item) || base, {
     token,
