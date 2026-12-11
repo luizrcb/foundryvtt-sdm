@@ -3986,6 +3986,8 @@
   "SDM.SettingsEffectIntensityHint": "Completa, reduzida (sem flashes de dano, sem anéis de aura) ou desligada, neste cliente.",
   "SDM.VisualTheme": "Tema visual",
   "SDM.VisualThemeHint": "A cara das animações dele. Vazio: deduzido do nome, da descrição e das categorias.",
+  "SDM.VisualThemeGuess": "Palpite: {theme} · {kind}",
+  "SDM.VisualThemeGuessTheme": "Palpite: {theme}",
   "SDM.VisualAnimation": "Animação",
   "SDM.VisualAnimationHint": "Um caminho do banco do Sequencer para o laço da área. Vazio: a animação do tema.",
   "SDM.VisualThemeFire": "Fogo",

@@ -14,7 +14,7 @@ import { isAnimatable as isAnimatableItem } from '../helpers/animatedItems.mjs';
 import { giveTemporaryLife, isUsable } from '../app/use-item.mjs';
 import { isSentientRide, refillRideStats, rideTable } from '../helpers/rideStats.mjs';
 import { getUsesCounter, USES_MODES } from '../helpers/itemUses.mjs';
-import { visualThemeChoices } from '../helpers/visualThemes.mjs';
+import { itemKind, itemVisualTheme, visualThemeChoices } from '../helpers/visualThemes.mjs';
 import { psfxSoundPaths } from '../integrations/visualEffects.mjs';
 import { sseSoundPaths } from '../integrations/sse.mjs';
 import { hasCharges as triggerHasCharges, isCastable } from '../rolls/triggers.mjs';
@@ -56,6 +56,31 @@ const AREA_SAVE_DIFFICULTIES = () => ({
   veryHard: 'SDM.SaveDifficulty.veryHard',
   target: 'SDM.SaveDifficulty.target'
 });
+
+const cap = value => `${value ?? ''}`.charAt(0).toUpperCase() + `${value ?? ''}`.slice(1);
+
+/**
+ * The visual theme choices for the sheet. The Referee sees the guess on the empty option (the theme
+ * and, when the kind has a name, what the weapon is), so a wrong guess is visible before choosing.
+ */
+function themeChoices(item) {
+  const choices = Object.fromEntries(
+    Object.entries(visualThemeChoices()).map(([value, key]) => [value, key ? game.i18n.localize(key) : ''])
+  );
+  if (!game.user.isGM || `${item?.system?.visualTheme ?? ''}`.trim()) return choices;
+  const theme = itemVisualTheme(item);
+  if (!theme) return choices;
+  const kind = itemKind(item);
+  const kindKey = `SDM.SoundWeapon${cap(kind)}`;
+  // A kind without a name of its own ("slash", "generic") shows the theme alone
+  const translated = game.i18n.localize(kindKey);
+  const kindLabel = translated === kindKey ? '' : translated;
+  choices[''] = game.i18n.format(kindLabel ? 'SDM.VisualThemeGuess' : 'SDM.VisualThemeGuessTheme', {
+    theme: game.i18n.localize(`SDM.VisualTheme${cap(theme)}`),
+    kind: kindLabel
+  });
+  return choices;
+}
 
 const { api, sheets } = foundry.applications;
 const { DialogV2 } = foundry.applications.api;
@@ -656,8 +681,9 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       areaSavePass: CONFIG.SDM.areaSavePass,
       areaRoundDamage: CONFIG.SDM.areaRoundDamage,
       areaLights: CONFIG.SDM.areaLights,
-      // Visual effects (optional): the item's theme (empty = guessed from its name and description)
-      visualThemes: visualThemeChoices(),
+      // Visual effects (optional): the item's theme (empty = guessed from its name and description).
+      // GM only: the empty option says what the guess resolves to (theme · what the weapon is)
+      visualThemes: themeChoices(this.item),
       visualsOn: !!game.modules.get('sequencer')?.active && game.settings.get('sdm', 'enableVisualEffects') !== false,
       // PSFX entries and SSE groups (a group plays one of its files at random)
       visualSounds: [...psfxSoundPaths(), ...(await sseSoundPaths())],

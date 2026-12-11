@@ -2105,6 +2105,8 @@
   "SDM.SettingsEffectIntensityHint": "Full, reduced (no damage flashes, no aura rings) or off, on this client.",
   "SDM.VisualTheme": "Visual theme",
   "SDM.VisualThemeHint": "The look of its animations. Empty: guessed from its name, description and categories.",
+  "SDM.VisualThemeGuess": "Guess: {theme} · {kind}",
+  "SDM.VisualThemeGuessTheme": "Guess: {theme}",
   "SDM.VisualAnimation": "Animation",
   "SDM.VisualAnimationHint": "A Sequencer database path for its area's loop. Empty: its theme's animation.",
   "SDM.VisualThemeFire": "Fire",
