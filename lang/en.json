@@ -2107,6 +2107,7 @@
   "SDM.VisualThemeHint": "The look of its animations. Empty: guessed from its name, description and categories.",
   "SDM.VisualThemeGuess": "Guess: {theme} · {kind}",
   "SDM.VisualThemeGuessTheme": "Guess: {theme}",
+  "SDM.VisualAnimationItemHint": "A Sequencer path played instead of Automated Animations' preset. Empty: from its theme.",
   "SDM.VisualAnimation": "Animation",
   "SDM.VisualAnimationHint": "A Sequencer database path for its area's loop. Empty: its theme's animation.",
   "SDM.VisualThemeFire": "Fire",

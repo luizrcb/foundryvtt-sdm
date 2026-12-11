@@ -1019,6 +1019,24 @@ export function themeAssets(theme) {
   return THEME_ASSETS[theme] ?? THEME_ASSETS.physical;
 }
 
+/** Every animation path the system uses, for the sheets' Animation suggestions. */
+export function animationPaths() {
+  const paths = new Set();
+  const add = value => {
+    const path = `${value ?? ''}`.trim();
+    if (path) paths.add(path);
+  };
+  for (const assets of Object.values(THEME_ASSETS)) {
+    for (const [key, value] of Object.entries(assets)) if (key !== 'tint') add(value);
+  }
+  for (const table of Object.values(WEAPON_ASSETS)) {
+    for (const path of Object.values(table)) add(path);
+  }
+  for (const path of Object.values(MOMENT_ASSETS)) add(path);
+  for (const asset of Object.values(EFFECT_ASSETS)) add(asset?.loop);
+  return [...paths].sort();
+}
+
 /** The select's options for the item and effect sheets ('' = guess from the name). */
 export function visualThemeChoices() {
   return Object.fromEntries([

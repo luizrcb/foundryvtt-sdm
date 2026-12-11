@@ -1,7 +1,7 @@
 import { itemArea } from '../helpers/areas.mjs';
 import { guessVisualTheme, itemOriginalName, nameWithOriginal } from '../helpers/visualThemes.mjs';
 import { isUsable } from '../app/use-item.mjs';
-import { playFallback } from './sequencerEffects.mjs';
+import { playFallback, playItemAnimation } from './sequencerEffects.mjs';
 import { UnarmedDamageItem } from '../helpers/itemUtils.mjs';
 import {
   automatedAnimationsActive,
@@ -202,6 +202,13 @@ async function play({
   const sourceToken = canvasToken(actor);
   // A sheet roll with no token has nowhere to play from
   if (!sourceToken || !item) return;
+  // The item's own Animation (its sheet) plays instead of AA's preset and of the theme's fallback
+  const ownAnimation = `${item.getFlag?.('sdm', 'visualAnimation') ?? ''}`.trim();
+  if (ownAnimation) {
+    playItemAnimation(ownAnimation, { actor, targets, region });
+    markAnimated(message);
+    return;
+  }
   if (!automatedAnimationsActive()) {
     if (!aaDisabled()) await playFallback({ item, actor, targets, region, hint });
     return;

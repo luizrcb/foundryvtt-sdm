@@ -767,6 +767,34 @@ export function playFallback({ item, actor, targets = [], region = null, hint = 
   return true;
 }
 
+/** An item's own Animation path (its sheet): what plays instead of AA's preset and of the theme. */
+export function playItemAnimation(path = '', { actor = null, targets = [], region = null } = {}) {
+  const file = `${path ?? ''}`.trim();
+  if (!file || !visualsOn() || intensity() === 'off') return false;
+  if (region) {
+    const size = sizeOfRegion(region);
+    if (!size) return false;
+    try {
+      new Sequence({ moduleName: 'sdm' })
+        .effect()
+        .file(file)
+        .atLocation(region)
+        .size(size)
+        .mask(region)
+        .belowTokens(true)
+        .play();
+      return true;
+    } catch (error) {
+      noteVisualError(error, `item animation ${file}`);
+      return false;
+    }
+  }
+  const source = sceneToken(actor);
+  if (!source) return false;
+  oneShot(file, { token: sceneToken(targets.find(Boolean)) ?? source });
+  return true;
+}
+
 /** Splash: a burst on each token the weapon reached, after the attack's own animation. */
 function onSplash({ item, hits = [] } = {}) {
   if (intensity() === 'off') return;

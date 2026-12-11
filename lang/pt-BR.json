@@ -3988,6 +3988,7 @@
   "SDM.VisualThemeHint": "A cara das animações dele. Vazio: deduzido do nome, da descrição e das categorias.",
   "SDM.VisualThemeGuess": "Palpite: {theme} · {kind}",
   "SDM.VisualThemeGuessTheme": "Palpite: {theme}",
+  "SDM.VisualAnimationItemHint": "Um caminho do Sequencer tocado no lugar do preset do Automated Animations. Vazio: o do tema.",
   "SDM.VisualAnimation": "Animação",
   "SDM.VisualAnimationHint": "Um caminho do banco do Sequencer para o laço da área. Vazio: a animação do tema.",
   "SDM.VisualThemeFire": "Fogo",
