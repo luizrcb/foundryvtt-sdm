@@ -11,7 +11,7 @@
  * - sdm.splash { actor, token, item, targets, hits, message }
  * - sdm.areaPlaced / sdm.areaRemoved { region, item, actor, token, shape, inside }
  * - sdm.hazard { behavior, region, token, damage, damageType, condition, saved }
- * - sdm.damageApplied { token, actor, amount, healing, source, sourceTheme, sourceSound, sourceDamageType, sourceKind, sourceFeatures }
+ * - sdm.damageApplied { token, actor, amount, healing, source, sourceTheme, sourceSound, sourceDamageSound, sourceDamageType, sourceKind, sourceFeatures }
  * - sdm.auraEnter / sdm.auraLeave { token, effect, source }
  * - sdm.deploy / sdm.recall { item, actor, token }
  * - sdm.lightLeft / sdm.lightPickedUp { item, token, light }
@@ -77,14 +77,15 @@ const lifeBefore = new Map();
 const lifeSound = new Map();
 const lifeSource = new Map();
 
-/** A life change's source: its name, the item's theme, its own Sound, and its damage type. */
+/** A life change's source: its name, the item's theme, its own Sounds, and its damage type. */
 function lifeSourceOf(source) {
-  if (!source) return { name: '', theme: '', sound: '', damageType: '', kind: '', features: [] };
-  if (typeof source === 'string') return { name: source.trim(), theme: '', sound: '', damageType: '', kind: '', features: [] };
+  if (!source) return { name: '', theme: '', sound: '', damageSound: '', damageType: '', kind: '', features: [] };
+  if (typeof source === 'string') return { name: source.trim(), theme: '', sound: '', damageSound: '', damageType: '', kind: '', features: [] };
   return {
     name: `${source.name ?? ''}`.trim(),
     theme: `${source.theme ?? ''}`.trim(),
     sound: `${source.sound ?? ''}`.trim(),
+    damageSound: `${source.damageSound ?? ''}`.trim(),
     damageType: `${source.damageType ?? ''}`.trim(),
     kind: `${source.kind ?? ''}`.trim(),
     features: [...(source.features ?? [])].map(String)
@@ -95,7 +96,7 @@ function lifeSourceOf(source) {
 export function noteLifeSource(actor, source = '') {
   if (!actor?.uuid) return;
   const entry = lifeSourceOf(source);
-  if (!entry.name && !entry.theme && !entry.sound && !entry.damageType && !entry.kind) return;
+  if (!entry.name && !entry.theme && !entry.sound && !entry.damageSound && !entry.damageType && !entry.kind) return;
   lifeSource.set(actor.uuid, { ...entry, at: Date.now() });
 }
 
@@ -140,6 +141,7 @@ function onUpdateActor(actor, changes, options, userId) {
     source: life.name,
     sourceTheme: life.theme,
     sourceSound: life.sound,
+    sourceDamageSound: life.damageSound,
     sourceDamageType: life.damageType,
     sourceKind: life.kind,
     sourceFeatures: life.features

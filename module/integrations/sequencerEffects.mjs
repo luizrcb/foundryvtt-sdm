@@ -69,6 +69,11 @@ async function loadItemSounds() {
   }
 }
 
+/** The preset pack's sound for an item name (empty when the pack has none). */
+export function presetItemSound(name = '') {
+  return `${itemSounds.get(name) ?? ''}`.trim();
+}
+
 function intensity() {
   return effectIntensity();
 }
@@ -612,6 +617,7 @@ function onDamage({
   source = '',
   sourceTheme = '',
   sourceSound = '',
+  sourceDamageSound = '',
   sourceDamageType = '',
   sourceKind = '',
   sourceFeatures = []
@@ -622,9 +628,11 @@ function onDamage({
   const theme =
     sourceTheme ||
     guessVisualTheme(source ?? '', '', [], { hint: sourceDamageType, fallback: 'physical' });
-  // An item's own Sound wins, then its own theme's; else the damage type's own hit (types that share
-  // a theme sound apart), then the theme's. Healing with no source keeps the generic heal
-  const known = !!(source || sourceTheme || sourceSound);
+  // An item's own Damage sound wins on damage (its Sound on anything else), then its theme's; else the
+  // damage type's own hit (types that share a theme sound apart), then the theme's. Healing with no
+  // source keeps the generic heal
+  const ownSound = healing ? sourceSound : sourceDamageSound || sourceSound;
+  const known = !!(source || sourceTheme || sourceSound || (!healing && sourceDamageSound));
   const typed = !healing && !sourceTheme ? damageSounds(sourceDamageType) : [];
   const context = {
     actor: token?.actor?.type ?? '',
@@ -636,7 +644,7 @@ function onDamage({
     weaponFeatures: [...(sourceFeatures ?? [])].map(String)
   };
   const sound =
-    sourceSound ||
+    ownSound ||
     damageSound(sourceDamageType, context) ||
     typed[0] ||
     (healing && !known ? momentSound('heal', context) : themeImpact(theme, context));

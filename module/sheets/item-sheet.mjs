@@ -479,6 +479,7 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
     actions: {
       refillRideStats: this._onRefillRideStats,
       previewSound: this._onPreviewSound,
+      explainSound: this._onExplainSound,
       onEditImage: this._onEditImage,
       onEditPowerImage: this._onEditPowerImage,
       viewDoc: this._viewEffect,
@@ -1132,9 +1133,9 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
    * @returns {Promise}
    * @protected
    */
-  /** The Sound field's icon: plays what is typed there, for the Referee. */
+  /** A Sound field's icon: plays what is typed there, for the Referee. */
   static async _onPreviewSound(event, target) {
-    const input = target.closest('.v2-visual-sound')?.querySelector('input[name="flags.sdm.visualSound"]');
+    const input = target.closest('.v2-visual-sound')?.querySelector('input');
     const value = `${input?.value ?? ''}`.trim();
     if (!value) return;
     if (globalThis.Sequencer?.Database) {
@@ -1145,6 +1146,12 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       }
     }
     if (value.includes('/')) return foundry.audio.AudioHelper.play({ src: value, volume: 0.8 }, false);
+  }
+
+  /** The Sound field's info icon: what will play for this item, and the conditions a rule sees. */
+  static async _onExplainSound(event, target) {
+    const { openSoundExplain } = await import('../app/sound-explain.mjs');
+    return openSoundExplain(this.item);
   }
 
   static async _onEditImage(event, target) {

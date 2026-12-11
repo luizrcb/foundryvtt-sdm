@@ -1,0 +1,262 @@
+/**
+ * What will play for an item: the conditions its attack and its damage give the sound rules, and the
+ * sound that wins (the item's own Sound, a custom rule, the rule field or the library default).
+ *
+ * This is the answer to "which values do I type in Sound rules?": the table shows the exact context
+ * a rule matches, with the fields the editor offers, so a Referee can copy them instead of guessing.
+ */
+
+import { declaredDamageType } from '../helpers/damage.mjs';
+import { $l10n } from '../helpers/globalUtils.mjs';
+import { isUnarmedDamageItem } from '../helpers/itemUtils.mjs';
+import {
+  DAMAGE_SOUNDS,
+  THEME_SOUNDS,
+  WEAPON_SOUNDS,
+  itemEffectSource,
+  itemVisualTheme,
+  weaponEnergy
+} from '../helpers/visualThemes.mjs';
+import {
+  matchedSoundRule,
+  rangeBand,
+  soundRule,
+  soundRules
+} from '../helpers/soundRules.mjs';
+import { presetItemSound } from '../integrations/sequencerEffects.mjs';
+
+const { DialogV2 } = foundry.applications.api;
+const esc = value => foundry.utils.escapeHTML(`${value ?? ''}`);
+const list = value => [...(value ?? [])].map(String);
+
+function actorInfo(item) {
+  const actor = item?.actor ?? null;
+  return {
+    actor: `${actor?.type ?? ''}`,
+    tags: list(actor?.system?.tags)
+  };
+}
+
+function rangedWeapon(item) {
+  const range = `${item?.system?.weapon?.range ?? ''}`.trim().toLowerCase();
+  return !!range && range !== 'close';
+}
+
+function isPower(item) {
+  return item?.system?.type === 'power' || (Array.isArray(item?.system?.powers) && item.system.powers.length > 0);
+}
+
+function isUnarmed(item) {
+  return isUnarmedDamageItem(item) || `${item?.name ?? ''}` === 'Unarmed Damage';
+}
+
+/** The item's own sound, then the preset pack, then a custom rule, then the field, then the library. */
+function resolveCase({ key, fallback, context, ownSound = '', ownLabel = 'sound', preset = '' }) {
+  if (ownSound) return { sound: ownSound, source: 'item', ownLabel };
+  if (preset) return { sound: preset, source: 'preset' };
+  const match = matchedSoundRule(context);
+  if (match) return { sound: match.sound, source: 'custom', index: match.index + 1 };
+  const field = `${soundRules()[key] ?? ''}`.trim();
+  if (field) return { sound: field, source: 'field' };
+  const sound = soundRule(key, fallback);
+  return { sound, source: sound ? 'default' : 'none' };
+}
+
+function conditions(context, { rangeUnknown = false } = {}) {
+  const lines = [];
+  const add = (key, value) => {
+    if (value == null || value === '' || (Array.isArray(value) && !value.length)) return;
+    lines.push(`${key}=${Array.isArray(value) ? value.join(',') : value}`);
+  };
+  add('moment', context.moment);
+  add('actor', context.actor);
+  add('attack', context.attack);
+  if (rangeUnknown) lines.push(`range=(${$l10n('SDM.SoundExplainRange')})`);
+  else add('range', context.range);
+  add('damageType', context.damageType);
+  if (context.weaponPresent) add('weaponPresent', 'true');
+  add('weaponKind', context.weaponKind);
+  add('weaponFeatures', context.weaponFeatures);
+  add('tags', context.tags);
+  return lines;
+}
+
+function attackCase(item) {
+  const source = itemEffectSource(item);
+  const { actor, tags } = actorInfo(item);
+  const features = list(item?.system?.features);
+  const ranged = rangedWeapon(item) || ['gun', 'laser', 'arrow'].includes(source.kind);
+  let kind = source.kind;
+  if (isUnarmed(item)) kind = ranged ? 'arrow' : 'slash';
+  else {
+    const energy = weaponEnergy(item);
+    if (energy) kind = ranged ? (energy === 'tech' ? 'oldtech' : 'laser') : 'energy';
+  }
+  const table = WEAPON_SOUNDS[ranged ? 'ranged' : 'melee'];
+  const fallback = table[kind] ?? table[ranged ? 'generic' : 'slash'];
+  const key = `weapon.${ranged ? 'ranged' : 'melee'}.${kind}`;
+  const range = rangeBand({ item });
+  const damageType = declaredDamageType(item) || (isUnarmed(item) ? `${item.actor?.system?.damage_type ?? ''}` : '');
+  const context = {
+    moment: 'attack',
+    actor,
+    tags,
+    attack: ranged ? 'ranged' : 'melee',
+    range,
+    damageType,
+    weaponPresent: true,
+    weaponKind: kind,
+    weaponFeatures: features
+  };
+  return {
+    label: $l10n('SDM.SoundRuleMomentAttack'),
+    key,
+    context,
+    rangeUnknown: !range,
+    ...resolveCase({ key, fallback, context, ownSound: source.sound, preset: presetItemSound(item.name) })
+  };
+}
+
+function castCase(item) {
+  const source = itemEffectSource(item);
+  const theme = itemVisualTheme(item, { kind: 'power' }) || 'physical';
+  const key = `theme.${theme}.cast`;
+  const fallback = THEME_SOUNDS[theme]?.cast ?? THEME_SOUNDS.physical.cast;
+  // A power's cast is announced without the attack's context (a cast from the sheet or a card)
+  const context = { moment: 'cast', theme };
+  return {
+    label: $l10n('SDM.SoundExplainCast'),
+    key,
+    context,
+    rangeUnknown: false,
+    ...resolveCase({ key, fallback, context, ownSound: source.sound, preset: presetItemSound(item.name) })
+  };
+}
+
+function damageCase(item) {
+  const source = itemEffectSource(item);
+  const { actor, tags } = actorInfo(item);
+  const features = list(item?.system?.features);
+  const type = declaredDamageType(item) || source.damageType;
+  const theme = source.theme || itemVisualTheme(item);
+  const ownSound = source.damageSound || source.sound;
+  const ownLabel = source.damageSound ? 'damageSound' : 'sound';
+  const context = {
+    moment: 'damage',
+    actor,
+    tags,
+    damageType: type,
+    weaponKind: source.kind,
+    weaponFeatures: features
+  };
+  let key;
+  let fallback;
+  if (type) {
+    key = `damage.${type}`;
+    fallback = DAMAGE_SOUNDS[type]?.[0] ?? '';
+  } else {
+    key = `theme.${theme}.impact`;
+    fallback = THEME_SOUNDS[theme]?.impact ?? THEME_SOUNDS.physical.impact;
+  }
+  return {
+    label: $l10n('SDM.SoundRulesDamage'),
+    key,
+    context,
+    rangeUnknown: false,
+    ...resolveCase({ key, fallback, context, ownSound, ownLabel })
+  };
+}
+
+function sourceName(data) {
+  switch (data.source) {
+    case 'item':
+      return data.ownLabel === 'damageSound' ? $l10n('SDM.VisualDamageSound') : $l10n('SDM.VisualSound');
+    case 'preset':
+      return $l10n('SDM.SoundExplainPreset');
+    case 'custom':
+      return `${$l10n('SDM.SoundExplainRule')} ${data.index}`;
+    case 'field':
+      return $l10n('SDM.SoundExplainField');
+    case 'default':
+      return $l10n('SDM.SoundExplainDefault');
+    default:
+      return $l10n('SDM.SoundExplainNone');
+  }
+}
+
+function preview(sound) {
+  if (!sound) return;
+  if (globalThis.Sequencer?.Database) {
+    try {
+      return new Sequence().sound().file(sound).globalSound().play({ local: true });
+    } catch (error) {
+      console.warn('SDM | the sound preview failed', error);
+    }
+  }
+  if (sound.includes('/')) return foundry.audio.AudioHelper.play({ src: sound, volume: 0.8 }, false);
+  return null;
+}
+
+/** The explainer window for an item: attack, damage (and a power's cast). */
+export function openSoundExplain(item) {
+  if (!item) return null;
+  const cases = [];
+  if (isPower(item)) cases.push(castCase(item));
+  else cases.push(attackCase(item));
+  cases.push(damageCase(item));
+
+  const rows = cases
+    .map(data => {
+      const cond = conditions(data.context, { rangeUnknown: data.rangeUnknown }).map(esc).join('<br>');
+      const sound = `${data.sound ?? ''}`;
+      const play = sound
+        ? `<button type="button" class="sdm-icon-button" data-sound="${esc(sound)}" data-tooltip="${esc($l10n('SDM.SoundRulePlay'))}" aria-label="${esc($l10n('SDM.SoundRulePlay'))}"><i class="fa-solid fa-play" inert></i></button>`
+        : '';
+      return (
+        `<tr><td><strong>${esc(data.label)}</strong><br><code>${esc(data.key)}</code></td>` +
+        `<td><code>${cond}</code></td>` +
+        `<td>${play} ${esc(sourceName(data))}<br><code>${sound ? esc(sound) : '—'}</code></td></tr>`
+      );
+    })
+    .join('');
+
+  const notes = [$l10n('SDM.SoundExplainHint')];
+  if (!item.actor) notes.push($l10n('SDM.SoundExplainNoActor'));
+  if (cases.some(data => data.rangeUnknown)) notes.push($l10n('SDM.SoundExplainRangeNote'));
+  if (!isPower(item) && weaponEnergy(item)) notes.push($l10n('SDM.SoundExplainTech'));
+  const html =
+    `<p class="notes">${notes.map(esc).join('<br>')}</p>` +
+    `<table class="sdm-sound-explain"><thead><tr>` +
+    `<th>${esc($l10n('SDM.SoundExplainMoment'))}</th>` +
+    `<th>${esc($l10n('SDM.SoundExplainConditions'))}</th>` +
+    `<th>${esc($l10n('SDM.SoundRuleSound'))}</th>` +
+    `</tr></thead><tbody>${rows}</tbody></table>`;
+
+  const dialog = new DialogV2({
+    classes: ['sdm', 'sdm-sound-explain-dialog'],
+    window: { title: `${$l10n('SDM.SoundExplain')} · ${item.name}`, resizable: true },
+    position: { width: 760 },
+    content: html,
+    buttons: [
+      {
+        action: 'rules',
+        label: $l10n('SDM.SoundConfigLabel'),
+        callback: async () => {
+          const { default: SoundConfig } = await import('./sound-config.mjs');
+          SoundConfig.open();
+        }
+      },
+      { action: 'close', label: 'Close', default: true, callback: () => {} }
+    ]
+  });
+
+  dialog.render({ force: true }).then(() => {
+    for (const button of dialog.element?.querySelectorAll('button[data-sound]') ?? []) {
+      button.addEventListener('click', event => {
+        event.preventDefault();
+        preview(button.dataset.sound);
+      });
+    }
+  });
+  return dialog;
+}

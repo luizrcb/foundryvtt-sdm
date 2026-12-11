@@ -261,7 +261,11 @@ export class HeroDiceUI {
       // …and what it came from (its name, look and sound), for the card and the impact
       const applied = sourceDiv.querySelector('[data-action="sdmApplyDamage"]')?.dataset ?? {};
       const fromName = applied.source ?? '';
-      const fromLook = { theme: applied.sourceTheme ?? '', sound: applied.sourceSound ?? '' };
+      const fromLook = {
+        theme: applied.sourceTheme ?? '',
+        sound: applied.sourceSound ?? '',
+        damageSound: applied.sourceDamageSound ?? ''
+      };
       fixSource = { name: fromName, ...fromLook, damageType: sourceKind.type };
       actions += applyDamageHtml(total, fromName, fromLook, { ...sourceKind, minimum: sourceMin });
       // Every target the damage was applied to (one, or each one an area hit), unless undone

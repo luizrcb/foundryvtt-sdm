@@ -257,11 +257,18 @@ export function customSoundRules() {
   return Array.isArray(rules) ? rules : [];
 }
 
+/** The first custom rule that fits, in order: its rule, its position and its sound (else null). */
+export function matchedSoundRule(context = {}) {
+  const rules = customSoundRules();
+  for (let index = 0; index < rules.length; index += 1) {
+    const rule = rules[index];
+    if (rule?.enabled === false || !rule?.sound) continue;
+    if (ruleMatches(rule.when, context)) return { rule, index, sound: rule.sound };
+  }
+  return null;
+}
+
 /** The first custom rule that fits, by order, else the given fallback. */
 export function resolveSound(context = {}, fallback = '') {
-  for (const rule of customSoundRules()) {
-    if (rule?.enabled === false || !rule?.sound) continue;
-    if (ruleMatches(rule.when, context)) return rule.sound;
-  }
-  return fallback;
+  return matchedSoundRule(context)?.sound ?? fallback;
 }

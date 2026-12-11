@@ -571,6 +571,7 @@ export default class SDMRoll {
           ? {
               sourceTheme: effectSource.theme,
               sourceSound: effectSource.sound,
+              ...(effectSource.damageSound ? { sourceDamageSound: effectSource.damageSound } : {}),
               ...(effectSource.kind ? { sourceKind: effectSource.kind } : {}),
               ...(effectSource.features?.length ? { sourceFeatures: effectSource.features } : {})
             }

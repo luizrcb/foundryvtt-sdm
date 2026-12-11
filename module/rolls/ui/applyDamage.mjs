@@ -26,6 +26,7 @@ export function applyDamageHtml(total, source = '', effect = '', kind = {}) {
   if (amount <= 0) return '';
   const theme = effect?.theme ?? '';
   const sound = effect?.sound ?? '';
+  const damageSound = effect?.damageSound ?? '';
   const kindOf = effect?.kind ?? '';
   const features = (effect?.features ?? []).join(',');
   // What it is (optional), for the target's resistance when the button applies it
@@ -34,7 +35,7 @@ export function applyDamageHtml(total, source = '', effect = '', kind = {}) {
     `${kind.type && kind.ignores ? ` data-ignores="${esc(kind.ignores)}"` : ''}` +
     `${kind.type && kind.minimum ? ` data-min="${Number(kind.minimum) || 0}"` : ''}`;
   const button = (mode, label, tooltip) =>
-    `<button type="button" data-action="sdmApplyDamage" data-mode="${mode}" data-amount="${amount}" data-source="${esc(source)}" data-source-theme="${esc(theme)}" data-source-sound="${esc(sound)}" data-source-kind="${esc(kindOf)}" data-source-features="${esc(features)}"${kindData} data-tooltip="${esc(game.i18n.localize(tooltip))}">${esc(label)}</button>`;
+    `<button type="button" data-action="sdmApplyDamage" data-mode="${mode}" data-amount="${amount}" data-source="${esc(source)}" data-source-theme="${esc(theme)}" data-source-sound="${esc(sound)}" data-source-damage-sound="${esc(damageSound)}" data-source-kind="${esc(kindOf)}" data-source-features="${esc(features)}"${kindData} data-tooltip="${esc(game.i18n.localize(tooltip))}">${esc(label)}</button>`;
   return (
     `<div class="sdm-apply-damage">` +
     button('full', `−${amount}`, 'SDM.ChatContextDamage') +
@@ -63,6 +64,7 @@ export function sourceOfMessage(message) {
     name,
     theme: `${flags.sourceTheme ?? ''}`.trim(),
     sound: `${flags.sourceSound ?? ''}`.trim(),
+    damageSound: `${flags.sourceDamageSound ?? ''}`.trim(),
     damageType: `${flags.damageType ?? ''}`.trim(),
     kind: `${flags.sourceKind ?? ''}`.trim(),
     features: [...(flags.sourceFeatures ?? [])]
@@ -144,6 +146,7 @@ export function bindApplyDamage(html) {
         name: button.dataset.source ?? '',
         theme: button.dataset.sourceTheme ?? '',
         sound: button.dataset.sourceSound ?? '',
+        damageSound: button.dataset.sourceDamageSound ?? '',
         damageType: button.dataset.damageType ?? '',
         kind: button.dataset.sourceKind ?? '',
         features: `${button.dataset.sourceFeatures ?? ''}`.split(',').filter(Boolean)
@@ -233,6 +236,7 @@ export function bindAreaApply(message, html) {
           name: `${flags.source ?? ''}`,
           theme: `${flags.sourceTheme ?? ''}`,
           sound: `${flags.sourceSound ?? ''}`,
+          damageSound: `${flags.sourceDamageSound ?? ''}`,
           damageType: rolledType,
           kind: `${flags.sourceKind ?? ''}`,
           features: [...(flags.sourceFeatures ?? [])]

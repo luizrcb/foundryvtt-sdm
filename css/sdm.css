@@ -13610,3 +13610,29 @@ a.sdm-proto-link.warn {
   display: flex;
   gap: 0.5rem;
 }
+
+/* What will play (app/sound-explain.mjs) */
+.sdm-sound-explain-dialog .sdm-sound-explain {
+  width: 100%;
+  border-collapse: collapse;
+}
+.sdm-sound-explain-dialog .sdm-sound-explain th,
+.sdm-sound-explain-dialog .sdm-sound-explain td {
+  padding: 0.25rem 0.4rem;
+  border-bottom: 1px solid var(--color-border-light-tertiary, #ccc);
+  vertical-align: top;
+  text-align: left;
+}
+.sdm-sound-explain-dialog .sdm-sound-explain th:nth-child(1) {
+  width: 22%;
+}
+.sdm-sound-explain-dialog .sdm-sound-explain th:nth-child(3) {
+  width: 30%;
+}
+.sdm-sound-explain-dialog .sdm-sound-explain code {
+  display: block;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

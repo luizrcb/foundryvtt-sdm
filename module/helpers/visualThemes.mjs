@@ -373,6 +373,8 @@ export function itemEffectSource(item) {
     // every kind of attack (Unarmed Damage), and its sound comes from its type or name
     theme: `${item.system?.visualTheme ?? ''}`.trim() || (damageType || !isPowerItem(item) ? '' : itemTextTheme(item)),
     sound: `${item.getFlag?.('sdm', 'visualSound') ?? ''}`.trim(),
+    // Its own damage sound (empty: the Sound above is used)
+    damageSound: `${item.getFlag?.('sdm', 'visualSoundDamage') ?? ''}`.trim(),
     // What its damage is: the look of the impact it causes
     damageType,
     // What the item is, for the sound rules (a natural weapon strikes like a claw)
