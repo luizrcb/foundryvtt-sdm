@@ -614,18 +614,7 @@ const THEME_WORDS = [
   ],
   [
     'radiant',
-    [
-      'radiant',
-      'light',
-      'glow',
-      'dawn',
-      'sunbeam',
-      'radiante',
-      'luz',
-      'brilho',
-      'brilhante',
-      'aurora'
-    ]
+    ['radiant', 'radiante']
   ],
   [
     'psychic',
@@ -765,7 +754,6 @@ const CATEGORY_THEMES = {
   relife: 'healing',
   machine: 'tech',
   magielectronics: 'tech',
-  light: 'radiant',
   glowing: 'radiant',
   void: 'void',
   vome: 'void',
