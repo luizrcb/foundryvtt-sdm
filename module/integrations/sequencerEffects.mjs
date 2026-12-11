@@ -4,10 +4,11 @@ import {
   damageSounds,
   effectAsset,
   guessVisualTheme,
+  itemKind,
+  itemVisualTheme,
   MOMENT_ASSETS,
   themeAssets,
   THEME_ASSETS,
-  weaponKind,
   WEAPON_ASSETS,
   weaponEnergy
 } from '../helpers/visualThemes.mjs';
@@ -72,16 +73,17 @@ function intensity() {
 }
 
 /** What a sound rule matches on: who attacks, with what, how far, and what it hurts. */
-function soundContext({ item = null, token = null, target = null, attack = '' } = {}) {
+function soundContext({ item = null, token = null, target = null, attack = '', hint = '' } = {}) {
   const actor = item?.actor ?? token?.actor ?? null;
   return {
     actor: actor?.type ?? '',
     tags: [...(actor?.system?.tags ?? [])].map(String),
     attack,
     weaponPresent: !!item,
-    weaponKind: item ? weaponKind(item.name, [...(item.system?.features ?? [])]) : '',
+    weaponKind: item ? itemKind(item) : '',
     weaponFeatures: [...(item?.system?.features ?? [])].map(String),
-    damageType: declaredDamageType(item) || '',
+    // An itemless attack has no damage type of its own: the actor's sheet says what it deals
+    damageType: declaredDamageType(item) || `${hint ?? ''}`.trim(),
     range: rangeBand({ item, source: token, target })
   };
 }
@@ -144,28 +146,7 @@ function playSound(
 }
 
 export function themeOfItem(item, kind = '', hint = '') {
-  if (!item) return 'physical';
-  const chosen = `${item.system?.visualTheme ?? ''}`.trim();
-  if (chosen) return chosen;
-  const power =
-    kind === 'album'
-      ? (item.system?.powers?.[item.system?.powers_current_index] ?? item.system?.powers?.[0])
-      : null;
-  const name = power?.name ? `${item.name} ${power.name}` : item.name;
-  return guessVisualTheme(
-    name,
-    item.system?.description ?? power?.description ?? '',
-    [...(item.system?.categories ?? [])],
-    {
-      // What its damage is, when it has a look of its own (a gun typed radiant, a mace typed electric);
-      // `hint` is what the actor's own damage is, for an attack with no weapon (an NPC's bite)
-      hint: declaredDamageType(item) || hint,
-      fallback:
-        item.system?.type === 'power' || kind === 'power' || kind === 'album'
-          ? 'psychic'
-          : 'physical'
-    }
-  );
+  return itemVisualTheme(item, { kind, hint }) || 'physical';
 }
 
 /** A lingering area's animation: its own (item / power), else its theme's loop. */
@@ -218,12 +199,13 @@ function tintFor(path, theme) {
   return /\.(grey|white)(\.|$)/i.test(`${path ?? ''}`) ? themeAssets(theme).tint : '';
 }
 
-/** One shot at a token or a point. */
+/** One shot at a token or a point, optionally travelling from another token. */
 function oneShot(
   path,
   {
     token = null,
     point = null,
+    from = null,
     tint = '',
     size = null,
     below = false,
@@ -234,9 +216,12 @@ function oneShot(
   if (!visualsOn() || !canvas?.ready || !path || intensity() === 'off') return null;
   const at = point ?? pointOf(token);
   if (!at) return null;
+  const start = from ? pointOf(from) : null;
   try {
     const sequence = new Sequence({ moduleName: 'sdm' });
-    const effect = sequence.effect().file(path).atLocation(at);
+    const effect = start
+      ? sequence.effect().file(path).atLocation(start).stretchTo(at)
+      : sequence.effect().file(path).atLocation(at);
     if (tint) effect.tint(tint);
     if (size) effect.size(size);
     else if (token) effect.scaleToObject(1.15);
@@ -715,6 +700,29 @@ function onDismiss({ tokens = [], raised = false } = {}) {
   });
 }
 
+/** A gear weapon: it has a look of its own (a blade, a claw, a gun), unlike a power or a consumable. */
+function isWeaponItem(item) {
+  if (!item) return false;
+  const features = item.system?.features;
+  const has = feature => (features?.has ? features.has(feature) : [...(features ?? [])].includes(feature));
+  return item.system?.type === 'weapon' || has('weapon');
+}
+
+/** A weapon kind's animation: its own, else the generic swing or shot. */
+function weaponAssetFor(kind, ranged) {
+  const table = WEAPON_ASSETS[ranged ? 'ranged' : 'melee'];
+  return table[kind] ?? table[ranged ? 'generic' : 'slash'] ?? '';
+}
+
+/** An actor's token on the viewed scene. */
+function sceneToken(actor) {
+  return (
+    actor
+      ?.getActiveTokens?.(false, false)
+      ?.find(placeable => placeable.document?.parent === canvas?.scene) ?? null
+  );
+}
+
 /** A simple theme visual when Automated Animations has no preset (or is not active). */
 export function playFallback({ item, actor, targets = [], region = null, hint = '' } = {}) {
   if (!visualsOn() || intensity() === 'off') return false;
@@ -738,15 +746,22 @@ export function playFallback({ item, actor, targets = [], region = null, hint = 
       return false;
     }
   }
-  const source = actor
-    ?.getActiveTokens?.(false, false)
-    ?.find(placeable => placeable.document?.parent === canvas?.scene);
+  const source = sceneToken(actor);
   if (!source) return false;
+  // A plain weapon (a blade, a claw, a gun) plays its kind's own animation on the target; a power, a
+  // consumable or an elemental weapon keeps the theme's cast and impact
+  const kind = isWeaponItem(item) && !weaponEnergy(item) ? itemKind(item) : '';
+  const ranged = !!kind && (rangedWeapon(item) || ['gun', 'laser', 'arrow'].includes(kind));
+  const swing = kind ? weaponAssetFor(kind, ranged) : '';
+  if (swing) {
+    const target = sceneToken(targets.find(Boolean));
+    if (ranged && target && target !== source) oneShot(swing, { token: target, from: source });
+    else oneShot(swing, { token: target ?? source });
+    return true;
+  }
   oneShot(themeAssets(theme).cast, { token: source });
   for (const target of targets) {
-    const token = target
-      ?.getActiveTokens?.(false, false)
-      ?.find(placeable => placeable.document?.parent === canvas?.scene);
+    const token = sceneToken(target);
     if (token) oneShot(themeAssets(theme).impact, { token });
   }
   return true;
@@ -842,7 +857,14 @@ function onAttackSound({ item, power = '', token, message, attack = '', targets 
     return;
   }
   const generic = !item || isUnarmedItem(item);
-  const context = soundContext({ item, token, target: tokenFor(targets?.[0]), attack });
+  // An itemless attack knows no damage type of its own: the actor's sheet says what it deals
+  const context = soundContext({
+    item,
+    token,
+    target: tokenFor(targets?.[0]),
+    attack,
+    hint: generic ? `${token?.actor?.system?.damage_type ?? ''}` : ''
+  });
   if (generic) {
     const type = `${attack || 'melee'}`.toLowerCase();
     const ranged = context.range ? context.range !== 'close' : type !== 'melee';
@@ -860,7 +882,7 @@ function onAttackSound({ item, power = '', token, message, attack = '', targets 
   if (power || item.system?.type === 'power') {
     return playSound(themeCast(themeOfItem(item, power ? 'power' : ''), context), { token });
   }
-  const kindOfWeapon = weaponKind(item.name, [...(item.system?.features ?? [])]);
+  const kindOfWeapon = itemKind(item);
   // A gun or a bow shoots even at close range
   const ranged = rangedWeapon(item) || ['gun', 'laser', 'arrow'].includes(kindOfWeapon);
   // An energy weapon (typed radiant, electric, psychic…) or oldtech machinery hums, it doesn't bang
