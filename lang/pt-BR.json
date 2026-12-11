@@ -5332,6 +5332,8 @@
   "SDM.SoundRuleEnabled": "Ativa",
   "SDM.SoundRuleSound": "Som",
   "SDM.SoundRuleWeapon": "Tipo de arma",
+  "SDM.SoundRuleWithWeapon": "Com arma",
+  "SDM.SoundRuleNoWeapon": "Sem arma",
   "SDM.SoundRuleFeatures": "Features (vírgula)",
   "SDM.SoundRuleTags": "Tags de criatura (vírgula)",
   "SDM.SoundRuleAny": "Qualquer",

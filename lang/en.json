@@ -5327,6 +5327,8 @@
   "SDM.SoundRuleEnabled": "Enabled",
   "SDM.SoundRuleSound": "Sound",
   "SDM.SoundRuleWeapon": "Weapon kind",
+  "SDM.SoundRuleWithWeapon": "With weapon",
+  "SDM.SoundRuleNoWeapon": "No weapon",
   "SDM.SoundRuleFeatures": "Features (comma)",
   "SDM.SoundRuleTags": "Creature tags (comma)",
   "SDM.SoundRuleAny": "Any",

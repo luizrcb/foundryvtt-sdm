@@ -33,6 +33,8 @@ const MOMENTS = {
   light: 'SDM.SoundMomentLight'
 };
 const RANGES = { '': 'SDM.SoundRuleAny', close: 'SDM.RangeClose', short: 'SDM.RangeShort', medium: 'SDM.RangeMedium', long: 'SDM.RangeLong' };
+// An attack with no weapon (an NPC's own damage), or with one
+const WEAPONS = { '': 'SDM.SoundRuleAny', true: 'SDM.SoundRuleWithWeapon', false: 'SDM.SoundRuleNoWeapon' };
 
 export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -79,6 +81,7 @@ export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV
         ...rule,
         index,
         when: rule.when ?? {},
+        weaponPresent: rule.when?.weaponPresent == null ? '' : `${rule.when.weaponPresent}`,
         tags: (rule.when?.tags ?? []).join(', '),
         features: (rule.when?.weaponFeatures ?? []).join(', ')
       })),
@@ -87,6 +90,7 @@ export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV
         attack: ATTACKS,
         moment: MOMENTS,
         range: RANGES,
+        weapon: WEAPONS,
         damage: { '': 'SDM.SoundRuleAny', ...CONFIG.SDM.damageTypes }
       },
       groups: SOUND_RULE_GROUPS.map(group => ({
@@ -110,6 +114,8 @@ export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV
       }
       const weapon = `${get('weaponKind')?.value ?? ''}`.trim();
       if (weapon) when.weaponKind = weapon;
+      const weaponPresent = `${get('weaponPresent')?.value ?? ''}`.trim();
+      if (weaponPresent) when.weaponPresent = weaponPresent === 'true';
       const tags = `${get('tags')?.value ?? ''}`.split(',').map(tag => tag.trim()).filter(Boolean);
       if (tags.length) when.tags = tags;
       const features = `${get('features')?.value ?? ''}`.split(',').map(feature => feature.trim()).filter(Boolean);

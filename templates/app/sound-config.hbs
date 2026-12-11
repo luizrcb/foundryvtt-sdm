@@ -16,6 +16,7 @@
           <select data-field="attack">{{selectOptions @root.choices.attack selected=rule.when.attack localize=true}}</select>
           <select data-field="range">{{selectOptions @root.choices.range selected=rule.when.range localize=true}}</select>
           <select data-field="damage">{{selectOptions @root.choices.damage selected=rule.when.damageType localize=true}}</select>
+          <select data-field="weaponPresent">{{selectOptions @root.choices.weapon selected=rule.weaponPresent localize=true}}</select>
         </div>
         <div class="sdm-sound-rule-line">
           <input type="text" data-field="weaponKind" value="{{rule.when.weaponKind}}" placeholder="{{localize 'SDM.SoundRuleWeapon'}}">

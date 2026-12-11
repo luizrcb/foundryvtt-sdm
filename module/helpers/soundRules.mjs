@@ -131,7 +131,14 @@ export function weaponSoundFor(kind, ranged = false, context = {}) {
   const table = ranged ? WEAPON_SOUNDS.ranged : WEAPON_SOUNDS.melee;
   const fallback = soundRule(`weapon.${ranged ? 'ranged' : 'melee'}.${kind}`, table[kind] ?? table[ranged ? 'generic' : 'slash']);
   return resolveSound(
-    { ...context, moment: 'attack', attack: context.attack ?? (ranged ? 'ranged' : 'melee'), weaponKind: kind, weaponPresent: true, range: context.range ?? (ranged ? '' : 'close') },
+    {
+      ...context,
+      moment: 'attack',
+      attack: context.attack ?? (ranged ? 'ranged' : 'melee'),
+      weaponKind: kind,
+      weaponPresent: context.weaponPresent ?? true,
+      range: context.range ?? (ranged ? '' : 'close')
+    },
     fallback
   );
 }
