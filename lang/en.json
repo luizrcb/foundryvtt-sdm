@@ -5273,6 +5273,7 @@
   "SDM.SoundRulesWeapons": "Weapons",
   "SDM.SoundRulesThemes": "Themes",
   "SDM.SoundRulesMoments": "Moments",
+  "SDM.SoundRuleDamage": "damage",
   "SDM.SoundRuleCast": "cast",
   "SDM.SoundRuleImpact": "impact",
   "SDM.SoundRuleMelee": "melee",
