@@ -3,7 +3,7 @@ import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
 import { restoreAll } from './use-item.mjs';
 import { resetCountersOnRest } from '../helpers/counters.mjs';
 import { deleteEffects } from '../helpers/deleteEffects.mjs';
-import { announce } from '../integrations/systemHooks.mjs';
+import { announce, noteLifeSource } from '../integrations/systemHooks.mjs';
 
 /**
  * Rest (one week): remove one affliction or insult —
@@ -141,10 +141,12 @@ export async function restActor(actorOrUuid, { choice, ability, burdenId, clearC
       const current = Number(options.life.value) || 0;
       const missing = Math.max(0, (Number(options.life.max) || 0) - current);
       const amount = halfUp(missing);
+      noteLifeSource(actor, { quiet: true });
       await actor.update({ 'system.life.value': current + amount });
       await postRest(actor, $fmt('SDM.Rest.ChatLifeHalf', { amount }), await endConditions(), silent);
       return picked;
     }
+    noteLifeSource(actor, { quiet: true });
     await restoreAll(actor, 'life');
     await postRest(actor, $l10n('SDM.Rest.ChatLife'), await endConditions(), silent);
     return picked;

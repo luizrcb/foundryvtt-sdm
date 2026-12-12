@@ -35,6 +35,10 @@ const APPLY_ACTION = 'useItemApply';
 const { DialogV2 } = foundry.applications.api;
 const esc = text => foundry.utils.escapeHTML?.(String(text ?? '')) ?? String(text ?? '');
 
+/** A life change that is part of a Use: the action already played its cue, so the impact stays quiet. */
+const quietSource = source =>
+  source ? (typeof source === 'string' ? { name: source, quiet: true } : { ...source, quiet: true }) : { quiet: true };
+
 /** "full": restore everything (all missing life / all ability points) instead of a roll. */
 export const isFullRestore = formula => `${formula ?? ''}`.trim().toLowerCase() === 'full';
 
@@ -380,12 +384,13 @@ async function applyToActor({ actorUuid, restores = [], restore, effects }) {
       continue;
     }
     if (restore?.full) {
+      if (restore.kind === 'life') noteLifeSource(actor, { quiet: true });
       await restoreAll(actor, restore.kind, restore.group);
       continue;
     }
     // Harm: life lost by whoever takes it (temporary life first, like damage)
     if (restore?.kind === 'harm' && restore.amount > 0) {
-      noteLifeSource(actor, restore.source || restore.reason || '');
+      noteLifeSource(actor, quietSource(restore.source || restore.reason || ''));
       await actor.applyDamage(restore.amount, 1, false, true, {
         reason: restore.reason ?? '',
         source: restore.source
@@ -394,7 +399,7 @@ async function applyToActor({ actorUuid, restores = [], restore, effects }) {
     }
     // Healing (undoing damage applied automatically)
     if (restore?.kind === 'heal' && restore.amount > 0) {
-      noteLifeSource(actor, restore.source || restore.reason || '');
+      noteLifeSource(actor, quietSource(restore.source || restore.reason || ''));
       await actor.applyDamage(restore.amount, -1, false, true, {
         reason: restore.reason ?? '',
         source: restore.source
@@ -407,7 +412,7 @@ async function applyToActor({ actorUuid, restores = [], restore, effects }) {
       continue;
     }
     if (restore?.kind === 'life' && restore.amount > 0) {
-      noteLifeSource(actor, restore.source || restore.reason || '');
+      noteLifeSource(actor, quietSource(restore.source || restore.reason || ''));
       await actor.applyDamage(restore.amount, -1, false, true, {
         reason: restore.reason ?? '',
         source: restore.source
@@ -1259,7 +1264,7 @@ async function payUseCost(item, actor) {
     ui.notifications.warn($fmt('SDM.Use.CostShort', { item: item.name, cost: parts.join(', ') }));
     return null;
   }
-  if (amounts.life) await changeLifeOf(actor, amounts.life, { reason: item.name });
+  if (amounts.life) await changeLifeOf(actor, amounts.life, { reason: item.name, source: quietSource(item.name) });
   if (amounts.hero) await actor.update({ 'system.hero_dice.value': heroNow - amounts.hero });
   if (amounts.ability) await damageAbilityOf(actor, abilityKey, amounts.ability, item.name);
   return parts;

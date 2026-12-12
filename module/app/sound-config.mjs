@@ -55,7 +55,7 @@ const MOMENTS = {
   levelUp: 'SDM.SoundMomentLevelUp',
   upgrade: 'SDM.SoundMomentUpgrade',
   consumeSupply: 'SDM.SoundMomentConsumeSupply',
-  readItem: 'SDM.SoundMomentReadItem'
+  equip: 'SDM.SoundMomentEquip'
 };
 const ITEM_TYPES = {
   '': 'SDM.SoundRuleAny',

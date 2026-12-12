@@ -1380,7 +1380,7 @@ async function onTieSacrifice(message, button) {
     const type = button.dataset.damageType ?? '';
     // The weapon's type, as the splash's other hits took it
     const dealt = type ? resolveDamage(actor, { total: amount, type, ignores: button.dataset.ignores ?? '', minimum: Number(button.dataset.min) || 0 }).amount : amount;
-    const source = { name: button.dataset.reason ?? '', ...(type ? { damageType: type } : {}) };
+    const source = { name: button.dataset.reason ?? '', ...(type ? { damageType: type } : {}), quiet: true };
     if (actor) await changeLifeOf(actor, dealt, { reason: button.dataset.reason, source });
   }
   await message.update({ content: div.innerHTML, 'flags.sdm': flags });

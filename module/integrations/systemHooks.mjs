@@ -11,7 +11,7 @@
  * - sdm.splash { actor, token, item, targets, hits, message }
  * - sdm.areaPlaced / sdm.areaRemoved { region, item, actor, token, shape, inside }
  * - sdm.hazard { behavior, region, token, damage, damageType, condition, saved }
- * - sdm.damageApplied { token, actor, amount, healing, source, sourceTheme, sourceSound, sourceDamageSound, sourceDamageType, sourceKind, sourceFeatures }
+ * - sdm.damageApplied { token, actor, amount, healing, source, sourceTheme, sourceSound, sourceDamageSound, sourceDamageType, sourceKind, sourceFeatures, quiet }
  * - sdm.auraEnter / sdm.auraLeave { token, effect, source }
  * - sdm.deploy / sdm.recall { item, actor, token }
  * - sdm.lightLeft / sdm.lightPickedUp { item, token, light }
@@ -20,7 +20,7 @@
  * - sdm.summon { tokens, actor, item, raised }
  * - sdm.dismiss { tokens, raised }
  * - sdm.itemWear { item, actor, wear }
- * - sdm.readItem { item, actor }
+ * - sdm.equip { item, actor }
  * - sdm.rest { actor }
  * - sdm.levelUp { actor, level }
  * - sdm.upgrade { actor, item, upgrade }
@@ -85,8 +85,8 @@ const lifeSource = new Map();
 
 /** A life change's source: its name, the item's theme, its own Sounds, and its damage type. */
 function lifeSourceOf(source) {
-  if (!source) return { name: '', theme: '', sound: '', damageSound: '', damageType: '', kind: '', features: [] };
-  if (typeof source === 'string') return { name: source.trim(), theme: '', sound: '', damageSound: '', damageType: '', kind: '', features: [] };
+  if (!source) return { name: '', theme: '', sound: '', damageSound: '', damageType: '', kind: '', features: [], quiet: false };
+  if (typeof source === 'string') return { name: source.trim(), theme: '', sound: '', damageSound: '', damageType: '', kind: '', features: [], quiet: false };
   return {
     name: `${source.name ?? ''}`.trim(),
     theme: `${source.theme ?? ''}`.trim(),
@@ -94,15 +94,17 @@ function lifeSourceOf(source) {
     damageSound: `${source.damageSound ?? ''}`.trim(),
     damageType: `${source.damageType ?? ''}`.trim(),
     kind: `${source.kind ?? ''}`.trim(),
-    features: [...(source.features ?? [])].map(String)
+    features: [...(source.features ?? [])].map(String),
+    // The action that caused it already played its own cue: no impact sound
+    quiet: !!source.quiet
   };
 }
 
-/** Remember what caused a life change: a name, or `{ name, theme, sound, damageType }` (short-lived). */
+/** Remember what caused a life change: a name, or `{ name, theme, sound, damageType, quiet }` (short-lived). */
 export function noteLifeSource(actor, source = '') {
   if (!actor?.uuid) return;
   const entry = lifeSourceOf(source);
-  if (!entry.name && !entry.theme && !entry.sound && !entry.damageSound && !entry.damageType && !entry.kind) return;
+  if (!entry.name && !entry.theme && !entry.sound && !entry.damageSound && !entry.damageType && !entry.kind && !entry.quiet) return;
   lifeSource.set(actor.uuid, { ...entry, at: Date.now() });
 }
 
@@ -150,7 +152,8 @@ function onUpdateActor(actor, changes, options, userId) {
     sourceDamageSound: life.damageSound,
     sourceDamageType: life.damageType,
     sourceKind: life.kind,
-    sourceFeatures: life.features
+    sourceFeatures: life.features,
+    quiet: life.quiet
   });
 }
 

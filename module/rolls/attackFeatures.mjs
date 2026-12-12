@@ -373,7 +373,7 @@ export function bindAttackFeatures(html) {
     for (const r of hits) {
       const dealt = resolveDamage(r.token.actor, { total: amount, ...kind });
       if (dealt.mode) resistedNames.push(`${r.token.actor.name}: ${dealt.amount} (${game.i18n.localize(CONFIG.SDM.resistanceModes[dealt.mode])})`);
-      await changeLifeOf(r.token.actor, dealt.amount, { reason: item?.name ?? '', source: itemEffectSource(item) });
+      await changeLifeOf(r.token.actor, dealt.amount, { reason: item?.name ?? '', source: { ...itemEffectSource(item), quiet: true } });
     }
     if (resistedNames.length) ui.notifications.info(resistedNames.join('; '));
     // The burst on everyone it reached (visual effects, macros): a second animation, after the attack's

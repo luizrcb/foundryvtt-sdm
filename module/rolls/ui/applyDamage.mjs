@@ -21,7 +21,7 @@ export function damageKindOfMessage(message) {
   return { type, ignores: `${flags.damageIgnores ?? ''}`, minimum: minimumOf(message.rolls?.[0]) };
 }
 
-export function applyDamageHtml(total, source = '', effect = '', kind = {}) {
+export function applyDamageHtml(total, source = '', effect = '', kind = {}, quiet = false) {
   const amount = Number(total) || 0;
   if (amount <= 0) return '';
   const theme = effect?.theme ?? '';
@@ -35,7 +35,7 @@ export function applyDamageHtml(total, source = '', effect = '', kind = {}) {
     `${kind.type && kind.ignores ? ` data-ignores="${esc(kind.ignores)}"` : ''}` +
     `${kind.type && kind.minimum ? ` data-min="${Number(kind.minimum) || 0}"` : ''}`;
   const button = (mode, label, tooltip) =>
-    `<button type="button" data-action="sdmApplyDamage" data-mode="${mode}" data-amount="${amount}" data-source="${esc(source)}" data-source-theme="${esc(theme)}" data-source-sound="${esc(sound)}" data-source-damage-sound="${esc(damageSound)}" data-source-kind="${esc(kindOf)}" data-source-features="${esc(features)}"${kindData} data-tooltip="${esc(game.i18n.localize(tooltip))}">${esc(label)}</button>`;
+    `<button type="button" data-action="sdmApplyDamage" data-mode="${mode}" data-amount="${amount}" data-source="${esc(source)}" data-source-theme="${esc(theme)}" data-source-sound="${esc(sound)}" data-source-damage-sound="${esc(damageSound)}" data-source-kind="${esc(kindOf)}" data-source-features="${esc(features)}"${kindData}${quiet ? ' data-quiet="true"' : ''} data-tooltip="${esc(game.i18n.localize(tooltip))}">${esc(label)}</button>`;
   return (
     `<div class="sdm-apply-damage">` +
     button('full', `−${amount}`, 'SDM.ChatContextDamage') +
@@ -67,7 +67,9 @@ export function sourceOfMessage(message) {
     damageSound: `${flags.sourceDamageSound ?? ''}`.trim(),
     damageType: `${flags.damageType ?? ''}`.trim(),
     kind: `${flags.sourceKind ?? ''}`.trim(),
-    features: [...(flags.sourceFeatures ?? [])]
+    features: [...(flags.sourceFeatures ?? [])],
+    // The attack/power/area card already played its own cue: the impact stays quiet
+    quiet: !!(flags.attackItem || flags.power || flags.areaCard)
   };
 }
 
@@ -149,7 +151,8 @@ export function bindApplyDamage(html) {
         damageSound: button.dataset.sourceDamageSound ?? '',
         damageType: button.dataset.damageType ?? '',
         kind: button.dataset.sourceKind ?? '',
-        features: `${button.dataset.sourceFeatures ?? ''}`.split(',').filter(Boolean)
+        features: `${button.dataset.sourceFeatures ?? ''}`.split(',').filter(Boolean),
+        quiet: button.dataset.quiet === 'true'
       };
       // What the roll was (optional): the target's resistance applies to it
       const kind = button.dataset.damageType
@@ -230,7 +233,7 @@ export function bindAreaApply(message, html) {
   const flags = message.flags?.sdm ?? {};
   const rolledType = `${flags.damageType ?? ''}`;
   const effectSource = cardItem
-    ? { ...itemEffectSource(cardItem), ...(rolledType ? { damageType: rolledType } : {}) }
+    ? { ...itemEffectSource(cardItem), ...(rolledType ? { damageType: rolledType } : {}), quiet: true }
     : flags.source || rolledType
       ? {
           name: `${flags.source ?? ''}`,
@@ -239,7 +242,8 @@ export function bindAreaApply(message, html) {
           damageSound: `${flags.sourceDamageSound ?? ''}`,
           damageType: rolledType,
           kind: `${flags.sourceKind ?? ''}`,
-          features: [...(flags.sourceFeatures ?? [])]
+          features: [...(flags.sourceFeatures ?? [])],
+          quiet: true
         }
       : '';
   const shares = [...box.querySelectorAll('.sdm-area-share')];

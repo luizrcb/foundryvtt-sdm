@@ -634,10 +634,13 @@ function onEffectCreated(effect, data, userId) {
     ?.getActiveTokens?.(false, false)
     ?.find(placeable => placeable.document?.parent === canvas?.scene);
   if (!token) return;
+  const item = effectItem(effect);
+  // Several effects applied by one action (a power with auras, say) make one cue
+  if (!cueOnce(auraCues, `aura|${actor.uuid}|${item?.uuid ?? ''}`)) return;
   const theme = auraTheme(effect);
   const context = { ...momentContext(token, 'aura'), theme };
   const sound =
-    itemMomentSound(effectItem(effect), 'aura') ||
+    itemMomentSound(item, 'aura') ||
     effectAsset(effect.name)?.sound ||
     momentSound('aura', context) ||
     themeCast(theme, context);
@@ -672,7 +675,8 @@ function onDamage({
   sourceDamageSound = '',
   sourceDamageType = '',
   sourceKind = '',
-  sourceFeatures = []
+  sourceFeatures = [],
+  quiet = false
 } = {}) {
   if (intensity() === 'off' || !(amount > 0)) return;
   // The item's own theme (its sheet's field) decides, then the damage type it declares, even over a
@@ -680,6 +684,13 @@ function onDamage({
   const theme =
     sourceTheme ||
     guessVisualTheme(source ?? '', '', [], { hint: sourceDamageType, fallback: 'physical' });
+  // The action that caused it (an attack, a use, an area, a rest) already played its cue: the impact
+  // keeps its visual, not a second sound
+  if (quiet) {
+    if (intensity() !== 'full') return;
+    oneShot(healing ? themeAssets('healing').cast : themeAssets(theme).impact, { token });
+    return;
+  }
   // An item's own Damage sound wins on damage (its Sound on anything else), then its theme's; else the
   // damage type's own hit (types that share a theme sound apart), then the theme's. Healing with no
   // source keeps the generic heal
@@ -807,10 +818,15 @@ function onAuraEnter({ token, effect, source = '' } = {}) {
     fallback: 'psychic'
   });
   const path = themeAssets(theme).burst;
+  const item = effectItem(effect);
+  const sound =
+    itemMomentSound(item, 'auraEnter') || momentSound('sparkle', momentContext(token, 'aura'));
+  // One cue per token/action, not one per aura effect it received
+  const once = cueOnce(auraCues, `enter|${token?.document?.uuid ?? token?.id ?? ''}|${item?.uuid ?? ''}`);
   oneShot(path, {
     token,
     tint: tintFor(path, theme),
-    sound: itemMomentSound(effectItem(effect), 'auraEnter') || momentSound('sparkle', momentContext(token, 'aura'))
+    sound: once ? sound : ''
   });
 }
 
@@ -865,13 +881,14 @@ function onItemWear({ item = null, wear = '' } = {}) {
   if (!item || !key || !soundOn() || intensity() === 'off') return;
   const sound = itemMomentSound(item, key) || momentSound(key, itemMomentContext(item, key));
   if (!sound) return;
+  if (key === 'recharge') markActionCue('recharge', item.actor ?? null);
   playSound(sound, { token: sceneToken(item.actor ?? null) });
 }
 
-/** An item shared to chat (read to the table): its own cue, when it has one. */
-function onReadItem({ item = null, actor = null } = {}) {
+/** The item was readied (equipped): its own cue, when it has one. */
+function onEquip({ item = null, actor = null } = {}) {
   if (!item || !soundOn() || intensity() === 'off') return;
-  const sound = itemMomentSound(item, 'readItem') || momentSound('readItem', itemMomentContext(item, 'readItem'));
+  const sound = itemMomentSound(item, 'equip') || momentSound('equip', itemMomentContext(item, 'equip'));
   if (!sound) return;
   playSound(sound, { token: sceneToken(actor ?? item.actor ?? null) });
 }
@@ -1011,13 +1028,18 @@ export function playItemAnimation(path = '', { actor = null, targets = [], regio
 function onSplash({ item, hits = [] } = {}) {
   if (intensity() === 'off') return;
   const theme = themeOfItem(item);
-  for (const actor of hits)
-    oneShot(themeAssets(theme).burst, {
+  // One cue for the whole splash, not one per token it reached
+  const sound = itemMomentSound(item, 'splash') || momentSound('splash');
+  let withSound = !!sound;
+  for (const actor of hits) {
+    const played = oneShot(themeAssets(theme).burst, {
       token: actor
         ?.getActiveTokens?.(false, false)
         ?.find(t => t.document?.parent === canvas?.scene),
-      sound: itemMomentSound(item, 'splash') || momentSound('splash')
+      sound: withSound ? sound : ''
     });
+    if (played) withSound = false;
+  }
 }
 
 // A cone or line is drawn as rows of squares: AA would play one effect per row, so these areas get
@@ -1088,9 +1110,37 @@ function soundOnce(message, key) {
   return true;
 }
 
+// The last cue a specific moment played for an actor (a recharge, say), so the action's generic cue
+// can stay quiet instead of layering on top of it.
+const actionCues = new Map();
+function markActionCue(kind, actor) {
+  if (!actor?.uuid) return;
+  actionCues.set(`${kind}|${actor.uuid}`, Date.now());
+}
+function actionCueRecent(kind, actor, window = 1500) {
+  if (!actor?.uuid) return false;
+  const key = `${kind}|${actor.uuid}`;
+  const at = actionCues.get(key);
+  for (const [entry, time] of actionCues) if (Date.now() - time > 60_000) actionCues.delete(entry);
+  return !!at && Date.now() - at < window;
+}
+
+// Aura cues from one action (several effects applied together) play once
+const auraCues = new Map();
+function cueOnce(map, key, window = 600) {
+  const now = Date.now();
+  const at = map.get(key);
+  for (const [entry, time] of map) if (now - time > 60_000) map.delete(entry);
+  if (at && now - at < window) return false;
+  map.set(key, now);
+  return true;
+}
+
 /** An attack: the weapon's swing or shot; a power's cast (once, also for an attack made with a power). */
-function onAttackSound({ item, power = '', token, message, attack = '', targets = [] } = {}) {
+function onAttackSound({ item, power = '', token, message, attack = '', targets = [], region = null, areaId = '' } = {}) {
   if (!soundOn() || intensity() === 'off') return;
+  // An area attack's own cue plays when the area is placed (one cue per action)
+  if (region || areaId) return;
   if (!soundOnce(message, 'cast')) return;
   const ownSound = itemMomentSound(item, 'attack', power);
   if (ownSound) {
@@ -1141,8 +1191,10 @@ function onAttackSound({ item, power = '', token, message, attack = '', targets 
 }
 
 /** A power cast: its theme's cast sound (the attack's own hook already did it for an attack with a power). */
-function onPowerSound({ item, power = '', token, message } = {}) {
+function onPowerSound({ item, power = '', token, message, region = null, areaId = '' } = {}) {
   if (!item || !soundOn() || intensity() === 'off') return;
+  // An area power's own cue plays when the area is placed (one cue per action)
+  if (region || areaId) return;
   if (!soundOnce(message, 'cast')) return;
   const theme = themeOfItem(item, item.system?.powers?.length ? 'album' : 'power');
   const context = { ...momentContext(token, 'cast'), theme };
@@ -1153,8 +1205,10 @@ function onPowerSound({ item, power = '', token, message } = {}) {
 }
 
 /** A consumable used: a healing shimmer or the theme's impact (an area's burst sounds once on placement). */
-function onUseSound({ item, token, region = null } = {}) {
-  if (!item || region || !soundOn() || intensity() === 'off') return;
+function onUseSound({ item, token, region = null, areaId = '' } = {}) {
+  if (!item || region || areaId || !soundOn() || intensity() === 'off') return;
+  // A recharge (a replenisher, a wear action) already made its own cue: the Use stays quiet
+  if (actionCueRecent('recharge', item.actor ?? null)) return;
   const theme = themeOfItem(item);
   // What its Harm damage is (the Damage type field): that type's hit comes first, whatever the Use is
   const context = useMomentContext(item, token);
@@ -1240,7 +1294,7 @@ export function setupSequencerEffects() {
   Hooks.on('sdm.summon', onSummon);
   Hooks.on('sdm.dismiss', onDismiss);
   Hooks.on('sdm.itemWear', onItemWear);
-  Hooks.on('sdm.readItem', onReadItem);
+  Hooks.on('sdm.equip', onEquip);
   Hooks.on('sdm.rest', onRest);
   Hooks.on('sdm.levelUp', onLevelUp);
   Hooks.on('sdm.upgrade', onUpgrade);

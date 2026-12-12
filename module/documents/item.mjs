@@ -1104,10 +1104,7 @@ export class SdmItem extends Item {
       chatMessageData.rollMode = CONST.DICE_ROLL_MODES.BLIND;
     }
 
-    const message = await createChatMessage(chatMessageData);
-    // The item was read to the table (its card): its own Read cue, if it has one
-    announce('readItem', { item: this, actor: this.actor ?? actor ?? null });
-    return message;
+    return createChatMessage(chatMessageData);
   }
 
   async toggleReadied() {
@@ -1128,6 +1125,8 @@ export class SdmItem extends Item {
     }
 
     await this.update({ 'system.readied': nextValue });
+    // Ready (equipped): its own cue, when it has one (unreadying is silent)
+    if (nextValue) announce('equip', { item: this, actor: this.actor ?? null });
   }
 
   /**

@@ -523,7 +523,9 @@ export default class SDMRoll {
     // Damage: apply it to the selected tokens (also in the card's right-click menu)
     // (not on an area's card: it has a button per token, and Apply to all)
     const areaButtons = shares.length || (areaPlacedBlock && !isAttack);
-    if (!areaButtons && (isDamage || ((isPower || isPowerAlbum) && this.roll.dice.length))) actions += applyDamageHtml(this.roll.total, this.#sourceName, effectSource, damageKind);
+    if (!areaButtons && (isDamage || ((isPower || isPowerAlbum) && this.roll.dice.length)))
+      // An attack/power card, or an area, already played its cue; a direct damage card did not
+      actions += applyDamageHtml(this.roll.total, this.#sourceName, effectSource, damageKind, !isDamage || this.areaTargets.length > 0);
 
     // What kind of damage it is: its type (a card without one says nothing, as before)
     const damageTypeKey = damageKind.type ? CONFIG.SDM.damageTypes?.[damageKind.type] : '';
@@ -616,11 +618,14 @@ export default class SDMRoll {
     // What follows the roll (damage applied, a trigger's condition or save) comes after its card: wait
     // for its 3D dice (Dice So Nice) to land
     if ((autoShares.length || firedTriggers.length) && rollMessage?.id) await game.dice3d?.waitFor3DAnimationByMessageID?.(rollMessage.id);
+    // An attack/power card, or an area, already played its cue; a direct damage card did not
+    const quietImpact = !isDamage || this.areaTargets.length > 0;
     for (const share of autoShares)
       await changeLifeOf(share.target, share.amount, {
         reason: this.#sourceName,
-        // The item's look and damage (an NPC's own damage has no item: its name and type)
-        source: effectSource || (damageKind.type ? { name: this.#sourceName, damageType: damageKind.type } : '')
+        source: effectSource
+          ? { ...effectSource, quiet: quietImpact }
+          : { name: this.#sourceName, damageType: damageKind.type, quiet: quietImpact }
       });
     // An area resolved by a save: everyone inside saves
     if (areaPlacedBlock?.card.save && rollMessage) await requestAreaSaves(rollMessage);
