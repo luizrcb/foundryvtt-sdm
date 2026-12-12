@@ -663,6 +663,7 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       { name: 'flags.sdm.sounds.splash', label: 'SDM.SoundMomentSplash', value: soundValue('splash') },
       { name: 'flags.sdm.sounds.formTake', label: 'SDM.SoundMomentFormTake', value: soundValue('formTake') },
       { name: 'flags.sdm.sounds.formEnd', label: 'SDM.SoundMomentFormEnd', value: soundValue('formEnd') },
+      { name: 'flags.sdm.sounds.readItem', label: 'SDM.SoundMomentReadItem', value: soundValue('readItem') },
       { name: 'flags.sdm.sounds.recharge', label: 'SDM.SoundMomentRecharge', value: soundValue('recharge') },
       { name: 'flags.sdm.sounds.repair', label: 'SDM.SoundMomentRepair', value: soundValue('repair') },
       { name: 'flags.sdm.sounds.break', label: 'SDM.SoundMomentBreak', value: soundValue('break') },

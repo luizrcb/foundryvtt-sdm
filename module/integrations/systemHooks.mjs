@@ -20,6 +20,7 @@
  * - sdm.summon { tokens, actor, item, raised }
  * - sdm.dismiss { tokens, raised }
  * - sdm.itemWear { item, actor, wear }
+ * - sdm.readItem { item, actor }
  * - sdm.rest { actor }
  * - sdm.levelUp { actor, level }
  * - sdm.upgrade { actor, item, upgrade }

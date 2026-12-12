@@ -5364,6 +5364,7 @@
   "SDM.SoundMomentLevelUp": "Level up",
   "SDM.SoundMomentNotch": "Damaged",
   "SDM.SoundMomentRecharge": "Recharge",
+  "SDM.SoundMomentReadItem": "Read",
   "SDM.SoundMomentRepair": "Repair",
   "SDM.SoundMomentRest": "Rest",
   "SDM.SoundMomentRunningLow": "Running low",

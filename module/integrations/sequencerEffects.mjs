@@ -868,6 +868,14 @@ function onItemWear({ item = null, wear = '' } = {}) {
   playSound(sound, { token: sceneToken(item.actor ?? null) });
 }
 
+/** An item shared to chat (read to the table): its own cue, when it has one. */
+function onReadItem({ item = null, actor = null } = {}) {
+  if (!item || !soundOn() || intensity() === 'off') return;
+  const sound = itemMomentSound(item, 'readItem') || momentSound('readItem', itemMomentContext(item, 'readItem'));
+  if (!sound) return;
+  playSound(sound, { token: sceneToken(actor ?? item.actor ?? null) });
+}
+
 /** A week of rest: the actor's own cue, when a rule gives one. */
 function onRest({ actor = null } = {}) {
   if (!actor || !soundOn() || intensity() === 'off') return;
@@ -1232,6 +1240,7 @@ export function setupSequencerEffects() {
   Hooks.on('sdm.summon', onSummon);
   Hooks.on('sdm.dismiss', onDismiss);
   Hooks.on('sdm.itemWear', onItemWear);
+  Hooks.on('sdm.readItem', onReadItem);
   Hooks.on('sdm.rest', onRest);
   Hooks.on('sdm.levelUp', onLevelUp);
   Hooks.on('sdm.upgrade', onUpgrade);

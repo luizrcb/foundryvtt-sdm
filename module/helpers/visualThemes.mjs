@@ -318,7 +318,8 @@ export const MOMENT_SOUNDS = {
   rest: '',
   levelUp: '',
   upgrade: '',
-  consumeSupply: ''
+  consumeSupply: '',
+  readItem: ''
 };
 
 /** A moment's key for an item's wear (its Sound tab and the fixed rows share the names). */
