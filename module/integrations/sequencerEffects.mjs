@@ -998,6 +998,11 @@ export function playFallback({ item, actor, targets = [], region = null, hint = 
   return true;
 }
 
+// An asset built to cross the space between two tokens: JB2A's range versions (`.30ft`, `.60ft`…) and
+// its projectiles. A swing, a cast or an impact asset keeps playing on the token it lands on.
+const TRAVELLING_ASSET =
+  /(?:^|[^a-z0-9])(?:lasershot|beam|bolt|bullet|arrow|missile|projectile|ray|disintegrate|magic[_\s]?missile|eldritch[_\s]?blast|energy[_\s]?strands|shield[_\s]?attack|throwable|thrown|javelin|dart)(?:[^a-z0-9]|$)|\d{1,3}\s*ft/i;
+
 /** An item's own Animation path (its sheet): what plays instead of AA's preset and of the theme. */
 export function playItemAnimation(path = '', { actor = null, targets = [], region = null } = {}) {
   const file = `${path ?? ''}`.trim();
@@ -1022,7 +1027,15 @@ export function playItemAnimation(path = '', { actor = null, targets = [], regio
   }
   const source = sceneToken(actor);
   if (!source) return false;
-  oneShot(file, { token: sceneToken(targets.find(Boolean)) ?? source });
+  const target = sceneToken(targets.find(Boolean)) ?? source;
+  // A range asset (a laser, an arrow, a bolt) crosses from the caster to the target; a swing, a cast
+  // or an impact plays where it lands
+  oneShot(
+    file,
+    target !== source && TRAVELLING_ASSET.test(file)
+      ? { token: target, from: source }
+      : { token: target }
+  );
   return true;
 }
 
