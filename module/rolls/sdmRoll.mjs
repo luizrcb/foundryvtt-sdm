@@ -529,8 +529,10 @@ export default class SDMRoll {
       // An attack/power card, or an area, already played its cue; a direct damage card did not
       actions += applyDamageHtml(this.roll.total, this.#sourceName, effectSource, damageKind, !isDamage || this.areaTargets.length > 0);
 
-    // What kind of damage it is: its type (a card without one says nothing, as before)
-    if (damageKind.type && CONFIG.SDM.damageTypes?.[damageKind.type]) tags.push(damageTypeTag(damageKind.type));
+    // What kind of damage it is: its type (a card without one says nothing, as before). When a line
+    // already says what was applied ("4 fire damage applied to…"), the card doesn't say it again.
+    if (!autoShares.length && damageKind.type && CONFIG.SDM.damageTypes?.[damageKind.type])
+      tags.push(damageTypeTag(damageKind.type));
 
     content = cardWrap(
       cardHeader(this.#cardHeaderData(fixedModifiers, diceModifiers)) +
