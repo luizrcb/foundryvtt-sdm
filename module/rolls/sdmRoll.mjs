@@ -458,6 +458,8 @@ export default class SDMRoll {
       areaPlacedBlock = areaBlock(
         areaState({
           mode: isAttack ? 'attack' : isPower || isPowerAlbum ? 'power' : 'damage',
+          // This card rolled it: no repeated type / total chips in the area block
+          embedded: true,
           actor: this.actor,
           item: areaItem,
           kind,

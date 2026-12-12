@@ -1471,10 +1471,13 @@ function outcomeFor(total, defense, isNat1, isNat20) {
  * roll), 'damage' (a damage roll placed with its area: everyone inside, its own buttons above) or
  * 'use' (an item's Use resolved by a save: its harm, by each one's save).
  */
-export function areaState({ mode, actor, item, kind, placed, total = 0, minimum = 0, isNat1 = false, isNat20 = false, attackTarget = 'physical', multiplier = '', overcharged = false, castOnAttack = false, castOvercharged = false, castUnpaid = false }) {
+export function areaState({ mode, actor, item, kind, placed, total = 0, minimum = 0, isNat1 = false, isNat20 = false, attackTarget = 'physical', multiplier = '', overcharged = false, castOnAttack = false, castOvercharged = false, castUnpaid = false, embedded = false }) {
   const area = itemArea(item, kind, { overcharged });
   return {
     mode,
+    // Inside the card that rolled it (an attack's own card): its roll box and damage button already
+    // show the total and the type
+    embedded: !!embedded,
     actor: actor?.uuid ?? '',
     itemId: item.id,
     itemName: item.name,
@@ -1526,9 +1529,12 @@ export function areaBlock(state) {
   let attackItem = null;
   let actions = '';
   const chips = [...(state.chips ?? [])];
-  // What kind of damage it is (when the item says), next to the area's own chips
-  if (damageKind.type) chips.push(damageTypeLabel(damageKind.type));
-  if (state.mode === 'attack' && !state.save) chips.push($fmt('SDM.AreaAttackTotal', { total }));
+  // What kind of damage it is (when the item says), next to the area's own chips. On a card that
+  // rolled it (an attack's own card), its roll box and damage button already say the total and type.
+  if (!state.embedded) {
+    if (damageKind.type) chips.push(damageTypeLabel(damageKind.type));
+    if (state.mode === 'attack' && !state.save) chips.push($fmt('SDM.AreaAttackTotal', { total }));
+  }
   if (state.save) chips.push($fmt('SDM.AreaSaveChip', { pass: $l10n(CONFIG.SDM.areaSavePass[state.save.pass] ?? 'SDM.AreaSavePass.avoid').toLowerCase() }));
   if (chips.length) rows.push(`<div class="sdm-card-chips">${chips.map(c => `<span class="sdm-chip">${esc(c)}</span>`).join('')}</div>`);
   if (state.outOfRange) rows.push(`<div class="sdm-card-tag warn">${esc(state.outOfRange)}</div>`);
