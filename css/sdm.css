@@ -9883,6 +9883,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-blunt {
   --sdm-dmg-color: #6b6b72;
+  --sdm-dmg-light: rgb(195.3692307692, 195.3692307692, 199.0307692308);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-blunt {
@@ -9893,6 +9894,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-slashing {
   --sdm-dmg-color: #b23b2e;
+  --sdm-dmg-light: rgb(231.8767857143, 172.0580357143, 165.5232142857);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-slashing {
@@ -9903,6 +9905,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-piercing {
   --sdm-dmg-color: #8b6f47;
+  --sdm-dmg-light: rgb(212.1971428571, 195.3171428571, 171.2028571429);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-piercing {
@@ -9913,6 +9916,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-fire {
   --sdm-dmg-color: #d9531e;
+  --sdm-dmg-light: rgb(244.1174089069, 195.5085020243, 176.2825910931);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-fire {
@@ -9923,6 +9927,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-cold {
   --sdm-dmg-color: #3a8fbf;
+  --sdm-dmg-light: rgb(187.8048192771, 217.7084337349, 234.5951807229);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-cold {
@@ -9933,6 +9938,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-electric {
   --sdm-dmg-color: #b58900;
+  --sdm-dmg-light: rgb(255, 217.1745856354, 99.4);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-electric {
@@ -9943,6 +9949,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-acid {
   --sdm-dmg-color: #7a9a1f;
+  --sdm-dmg-light: rgb(203.3740540541, 229.5967567568, 128.8032432432);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-acid {
@@ -9953,6 +9960,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-radiant {
   --sdm-dmg-color: #c9a227;
+  --sdm-dmg-light: rgb(239.3025, 223.605, 174.0975);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-radiant {
@@ -9963,6 +9971,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-necrotic {
   --sdm-dmg-color: #6a4c93;
+  --sdm-dmg-light: rgb(195.398206278, 180.1156950673, 216.2843049327);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-necrotic {
@@ -9973,6 +9982,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-poison {
   --sdm-dmg-color: #4f7d32;
+  --sdm-dmg-light: rgb(166.3508571429, 208.8285714286, 139.5714285714);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-poison {
@@ -9983,6 +9993,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-psychic {
   --sdm-dmg-color: #a05eb5;
+  --sdm-dmg-light: rgb(230.0978723404, 212.7974468085, 235.6025531915);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-psychic {
@@ -9993,6 +10004,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-sonic {
   --sdm-dmg-color: #5f8fa8;
+  --sdm-dmg-light: rgb(207.3238866397, 221.6267206478, 229.0761133603);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-sonic {
@@ -10003,6 +10015,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-stuckforce {
   --sdm-dmg-color: #5b5fa8;
+  --sdm-dmg-light: rgb(204.2972111554, 205.5338645418, 228.1027888446);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-stuckforce {
@@ -10023,6 +10036,11 @@ a.sdm-proto-link.warn {
 
 .sdm-card .sdm-card-tag.sdm-damage-type i {
   color: inherit;
+}
+
+.sdm-followup-formula .sdm-damage-type-text,
+.sdm-followup-formula .sdm-damage-type-text i {
+  color: var(--sdm-dmg-light, inherit);
 }
 
 .application.sheet.sdm.item {

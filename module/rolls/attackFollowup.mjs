@@ -100,7 +100,7 @@ export function attackFollowupHtml(flag) {
   return (
     `<div class="sdm-attack-followup"><button type="button" class="sdm-primary" data-action="sdmAttackFollowup" data-kind="${kind}"` +
     ` data-item-id="${esc(flag.id)}" data-actor-uuid="${esc(flag.actor)}" data-multiplier="${esc(flag.multiplier ?? '')}" data-target-uuid="${esc(flag.target ?? '')}" data-area-targets="${esc((flag.areaTargets ?? []).join(','))}" data-area-saved="${esc((flag.areaSaved ?? []).join(','))}" data-area-pass="${esc(flag.areaPass ?? '')}" data-cast-on-attack="${flag.castOnAttack ? 'true' : ''}" data-overcharged-on-attack="${flag.overcharged ? 'true' : ''}" data-unpaid-on-attack="${flag.unpaid ? 'true' : ''}" data-melee="${flag.melee ? 'true' : ''}"><i class="${icon}"></i><span>${esc(label)}</span>` +
-    `${formula ? `<span class="sdm-followup-formula">${esc(formula)}</span>` : ''}</button></div>`
+    `${formula ? `<span class="sdm-followup-formula">${formula}</span>` : ''}</button></div>`
   );
 }
 

@@ -21,6 +21,8 @@ $damage-colors: (
 @each $type, $color in $damage-colors {
   .sdm-dmg-#{$type} {
     --sdm-dmg-color: #{$color};
+    // A lighter version, for the type on the dark damage button
+    --sdm-dmg-light: #{color.adjust($color, $lightness: 34%)};
   }
 
   // The chat card tag: the type's color at its edge and faintly behind it
@@ -44,4 +46,10 @@ $damage-colors: (
 
 .sdm-card .sdm-card-tag.sdm-damage-type i {
   color: inherit;
+}
+
+// On the dark damage button, the lighter tint keeps the type readable
+.sdm-followup-formula .sdm-damage-type-text,
+.sdm-followup-formula .sdm-damage-type-text i {
+  color: var(--sdm-dmg-light, inherit);
 }
