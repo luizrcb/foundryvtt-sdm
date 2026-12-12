@@ -297,7 +297,37 @@ export const MOMENT_SOUNDS = {
   summon: 'psfx.casting.on-token.001',
   raise: 'psfx.impacts.magicaleffects.necrotic',
   dismiss: 'psfx.casting.generic.002.001',
-  dismissRaised: 'psfx.impacts.magicaleffects.necrotic'
+  dismissRaised: 'psfx.impacts.magicaleffects.necrotic',
+  // The moments the rules could already name, now with a fixed row too (empty: no sound)
+  attack: '',
+  cast: '',
+  use: '',
+  area: '',
+  aura: '',
+  ambient: '',
+  hazard: '',
+  // Newer moments: no sound until the Referee gives them one (Sound rules or the item's Sound tab)
+  recharge: '',
+  repair: '',
+  break: '',
+  notch: '',
+  runningLow: '',
+  runOut: '',
+  rest: '',
+  levelUp: '',
+  upgrade: '',
+  consumeSupply: ''
+};
+
+/** A moment's key for an item's wear (its Sound tab and the fixed rows share the names). */
+export const WEAR_MOMENTS = {
+  recharge: 'recharge',
+  repair: 'repair',
+  repair_full: 'repair',
+  notch: 'notch',
+  break: 'break',
+  running_low: 'runningLow',
+  run_out: 'runOut'
 };
 
 /**
@@ -362,6 +392,12 @@ function itemDamageType(item) {
   return `${item?.system?.weapon?.damage?.type || power?.damage_type || ''}`;
 }
 
+/** An item's own sound for a moment: its new `sounds` flag, else the older field it replaced. */
+export function itemSoundValue(item, key, legacy = '') {
+  const sounds = item?.getFlag?.('sdm', 'sounds') ?? {};
+  return `${sounds?.[key] ?? ''}`.trim() || `${legacy ? item?.getFlag?.('sdm', legacy) ?? '' : ''}`.trim();
+}
+
 /** What an item brings to a life change's sound: its name, its theme, its own Sound, and its damage. */
 export function itemEffectSource(item) {
   if (!item) return '';
@@ -372,9 +408,9 @@ export function itemEffectSource(item) {
     // categories say (an older copy of a fire power still burns). Not a weapon's: its text can name
     // every kind of attack (Unarmed Damage), and its sound comes from its type or name
     theme: `${item.system?.visualTheme ?? ''}`.trim() || (damageType || !isPowerItem(item) ? '' : itemTextTheme(item)),
-    sound: `${item.getFlag?.('sdm', 'visualSound') ?? ''}`.trim(),
+    sound: itemSoundValue(item, 'attack', 'visualSound'),
     // Its own damage sound (empty: the Sound above is used)
-    damageSound: `${item.getFlag?.('sdm', 'visualSoundDamage') ?? ''}`.trim(),
+    damageSound: itemSoundValue(item, 'damage', 'visualSoundDamage'),
     // What its damage is: the look of the impact it causes
     damageType,
     // What the item is, for the sound rules (a natural weapon strikes like a claw)

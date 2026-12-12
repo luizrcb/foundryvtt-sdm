@@ -19,6 +19,11 @@
  * - sdm.formTake / sdm.formEnd { tokens, actor, form }
  * - sdm.summon { tokens, actor, item, raised }
  * - sdm.dismiss { tokens, raised }
+ * - sdm.itemWear { item, actor, wear }
+ * - sdm.rest { actor }
+ * - sdm.levelUp { actor, level }
+ * - sdm.upgrade { actor, item, upgrade }
+ * - sdm.consumeSupply { actor, summary, item }
  */
 
 /** The actor's token on the viewed scene, or null (a sheet roll with no token). */

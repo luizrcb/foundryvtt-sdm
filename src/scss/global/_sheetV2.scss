@@ -2021,6 +2021,34 @@ $v2-wide: 1100px;
     }
   }
 
+  // Sound tab (the item's own cues for its moments)
+  .v2-item-sound.active {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--v2-ink);
+
+    .v2-hint {
+      margin: 0;
+    }
+    .v2-sound-fields {
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    }
+    .v2-sound-input {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+
+      input[type='text'] {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .sdm-icon-button {
+        flex: 0 0 auto;
+      }
+    }
+  }
+
   // Only when active: a display value here would override the hidden state of inactive tabs
   .v2-item-description.active {
     display: flex;

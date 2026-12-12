@@ -9140,6 +9140,36 @@ a.sdm-proto-link.warn {
   width: 100%;
 }
 
+.application.sheet.sdm.sheet-v2 .v2-item-sound.active {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--v2-ink);
+}
+
+.application.sheet.sdm.sheet-v2 .v2-item-sound.active .v2-hint {
+  margin: 0;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-item-sound.active .v2-sound-fields {
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+}
+
+.application.sheet.sdm.sheet-v2 .v2-item-sound.active .v2-sound-input {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-item-sound.active .v2-sound-input input[type=text] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-item-sound.active .v2-sound-input .sdm-icon-button {
+  flex: 0 0 auto;
+}
+
 .application.sheet.sdm.sheet-v2 .v2-item-description.active {
   display: flex;
   flex-direction: column;

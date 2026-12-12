@@ -18,6 +18,7 @@ import { noosphereAction } from '../helpers/noosphere.mjs';
 import { damageKindOfItem, resolveDamage } from '../helpers/damage.mjs';
 import { itemEffectSource } from '../helpers/visualThemes.mjs';
 import { actionEffectIds } from '../helpers/effects.mjs';
+import { announce } from '../integrations/systemHooks.mjs';
 
 /**
  * Roll triggers of gear, highlighted on chat cards:
@@ -941,14 +942,19 @@ export function rechargeItem(item) {
 
 async function wearItem(item, wear) {
   const system = item.system;
+  /** Save it and announce the wear (the item's Sound tab and the Sound rules can give it a cue). */
+  const change = async update => {
+    await item.update(update);
+    announce('itemWear', { item, actor: item.actor ?? null, wear });
+  };
   // Repair one step (broken → notched → whole) or fully
   if (wear === 'repair') {
-    if (system.status === ItemStatusType.BROKEN) return item.update({ 'system.status': ItemStatusType.NOTCHED });
-    if (system.status === ItemStatusType.NOTCHED) return item.update({ 'system.status': '' });
+    if (system.status === ItemStatusType.BROKEN) return change({ 'system.status': ItemStatusType.NOTCHED });
+    if (system.status === ItemStatusType.NOTCHED) return change({ 'system.status': '' });
     return;
   }
   if (wear === 'repair_full') {
-    if (system.status !== '') return item.update({ 'system.status': '' });
+    if (system.status !== '') return change({ 'system.status': '' });
     return;
   }
   // Recharge: like the menu's Recharge (charges back to max unless replenish; clears running low / run out)
@@ -958,15 +964,15 @@ async function wearItem(item, wear) {
     if (system.resources !== '') update['system.resources'] = '';
     if (refill && system.charges?.value !== system.charges?.max) update['system.charges.value'] = system.charges.max;
     Object.assign(update, refillUsesUpdate(item));
-    if (Object.keys(update).length) return item.update(update);
+    if (Object.keys(update).length) return change(update);
     return;
   }
-  if (wear === 'notch' && system.status === '') return item.update({ 'system.status': ItemStatusType.NOTCHED });
+  if (wear === 'notch' && system.status === '') return change({ 'system.status': ItemStatusType.NOTCHED });
   if (wear === 'break' && system.status !== ItemStatusType.BROKEN) {
-    return item.update({ 'system.status': ItemStatusType.BROKEN, 'system.readied': false });
+    return change({ 'system.status': ItemStatusType.BROKEN, 'system.readied': false });
   }
-  if (wear === 'running_low' && system.resources === '') return item.update({ 'system.resources': 'running_low' });
-  if (wear === 'run_out' && system.resources !== 'run_out') return item.update({ 'system.resources': 'run_out' });
+  if (wear === 'running_low' && system.resources === '') return change({ 'system.resources': 'running_low' });
+  if (wear === 'run_out' && system.resources !== 'run_out') return change({ 'system.resources': 'run_out' });
 }
 
 export function describeCondition(trigger, item = null) {

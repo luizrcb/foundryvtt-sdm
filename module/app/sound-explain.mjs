@@ -76,6 +76,9 @@ function conditions(context, { rangeUnknown = false } = {}) {
   if (rangeUnknown) lines.push(`range=(${$l10n('SDM.SoundExplainRange')})`);
   else add('range', context.range);
   add('damageType', context.damageType);
+  add('theme', context.theme);
+  add('itemType', context.itemType);
+  add('gearType', context.gearType);
   if (context.weaponPresent) add('weaponPresent', 'true');
   add('weaponKind', context.weaponKind);
   add('weaponFeatures', context.weaponFeatures);
@@ -86,7 +89,7 @@ function conditions(context, { rangeUnknown = false } = {}) {
 /** The context as a custom rule's `when`: only the fields the rule editor shows, non-empty. */
 function ruleWhen(context) {
   const when = {};
-  for (const field of ['moment', 'actor', 'attack', 'range', 'damageType', 'weaponPresent', 'weaponKind', 'weaponFeatures', 'tags']) {
+  for (const field of ['moment', 'actor', 'attack', 'range', 'damageType', 'theme', 'itemType', 'gearType', 'weaponPresent', 'weaponKind', 'weaponFeatures', 'tags']) {
     const value = context[field];
     if (value == null || value === '' || (Array.isArray(value) && !value.length)) continue;
     when[field] = Array.isArray(value) ? [...value] : value;

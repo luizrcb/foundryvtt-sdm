@@ -1,6 +1,6 @@
 import { GearType, ItemType, SizeUnit } from './constants.mjs';
 import { $l10n } from './globalUtils.mjs';
-import { canRefillUses, refillUsesUpdate } from './itemUses.mjs';
+import { canRefillUses } from './itemUses.mjs';
 import {
   animateItem,
   deanimateItem,
@@ -48,13 +48,10 @@ export function itemActions(item) {
     ![GearType.CORRUPTION, GearType.AFFLICTION, GearType.PET, GearType.CONTAINER].includes(system.type);
   const refillsCharges = has('charges') && !has('replenish') && max > 0 && value < max;
   if (gear && (system.resources !== '' || refillsCharges || canRefillUses(item))) {
-    add('recharge', 'SDM.Item.Recharge', 'fa-solid fa-battery-full', i =>
-      i.update({
-        'system.resources': '',
-        ...(has('charges') && !has('replenish') ? { 'system.charges.value': max } : {}),
-        ...refillUsesUpdate(i)
-      })
-    );
+    add('recharge', 'SDM.Item.Recharge', 'fa-solid fa-battery-full', async i => {
+      const { rechargeItem } = await import('../rolls/triggers.mjs');
+      return rechargeItem(i);
+    });
   }
   // Empower: a temporary boost, paid now (it lasts some rounds or until the next attack)
   const boost = getBoost(item);

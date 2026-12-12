@@ -5,10 +5,10 @@ import { featureEnabled } from '../helpers/features.mjs';
 import { canLeaveLight, isLightSource, isLit, leaveLight, lightBlockedReason, lightItem, putOutLight } from '../helpers/lights.mjs';
 import { blockedReason, isDormantEffect, showsUse, useItem } from '../app/use-item.mjs';
 import { resetCounters } from '../helpers/counters.mjs';
-import { canRefillUses, refillUsesUpdate } from '../helpers/itemUses.mjs';
+import { canRefillUses } from '../helpers/itemUses.mjs';
 import { empowerItem, getBoost, isEmpowered } from '../rolls/boost.mjs';
 import { resolveEffectReferences } from '../helpers/effectReferences.mjs';
-import { noteLifeSource } from '../integrations/systemHooks.mjs';
+import { announce, noteLifeSource } from '../integrations/systemHooks.mjs';
 import { skipsItsActor } from '../helpers/auras.mjs';
 import { collectResistances, resistanceLabel } from '../helpers/damage.mjs';
 import { planeAbility } from '../helpers/noosphere.mjs';
@@ -208,6 +208,7 @@ export class SdmActor extends Actor {
       if (newLevel > granted) {
         changes.system.pending_upgrades = (this.system.pending_upgrades ?? 0) + (newLevel - granted);
         changes.system.upgrades_level = newLevel;
+        options.sdmLevelUp = newLevel;
       } else if (newLevel < granted && this.system.upgrades_level !== null) {
         // XP taken back (undo): the upgrades of the lost levels that were not chosen go away
         changes.system.pending_upgrades = Math.max((this.system.pending_upgrades ?? 0) - (granted - newLevel), 0);
@@ -221,6 +222,9 @@ export class SdmActor extends Actor {
   /** @override */
   async _onUpdate(changed, options, userId) {
     await super._onUpdate(changed, options, userId);
+
+    // A level gained (a character's pending upgrade): its own sound, once (the updating client's game)
+    if (options.sdmLevelUp && userId === game.user.id) announce('levelUp', { actor: this, level: options.sdmLevelUp });
 
     // A token's own sheet renames the token on the grid too: the nameplate reads the token's name,
     // and Foundry copies it from the actor only when the token is created
@@ -1424,6 +1428,7 @@ export class SdmActor extends Actor {
     if (!consumedSummary.length) return;
 
     await postConsumeSupplies(this, consumedSummary);
+    announce('consumeSupply', { actor: this, summary: consumedSummary });
   }
 
   /**
@@ -1466,6 +1471,7 @@ export class SdmActor extends Actor {
     } else {
       await this.deleteEmbeddedDocuments('Item', [item.id]);
     }
+    announce('consumeSupply', { actor: this, item });
   }
 
   /**
@@ -1865,14 +1871,8 @@ export class SdmActor extends Actor {
         },
         onClick: async (event, target) => {
           const item = this.sheet._getEmbeddedDocument(target);
-          // Charges (not replenish, which leaves charges alone) are filled back up
-          const charges = item.system.features.has('charges') && !item.system.features.has('replenish');
-          await item.update({
-            'system.resources': '',
-            ...(charges ? { 'system.charges.value': item.system.charges.max } : {}),
-            // Uses kept in a counter come back too
-            ...refillUsesUpdate(item)
-          });
+          const { rechargeItem } = await import('../rolls/triggers.mjs');
+          await rechargeItem(item);
         }
       },
       {

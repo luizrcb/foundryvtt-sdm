@@ -37,6 +37,11 @@
           <button type="button" class="sdm-icon-button" data-action="downRule" data-index="{{rule.index}}" data-tooltip="SDM.SoundRuleDown" aria-label="{{localize 'SDM.SoundRuleDown'}}"><i class="fa-solid fa-arrow-down" inert></i></button>
           <button type="button" class="sdm-icon-button" data-action="removeRule" data-index="{{rule.index}}" data-tooltip="SDM.SoundRuleRemove" aria-label="{{localize 'SDM.SoundRuleRemove'}}"><i class="fa-solid fa-xmark" inert></i></button>
         </div>
+        <div class="sdm-sound-rule-line">
+          <select data-field="itemType" data-tooltip="{{localize 'SDM.SoundRuleItemType'}}">{{selectOptions @root.choices.itemType selected=rule.when.itemType localize=true}}</select>
+          <select data-field="gearType" data-tooltip="{{localize 'SDM.SoundRuleGearType'}}">{{selectOptions @root.choices.gearType selected=rule.when.gearType localize=true}}</select>
+          <select data-field="theme" data-tooltip="{{localize 'SDM.SoundRuleTheme'}}">{{selectOptions @root.choices.theme selected=rule.when.theme localize=true}}</select>
+        </div>
       </div>
       {{/each}}
       {{else}}

@@ -3,6 +3,7 @@ import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
 import { restoreAll } from './use-item.mjs';
 import { resetCountersOnRest } from '../helpers/counters.mjs';
 import { deleteEffects } from '../helpers/deleteEffects.mjs';
+import { announce } from '../integrations/systemHooks.mjs';
 
 /**
  * Rest (one week): remove one affliction or insult —
@@ -218,6 +219,7 @@ function warnNothing(actor) {
 async function postRest(actor, text, extra = '', silent = false) {
   await resetCountersOnRest(actor);
   if (silent) return;
+  announce('rest', { actor });
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<p><i class="fa-solid fa-bed"></i> ${$fmt('SDM.Rest.Chat', { actor: esc(actor.name) })}</p>${text ? `<p>${text}</p>` : ''}${extra}`

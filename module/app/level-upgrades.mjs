@@ -7,6 +7,7 @@ import { logProgress } from './progress-log.mjs';
 import { improvableGrants } from '../helpers/skillGrants.mjs';
 import { bondRole, askWeaponForm, formItemOf } from '../helpers/bonds.mjs';
 import PowerDataModel from '../data/power-data.mjs';
+import { announce } from '../integrations/systemHooks.mjs';
 
 /**
  * Level-up upgrades. Every level gained leaves one pending upgrade on the character or the
@@ -174,6 +175,7 @@ export async function openCharacterUpgradeDialog(actor) {
   await actor.update({ 'system.pending_upgrades': Math.max((actor.system.pending_upgrades ?? 1) - 1, 0) });
   const text = $fmt('SDM.Upgrade.ChatCharacter', { actor: actor.name, upgrade: result });
   await logProgress(actor, { type: 'upgrade', text, ...undo });
+  announce('upgrade', { actor, upgrade: data.choice });
   await chat(actor, text);
 }
 
@@ -650,6 +652,7 @@ export async function openHallmarkUpgradeDialog(item, { pendingOnActor = false }
     ...(pendingOnActor ? { pendingOnActor: true } : {})
   });
   await chat(owner ?? null, text);
+  announce('upgrade', { actor: owner ?? item.actor ?? null, item, upgrade: data.choice });
   return true;
 }
 

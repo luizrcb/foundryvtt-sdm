@@ -587,8 +587,9 @@ async function layDown(token) {
 function announceDismiss(tokens = []) {
   const raised = tokens.filter(token => summonOf(token)?.raised);
   const leaving = tokens.filter(token => !summonOf(token)?.raised);
-  if (raised.length) announce('dismiss', { tokens: raised, raised: true });
-  if (leaving.length) announce('dismiss', { tokens: leaving, raised: false });
+  const itemOf = list => (list.length ? (fromUuidSync(summonOf(list[0])?.item ?? '') ?? null) : null);
+  if (raised.length) announce('dismiss', { tokens: raised, raised: true, item: itemOf(raised) });
+  if (leaving.length) announce('dismiss', { tokens: leaving, raised: false, item: itemOf(leaving) });
 }
 
 /** Send summoned creatures away (their tokens are removed). The Referee's game does it. */

@@ -13,6 +13,9 @@ const FEATURE_VALUE_FIELDS = ['area', 'range', 'flare', 'pocket', 'replenish', '
  * Shares all behavior with SdmItemSheet; only the header and description templates differ.
  */
 export class SdmItemSheetV2 extends SdmItemSheet {
+  /** Which sheet this is (the base class adds the Sound tab only for it). */
+  static V2 = true;
+
   /** @override */
   static DEFAULT_OPTIONS = {
     classes: ['sheet-v2'],
@@ -35,6 +38,10 @@ export class SdmItemSheetV2 extends SdmItemSheet {
     },
     animation: {
       template: templatePath('item/v2/animation'),
+      scrollable: ['']
+    },
+    sound: {
+      template: templatePath('item/v2/sound'),
       scrollable: ['']
     },
     gmNotes: {

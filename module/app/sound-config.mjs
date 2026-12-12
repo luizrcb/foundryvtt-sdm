@@ -16,6 +16,7 @@ import {
   soundRules
 } from '../helpers/soundRules.mjs';
 import { templatePath } from '../helpers/templates.mjs';
+import { visualThemeChoices } from '../helpers/visualThemes.mjs';
 import { psfxSoundPaths } from '../integrations/visualEffects.mjs';
 import { ssePath, sseSoundPaths } from '../integrations/sse.mjs';
 
@@ -41,7 +42,25 @@ const MOMENTS = {
   light: 'SDM.SoundMomentLight',
   splash: 'SDM.SoundRuleMomentSplash',
   form: 'SDM.SoundRuleMomentForm',
-  noosphere: 'SDM.SoundRuleMomentNoosphere'
+  noosphere: 'SDM.SoundRuleMomentNoosphere',
+  recharge: 'SDM.SoundMomentRecharge',
+  repair: 'SDM.SoundMomentRepair',
+  break: 'SDM.SoundMomentBreak',
+  notch: 'SDM.SoundMomentNotch',
+  runningLow: 'SDM.SoundMomentRunningLow',
+  runOut: 'SDM.SoundMomentRunOut',
+  rest: 'SDM.SoundMomentRest',
+  levelUp: 'SDM.SoundMomentLevelUp',
+  upgrade: 'SDM.SoundMomentUpgrade',
+  consumeSupply: 'SDM.SoundMomentConsumeSupply'
+};
+const ITEM_TYPES = {
+  '': 'SDM.SoundRuleAny',
+  gear: 'TYPES.Item.gear',
+  trait: 'TYPES.Item.trait',
+  burden: 'TYPES.Item.burden',
+  mount: 'TYPES.Item.mount',
+  vehicle: 'TYPES.Item.vehicle'
 };
 const RANGES = { '': 'SDM.SoundRuleAny', close: 'SDM.RangeClose', short: 'SDM.RangeShort', medium: 'SDM.RangeMedium', long: 'SDM.RangeLong' };
 // An attack with no weapon (an NPC's own damage), or with one
@@ -117,7 +136,10 @@ export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV
         weapon: WEAPONS,
         use: USE_DOES,
         form: FORMS,
-        damage: { '': 'SDM.SoundRuleAny', ...CONFIG.SDM.damageTypes }
+        damage: { '': 'SDM.SoundRuleAny', ...CONFIG.SDM.damageTypes },
+        theme: visualThemeChoices(),
+        itemType: ITEM_TYPES,
+        gearType: { '': 'SDM.SoundRuleAny', ...CONFIG.SDM.gearType }
       },
       library: soundLibrary(),
       libraries: LIBRARIES,
@@ -140,7 +162,7 @@ export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV
     for (const row of this.element.querySelectorAll('[data-rule-index]')) {
       const get = field => row.querySelector(`[data-field="${field}"]`);
       const when = {};
-      for (const field of ['moment', 'actor', 'attack', 'range', 'damage', 'use', 'form']) {
+      for (const field of ['moment', 'actor', 'attack', 'range', 'damage', 'use', 'form', 'itemType', 'gearType', 'theme']) {
         const value = `${get(field)?.value ?? ''}`.trim();
         if (value) when[field === 'damage' ? 'damageType' : field] = value;
       }

@@ -27,6 +27,8 @@ const cap = value => `${value ?? ''}`.charAt(0).toUpperCase() + `${value ?? ''}`
 const MELEE_KINDS = Object.keys(WEAPON_SOUNDS.melee);
 const RANGED_KINDS = Object.keys(WEAPON_SOUNDS.ranged);
 const MOMENTS = Object.keys(MOMENT_SOUNDS);
+/** The item's condition moments: their own group in the window (recharge, repair, wear). */
+const CONDITION_MOMENTS = ['recharge', 'repair', 'break', 'notch', 'runningLow', 'runOut'];
 
 /** Every rule the configuration offers: its key, its label and the value used when it is empty. */
 export const SOUND_RULE_GROUPS = [
@@ -78,7 +80,16 @@ export const SOUND_RULE_GROUPS = [
   {
     id: 'moments',
     label: 'SDM.SoundRulesMoments',
-    rows: MOMENTS.map(key => ({
+    rows: MOMENTS.filter(key => !CONDITION_MOMENTS.includes(key)).map(key => ({
+      key: `moment.${key}`,
+      label: `SDM.SoundMoment${cap(key)}`,
+      default: MOMENT_SOUNDS[key]
+    }))
+  },
+  {
+    id: 'condition',
+    label: 'SDM.SoundRulesItem',
+    rows: CONDITION_MOMENTS.map(key => ({
       key: `moment.${key}`,
       label: `SDM.SoundMoment${cap(key)}`,
       default: MOMENT_SOUNDS[key]
@@ -211,6 +222,8 @@ const CONTEXT_FIELDS = [
   'range',
   'damageType',
   'theme',
+  'itemType',
+  'gearType',
   // What a Use does (an array: heals, harms, status, effect, cure) and a form's direction
   'use',
   'form'

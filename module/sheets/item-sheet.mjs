@@ -17,6 +17,7 @@ import { getUsesCounter, USES_MODES } from '../helpers/itemUses.mjs';
 import { animationPaths, itemKind, itemVisualTheme, visualThemeChoices } from '../helpers/visualThemes.mjs';
 import { psfxSoundPaths } from '../integrations/visualEffects.mjs';
 import { ssePath, sseSoundPaths } from '../integrations/sse.mjs';
+import { announce } from '../integrations/systemHooks.mjs';
 import { hasCharges as triggerHasCharges, isCastable } from '../rolls/triggers.mjs';
 import {
   animateItem,
@@ -568,6 +569,10 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       template: templatePath('item/animation'),
       scrollable: ['']
     },
+    sound: {
+      template: templatePath('item/sound'),
+      scrollable: ['']
+    },
     gmNotes: {
       template: templatePath('item/gm-notes'),
       scrollable: ['']
@@ -621,6 +626,10 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
     // Items with the "animated" feature get the Animation tab
     if (isAnimatable(this.document) && !isRideItem(this.document)) options.parts.push('animation');
 
+    // The Referee's Sound tab (the item's own cues for its moments), when they ask for it. Only the
+    // v2 sheet has it: the classic sheet never showed the sound fields.
+    if (this.constructor.V2 && game.user.isGM && game.settings.get('sdm', 'displayVisualSound')) options.parts.push('sound');
+
     // GM-only notes tab, for every item type (shown when the Referee asks for it)
     if (game.user.isGM && game.settings.get('sdm', 'showGmNotesTab')) options.parts.push('gmNotes');
   }
@@ -634,6 +643,31 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       ...CONFIG.SDM.skillMod,
       ...(extendedSkillRanks ? CONFIG.SDM.extraSkillMod : {})
     };
+
+    const soundFlags = this.item.getFlag('sdm', 'sounds') ?? {};
+    const soundValue = key => `${soundFlags?.[key] ?? ''}`;
+    const legacySound = key => `${this.item.getFlag('sdm', key) ?? ''}`;
+    const soundRows = [
+      { name: 'flags.sdm.visualSound', label: 'SDM.VisualSound', hint: 'SDM.VisualSoundHint', value: legacySound('visualSound'), explain: true },
+      { name: 'flags.sdm.visualSoundDamage', label: 'SDM.VisualDamageSound', hint: 'SDM.VisualDamageSoundHint', value: legacySound('visualSoundDamage'), explain: true },
+      { name: 'flags.sdm.sounds.area', label: 'SDM.ItemSoundArea', value: soundValue('area') },
+      { name: 'flags.sdm.sounds.aura', label: 'SDM.ItemSoundAura', value: soundValue('aura') },
+      { name: 'flags.sdm.sounds.auraEnter', label: 'SDM.ItemSoundAuraEnter', value: soundValue('auraEnter') },
+      { name: 'flags.sdm.sounds.light', label: 'SDM.SoundMomentLight', value: soundValue('light') },
+      { name: 'flags.sdm.sounds.deploy', label: 'SDM.SoundMomentDeploy', value: soundValue('deploy') },
+      { name: 'flags.sdm.sounds.recall', label: 'SDM.SoundMomentRecall', value: soundValue('recall') },
+      { name: 'flags.sdm.sounds.summon', label: 'SDM.SoundMomentSummon', value: soundValue('summon') },
+      { name: 'flags.sdm.sounds.dismiss', label: 'SDM.SoundMomentDismiss', value: soundValue('dismiss') },
+      { name: 'flags.sdm.sounds.splash', label: 'SDM.SoundMomentSplash', value: soundValue('splash') },
+      { name: 'flags.sdm.sounds.formTake', label: 'SDM.SoundMomentFormTake', value: soundValue('formTake') },
+      { name: 'flags.sdm.sounds.formEnd', label: 'SDM.SoundMomentFormEnd', value: soundValue('formEnd') },
+      { name: 'flags.sdm.sounds.recharge', label: 'SDM.SoundMomentRecharge', value: soundValue('recharge') },
+      { name: 'flags.sdm.sounds.repair', label: 'SDM.SoundMomentRepair', value: soundValue('repair') },
+      { name: 'flags.sdm.sounds.break', label: 'SDM.SoundMomentBreak', value: soundValue('break') },
+      { name: 'flags.sdm.sounds.notch', label: 'SDM.SoundMomentNotch', value: soundValue('notch') },
+      { name: 'flags.sdm.sounds.runningLow', label: 'SDM.SoundMomentRunningLow', value: soundValue('runningLow') },
+      { name: 'flags.sdm.sounds.runOut', label: 'SDM.SoundMomentRunOut', value: soundValue('runOut') }
+    ];
 
     const context = {
       // Validates both permissions and compendium status
@@ -690,9 +724,11 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       visualSounds: [...psfxSoundPaths(), ...(await sseSoundPaths())],
       // The system's own animation paths, for the item's Animation field
       visualAnimations: animationPaths(),
-      // The Referee's only: the two fields crowd the header
+      // The Referee's only: the Sound tab and the header's theme fields
       displayVisualTheme: game.user.isGM && game.settings.get('sdm', 'displayVisualTheme') !== false,
       displayVisualSound: game.user.isGM && game.settings.get('sdm', 'displayVisualSound') !== false,
+      // Its own cues for its moments (empty: the Sound rules)
+      soundRows,
       // Save difficulties (standard, easier, harder, a target) and abilities, for areas resolved by a save
       areaSaveDifficulties: AREA_SAVE_DIFFICULTIES(),
       areaSaveAbilities: { '': 'SDM.AreaSaveAbilityAny', ...CONFIG.SDM.abilities },
@@ -1004,6 +1040,11 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
           tab.id = 'animation';
           tab.label += 'Animation';
           tab.icon = 'fa fa-ghost';
+          break;
+        case 'sound':
+          tab.id = 'sound';
+          tab.label += 'Sound';
+          tab.icon = 'fa fa-volume-high';
           break;
       }
       if (this.tabGroups[tabGroup] === tab.id) tab.cssClass = 'active';
@@ -1685,9 +1726,23 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
   /** Set the integrity directly (''/notched/broken). Broken items are unequipped. */
   static async _setItemStatus(event, target) {
     const value = target.dataset.value ?? '';
+    const before = this.item.system.status;
+    if (before === value) return;
     const update = { 'system.status': value };
     if (value === ItemStatusType.BROKEN) update['system.readied'] = false;
     await this.item.update(update);
+    announce('itemWear', {
+      item: this.item,
+      actor: this.item.actor ?? null,
+      wear:
+        value === ItemStatusType.BROKEN
+          ? 'break'
+          : value === ItemStatusType.NOTCHED
+            ? before === ItemStatusType.BROKEN
+              ? 'repair'
+              : 'notch'
+            : 'repair'
+    });
   }
 
   /** Set the resources directly (''/running_low/run_out). */

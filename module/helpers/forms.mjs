@@ -343,7 +343,7 @@ async function startForm(effect) {
     endsAtZero: !!form.endsAtZero && tempLife > 0
   };
   await actor.update(actorUpdate, { sdmForm: true });
-  announce('formTake', { tokens: formTokens(actor), actor, form: effect.name });
+  announce('formTake', { tokens: formTokens(actor), actor, form: effect.name, item });
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<p><i class="fa-solid fa-paw"></i> ${$fmt('SDM.Form.Started', { actor: esc(saved.prototype?.name || actor.name), form: esc(effect.name) })}${tempLife ? ` ${esc($fmt('SDM.Form.TempLife', { amount: tempLife }))}` : ''}</p>`
@@ -475,7 +475,7 @@ async function endForm(actor) {
   await actor.update(update, { sdmForm: true });
   const temp = actor.system?.temporary_life;
   if (temp && (Number(temp.value) || 0) > (Number(temp.max) || 0)) await actor.update({ 'system.temporary_life.value': Math.max(Number(temp.max) || 0, 0) });
-  announce('formEnd', { tokens: formTokens(actor), actor, form: active.name ?? '' });
+  announce('formEnd', { tokens: formTokens(actor), actor, form: active.name ?? '', item: formItem(fromUuidSync(active.effect)) });
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<p><i class="fa-solid fa-paw"></i> ${$fmt('SDM.Form.Ended', { actor: esc(actor.name), form: esc(active.name ?? '') })}</p>`

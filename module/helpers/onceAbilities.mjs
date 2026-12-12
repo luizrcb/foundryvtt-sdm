@@ -1,6 +1,7 @@
 import { ActorType, GearType, ItemType } from './constants.mjs';
 import { counterMax, counterReset } from './counters.mjs';
 import { $fmt, $l10n } from './globalUtils.mjs';
+import { announce } from '../integrations/systemHooks.mjs';
 
 /**
  * Once-per-session abilities (H6). Counters can reset when the Referee starts a new session, and
@@ -335,6 +336,7 @@ export async function rechargeWithHeroDie(item) {
   if (!entries.length) return;
   await actor.updateHeroDice(1);
   await item.update(Object.fromEntries(entries.map(([key, counter]) => [`system.counters.${key}.value`, counterReset(counter, item)])));
+  announce('itemWear', { item, actor, wear: 'recharge' });
   await chat(actor, $fmt('SDM.Once.RechargedChat', { actor: esc(actor.name), item: esc(item.name) }));
 }
 

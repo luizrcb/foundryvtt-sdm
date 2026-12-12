@@ -38,22 +38,6 @@
         </datalist>
       </label>
       {{/if}}
-      {{#if @root.displayVisualSound}}
-      <label class="v2-visual-theme v2-visual-sound" data-tooltip="{{localize 'SDM.VisualSoundHint'}}">
-        <i class="fa-solid fa-volume-high" inert></i>
-        <input type="text" name="flags.sdm.visualSound" value="{{flags.sdm.visualSound}}" list="sdm-visual-sounds-{{item.id}}" autocomplete="off" />
-        <button type="button" class="sdm-icon-button" data-action="previewSound" data-tooltip="SDM.SoundRulePlay" aria-label="{{localize 'SDM.SoundRulePlay'}}"><i class="fa-solid fa-play" inert></i></button>
-        <button type="button" class="sdm-icon-button" data-action="explainSound" data-tooltip="SDM.SoundExplain" aria-label="{{localize 'SDM.SoundExplain'}}"><i class="fa-solid fa-circle-info" inert></i></button>
-      </label>
-      <label class="v2-visual-theme v2-visual-sound" data-tooltip="{{localize 'SDM.VisualDamageSoundHint'}}">
-        <i class="fa-solid fa-burst" inert></i>
-        <input type="text" name="flags.sdm.visualSoundDamage" value="{{flags.sdm.visualSoundDamage}}" list="sdm-visual-sounds-{{item.id}}" autocomplete="off" />
-        <button type="button" class="sdm-icon-button" data-action="previewSound" data-tooltip="SDM.SoundRulePlay" aria-label="{{localize 'SDM.SoundRulePlay'}}"><i class="fa-solid fa-play" inert></i></button>
-        <datalist id="sdm-visual-sounds-{{item.id}}">
-          {{#each @root.visualSounds}}<option value="{{this}}"></option>{{/each}}
-        </datalist>
-      </label>
-      {{/if}}
       {{/if}}{{/if}}
     </div>
   </div>

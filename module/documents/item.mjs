@@ -37,6 +37,7 @@ import { applyUsesResources } from '../helpers/itemUses.mjs';
 import { migrateItemEffectsData } from '../helpers/effects.mjs';
 import { renderUsageResult } from '../rolls/ui/renderResults.mjs';
 import { DEFAULT_MAX_POWERS } from '../settings.mjs';
+import { announce } from '../integrations/systemHooks.mjs';
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -1295,12 +1296,26 @@ export class SdmItem extends Item {
       'system.status': nextStatus,
       'system.readied': nextStatus === ItemStatusType.BROKEN ? false : readied
     });
+    const wear =
+      nextStatus === ItemStatusType.BROKEN
+        ? 'break'
+        : nextStatus === ItemStatusType.NOTCHED
+          ? isRepair
+            ? 'repair'
+            : 'notch'
+          : 'repair';
+    announce('itemWear', { item: this, actor: this.actor ?? null, wear });
   }
 
   async toggleItemResources(resources = '') {
+    const before = this.system.resources;
     await this.update({
       'system.resources': resources
     });
+    if (resources === before) return;
+    const wear =
+      resources === 'running_low' ? 'running_low' : resources === 'run_out' ? 'run_out' : resources === '' ? 'recharge' : '';
+    if (wear) announce('itemWear', { item: this, actor: this.actor ?? null, wear });
   }
 
   async updateCurrentCharges(difference = 0) {
@@ -1333,10 +1348,17 @@ export class SdmItem extends Item {
       resources = newCurrentCharges === 1 && this.system.charges.max > 1 ? 'running_low' : '';
     }
 
+    const beforeResources = this.system.resources;
     await this.update({
       'system.charges.value': newCurrentCharges,
       ...(resources !== undefined ? { 'system.resources': resources } : {})
     });
+    if (difference > 0) {
+      announce('itemWear', { item: this, actor: this.actor ?? null, wear: 'recharge' });
+    } else if (difference < 0 && beforeResources !== this.system.resources) {
+      if (this.system.resources === 'run_out') announce('itemWear', { item: this, actor: this.actor ?? null, wear: 'run_out' });
+      else if (this.system.resources === 'running_low') announce('itemWear', { item: this, actor: this.actor ?? null, wear: 'running_low' });
+    }
   }
 
   /**
