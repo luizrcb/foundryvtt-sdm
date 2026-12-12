@@ -237,14 +237,14 @@ export function triggerEditorContext(item, triggers = []) {
       triggerEffects: Object.fromEntries([
         ['', ''],
         ...parentEffects,
-        ...[triggers.flatMap(trigger => actionEffectIds(trigger))]
+        ...triggers.flatMap(trigger => actionEffectIds(trigger))
           .filter(id => id && !parentEffects.some(([known]) => known === id))
           .map(id => [id, id])
       ]),
       // The same choices for the effects' multiple select (no empty entry)
       triggerEffectChoices: Object.fromEntries([
         ...parentEffects,
-        ...[triggers.flatMap(trigger => actionEffectIds(trigger))]
+        ...triggers.flatMap(trigger => actionEffectIds(trigger))
           .filter(id => id && !parentEffects.some(([known]) => known === id))
           .map(id => [id, id])
       ]),
