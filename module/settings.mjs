@@ -1138,18 +1138,14 @@ export function configureUseHeroDiceButton(message, html, data) {
   heroIcon.classList.add('fa-solid', `fa-dice-${actorHeroDice}`);
   heroBtn.appendChild(heroIcon);
 
-  const heroLabel = $l10n('SDM.RollUseHeroDice');
-  heroBtn.dataset.tooltip = heroLabel;
-  heroBtn.setAttribute('aria-label', heroLabel);
+  heroBtn.append(` ${$l10n('SDM.RollUseHeroDice')}`);
 
-  // New cards: a small icon button in the footer (the label on hover), centered alone or on the right
-  // beside something else; other messages: centered under the content
+  // New cards: in the footer (centered alone, on the right beside something else); other
+  // messages: centered under the content
   const cardFoot = html.querySelector('.sdm-card .sdm-card-foot');
   if (cardFoot) {
-    heroBtn.classList.add('hero-dice-compact');
     cardFoot.appendChild(heroBtn);
   } else {
-    heroBtn.append(` ${heroLabel}`);
     const heroContainer = document.createElement('div');
     heroContainer.classList.add('flex', 'flex-group-center');
     heroContainer.appendChild(heroBtn);

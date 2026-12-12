@@ -638,9 +638,7 @@
   }
 }
 
-// The hero dice button: centered when it is alone in the footer, on the right beside something else.
-// On the system's cards it is a small icon button (its label on hover), so a footer holding only it
-// needs no separator row of its own.
+// The hero dice button: centered when it is alone in the footer, on the right beside something else
 .sdm-card .sdm-card-foot {
   &:has(> .hero-dice-btn:only-child) {
     justify-content: center;
@@ -648,16 +646,6 @@
 
   > .hero-dice-btn:not(:only-child) {
     margin-left: auto;
-  }
-
-  > .hero-dice-btn.hero-dice-compact {
-    padding: 0 6px;
-    line-height: 18px;
-  }
-
-  &:has(> .hero-dice-btn.hero-dice-compact:only-child) {
-    padding-top: 0;
-    border-top: 0;
   }
 }
 
