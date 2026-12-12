@@ -9883,7 +9883,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-blunt {
   --sdm-dmg-color: #6b6b72;
-  --sdm-dmg-light: rgb(195.3692307692, 195.3692307692, 199.0307692308);
+  --sdm-dmg-ink: rgb(47.7384615385, 47.7384615385, 50.8615384615);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-blunt {
@@ -9894,7 +9894,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-slashing {
   --sdm-dmg-color: #b23b2e;
-  --sdm-dmg-light: rgb(231.8767857143, 172.0580357143, 165.5232142857);
+  --sdm-dmg-ink: rgb(80.7357142857, 26.7607142857, 20.8642857143);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-slashing {
@@ -9905,7 +9905,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-piercing {
   --sdm-dmg-color: #8b6f47;
-  --sdm-dmg-light: rgb(212.1971428571, 195.3171428571, 171.2028571429);
+  --sdm-dmg-ink: rgb(57.9828571429, 46.3028571429, 29.6171428571);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-piercing {
@@ -9916,7 +9916,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-fire {
   --sdm-dmg-color: #d9531e;
-  --sdm-dmg-light: rgb(244.1174089069, 195.5085020243, 176.2825910931);
+  --sdm-dmg-ink: rgb(109.4663967611, 41.8696356275, 15.1336032389);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-fire {
@@ -9927,7 +9927,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-cold {
   --sdm-dmg-color: #3a8fbf;
-  --sdm-dmg-light: rgb(187.8048192771, 217.7084337349, 234.5951807229);
+  --sdm-dmg-ink: rgb(29.4891566265, 72.7060240964, 97.1108433735);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-cold {
@@ -9938,7 +9938,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-electric {
   --sdm-dmg-color: #b58900;
-  --sdm-dmg-light: rgb(255, 217.1745856354, 99.4);
+  --sdm-dmg-ink: rgb(58.6, 44.3546961326, 0);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-electric {
@@ -9949,7 +9949,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-acid {
   --sdm-dmg-color: #7a9a1f;
-  --sdm-dmg-light: rgb(203.3740540541, 229.5967567568, 128.8032432432);
+  --sdm-dmg-ink: rgb(41.2821621622, 52.1102702703, 10.4897297297);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-acid {
@@ -9960,7 +9960,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-radiant {
   --sdm-dmg-color: #c9a227;
-  --sdm-dmg-light: rgb(239.3025, 223.605, 174.0975);
+  --sdm-dmg-ink: rgb(98.49, 79.38, 19.11);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-radiant {
@@ -9971,7 +9971,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-necrotic {
   --sdm-dmg-color: #6a4c93;
-  --sdm-dmg-light: rgb(195.398206278, 180.1156950673, 216.2843049327);
+  --sdm-dmg-ink: rgb(47.8188340807, 34.2852017937, 66.3147982063);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-necrotic {
@@ -9982,7 +9982,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-poison {
   --sdm-dmg-color: #4f7d32;
-  --sdm-dmg-light: rgb(166.3508571429, 208.8285714286, 139.5714285714);
+  --sdm-dmg-ink: rgb(23.7451428571, 37.5714285714, 15.0285714286);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-poison {
@@ -9993,7 +9993,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-psychic {
   --sdm-dmg-color: #a05eb5;
-  --sdm-dmg-light: rgb(230.0978723404, 212.7974468085, 235.6025531915);
+  --sdm-dmg-ink: rgb(90.9106382979, 48.0527659574, 104.5472340426);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-psychic {
@@ -10004,7 +10004,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-sonic {
   --sdm-dmg-color: #5f8fa8;
-  --sdm-dmg-light: rgb(207.3238866397, 221.6267206478, 229.0761133603);
+  --sdm-dmg-ink: rgb(49.5230769231, 76.8461538462, 91.0769230769);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-sonic {
@@ -10015,7 +10015,7 @@ a.sdm-proto-link.warn {
 
 .sdm-dmg-stuckforce {
   --sdm-dmg-color: #5b5fa8;
-  --sdm-dmg-light: rgb(204.2972111554, 205.5338645418, 228.1027888446);
+  --sdm-dmg-ink: rgb(47.3474103586, 49.5243027888, 89.2525896414);
 }
 
 .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-stuckforce {
@@ -10038,9 +10038,15 @@ a.sdm-proto-link.warn {
   color: inherit;
 }
 
-.sdm-followup-formula .sdm-damage-type-text,
+.sdm-followup-formula .sdm-damage-type-text {
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--sdm-dmg-ink, inherit);
+}
+
 .sdm-followup-formula .sdm-damage-type-text i {
-  color: var(--sdm-dmg-light, inherit);
+  color: var(--sdm-dmg-ink, inherit);
 }
 
 .application.sheet.sdm.item {
