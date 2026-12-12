@@ -40,8 +40,8 @@ export function applyDamageHtml(total, source = '', effect = '', kind = {}, quie
     `<div class="sdm-apply-damage">` +
     button('full', `−${amount}`, 'SDM.ChatContextDamage', 'fa-solid fa-heart-crack') +
     button('half', '½', 'SDM.ChatContextHalfDamage', 'fa-solid fa-heart-half-stroke') +
-    button('double', '×2', 'SDM.ChatContextDoubleDamage', 'fa-solid fa-up-right-and-down-left-from-center') +
-    button('heal', `+ ${game.i18n.localize('SDM.Card.Heal')}`, 'SDM.Card.HealHint', 'fa-solid fa-heart') +
+    button('double', '×2', 'SDM.ChatContextDoubleDamage', 'fa-solid fa-angles-up') +
+    button('heal', `+ ${amount}`, 'SDM.Card.HealHint', 'fa-solid fa-heart') +
     `</div>`
   );
 }
