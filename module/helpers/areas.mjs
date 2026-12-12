@@ -1567,7 +1567,8 @@ export function areaBlock(state) {
           img: token.texture?.src || token.actor.img,
           name: token.name,
           sub: esc(saveDifficultyLabel(state.save.difficulty) || $l10n('SDM.AreaSaveStandard')),
-          outcome: word.toUpperCase()
+          outcome: word.toUpperCase(),
+          actor: token.actor.uuid
         })
       );
       hits.push(token);
@@ -1613,7 +1614,9 @@ export function areaBlock(state) {
           sub: `${esc($l10n('SDM.FieldDefense'))} ${defense}`,
           outcome: result.word.toUpperCase(),
           margin: result.tone === 'good' || (result.tone === 'bad' && !state.isNat1) ? marginText(total - defense) : '',
-          foe: hiddenDefense
+          foe: hiddenDefense,
+          // The target's owner still sees its defense and by how much on their own client
+          actor: target.uuid
         })
       );
       // Bystander: less damage from areas, by its level (taken off when the damage is applied)

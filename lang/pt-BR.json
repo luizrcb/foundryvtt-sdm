@@ -3189,7 +3189,7 @@
   "SDM.SettingsHideUnownedLife": "Ocultar dos jogadores a vida de atores sem dono",
   "SDM.SettingsHideUnownedLifeHint": "Os jogadores não veem a barra e o número de vida dos atores que nenhum jogador possui — no token, no HUD, no rastreador de combate e nos cards de dano/cura. O Mediador continua vendo.",
   "SDM.SettingsHideFoeDefense": "Ocultar dos jogadores a defesa de inimigos nos cards de ataque",
-  "SDM.SettingsHideFoeDefenseHint": "Os jogadores não veem a defesa do alvo nem por quanto acertou ou errou, quando o alvo não é aliado. O Mediador continua vendo.",
+  "SDM.SettingsHideFoeDefenseHint": "Os jogadores não veem a defesa do alvo nem por quanto acertou ou errou, quando o alvo não é aliado; o dono do alvo continua vendo a própria. O Mediador continua vendo.",
   "SDM.SettingsHideFoeRollModifiers": "Ocultar dos jogadores os modificadores das rolagens de inimigos",
   "SDM.SettingsHideFoeRollModifiersHint": "Os jogadores veem cards de ataque, habilidade e salvaguarda de NPCs não amigáveis como 1d20 + ??, e os dados 3D sem números. O Mediador continua vendo (exceto na visão da mesa).",
   "SDM.SettingsTableView": "Visão da mesa (ocultar a vida escondida dos jogadores)",

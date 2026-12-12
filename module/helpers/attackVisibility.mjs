@@ -35,21 +35,31 @@ export function hidesFoeDefense(attacker, target) {
   return a !== t;
 }
 
-/** Does the current viewer hide a foe's defense (players, and the Referee in table view)? */
+/**
+ * Does the current viewer hide a foe's defense? Players do, except the target's own owner, who sees
+ * their defense and by how much; the Referee in table view hides them too.
+ */
 export function hidesFoeDefenseForViewer(attacker, target) {
-  return hidesFoeDefense(attacker, target) && (!game.user.isGM || isTableView());
+  if (!hidesFoeDefense(attacker, target)) return false;
+  if (isTableView()) return true;
+  if (game.user.isGM) return false;
+  return !target?.isOwner;
 }
 
 /**
  * On a chat card's first render: a foe strip's defense and margin stay hidden for players (and for
- * the Referee in table view); otherwise the Referee sees them. (The values stay in the message, as
- * with the life cards.)
+ * the Referee in table view), except for the target's owner; otherwise the Referee sees them. (The
+ * values stay in the message, as with the life cards.)
  */
 export function setupDefenseHiding() {
   Hooks.on('renderChatMessageHTML', (message, html) => {
     if (!hidesDefenseOn()) return;
-    if (game.user.isGM && !isTableView()) return;
+    const tableView = isTableView();
+    if (game.user.isGM && !tableView) return;
     for (const strip of html?.querySelectorAll?.('.sdm-result-strip[data-foe]') ?? []) {
+      // The target's owner sees their own defense and margin (not on the shared table view)
+      const actor = !tableView && strip.dataset.actorUuid ? fromUuidSync(strip.dataset.actorUuid) : null;
+      if (!game.user.isGM && actor?.isOwner) continue;
       strip.classList.add('sdm-foe-hidden');
     }
   });

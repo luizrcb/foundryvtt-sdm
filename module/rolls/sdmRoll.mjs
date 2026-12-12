@@ -321,7 +321,9 @@ export default class SDMRoll {
         sub: `${icon} ${foundry.utils.escapeHTML($l10n('SDM.FieldDefense'))} ${targetDefense}`,
         outcome: outcome.toUpperCase(),
         margin: forceOrFail || isNat1 || isNat20 ? '' : marginText(attackResult - targetDefense),
-        foe: hiddenDefense
+        // The target's owner still sees its defense and by how much on their own client
+        foe: hiddenDefense,
+        actor: this.targetActor.uuid
       });
       if (targetResistances.length > 0) {
         tags.push(cardTag(`${$l10n('SDM.Resistances')}: ${targetResistances.join(', ')}`, { tone: 'info' }));

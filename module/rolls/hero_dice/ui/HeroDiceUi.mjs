@@ -216,7 +216,8 @@ export class HeroDiceUI {
         sub: `<i class="fa-solid fa-shield-halved"></i> ${foundry.utils.escapeHTML($l10n('SDM.FieldDefense'))} ${check.defense}`,
         outcomeHtml: before === after ? foundry.utils.escapeHTML(after) : `<span class="was">${before}</span> → ${after}`,
         margin: marginText(total - check.defense),
-        foe: hiddenDefense
+        foe: hiddenDefense,
+        actor: target?.uuid ?? ''
       });
     }
     // An area attack: every target inside checked again against the new total (the card takes the place
