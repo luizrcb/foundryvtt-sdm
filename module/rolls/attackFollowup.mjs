@@ -106,7 +106,13 @@ export function attackFollowupHtml(flag) {
 
 /** renderChatMessageHTML: the button opens the item's damage / power dialog (owners only). */
 export function bindAttackFollowup(html) {
-  html.querySelectorAll('[data-action="sdmAttackFollowup"]').forEach(button =>
+  html.querySelectorAll('[data-action="sdmAttackFollowup"]').forEach(button => {
+    // Only whoever owns the actor can roll its damage / cast: the others don't see the button
+    const owner = fromUuidSync(button.dataset.actorUuid);
+    if (!owner?.isOwner) {
+      (button.closest('.sdm-attack-followup') ?? button).remove();
+      return;
+    }
     button.addEventListener('click', async event => {
       event.preventDefault();
       const actor = fromUuidSync(button.dataset.actorUuid);
@@ -137,6 +143,6 @@ export function bindAttackFollowup(html) {
         !!event.shiftKey,
         !!event.ctrlKey
       );
-    })
-  );
+    });
+  });
 }
