@@ -255,7 +255,9 @@ function oneShot(
       : sequence.effect().file(path).atLocation(at);
     if (tint) effect.tint(tint);
     if (size) effect.size(size);
-    else if (token) effect.scaleToObject(1.15);
+    // A stretched effect already sizes itself between the two points: scaling it to a token too
+    // makes Sequencer throw ("stretch towards an object, while scaling to fit another")
+    else if (token && !start) effect.scaleToObject(1.15);
     if (below) effect.belowTokens(true);
     const resolvedSound = sound ? resolveSound(sound, soundFallbacks) : '';
     if (resolvedSound)
