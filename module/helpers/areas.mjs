@@ -1649,13 +1649,24 @@ export function areaBlock(state) {
     }
   }
 
-  actions += `<button type="button" data-action="sdmAreaTargetHits"><i class="fa-solid fa-crosshairs"></i> ${esc($l10n(targetLabel))}</button>`;
+  // The area's own buttons: a compact row of icons, their labels on hover
+  const targetText = $l10n(targetLabel);
+  let areaActions =
+    `<button type="button" data-action="sdmAreaTargetHits" data-tooltip="${esc(targetText)}" aria-label="${esc(targetText)}">` +
+    `<i class="fa-solid fa-crosshairs"></i></button>`;
   // A damage card's shares were rolled for the area it shows (its buttons, above the block):
   // placing it again would keep them on the tokens of the old one
   if (state.mode !== 'damage') {
-    actions += `<button type="button" data-action="sdmAreaReposition"><i class="fa-solid fa-arrows-up-down-left-right"></i> ${esc($l10n('SDM.AreaReposition'))}</button>`;
+    const repositionText = $l10n('SDM.AreaReposition');
+    areaActions +=
+      `<button type="button" data-action="sdmAreaReposition" data-tooltip="${esc(repositionText)}" aria-label="${esc(repositionText)}">` +
+      `<i class="fa-solid fa-arrows-up-down-left-right"></i></button>`;
   }
-  actions += `<button type="button" data-action="sdmAreaRemove"><i class="fa-solid fa-eraser"></i> ${esc($l10n('SDM.AreaRemove'))}</button>`;
+  const removeText = $l10n('SDM.AreaRemove');
+  areaActions +=
+    `<button type="button" data-action="sdmAreaRemove" data-tooltip="${esc(removeText)}" aria-label="${esc(removeText)}">` +
+    `<i class="fa-solid fa-eraser"></i></button>`;
+  actions += `<div class="sdm-area-actions">${areaActions}</div>`;
   const card = { ...state, hits: hits.map(t => t.uuid), ties };
   const html = `<div class="sdm-area-block">${rows.join('')}<div class="sdm-card-actions">${actions}</div></div>`;
   return { html, card, attackItem, hits };

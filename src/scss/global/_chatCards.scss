@@ -354,6 +354,18 @@
     }
   }
 
+  // An area's own buttons (Target hits, Reposition, Remove): one compact row
+  .sdm-area-actions {
+    display: flex;
+    gap: 4px;
+
+    button {
+      flex: 1;
+      margin: 0;
+      padding: 2px 4px;
+    }
+  }
+
   button.sdm-primary {
     border-color: #5e2a6d;
     background: var(--sdm-c-plum, #873b9c);

@@ -10699,6 +10699,17 @@ a.sdm-proto-link.warn {
   margin: 0;
 }
 
+.sdm-card .sdm-area-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.sdm-card .sdm-area-actions button {
+  flex: 1;
+  margin: 0;
+  padding: 2px 4px;
+}
+
 .sdm-card button.sdm-primary {
   border-color: #5e2a6d;
   background: var(--sdm-c-plum, #873b9c);
