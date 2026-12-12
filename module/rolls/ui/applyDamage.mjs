@@ -34,14 +34,14 @@ export function applyDamageHtml(total, source = '', effect = '', kind = {}, quie
     `${kind.type ? ` data-damage-type="${esc(kind.type)}"` : ''}` +
     `${kind.type && kind.ignores ? ` data-ignores="${esc(kind.ignores)}"` : ''}` +
     `${kind.type && kind.minimum ? ` data-min="${Number(kind.minimum) || 0}"` : ''}`;
-  const button = (mode, label, tooltip) =>
-    `<button type="button" data-action="sdmApplyDamage" data-mode="${mode}" data-amount="${amount}" data-source="${esc(source)}" data-source-theme="${esc(theme)}" data-source-sound="${esc(sound)}" data-source-damage-sound="${esc(damageSound)}" data-source-kind="${esc(kindOf)}" data-source-features="${esc(features)}"${kindData}${quiet ? ' data-quiet="true"' : ''} data-tooltip="${esc(game.i18n.localize(tooltip))}">${esc(label)}</button>`;
+  const button = (mode, label, tooltip, icon) =>
+    `<button type="button" data-action="sdmApplyDamage" data-mode="${mode}" data-amount="${amount}" data-source="${esc(source)}" data-source-theme="${esc(theme)}" data-source-sound="${esc(sound)}" data-source-damage-sound="${esc(damageSound)}" data-source-kind="${esc(kindOf)}" data-source-features="${esc(features)}"${kindData}${quiet ? ' data-quiet="true"' : ''} data-tooltip="${esc(game.i18n.localize(tooltip))}"><i class="${icon}"></i> ${esc(label)}</button>`;
   return (
     `<div class="sdm-apply-damage">` +
-    button('full', `−${amount}`, 'SDM.ChatContextDamage') +
-    button('half', '½', 'SDM.ChatContextHalfDamage') +
-    button('double', '×2', 'SDM.ChatContextDoubleDamage') +
-    button('heal', `+ ${game.i18n.localize('SDM.Card.Heal')}`, 'SDM.Card.HealHint') +
+    button('full', `−${amount}`, 'SDM.ChatContextDamage', 'fa-solid fa-heart-crack') +
+    button('half', '½', 'SDM.ChatContextHalfDamage', 'fa-solid fa-heart-half-stroke') +
+    button('double', '×2', 'SDM.ChatContextDoubleDamage', 'fa-solid fa-up-right-and-down-left-from-center') +
+    button('heal', `+ ${game.i18n.localize('SDM.Card.Heal')}`, 'SDM.Card.HealHint', 'fa-solid fa-heart') +
     `</div>`
   );
 }
