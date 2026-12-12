@@ -889,6 +889,10 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
         // Necessary for preserving active tab on re-render
         context.tab = context.tabs[partId];
         break;
+      case 'sound':
+        // Necessary for preserving active tab on re-render
+        context.tab = context.tabs[partId];
+        break;
       case 'description':
         context.tab = context.tabs[partId];
         // Enrich description info for display
