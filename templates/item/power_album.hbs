@@ -67,7 +67,7 @@
           <select name="{{concat 'system.powers.' @index '.default_ability'}}">
             {{selectOptions @root.config.abilities localize=true selected=power.default_ability blank=''}}
           </select></label>
-        <label data-tooltip="{{localize 'SDM.WeaponDamageTypeHint'}}"><span>{{localize 'SDM.WeaponDamageType'}}</span>
+        <label data-tooltip="{{localize 'SDM.WeaponDamageTypeHint'}}"><span>{{{sdmDamageTypeIcon power.damage_type}}}{{localize 'SDM.WeaponDamageType'}}</span>
           <select name="{{concat 'system.powers.' @index '.damage_type'}}">{{selectOptions @root.config.damageTypes localize=true sort=true selected=power.damage_type blank=''}}</select></label>
         {{#if power.damage_type}}
         <label data-tooltip="{{localize 'SDM.DamageIgnoresHint'}}"><span>{{localize 'SDM.DamageIgnoresLabel'}}</span>

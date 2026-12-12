@@ -77,6 +77,18 @@ export function damageTypeLabel(value) {
   return key ? $l10n(key) : `${value}`;
 }
 
+/** A type's icon (a generic burst for one without its own), and its CSS color class. */
+export function damageTypeIcon(value) {
+  return CONFIG.SDM.damageTypeIcons?.[`${value ?? ''}`.trim()] ?? 'fa-solid fa-burst';
+}
+
+/** A type's icon as HTML ('' when there is none): the sheets show it by the damage type field. */
+export function damageTypeIconHtml(value) {
+  const type = `${value ?? ''}`.trim();
+  if (!type) return '';
+  return `<i class="sdm-damage-type-icon sdm-dmg-${foundry.utils.escapeHTML(type)} ${damageTypeIcon(type)}"></i>`;
+}
+
 /**
  * A type's name as a sentence needs it ("de Fogo" but "Contundente" in Portuguese): a language may
  * provide `SDM.DamageType.<type>Of` for the types that take a preposition (no dot: a key can't be

@@ -126,7 +126,7 @@
       <input type="text" name="system.power.roll_formula" value="{{system.power.roll_formula}}" />
     </label>
     <label class="v2-field" data-tooltip="{{localize 'SDM.WeaponDamageTypeHint'}}">
-      <span class="v2-label">{{localize 'SDM.WeaponDamageType'}}</span>
+      <span class="v2-label">{{{sdmDamageTypeIcon system.power.damage_type}}}{{localize 'SDM.WeaponDamageType'}}</span>
       <select name="system.power.damage_type">
         {{selectOptions config.damageTypes localize=true sort=true selected=system.power.damage_type blank=''}}
       </select>

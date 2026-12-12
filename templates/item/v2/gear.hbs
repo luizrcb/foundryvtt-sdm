@@ -136,7 +136,7 @@
       <input type="text" name="system.weapon.damage.base" value="{{system.weapon.damage.base}}" />
     </label>
     <label class="v2-field" data-tooltip="{{localize 'SDM.WeaponDamageTypeHint'}}">
-      <span class="v2-label">{{localize 'SDM.WeaponDamageType'}}</span>
+      <span class="v2-label">{{{sdmDamageTypeIcon system.weapon.damage.type}}}{{localize 'SDM.WeaponDamageType'}}</span>
       <select name="system.weapon.damage.type">
         {{selectOptions config.damageTypes localize=true sort=true selected=system.weapon.damage.type blank=''}}
       </select>

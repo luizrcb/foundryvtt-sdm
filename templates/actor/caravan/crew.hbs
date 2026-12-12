@@ -140,8 +140,8 @@
             </div>
 
             <div class="stat-icon" data-tooltip="SDM.Damage">
-              <i class="fa-solid fa-explosion sky"></i>
-              <span>{{crewMember.system.damage}}{{#if crewMember.system.damage_type}} {{localize (lookup @root.config.damageTypes crewMember.system.damage_type)}}{{/if}}</span>
+              {{#if crewMember.system.damage_type}}{{{sdmDamageTypeIcon crewMember.system.damage_type}}}{{else}}<i class="fa-solid fa-explosion sky"></i>{{/if}}
+              <span>{{crewMember.system.damage}}{{#if crewMember.system.damage_type}} <span class="sdm-damage-type-text sdm-dmg-{{crewMember.system.damage_type}}">{{localize (lookup @root.config.damageTypes crewMember.system.damage_type)}}</span>{{/if}}</span>
             </div>
 
           </div>

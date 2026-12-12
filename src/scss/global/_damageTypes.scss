@@ -1,0 +1,47 @@
+// Damage type accents (icon and color), shared by the chat cards and the sheets. One color per
+// type; the icon comes from module/helpers/damage.mjs (a blank field shows no icon).
+@use 'sass:color';
+
+$damage-colors: (
+  blunt: #6b6b72,
+  slashing: #b23b2e,
+  piercing: #8b6f47,
+  fire: #d9531e,
+  cold: #3a8fbf,
+  electric: #b58900,
+  acid: #7a9a1f,
+  radiant: #c9a227,
+  necrotic: #6a4c93,
+  poison: #4f7d32,
+  psychic: #a05eb5,
+  sonic: #5f8fa8,
+  stuckforce: #5b5fa8
+);
+
+@each $type, $color in $damage-colors {
+  .sdm-dmg-#{$type} {
+    --sdm-dmg-color: #{$color};
+  }
+
+  // The chat card tag: the type's color at its edge and faintly behind it
+  .sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-#{$type} {
+    border-color: rgba($color, 0.5);
+    background: rgba($color, 0.12);
+    color: color.adjust($color, $lightness: -18%);
+  }
+}
+
+// The icons and the inline type names take their type's color
+.sdm-damage-type-icon,
+.sdm-damage-type-text,
+.sdm-card .sdm-card-tag.sdm-damage-type {
+  color: var(--sdm-dmg-color, currentColor);
+}
+
+.sdm-damage-type-icon {
+  margin-right: 4px;
+}
+
+.sdm-card .sdm-card-tag.sdm-damage-type i {
+  color: inherit;
+}

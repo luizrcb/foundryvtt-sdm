@@ -11,7 +11,7 @@ import { itemEffectSource } from '../helpers/visualThemes.mjs';
 import { planeAbility } from '../helpers/noosphere.mjs';
 import { hidesFoeDefense } from '../helpers/attackVisibility.mjs';
 import { jadeDefenseBonus } from '../helpers/gearDefense.mjs';
-import { damageKindOfRoll, damageTypeInSentence, minimumOf, resolveDamage } from '../helpers/damage.mjs';
+import { damageKindOfRoll, damageTypeIcon, damageTypeInSentence, minimumOf, resolveDamage } from '../helpers/damage.mjs';
 import { bondDamageMultiplier, bondItemBonus } from '../helpers/bonds.mjs';
 import { actorTriggers, attackTriggers, damageTriggers, itemRollTriggers, renderTriggers, runTriggerActions } from './triggers.mjs';
 import { createChatMessage } from '../helpers/chatUtils.mjs';
@@ -20,7 +20,7 @@ import { attackWithItem, endEffectsOnItem } from '../helpers/itemEffects.mjs';
 import { isLit, putOutLight } from '../helpers/lights.mjs';
 import { ActorType, AttackTarget, RollMode, RollType } from '../helpers/constants.mjs';
 import { $l10n, capitalizeFirstLetter, toPascalCase } from '../helpers/globalUtils.mjs';
-import { cardHeader, cardTag, cardWrap, marginText, resultStrip, rollBox } from './ui/cardParts.mjs';
+import { cardHeader, cardTag, cardWrap, damageTypeTag, marginText, resultStrip, rollBox } from './ui/cardParts.mjs';
 import { applyDamageHtml } from './ui/applyDamage.mjs';
 import { changeLifeOf, grantTemporaryLife } from '../app/use-item.mjs';
 import { awardNat20HeroDie } from '../helpers/heroDieOnNat20.mjs';
@@ -440,9 +440,11 @@ export default class SDMRoll {
         target: share.target.name,
         type: damageTypeName
       });
+      const typeClass = damageKind.type ? ` sdm-damage-type sdm-dmg-${foundry.utils.escapeHTML(damageKind.type)}` : '';
+      const typeIcon = damageKind.type ? damageTypeIcon(damageKind.type) : 'fa-solid fa-heart-crack';
       tags.push(
-        `<div class="sdm-card-tag info sdm-auto-damage" data-target-uuid="${foundry.utils.escapeHTML(share.target.uuid)}" data-amount="${share.amount}" data-reduction="${share.reduction}"${damageKind.minimum ? ` data-min="${damageKind.minimum}"` : ''}>` +
-          `<i class="fa-solid fa-heart-crack"></i> ${foundry.utils.escapeHTML(applied + reduced + note)}` +
+        `<div class="sdm-card-tag info sdm-auto-damage${typeClass}" data-target-uuid="${foundry.utils.escapeHTML(share.target.uuid)}" data-amount="${share.amount}" data-reduction="${share.reduction}"${damageKind.minimum ? ` data-min="${damageKind.minimum}"` : ''}>` +
+          `<i class="${typeIcon}"></i> ${foundry.utils.escapeHTML(applied + reduced + note)}` +
           ` <button type="button" data-action="sdmUndoDamage"><i class="fa-solid fa-rotate-left"></i> ${foundry.utils.escapeHTML($l10n('SDM.Card.Undo'))}</button></div>`
       );
     }
@@ -528,8 +530,7 @@ export default class SDMRoll {
       actions += applyDamageHtml(this.roll.total, this.#sourceName, effectSource, damageKind, !isDamage || this.areaTargets.length > 0);
 
     // What kind of damage it is: its type (a card without one says nothing, as before)
-    const damageTypeKey = damageKind.type ? CONFIG.SDM.damageTypes?.[damageKind.type] : '';
-    if (damageTypeKey) tags.push(cardTag($l10n(damageTypeKey), { tone: 'info', icon: 'fa-solid fa-burst' }));
+    if (damageKind.type && CONFIG.SDM.damageTypes?.[damageKind.type]) tags.push(damageTypeTag(damageKind.type));
 
     content = cardWrap(
       cardHeader(this.#cardHeaderData(fixedModifiers, diceModifiers)) +

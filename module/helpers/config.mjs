@@ -540,6 +540,23 @@ SDM.damageTypes = {
   stuckforce: 'SDM.DamageType.stuckforce'
 };
 
+// What each type looks like on the cards and sheets (its color is CSS: .sdm-dmg-<type>)
+SDM.damageTypeIcons = {
+  blunt: 'fa-solid fa-hammer',
+  slashing: 'fa-solid fa-sword',
+  piercing: 'fa-solid fa-bow-arrow',
+  fire: 'fa-solid fa-fire',
+  cold: 'fa-solid fa-snowflake',
+  electric: 'fa-solid fa-bolt',
+  acid: 'fa-solid fa-flask',
+  radiant: 'fa-solid fa-sun',
+  necrotic: 'fa-solid fa-skull',
+  poison: 'fa-solid fa-virus',
+  psychic: 'fa-solid fa-brain',
+  sonic: 'fa-solid fa-volume-high',
+  stuckforce: 'fa-solid fa-arrows-to-dot'
+};
+
 SDM.damageGroups = {
   physical: ['blunt', 'slashing', 'piercing'],
   energy: ['fire', 'cold', 'electric', 'acid']

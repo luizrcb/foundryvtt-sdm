@@ -8411,6 +8411,15 @@ a.sdm-proto-link.warn {
   font-size: 12px;
 }
 
+.application.sheet.sdm.sheet-v2 .v2-stat .v2-damage-type-row select.v2-damage-type {
+  flex: 1;
+  width: auto;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-stat .v2-damage-type-row .sdm-damage-type-icon {
+  color: var(--sdm-dmg-color, var(--v2-muted));
+}
+
 .application.sheet.sdm.sheet-v2 .v2-npc-logistics {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -9870,6 +9879,150 @@ a.sdm-proto-link.warn {
 
 .is-borrowed .v2-ability-code {
   font-style: italic;
+}
+
+.sdm-dmg-blunt {
+  --sdm-dmg-color: #6b6b72;
+}
+
+.sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-blunt {
+  border-color: rgba(107, 107, 114, 0.5);
+  background: rgba(107, 107, 114, 0.12);
+  color: rgb(62.5538461538, 62.5538461538, 66.6461538462);
+}
+
+.sdm-dmg-slashing {
+  --sdm-dmg-color: #b23b2e;
+}
+
+.sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-slashing {
+  border-color: rgba(178, 59, 46, 0.5);
+  background: rgba(178, 59, 46, 0.12);
+  color: rgb(105.0517857143, 34.8205357143, 27.1482142857);
+}
+
+.sdm-dmg-piercing {
+  --sdm-dmg-color: #8b6f47;
+}
+
+.sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-piercing {
+  border-color: rgba(139, 111, 71, 0.5);
+  background: rgba(139, 111, 71, 0.12);
+  color: rgb(78.2371428571, 62.4771428571, 39.9628571429);
+}
+
+.sdm-dmg-fire {
+  --sdm-dmg-color: #d9531e;
+}
+
+.sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-fire {
+  border-color: rgba(217, 83, 30, 0.5);
+  background: rgba(217, 83, 30, 0.12);
+  color: rgb(136.3497975709, 52.1522267206, 18.8502024291);
+}
+
+.sdm-dmg-cold {
+  --sdm-dmg-color: #3a8fbf;
+}
+
+.sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-cold {
+  border-color: rgba(58, 143, 191, 0.5);
+  background: rgba(58, 143, 191, 0.12);
+  color: rgb(36.6168674699, 90.2795180723, 120.5831325301);
+}
+
+.sdm-dmg-electric {
+  --sdm-dmg-color: #b58900;
+}
+
+.sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-electric {
+  border-color: rgba(181, 137, 0, 0.5);
+  background: rgba(181, 137, 0, 0.12);
+  color: rgb(89.2, 67.5160220994, 0);
+}
+
+.sdm-dmg-acid {
+  --sdm-dmg-color: #7a9a1f;
+}
+
+.sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-acid {
+  border-color: rgba(122, 154, 31, 0.5);
+  background: rgba(122, 154, 31, 0.12);
+  color: rgb(61.4616216216, 77.5827027027, 15.6172972973);
+}
+
+.sdm-dmg-radiant {
+  --sdm-dmg-color: #c9a227;
+}
+
+.sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-radiant {
+  border-color: rgba(201, 162, 39, 0.5);
+  background: rgba(201, 162, 39, 0.12);
+  color: rgb(124.1175, 100.035, 24.0825);
+}
+
+.sdm-dmg-necrotic {
+  --sdm-dmg-color: #6a4c93;
+}
+
+.sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-necrotic {
+  border-color: rgba(106, 76, 147, 0.5);
+  background: rgba(106, 76, 147, 0.12);
+  color: rgb(62.3641255605, 44.7139013453, 86.4860986547);
+}
+
+.sdm-dmg-poison {
+  --sdm-dmg-color: #4f7d32;
+}
+
+.sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-poison {
+  border-color: rgba(79, 125, 50, 0.5);
+  background: rgba(79, 125, 50, 0.12);
+  color: rgb(37.5588571429, 59.4285714286, 23.7714285714);
+}
+
+.sdm-dmg-psychic {
+  --sdm-dmg-color: #a05eb5;
+}
+
+.sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-psychic {
+  border-color: rgba(160, 94, 181, 0.5);
+  background: rgba(160, 94, 181, 0.12);
+  color: rgb(109.1404255319, 57.6885106383, 125.5114893617);
+}
+
+.sdm-dmg-sonic {
+  --sdm-dmg-color: #5f8fa8;
+}
+
+.sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-sonic {
+  border-color: rgba(95, 143, 168, 0.5);
+  background: rgba(95, 143, 168, 0.12);
+  color: rgb(60.3012145749, 93.5708502024, 110.8987854251);
+}
+
+.sdm-dmg-stuckforce {
+  --sdm-dmg-color: #5b5fa8;
+}
+
+.sdm-card .sdm-card-tag.sdm-damage-type.sdm-dmg-stuckforce {
+  border-color: rgba(91, 95, 168, 0.5);
+  background: rgba(91, 95, 168, 0.12);
+  color: rgb(57.9537848606, 60.6183266932, 109.2462151394);
+}
+
+.sdm-damage-type-icon,
+.sdm-damage-type-text,
+.sdm-card .sdm-card-tag.sdm-damage-type {
+  color: var(--sdm-dmg-color, currentColor);
+}
+
+.sdm-damage-type-icon {
+  margin-right: 4px;
+}
+
+.sdm-card .sdm-card-tag.sdm-damage-type i {
+  color: inherit;
 }
 
 .application.sheet.sdm.item {

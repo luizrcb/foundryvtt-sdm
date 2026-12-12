@@ -9,6 +9,7 @@ import { isAnimatable, isAnimationBlocked } from './helpers/animatedItems.mjs';
 import { auraSourceName, isAura } from './helpers/auras.mjs';
 import { actionEffectIds, effectTransferMark } from './helpers/effects.mjs';
 import { isWeaponForm } from './helpers/bonds.mjs';
+import { damageTypeIconHtml } from './helpers/damage.mjs';
 
 export function registerHandlebarsHelpers() {
   const $$ = (name, fn) => Handlebars.registerHelper(name, fn);
@@ -30,6 +31,8 @@ export function registerHandlebarsHelpers() {
 
   // Gear that lights its bearer's token (light category or glowing feature)
   $$('sdmIsLight', item => isLightSource(item));
+  // A damage type's icon, for the field that chooses it ('' when the field is empty)
+  $$('sdmDamageTypeIcon', type => damageTypeIconHtml(type));
   // Optional systems the GM can turn off: {{#if (sdmFeature 'counters')}}
   $$('sdmFeature', name => featureEnabled(name));
   // Counters: reset each round / turn of a combat

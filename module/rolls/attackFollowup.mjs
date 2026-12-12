@@ -3,7 +3,7 @@
  * roll that item's damage (or the power) next. The attack's card carries the item in its flags
  * (`flags.sdm.attackItem`), so a hero dice result for that attack gets the same button.
  */
-import { damageKindOfItem, damageTypeLabel, meleeMode } from '../helpers/damage.mjs';
+import { damageKindOfItem, damageTypeIcon, damageTypeLabel, meleeMode } from '../helpers/damage.mjs';
 
 /** Which roll the button makes: a weapon's damage, a power, an album's power, an NPC's own damage. */
 const ROLL_KIND = { weapon: 'damage', power: 'power', album: 'power_album', npc: 'rollNPCDamage' };
@@ -88,11 +88,15 @@ export function attackFollowupHtml(flag) {
     flag.kind === 'npc'
       ? `${actor.system?.damage_type ?? ''}`
       : damageKindOfItem(actor.items?.get(flag.id), { power: !isDamage, melee: !!flag.melee }).type;
-  const formula = [followupFormula(flag, actor), type ? damageTypeLabel(type) : '', multiplier]
-    .filter(Boolean)
-    .join(' · ');
-  const icon = isDamage ? 'fa-solid fa-burst' : 'fa-solid fa-wand-magic-sparkles';
   const esc = foundry.utils.escapeHTML;
+  // The type keeps its icon and color; the rest of the formula stays text
+  const typeHtml = type
+    ? `<span class="sdm-damage-type-text sdm-dmg-${esc(type)}"><i class="${esc(damageTypeIcon(type))}"></i> ${esc(damageTypeLabel(type))}</span>`
+    : '';
+  const formulaParts = [followupFormula(flag, actor), multiplier].filter(Boolean).map(esc);
+  if (typeHtml) formulaParts.push(typeHtml);
+  const formula = formulaParts.join(' · ');
+  const icon = isDamage ? 'fa-solid fa-burst' : 'fa-solid fa-wand-magic-sparkles';
   return (
     `<div class="sdm-attack-followup"><button type="button" class="sdm-primary" data-action="sdmAttackFollowup" data-kind="${kind}"` +
     ` data-item-id="${esc(flag.id)}" data-actor-uuid="${esc(flag.actor)}" data-multiplier="${esc(flag.multiplier ?? '')}" data-target-uuid="${esc(flag.target ?? '')}" data-area-targets="${esc((flag.areaTargets ?? []).join(','))}" data-area-saved="${esc((flag.areaSaved ?? []).join(','))}" data-area-pass="${esc(flag.areaPass ?? '')}" data-cast-on-attack="${flag.castOnAttack ? 'true' : ''}" data-overcharged-on-attack="${flag.overcharged ? 'true' : ''}" data-unpaid-on-attack="${flag.unpaid ? 'true' : ''}" data-melee="${flag.melee ? 'true' : ''}"><i class="${icon}"></i><span>${esc(label)}</span>` +

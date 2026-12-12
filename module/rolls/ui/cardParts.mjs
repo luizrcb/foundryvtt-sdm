@@ -9,6 +9,8 @@
  * Returns HTML strings; the card is wrapped in `.sdm-card` so the styles don't leak.
  */
 
+import { damageTypeIcon, damageTypeLabel } from '../../helpers/damage.mjs';
+
 const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
 
 /** The card's outer box: `.sdm-card` (with a tone class for the whole card when given). */
@@ -95,6 +97,16 @@ export function resultStrip({ tone = 'good', img = '', name = '', sub = '', outc
 /** A note tag: tone warn (amber), info (blue), good, bad. */
 export function cardTag(text, { tone = 'warn', icon = '' } = {}) {
   return `<div class="sdm-card-tag ${esc(tone)}">${icon ? `<i class="${esc(icon)}"></i> ` : ''}${esc(text)}</div>`;
+}
+
+/** A damage type's tag: its icon and name, in the type's own color (see _damageTypes.scss). */
+export function damageTypeTag(type) {
+  const value = `${type ?? ''}`.trim();
+  if (!value) return '';
+  return (
+    `<div class="sdm-card-tag sdm-damage-type sdm-dmg-${esc(value)}">` +
+    `<i class="${esc(damageTypeIcon(value))}"></i> ${esc(damageTypeLabel(value))}</div>`
+  );
 }
 
 /** Margin text: "by 8". */

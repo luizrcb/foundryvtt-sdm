@@ -1309,6 +1309,16 @@ $v2-wide: 1100px;
       width: 100%;
       font-size: 12px;
     }
+    // The damage type field: its icon beside the select, both in a row
+    .v2-damage-type-row {
+      select.v2-damage-type {
+        flex: 1;
+        width: auto;
+      }
+      .sdm-damage-type-icon {
+        color: var(--sdm-dmg-color, var(--v2-muted));
+      }
+    }
   }
 
   .v2-npc-logistics {
