@@ -523,10 +523,9 @@ export default class SDMRoll {
       const castItem = isPowerAlbum ? this.triggerItem : this.item?.id ? this.item : null;
       actions += areaPowerButton({ actor: this.actor, item: castItem, kind: isPowerAlbum ? 'album' : 'power', total: this.roll.dice.length ? this.roll.total : 0, overcharged: !!this.overcharged });
     }
-    // Damage: apply it to the selected tokens (also in the card's right-click menu)
-    // (not on an area's card: it has a button per token, and Apply to all)
-    const areaButtons = shares.length || (areaPlacedBlock && !isAttack);
-    if (!areaButtons && (isDamage || ((isPower || isPowerAlbum) && this.roll.dice.length)))
+    // Damage (or a power's roll): full / half / double / heal on every damage card, applying the card's
+    // total to the targeted (or selected) tokens. An area's card also has its buttons per token above.
+    if (isDamage || ((isPower || isPowerAlbum) && this.roll.dice.length))
       // An attack/power card, or an area, already played its cue; a direct damage card did not
       actions += applyDamageHtml(this.roll.total, this.#sourceName, effectSource, damageKind, !isDamage || this.areaTargets.length > 0);
 
