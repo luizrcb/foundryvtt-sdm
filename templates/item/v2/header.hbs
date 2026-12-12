@@ -24,21 +24,6 @@
         <span>{{localize 'SDM.HallmarkItem'}}</span>
       </button>
       {{/if}}
-      {{#if @root.visualsOn}}{{#if (or (eq item.type 'gear') (eq item.type 'trait') (eq item.type 'power'))}}
-      {{#if @root.displayVisualTheme}}
-      <label class="v2-visual-theme" data-tooltip="{{localize 'SDM.VisualThemeHint'}}">
-        <i class="fa-solid fa-wand-magic-sparkles" inert></i>
-        <select name="system.visualTheme">{{selectOptions @root.visualThemes selected=system.visualTheme}}</select>
-      </label>
-      <label class="v2-visual-theme" data-tooltip="{{localize 'SDM.VisualAnimationItemHint'}}">
-        <i class="fa-solid fa-film" inert></i>
-        <input type="text" name="flags.sdm.visualAnimation" value="{{flags.sdm.visualAnimation}}" list="sdm-visual-animations-{{item.id}}" autocomplete="off" />
-        <datalist id="sdm-visual-animations-{{item.id}}">
-          {{#each @root.visualAnimations}}<option value="{{this}}"></option>{{/each}}
-        </datalist>
-      </label>
-      {{/if}}
-      {{/if}}{{/if}}
     </div>
   </div>
 

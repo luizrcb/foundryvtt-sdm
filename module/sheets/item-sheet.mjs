@@ -626,8 +626,8 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
     // Items with the "animated" feature get the Animation tab
     if (isAnimatable(this.document) && !isRideItem(this.document)) options.parts.push('animation');
 
-    // The Referee's Sound tab (the item's own cues for its moments), when they ask for it. Only the
-    // v2 sheet has it: the classic sheet never showed the sound fields.
+    // The Referee's Look & sound tab (the item's look and its own cues), when they ask for it.
+    // Only the v2 sheet has it: the classic sheet never showed these fields.
     if (this.constructor.V2 && game.user.isGM && game.settings.get('sdm', 'displayVisualSound')) options.parts.push('sound');
 
     // GM-only notes tab, for every item type (shown when the Referee asks for it)
@@ -719,14 +719,10 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       // Visual effects (optional): the item's theme (empty = guessed from its name and description).
       // GM only: the empty option says what the guess resolves to (theme · what the weapon is)
       visualThemes: themeChoices(this.item),
-      visualsOn: !!game.modules.get('sequencer')?.active && game.settings.get('sdm', 'enableVisualEffects') !== false,
       // PSFX entries and SSE groups (a group plays one of its files at random)
       visualSounds: [...psfxSoundPaths(), ...(await sseSoundPaths())],
       // The system's own animation paths, for the item's Animation field
       visualAnimations: animationPaths(),
-      // The Referee's only: the Sound tab and the header's theme fields
-      displayVisualTheme: game.user.isGM && game.settings.get('sdm', 'displayVisualTheme') !== false,
-      displayVisualSound: game.user.isGM && game.settings.get('sdm', 'displayVisualSound') !== false,
       // Its own cues for its moments (empty: the Sound rules)
       soundRows,
       // Save difficulties (standard, easier, harder, a target) and abilities, for areas resolved by a save
@@ -1043,7 +1039,7 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
           break;
         case 'sound':
           tab.id = 'sound';
-          tab.label += 'Sound';
+          tab.label += 'LookSound';
           tab.icon = 'fa fa-volume-high';
           break;
       }

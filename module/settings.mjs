@@ -880,16 +880,7 @@ export function registerSystemSettings() {
     default: false
   });
 
-  // Advanced: the two visual fields on item sheets (gear and traits)
-  game.settings.register('sdm', 'displayVisualTheme', {
-    name: 'SDM.SettingDisplayVisualTheme',
-    hint: 'SDM.SettingDisplayVisualThemeHint',
-    scope: 'world',
-    restricted: true,
-    type: Boolean,
-    default: true
-  });
-
+  // Advanced: the Look & sound tab on item sheets (theme, animation and the item's own sounds)
   game.settings.register('sdm', 'displayVisualSound', {
     name: 'SDM.SettingDisplayVisualSound',
     hint: 'SDM.SettingDisplayVisualSoundHint',

@@ -1,5 +1,24 @@
-{{! Item sheet v2: sound tab (the item's own cues; empty: the Sound rules). Only the Referee edits it. }}
+{{! Item sheet v2: look & sound tab (the item's theme, animation and own cues). Only the Referee edits it. }}
 <section class="tab v2-item-sound {{tab.cssClass}}" data-group="primary" data-tab="sound">
+  <section class="v2-card v2-item-card">
+    <div class="v2-card-head">
+      <span class="v2-card-title"><i class="fa-solid fa-wand-magic-sparkles"></i> {{localize 'SDM.ItemLook'}}</span>
+    </div>
+    <div class="v2-fields">
+      <label class="v2-field" data-tooltip="{{localize 'SDM.VisualThemeHint'}}">
+        <span class="v2-label">{{localize 'SDM.VisualTheme'}}</span>
+        <select name="system.visualTheme">{{selectOptions @root.visualThemes selected=system.visualTheme}}</select>
+      </label>
+      <label class="v2-field" data-tooltip="{{localize 'SDM.VisualAnimationItemHint'}}">
+        <span class="v2-label">{{localize 'SDM.VisualAnimation'}}</span>
+        <input type="text" name="flags.sdm.visualAnimation" value="{{flags.sdm.visualAnimation}}" list="sdm-visual-animations-{{item.id}}" autocomplete="off" />
+      </label>
+      <datalist id="sdm-visual-animations-{{item.id}}">
+        {{#each @root.visualAnimations}}<option value="{{this}}"></option>{{/each}}
+      </datalist>
+    </div>
+  </section>
+
   <section class="v2-card v2-item-card">
     <div class="v2-card-head">
       <span class="v2-card-title"><i class="fa-solid fa-volume-high"></i> {{localize 'SDM.ItemTabSound'}}</span>
