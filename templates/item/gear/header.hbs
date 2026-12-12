@@ -663,7 +663,7 @@
           {{#if system.weapon.melee.enabled}}
           <input type='text' name='system.weapon.melee.label' value='{{system.weapon.melee.label}}' />
           <input type='text' name='system.weapon.melee.damage' value='{{system.weapon.melee.damage}}' />
-          <select name='system.weapon.melee.type'>{{selectOptions config.damageTypes localize=true sort=true selected=system.weapon.melee.type blank=''}}</select>
+          {{{sdmDamageTypeIcon system.weapon.melee.type}}}<select name='system.weapon.melee.type'>{{selectOptions config.damageTypes localize=true sort=true selected=system.weapon.melee.type blank=''}}</select>
           {{/if}}
         </div>
       </div>

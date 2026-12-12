@@ -211,7 +211,7 @@
       <input type="text" name="system.weapon.melee.damage" value="{{system.weapon.melee.damage}}" />
     </label>
     <label class="v2-field">
-      <span class="v2-label">{{localize 'SDM.WeaponMeleeModeType'}}</span>
+      <span class="v2-label">{{{sdmDamageTypeIcon system.weapon.melee.type}}}{{localize 'SDM.WeaponMeleeModeType'}}</span>
       <select name="system.weapon.melee.type">
         {{selectOptions config.damageTypes localize=true sort=true selected=system.weapon.melee.type blank=''}}
       </select>
