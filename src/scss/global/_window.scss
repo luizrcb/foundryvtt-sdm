@@ -2126,21 +2126,6 @@ input[type='radio']::after {
   }
 }
 
-// Roll triggers fired, on chat cards
-.sdm-roll-triggers {
-  margin-top: 6px;
-  padding: 4px 6px;
-  border-left: 3px solid #b07a1e;
-  background: rgba(176, 122, 30, 0.12);
-  border-radius: 4px;
-
-  ul {
-    list-style: none;
-    margin: 2px 0 0;
-    padding: 0;
-  }
-}
-
 // Cast power chat cards: drag the handle into an album to catch the power
 .flavor-text.sdm-has-catch {
   display: flex;

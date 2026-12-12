@@ -474,26 +474,14 @@
     }
   }
 
-  // Fired triggers and item feature notes: info / warn tags
-  .sdm-roll-triggers {
-    padding: 4px 7px;
-    border-radius: 4px;
-    background: rgba(70, 90, 178, 0.11);
-    color: #2d3d80;
-    font-size: 12.5px;
-
-    ul {
-      margin: 2px 0 0;
-      padding-left: 0;
-      list-style: none;
-    }
-
-    // A trigger that fired with no target: apply its condition / effect to the tokens targeted now
+  // A fired trigger: one info tag, its Apply button inline when nobody was targeted
+  .sdm-trigger-tag {
     .sdm-trigger-apply {
-      display: block;
-      width: 100%;
-      margin: 4px 0 2px;
-      line-height: 22px;
+      display: inline;
+      width: auto;
+      margin: 0 0 0 4px;
+      padding: 0 6px;
+      line-height: 18px;
       font-size: 12px;
     }
   }

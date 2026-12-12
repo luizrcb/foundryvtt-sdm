@@ -1044,14 +1044,20 @@ export function renderTriggers(fired, { targets } = {}) {
   const list = withTheirTargets(fired, targets);
   if (!list.length) return '';
   const hasTargets = (targets ?? [...(game.user?.targets ?? [])]).length > 0;
-  const rows = list
+  // One line per trigger (a tag), the fired note on hover; its Apply button stays inline when nobody
+  // was targeted
+  const label = $l10n('SDM.Trigger.Fired');
+  return list
     .map(({ item, trigger }) => {
       const text = trigger.text || actionSummary(item, trigger);
       const button = hasTargets ? '' : targetActionButton(item, trigger);
-      return `<li><i class="fa-solid fa-bolt"></i> <b>${esc(item.name)}</b> (${esc(describeCondition(trigger, item))})${text ? `: ${esc(text)}` : ''}${button}</li>`;
+      return (
+        `<div class="sdm-card-tag info sdm-trigger-tag" data-tooltip="${esc(label)}">` +
+        `<i class="fa-solid fa-bolt"></i> <b>${esc(item.name)}</b> (${esc(describeCondition(trigger, item))})` +
+        `${text ? `: ${esc(text)}` : ''}${button}</div>`
+      );
     })
     .join('');
-  return `<div class="sdm-roll-triggers"><b>${$l10n('SDM.Trigger.Fired')}</b><ul>${rows}</ul></div>`;
 }
 
 /**

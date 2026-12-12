@@ -2117,20 +2117,6 @@ input[type=radio]::after {
   cursor: pointer;
 }
 
-.sdm-roll-triggers {
-  margin-top: 6px;
-  padding: 4px 6px;
-  border-left: 3px solid #b07a1e;
-  background: rgba(176, 122, 30, 0.12);
-  border-radius: 4px;
-}
-
-.sdm-roll-triggers ul {
-  list-style: none;
-  margin: 2px 0 0;
-  padding: 0;
-}
-
 .flavor-text.sdm-has-catch {
   display: flex;
   align-items: center;
@@ -10814,25 +10800,12 @@ a.sdm-proto-link.warn {
   line-height: 20px;
 }
 
-.sdm-card .sdm-roll-triggers {
-  padding: 4px 7px;
-  border-radius: 4px;
-  background: rgba(70, 90, 178, 0.11);
-  color: #2d3d80;
-  font-size: 12.5px;
-}
-
-.sdm-card .sdm-roll-triggers ul {
-  margin: 2px 0 0;
-  padding-left: 0;
-  list-style: none;
-}
-
-.sdm-card .sdm-roll-triggers .sdm-trigger-apply {
-  display: block;
-  width: 100%;
-  margin: 4px 0 2px;
-  line-height: 22px;
+.sdm-card .sdm-trigger-tag .sdm-trigger-apply {
+  display: inline;
+  width: auto;
+  margin: 0 0 0 4px;
+  padding: 0 6px;
+  line-height: 18px;
   font-size: 12px;
 }
 
