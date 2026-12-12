@@ -288,6 +288,8 @@ export const MOMENT_SOUNDS = {
   deployVehicle: 'psfx.ranged-weapons.guns.prepare.revolver',
   recallVehicle: 'psfx.ranged-weapons.guns.prepare.revolver',
   light: 'psfx.casting.on-token.001',
+  lightOn: '',
+  lightOff: '',
   sparkle: 'psfx.casting.on-token.001',
   heal: 'psfx.1st-level-spells.cure-wounds.v1.001',
   noosphereEnter: 'psfx.casting.generic-v2.001.01',

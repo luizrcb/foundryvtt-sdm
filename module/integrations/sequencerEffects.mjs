@@ -16,8 +16,10 @@ import {
 } from '../helpers/visualThemes.mjs';
 import {
   damageSound,
+  matchedSoundRule,
   momentSound,
   rangeBand,
+  soundRuleOverride,
   themeCast,
   themeImpact,
   weaponSoundFor
@@ -743,20 +745,59 @@ function onRecall({ item, token } = {}) {
   });
 }
 
+/**
+ * A light cue for turning on/off: its own field or row first, then the older Light field/row. Only
+ * what the Referee set: a light that was never given a sound stays silent (no library default).
+ */
+function lightMomentSound(item, key, token) {
+  const context = momentContext(token, key);
+  return (
+    itemMomentSound(item, key) ||
+    matchedSoundRule({ ...context, moment: key })?.sound ||
+    soundRuleOverride(`moment.${key}`) ||
+    itemMomentSound(item, 'light') ||
+    matchedSoundRule({ ...context, moment: 'light' })?.sound ||
+    soundRuleOverride('moment.light')
+  );
+}
+
+/** Play a light on/off cue (the visual is the same for both). */
+function playLight(item, key, token, point = null) {
+  const sound = lightMomentSound(item, key, token);
+  if (!sound) return;
+  oneShot(MOMENT_ASSETS.light, { token, point, sound });
+}
+
 function onLightLeft({ token, light = null, item = null } = {}) {
+  const sound = lightMomentSound(item, 'lightOff', token) || momentSound('light', momentContext(token, 'light'));
+  if (!sound) return;
   oneShot(MOMENT_ASSETS.light, {
     token,
     point: light?.x != null ? { x: light.x, y: light.y } : null,
-    sound: itemMomentSound(item, 'light') || momentSound('light', momentContext(token, 'light'))
+    sound
   });
 }
 
 function onLightPickedUp({ token, light = null, item = null } = {}) {
+  const sound = lightMomentSound(item, 'lightOn', token) || momentSound('light', momentContext(token, 'light'));
+  if (!sound) return;
   oneShot(MOMENT_ASSETS.light, {
     token,
     point: light?.x != null ? { x: light.x, y: light.y } : null,
-    sound: itemMomentSound(item, 'light') || momentSound('light', momentContext(token, 'light'))
+    sound
   });
+}
+
+/** The light was lit: its on cue (or the older Light sound), if the Referee gave one. */
+function onLightOn({ item = null, actor = null } = {}) {
+  if (!soundOn() || intensity() === 'off') return;
+  playLight(item, 'lightOn', sceneToken(actor ?? item?.actor ?? null));
+}
+
+/** The light went out: its off cue (or the older Light sound), if the Referee gave one. */
+function onLightOff({ item = null, actor = null } = {}) {
+  if (!soundOn() || intensity() === 'off') return;
+  playLight(item, 'lightOff', sceneToken(actor ?? item?.actor ?? null));
 }
 
 function onAuraEnter({ token, effect, source = '' } = {}) {
@@ -1179,6 +1220,8 @@ export function setupSequencerEffects() {
   Hooks.on('sdm.recall', onRecall);
   Hooks.on('sdm.lightLeft', onLightLeft);
   Hooks.on('sdm.lightPickedUp', onLightPickedUp);
+  Hooks.on('sdm.lightOn', onLightOn);
+  Hooks.on('sdm.lightOff', onLightOff);
   Hooks.on('sdm.auraEnter', onAuraEnter);
   Hooks.on('sdm.splash', onSplash);
   Hooks.on('sdm.areaPlaced', onAreaPlaced);

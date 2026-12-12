@@ -140,6 +140,11 @@ export function soundRule(key, fallback = '') {
   return value || libraryDefault(key, fallback);
 }
 
+/** The Referee's own value for a rule ('' when not set): no library default. */
+export function soundRuleOverride(key) {
+  return `${soundRules()[key] ?? ''}`.trim();
+}
+
 /** A damage type's hit sound. */
 export function damageSound(type, context = {}) {
   const list = DAMAGE_SOUNDS[type] ?? [];

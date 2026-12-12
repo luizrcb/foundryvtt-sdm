@@ -40,6 +40,8 @@ const MOMENTS = {
   deploy: 'SDM.SoundMomentDeploy',
   recall: 'SDM.SoundMomentRecall',
   light: 'SDM.SoundMomentLight',
+  lightOn: 'SDM.SoundMomentLightOn',
+  lightOff: 'SDM.SoundMomentLightOff',
   splash: 'SDM.SoundRuleMomentSplash',
   form: 'SDM.SoundRuleMomentForm',
   noosphere: 'SDM.SoundRuleMomentNoosphere',

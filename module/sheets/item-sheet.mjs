@@ -653,6 +653,8 @@ export class SdmItemSheet extends api.HandlebarsApplicationMixin(sheets.ItemShee
       { name: 'flags.sdm.sounds.area', label: 'SDM.ItemSoundArea', value: soundValue('area') },
       { name: 'flags.sdm.sounds.aura', label: 'SDM.ItemSoundAura', value: soundValue('aura') },
       { name: 'flags.sdm.sounds.auraEnter', label: 'SDM.ItemSoundAuraEnter', value: soundValue('auraEnter') },
+      { name: 'flags.sdm.sounds.lightOn', label: 'SDM.SoundMomentLightOn', value: soundValue('lightOn') },
+      { name: 'flags.sdm.sounds.lightOff', label: 'SDM.SoundMomentLightOff', value: soundValue('lightOff') },
       { name: 'flags.sdm.sounds.light', label: 'SDM.SoundMomentLight', value: soundValue('light') },
       { name: 'flags.sdm.sounds.deploy', label: 'SDM.SoundMomentDeploy', value: soundValue('deploy') },
       { name: 'flags.sdm.sounds.recall', label: 'SDM.SoundMomentRecall', value: soundValue('recall') },

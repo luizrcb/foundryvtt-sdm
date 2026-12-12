@@ -254,6 +254,7 @@ export async function lightItem(item, { duration = null } = {}) {
     }
   ]);
   if (!created) return;
+  announce('lightOn', { item, actor });
   await spendForLight(item);
 }
 
@@ -261,7 +262,11 @@ export async function putOutLight(actor, { itemId, keep = false } = {}) {
   const effect = getLitEffect(actor);
   if (!effect) return;
   if (itemId && effect.getFlag('sdm', LIGHT_FLAG)?.itemId !== itemId) return;
+  const litItemId = itemId ?? effect.getFlag('sdm', LIGHT_FLAG)?.itemId;
+  const item = litItemId ? actor.items?.get(litItemId) ?? null : null;
   await deleteEffects(effect.parent, [effect.id], keep ? { [KEEP_OPTION]: true } : {});
+  // Leaving it on the map is its own moment (sdm.lightLeft), not an extinguish
+  if (!keep) announce('lightOff', { item, actor });
 }
 
 /** Consumable gear with no other resource (torches): it burns up when its light goes out. */
