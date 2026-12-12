@@ -19,8 +19,9 @@ export function cardWrap(inner, { kind = '' } = {}) {
 }
 
 /**
- * Title line with an icon, and chips under it. chips: [{ text, color?, tooltip? }] or strings;
- * color is an ability color class (rust, amber…) or a tone.
+ * Title line with an icon, and chips under it. chips: [{ text, color?, tooltip?, sensitive? }] or
+ * strings; color is an ability color class (rust, amber…) or a tone. A sensitive chip carries a
+ * modifier: a card with hidden modifiers leaves it out.
  */
 /** Card titles read "Kind · Name" everywhere: an old "[Kind] Name" label becomes that. */
 export function cardTitleText(title) {
@@ -37,7 +38,7 @@ export function cardHeader({ icon = '', color = '', title = '', badge = '', chip
     .filter(chip => chip.text !== '' && chip.text !== null && chip.text !== undefined)
     .map(
       chip =>
-        `<span class="sdm-chip${chip.color ? ` sdm-chip-${esc(chip.color)}` : ''}"${chip.tooltip ? ` data-tooltip="${esc(chip.tooltip)}"` : ''}>${esc(chip.text)}</span>`
+        `<span class="sdm-chip${chip.color ? ` sdm-chip-${esc(chip.color)}` : ''}${chip.sensitive ? ' sdm-chip-sensitive' : ''}"${chip.tooltip ? ` data-tooltip="${esc(chip.tooltip)}"` : ''}>${esc(chip.text)}</span>`
     )
     .join('');
   return (
@@ -47,34 +48,55 @@ export function cardHeader({ icon = '', color = '', title = '', badge = '', chip
   );
 }
 
-/** Dice faces of a roll: every die result, dropped ones faded, a maximum marked. */
-function diceFaces(roll) {
+/**
+ * Dice faces of a roll: every die result, dropped ones faded, a maximum marked. `masked` renders the
+ * same dice as "?" (a card whose modifiers are hidden from the viewer).
+ */
+function diceFaces(roll, { masked = false } = {}) {
   const faces = [];
   for (const die of roll?.dice ?? []) {
     for (const result of die.results ?? []) {
       if (result.rerolled) continue;
       const classes = ['sdm-die'];
-      if (result.discarded || result.active === false) classes.push('dropped');
-      if (result.result === die.faces && die.faces > 1) classes.push('max');
-      if (die.faces === 20 && result.result === 1) classes.push('min');
-      faces.push(`<span class="${classes.join(' ')}" data-faces="${die.faces}">${esc(result.result)}</span>`);
+      if (masked) {
+        classes.push('sdm-die-masked');
+        faces.push(`<span class="${classes.join(' ')}" data-faces="${die.faces}">?</span>`);
+      } else {
+        if (result.discarded || result.active === false) classes.push('dropped');
+        if (result.result === die.faces && die.faces > 1) classes.push('max');
+        if (die.faces === 20 && result.result === 1) classes.push('min');
+        faces.push(`<span class="${classes.join(' ')}" data-faces="${die.faces}">${esc(result.result)}</span>`);
+      }
       if (faces.length >= 12) break;
     }
   }
   return faces.join('');
 }
 
+/** The formula with its flat modifiers hidden: "1d20 + ??" (dice and their modifiers stay). */
+function maskedFormula(roll) {
+  if (!roll?.terms?.length) return '';
+  return roll.terms
+    .map(term => (term instanceof foundry.dice.terms.NumericTerm ? '??' : term.formula))
+    .join('')
+    .replace(/\s*([+-])\s*/g, ' $1 ')
+    .trim();
+}
+
 /**
  * The roll: total, formula, dice. `tone` colors the total (crit, fumble, force…). The roll's own
- * tooltip is kept (hidden) so clicking the box expands it, like Foundry's cards.
+ * tooltip is kept (hidden) so clicking the box expands it, like Foundry's cards. The masked formula
+ * and dice are always rendered, hidden unless the card is `.sdm-mods-hidden` (helpers/modifierVisibility).
  */
 export async function rollBox(roll, { tone = '', formula = null, note = '' } = {}) {
   const tooltip = roll ? await roll.getTooltip() : '';
   return (
     `<div class="sdm-roll-box dice-roll" data-action="expandRoll">` +
     `<div class="sdm-roll-total ${esc(tone)}">${esc(roll?.total ?? '')}</div>` +
-    `<div class="sdm-roll-detail"><div class="sdm-roll-formula">${esc(formula ?? roll?.formula ?? '')}</div>` +
-    `<div class="sdm-roll-dice">${diceFaces(roll)}${note ? `<span class="sdm-roll-note">${esc(note)}</span>` : ''}</div></div>` +
+    `<div class="sdm-roll-detail"><div class="sdm-roll-formula">` +
+    `<span class="sdm-formula-shown">${esc(formula ?? roll?.formula ?? '')}</span>` +
+    `<span class="sdm-formula-masked">${esc(maskedFormula(roll))}</span></div>` +
+    `<div class="sdm-roll-dice">${diceFaces(roll)}${diceFaces(roll, { masked: true })}${note ? `<span class="sdm-roll-note">${esc(note)}</span>` : ''}</div></div>` +
     `<div class="dice-tooltip sdm-roll-tooltip">${tooltip}</div>` +
     `</div>`
   );

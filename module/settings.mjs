@@ -218,6 +218,16 @@ export function registerSystemSettings() {
     default: false
   });
 
+  // A non-friendly NPC's attack, ability and save cards hide their modifiers from players
+  game.settings.register('sdm', 'hideFoeRollModifiers', {
+    name: 'SDM.SettingsHideFoeRollModifiers',
+    hint: 'SDM.SettingsHideFoeRollModifiersHint',
+    scope: 'world',
+    config: false,
+    type: Boolean,
+    default: false
+  });
+
   // The Referee's own screen can follow the same hiding while it is shared with the table
   game.settings.register('sdm', 'tableView', {
     name: 'SDM.SettingsTableView',

@@ -10,6 +10,7 @@ import { rollAmount } from '../helpers/formulas.mjs';
 import { itemEffectSource } from '../helpers/visualThemes.mjs';
 import { planeAbility } from '../helpers/noosphere.mjs';
 import { hidesFoeDefense } from '../helpers/attackVisibility.mjs';
+import { hidesActorRollModifiers } from '../helpers/modifierVisibility.mjs';
 import { jadeDefenseBonus } from '../helpers/gearDefense.mjs';
 import { damageKindOfRoll, damageTypeIcon, damageTypeInSentence, minimumOf, resolveDamage } from '../helpers/damage.mjs';
 import { bondDamageMultiplier, bondItemBonus } from '../helpers/bonds.mjs';
@@ -604,6 +605,10 @@ export default class SDMRoll {
     }
 
     chatDataMessage.flags = { ...chatDataMessage.flags, ...this.extraFlags };
+    // A non-friendly NPC's attack / ability card hides its modifiers from players (the Referee keeps
+    // them; table view hides them too). After the extra flags, so nothing overwrites it.
+    if ((isAttack || isAbility) && hidesActorRollModifiers(this.actor))
+      chatDataMessage.flags = { ...chatDataMessage.flags, sdm: { ...(chatDataMessage.flags.sdm ?? {}), hiddenModifiers: true } };
     const rollMessage = await createChatMessage(chatDataMessage);
     // The card is out: announce the attack / the power (visual effects, macros), once, here
     if (isAttack) {
@@ -965,15 +970,22 @@ export default class SDMRoll {
     const signed = value => `${value > 0 ? '+' : '−'}${Math.abs(value)}`;
     if (this.ability && CONFIG.SDM.abilityAbbreviations?.[this.ability] && (this.type !== RollType.ABILITY || parts.ability)) {
       const abbr = $l10n(CONFIG.SDM.abilityAbbreviations[this.ability]);
-      chips.push({ text: parts.ability ? `${abbr} ${signed(parts.ability)}` : abbr, color: abilityColor(this.ability) });
+      chips.push({
+        text: parts.ability ? `${abbr} ${signed(parts.ability)}` : abbr,
+        color: abilityColor(this.ability),
+        ...(parts.ability ? { sensitive: true } : {})
+      });
     }
-    if (this.skill?.name) chips.push(`${this.skill.name}${this.skill.mod ? ` ${this.skill.mod > 0 ? '+' : ''}${this.skill.mod}` : ''}`);
+    if (this.skill?.name) {
+      const text = `${this.skill.name}${this.skill.mod ? ` ${this.skill.mod > 0 ? '+' : ''}${this.skill.mod}` : ''}`;
+      chips.push({ text, ...(this.skill.mod ? { sensitive: true } : {}) });
+    }
     if ([RollType.ATTACK, RollType.POWER, RollType.POWER_ALBUM].includes(this.type) && this.attackTarget && this.attackTarget !== AttackTarget.PHYSICAL) {
       chips.push($l10n('SDM.Attack' + capitalizeFirstLetter(this.attackTarget)).toLowerCase());
     }
-    if (parts.burden) chips.push({ text: `${$l10n('SDM.Card.BurdenChip')} ${signed(-parts.burden)}`, tooltip: $l10n('SDM.Card.BurdenChipHint') });
-    if (parts.typed) chips.push({ text: `${$l10n('SDM.RollModifier').toLowerCase()} ${signed(parts.typed)}`, tooltip: $l10n('SDM.Card.TypedChipHint') });
-    if (diceModifiers) chips.push(`${diceModifiers}`);
+    if (parts.burden) chips.push({ text: `${$l10n('SDM.Card.BurdenChip')} ${signed(-parts.burden)}`, tooltip: $l10n('SDM.Card.BurdenChipHint'), sensitive: true });
+    if (parts.typed) chips.push({ text: `${$l10n('SDM.RollModifier').toLowerCase()} ${signed(parts.typed)}`, tooltip: $l10n('SDM.Card.TypedChipHint'), sensitive: true });
+    if (diceModifiers) chips.push({ text: `${diceModifiers}`, sensitive: true });
     if (this.mode && this.mode !== RollMode.NORMAL) chips.push($l10n(CONFIG.SDM.rollMode[this.mode] ?? this.mode).toLowerCase());
     if (this.versatile) chips.push($l10n('SDM.TwoHanded').toLowerCase());
     if (this.type === RollType.DAMAGE && this.explodingDice) chips.push($l10n('SDM.ExplodingDice').toLowerCase());

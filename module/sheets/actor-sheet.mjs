@@ -2924,7 +2924,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       : $fmt('SDM.SavingThrowRoll', { ability: abilityName });
     const abilityColor = CONFIG.SDM.abilityColors?.[CONFIG.SDM.abilitiesKeys?.indexOf(ability)] ?? '';
     const cardChips = saveAgainstInfo?.source ? [{ text: abilityName, color: abilityColor }] : [];
-    if (ward > 0) cardChips.push(`${$l10n('TYPES.Item.ward').toLowerCase()} +${ward}`);
+    if (ward > 0) cardChips.push({ text: `${$l10n('TYPES.Item.ward').toLowerCase()} +${ward}`, sensitive: true });
     if (saveAgainstInfo?.difficulty) cardChips.push(saveDifficultyLabel(saveAgainstInfo.difficulty));
 
     if (ward > 0) {

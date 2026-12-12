@@ -8,7 +8,7 @@
 import { isTableView } from './lifeVisibility.mjs';
 
 /** The actor's token on the scene (or any active scene), else null. */
-function tokenOf(actor) {
+export function tokenOf(actor) {
   return actor?.getActiveTokens?.(false, true)?.[0] ?? null;
 }
 

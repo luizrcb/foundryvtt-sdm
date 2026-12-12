@@ -74,6 +74,7 @@ import { setupHeroDieOnNat20 } from './helpers/heroDieOnNat20.mjs';
 import { setupTokenLifeBar } from './canvas/token-life-bar.mjs';
 import { setupLifeHiding } from './helpers/lifeVisibility.mjs';
 import { setupDefenseHiding } from './helpers/attackVisibility.mjs';
+import { setupModifierHiding } from './helpers/modifierVisibility.mjs';
 import { newDay, newSession, newWeek, setupOnceAbilities } from './helpers/onceAbilities.mjs';
 import WtfTab from './app/wtf-tab.mjs';
 import {
@@ -990,6 +991,7 @@ Hooks.once('init', function () {
   setupTokenLifeBar();
   setupLifeHiding();
   setupDefenseHiding();
+  setupModifierHiding();
   // After the life bar's token class (it replaces CONFIG.Token.objectClass): the Noosphere's own
   registerNoosphereTokenClasses();
   // After the other token classes: what the senses mark, and the heat look hiding what has no heat

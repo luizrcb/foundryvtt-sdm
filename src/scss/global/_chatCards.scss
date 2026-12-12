@@ -158,6 +158,30 @@
     font-size: 11.5px;
   }
 
+  // A masked card (a non-friendly NPC's attack, ability or save): the viewer sees "1d20 + ??" and the
+  // dice as "?", without the breakdown tooltip. The real values stay in the message for the Referee.
+  .sdm-formula-masked,
+  .sdm-die-masked {
+    display: none;
+  }
+  &.sdm-mods-hidden {
+    .sdm-formula-shown,
+    .sdm-die:not(.sdm-die-masked),
+    .sdm-chip-sensitive,
+    .sdm-roll-tooltip {
+      display: none !important;
+    }
+    .sdm-formula-masked {
+      display: inline;
+    }
+    .sdm-die-masked {
+      display: block;
+    }
+    .sdm-roll-box {
+      cursor: default;
+    }
+  }
+
   // Outcome: who or what it's against, and the word on the right
   .sdm-result-strip {
     display: flex;

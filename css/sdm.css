@@ -10474,6 +10474,30 @@ a.sdm-proto-link.warn {
   font-size: 11.5px;
 }
 
+.sdm-card .sdm-formula-masked,
+.sdm-card .sdm-die-masked {
+  display: none;
+}
+
+.sdm-card.sdm-mods-hidden .sdm-formula-shown,
+.sdm-card.sdm-mods-hidden .sdm-die:not(.sdm-die-masked),
+.sdm-card.sdm-mods-hidden .sdm-chip-sensitive,
+.sdm-card.sdm-mods-hidden .sdm-roll-tooltip {
+  display: none !important;
+}
+
+.sdm-card.sdm-mods-hidden .sdm-formula-masked {
+  display: inline;
+}
+
+.sdm-card.sdm-mods-hidden .sdm-die-masked {
+  display: block;
+}
+
+.sdm-card.sdm-mods-hidden .sdm-roll-box {
+  cursor: default;
+}
+
 .sdm-card .sdm-result-strip {
   display: flex;
   flex-wrap: wrap;

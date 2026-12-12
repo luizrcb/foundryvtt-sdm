@@ -3,6 +3,7 @@ import { RollType } from '../../helpers/constants.mjs';
 import { $fmt, $l10n, toPascalCase } from '../../helpers/globalUtils.mjs';
 import { templatePath } from '../../helpers/templates.mjs';
 import { cardHeader, rollBox } from './cardParts.mjs';
+import { hidesActorRollModifiers } from '../../helpers/modifierVisibility.mjs';
 import { detectNat1OrNat20 } from '../sdmRoll.mjs';
 import { awardNat20HeroDie } from '../../helpers/heroDieOnNat20.mjs';
 
@@ -438,6 +439,10 @@ export async function renderSaveResult(
     // Hero dice can change this save: its triggers are checked again on the result
     if (triggerCheck) flags['sdm.triggerCheck'] = triggerCheck;
   }
+
+  // A non-friendly NPC's save hides its modifiers from players (the Referee keeps them; table view
+  // hides them too)
+  if (speaker && hidesActorRollModifiers(ChatMessage.getSpeakerActor(speaker))) flags['sdm.hiddenModifiers'] = true;
 
   const chatMessageData = {
     content: await renderCard(templateData, roll, cardTitle || label, { extra: extraHtml, icon: 'fa-solid fa-shield-halved', chips }),
