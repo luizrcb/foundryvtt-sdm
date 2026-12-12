@@ -10962,6 +10962,16 @@ a.sdm-proto-link.warn {
   margin-left: auto;
 }
 
+.sdm-card .sdm-card-foot > .hero-dice-btn.hero-dice-compact {
+  padding: 0 6px;
+  line-height: 18px;
+}
+
+.sdm-card .sdm-card-foot:has(> .hero-dice-btn.hero-dice-compact:only-child) {
+  padding-top: 0;
+  border-top: 0;
+}
+
 .sdm-summon-card .sdm-summon-lasts,
 .sdm-summon-card .sdm-summon-rolls {
   font-size: 12px;
