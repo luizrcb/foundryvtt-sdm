@@ -393,7 +393,8 @@ async function applyToActor({ actorUuid, restores = [], restore, effects }) {
       noteLifeSource(actor, quietSource(restore.source || restore.reason || ''));
       await actor.applyDamage(restore.amount, 1, false, true, {
         reason: restore.reason ?? '',
-        source: restore.source
+        source: restore.source,
+        ...(restore.silent ? { silent: true } : {})
       });
       continue;
     }
@@ -402,7 +403,8 @@ async function applyToActor({ actorUuid, restores = [], restore, effects }) {
       noteLifeSource(actor, quietSource(restore.source || restore.reason || ''));
       await actor.applyDamage(restore.amount, -1, false, true, {
         reason: restore.reason ?? '',
-        source: restore.source
+        source: restore.source,
+        ...(restore.silent ? { silent: true } : {})
       });
       continue;
     }
@@ -415,7 +417,8 @@ async function applyToActor({ actorUuid, restores = [], restore, effects }) {
       noteLifeSource(actor, quietSource(restore.source || restore.reason || ''));
       await actor.applyDamage(restore.amount, -1, false, true, {
         reason: restore.reason ?? '',
-        source: restore.source
+        source: restore.source,
+        ...(restore.silent ? { silent: true } : {})
       });
     } else if (restore?.kind === 'ability' && restore.amount > 0 && actor.system.abilities?.[restore.ability]) {
       const ability = actor.system.abilities[restore.ability];
@@ -520,7 +523,7 @@ export async function deleteEffectsOf(actor, ids = []) {
  * Damage (or healing) on one actor, here when the user owns it, else by the active Referee — for
  * damage applied automatically to the target of a damage roll, and its undo.
  */
-export async function changeLifeOf(actor, amount, { heal = false, reason = '', source = '' } = {}) {
+export async function changeLifeOf(actor, amount, { heal = false, reason = '', source = '', silent = false } = {}) {
   const value = Number(amount) || 0;
   if (!actor || value <= 0) return false;
   noteLifeSource(actor, source || reason);
@@ -531,7 +534,9 @@ export async function changeLifeOf(actor, amount, { heal = false, reason = '', s
         kind: heal ? 'heal' : 'harm',
         amount: value,
         ...(reason ? { reason } : {}),
-        ...(source ? { source } : {})
+        ...(source ? { source } : {}),
+        // The card already says what was applied: no life-change card of its own
+        ...(silent ? { silent: true } : {})
       }
     ],
     effects: []

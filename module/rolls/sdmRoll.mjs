@@ -632,7 +632,9 @@ export default class SDMRoll {
         reason: this.#sourceName,
         source: effectSource
           ? { ...effectSource, quiet: quietImpact }
-          : { name: this.#sourceName, damageType: damageKind.type, quiet: quietImpact }
+          : { name: this.#sourceName, damageType: damageKind.type, quiet: quietImpact },
+        // The card already says what was applied (with its Undo)
+        silent: true
       });
     // An area resolved by a save: everyone inside saves
     if (areaPlacedBlock?.card.save && rollMessage) await requestAreaSaves(rollMessage);

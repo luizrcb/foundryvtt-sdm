@@ -640,6 +640,8 @@ function percentToHpColor(percent) {
 
 export async function postLifeChange(actor, damageValue = 0, multiplier = 1, opts = {}) {
   if (!actor) return;
+  // The change is already on the card that caused it (applied line, heal line, correction): no card
+  if (opts.silent) return;
 
   // Normalize numeric inputs
   const dv = Number(damageValue) || 0;

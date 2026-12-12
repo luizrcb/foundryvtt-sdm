@@ -318,7 +318,8 @@ export class HeroDiceUI {
     if (areaHero) setTargets(areaHero.hits);
 
     for (const fix of damageFixes)
-      await changeLifeOf(fix.target, fix.amount, { heal: fix.heal, reason: fix.heal ? 'DamageFixed' : '', ...(fix.heal ? {} : { source: fixSource }) });
+      // The hero dice card already says the difference: no life-change card of its own
+      await changeLifeOf(fix.target, fix.amount, { heal: fix.heal, reason: fix.heal ? 'DamageFixed' : '', ...(fix.heal ? {} : { source: fixSource }), silent: true });
     if (recheck.fired.length) await runTriggerActions(recheck.fired, { actor: recheck.actor });
 
     if (flags && flags?.sdm?.save) {

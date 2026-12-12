@@ -204,7 +204,9 @@ export function bindUndoDamage(message, html) {
       if (
         await changeLifeOf(target, amount, {
           heal: !gaveBack,
-          reason: gaveBack ? 'FixUndone' : 'DamageUndone'
+          reason: gaveBack ? 'FixUndone' : 'DamageUndone',
+          // The card's own line already says it was undone
+          silent: true
         })
       ) {
         const done = message.getFlag('sdm', 'damageUndoneTargets') ?? [];
@@ -280,7 +282,9 @@ export function bindAreaApply(message, html) {
         target &&
         !(await changeLifeOf(target, done.amount, {
           heal: !done.heal,
-          reason: done.heal ? '' : 'DamageUndone'
+          reason: done.heal ? '' : 'DamageUndone',
+          // The area line already says it was undone
+          silent: true
         }))
       )
         return;
@@ -299,7 +303,8 @@ export function bindAreaApply(message, html) {
     for (const { uuid, amount, heal, source = '' } of list) {
       const target = fromUuidSync(uuid);
       if (!target || amount <= 0) continue;
-      if (await changeLifeOf(target, amount, { heal, reason: source, source: effectSource }))
+      // The card shows what was applied (and its Undo): no life-change card of its own
+      if (await changeLifeOf(target, amount, { heal, reason: source, source: effectSource, silent: true }))
         done.push({ uuid, amount, heal, ...(type && !heal ? { type } : {}) });
     }
     if (done.length)
@@ -371,7 +376,7 @@ export function bindHeroHeal(message, html) {
       undo.addEventListener('click', async event => {
         event.preventDefault();
         undo.disabled = true;
-        if (await changeLifeOf(actor, amount, { reason: 'HealUndone' }))
+        if (await changeLifeOf(actor, amount, { reason: 'HealUndone', silent: true }))
           await message.setFlag('sdm', 'heroHealUndone', true);
         else undo.disabled = false;
       });
@@ -388,7 +393,8 @@ export function bindHeroHeal(message, html) {
   button?.addEventListener('click', async event => {
     event.preventDefault();
     button.disabled = true;
-    if (!(await changeLifeOf(actor, amount, { heal: true }))) {
+    // The card itself shows the healing (and its Undo): no life-change card
+    if (!(await changeLifeOf(actor, amount, { heal: true, silent: true }))) {
       button.disabled = false;
       return;
     }
