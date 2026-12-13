@@ -29,7 +29,7 @@ import {
 } from '../helpers/constants.mjs';
 import { $fmt, $l10n, capitalizeFirstLetter, safeEvaluate, formatNumber } from '../helpers/globalUtils.mjs';
 import { ALBUM_FEATURE_MAX_POWERS, getDescriptionExcerpt, isUnarmedDamageItem, itemModLimit, lastChargeUpdate, getSlotsTaken, hasPowerAlbum, UnarmedDamageItem } from '../helpers/itemUtils.mjs';
-import { handsTaken, handsUsed } from '../helpers/hands.mjs';
+import { canHoldTwoHanded, handsTaken, handsUsed } from '../helpers/hands.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { damageTypeLabel } from '../helpers/damage.mjs';
 import { isBondMirror, isWeaponForm } from '../helpers/bonds.mjs';
@@ -243,6 +243,11 @@ export class SdmItem extends Item {
       Number(changes.system.hands) === Number(this.system.hands)
     ) {
       delete changes.system.hands;
+    }
+
+    // A stowed or dropped weapon is not held: its grip with both hands is let go
+    if (changes.system?.readied === false && this.system.weapon?.two_handed) {
+      foundry.utils.setProperty(changes, 'system.weapon.two_handed', false);
     }
 
     // Attributes edited by hand are kept: the table no longer fills them on the first animation
@@ -1141,15 +1146,32 @@ export class SdmItem extends Item {
   }
 
   /**
+   * A versatile weapon held with both hands or let go with one: it takes both hands and always rolls
+   * its versatile damage (helpers/hands.mjs). The weapon has to be readied. When the other hand is
+   * busy, the same offer to stow what is in it comes first; a "no" keeps the grip, in red.
+   */
+  async toggleTwoHandedGrip() {
+    if (!canHoldTwoHanded(this)) return false;
+    const next = !this.system.weapon?.two_handed;
+    // Both hands: the one more it needs may be taken (the weapon or shield in it is stowed first)
+    if (next) await this.#makeRoomForHands(1);
+    await this.update({ 'system.weapon.two_handed': next });
+  }
+
+  /**
    * Equipping this item would take more hands than the actor has: offer to unequip only what is
    * needed — what is armed first when a weapon or shield comes in, the rest of the gear first when
    * it is a tool, a book or a lantern — with hallmarks and the bearer's mirrored weapon last. A
-   * "no" keeps the item readied anyway: the sheet shows it in red and rolls suggest disadvantage.
+   * "no" keeps the change anyway: the sheet shows it in red and rolls suggest disadvantage.
+   * @param {number} [extraHands]  Hands it will take on top of its own (a grip with both hands)
    */
-  async #makeRoomForHands() {
+  async #makeRoomForHands(extraHands = 0) {
     const actor = this.parent;
-    const taken = handsTaken(this);
-    const over = handsUsed(actor) + taken - (Number(actor?.system?.hands) || 0);
+    // What it takes once the update lands: an item coming in is not readied yet (the hands in use
+    // count it already when it is)
+    const already = this.system.readied ? handsTaken(this) : 0;
+    const taken = handsTaken(this) + extraHands;
+    const over = handsUsed(actor) - already + taken - (Number(actor?.system?.hands) || 0);
     if (!actor || taken <= 0 || over <= 0) return;
 
     // What is held to fight with: a weapon (its feature included) or armor that takes a hand (a

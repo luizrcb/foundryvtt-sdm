@@ -3,7 +3,7 @@ import { VISUAL_THEMES } from '../helpers/visualThemes.mjs';
 import { defineCountersField } from './counters-field.mjs';
 import { $l10n } from '../helpers/globalUtils.mjs';
 import { getSlotsTaken, isUnarmedDamageItem } from '../helpers/itemUtils.mjs';
-import { defaultHandsFor } from '../helpers/hands.mjs';
+import { defaultHandsFor, twoHandedGrip } from '../helpers/hands.mjs';
 import HallmarkBaseDataModel from './hallmark-base-data.mjs';
 import ItemSizeDataModel from './item-size.mjs';
 import NPCBaseDataModel from './npc-base-data.mjs';
@@ -334,6 +334,8 @@ export default class SdmItemBase extends foundry.abstract.TypeDataModel {
   /** Hands it takes while readied, its own number or the one its type and features give. */
   get hands_taken() {
     if (isUnarmedDamageItem(this.parent) || this.features?.has?.('natural')) return 0;
+    // Held with both hands (a versatile weapon)
+    if (twoHandedGrip(this.parent)) return 2;
     return Number.isFinite(this.hands)
       ? Math.max(0, Math.trunc(this.hands))
       : defaultHandsFor(this.parent?.type, this, this.parent);

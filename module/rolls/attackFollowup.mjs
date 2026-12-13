@@ -4,6 +4,7 @@
  * (`flags.sdm.attackItem`), so a hero dice result for that attack gets the same button.
  */
 import { damageKindOfItem, damageTypeIcon, damageTypeLabel, meleeMode } from '../helpers/damage.mjs';
+import { handsFree, isVersatileWeapon, twoHandedGrip } from '../helpers/hands.mjs';
 
 /** Which roll the button makes: a weapon's damage, a power, an album's power, an NPC's own damage. */
 const ROLL_KIND = { weapon: 'damage', power: 'power', album: 'power_album', npc: 'rollNPCDamage' };
@@ -24,8 +25,9 @@ export function attackItemFlag(actor, attackItem) {
 }
 
 /**
- * What the button will roll, read from the item as it is now: a weapon's damage (and its two-handed
- * damage), a power's or an album power's roll; an NPC's damage is already the button's name.
+ * What the button will roll, read from the item as it is now: a weapon's damage (and its versatile
+ * damage when a hand is free to hold it with, that one alone while it is held with both hands), a
+ * power's or an album power's roll; an NPC's damage is already the button's name.
  */
 function followupFormula(flag, actor) {
   if (flag.kind === 'npc') return '';
@@ -38,9 +40,9 @@ function followupFormula(flag, actor) {
     const damage = item.system?.weapon?.damage ?? {};
     const bonus = Number(damage.bonus) || 0;
     const withBonus = formula => (formula && bonus ? `${formula}${bonus > 0 ? '+' : ''}${bonus}` : formula);
-    const versatile =
-      !item.system?.features?.has?.('two_handed') &&
-      (item.system?.weapon?.versatile || item.system?.features?.has?.('versatile'));
+    // Held with both hands: the versatile damage alone
+    if (twoHandedGrip(item) && damage.versatile) return withBonus(damage.versatile);
+    const versatile = isVersatileWeapon(item) && handsFree(actor) > 0;
     return [withBonus(damage.base), versatile ? withBonus(damage.versatile) : ''].filter(Boolean).join(' / ');
   }
   if (flag.kind === 'power') return `${item.system?.power?.roll_formula ?? ''}`;

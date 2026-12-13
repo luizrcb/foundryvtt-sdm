@@ -11,6 +11,7 @@ import { deleteEffects } from './deleteEffects.mjs';
 import { hidesFoeDefense } from './attackVisibility.mjs';
 import { jadeDefenseBonus } from './gearDefense.mjs';
 import { damageKindOfItem, damageTypeChoices, damageTypeLabel, minimumOf, resolveDamage } from './damage.mjs';
+import { twoHandedGrip } from './hands.mjs';
 import { itemEffectSource } from './visualThemes.mjs';
 import { hasAnyTag } from './tags.mjs';
 import { announce } from '../integrations/systemHooks.mjs';
@@ -1927,9 +1928,11 @@ export function itemDamageFormula(item, kind = '') {
   const power = areaPower(item, kind);
   if (power) return `${power.roll_formula ?? ''}`.trim();
   const damage = item?.system?.weapon?.damage;
-  if (damage?.base) {
+  // Held with both hands (a versatile weapon): its damage is the versatile one
+  const base = twoHandedGrip(item) && damage?.versatile ? damage.versatile : damage?.base;
+  if (base) {
     const bonus = Number(damage.bonus) || 0;
-    return bonus ? `${damage.base}${bonus > 0 ? '+' : ''}${bonus}` : `${damage.base}`;
+    return bonus ? `${base}${bonus > 0 ? '+' : ''}${bonus}` : `${base}`;
   }
   return `${item?.system?.use?.harm ?? ''}`.trim();
 }

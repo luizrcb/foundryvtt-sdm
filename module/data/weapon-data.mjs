@@ -52,6 +52,10 @@ export default class WeaponDataModel extends foundry.abstract.DataModel {
 
       versatile: new fields.BooleanField({ required: true, initial: false }),
 
+      // A versatile weapon held with both hands: it takes two hands and always rolls its versatile
+      // damage (helpers/hands.mjs). Set on the actor's item row; unreadying lets it go.
+      two_handed: new fields.BooleanField({ required: true, initial: false }),
+
       // Melee mode (RLD Revolutionary: "works as a club (1d8) in melee"): a melee attack made with it
       // is an ordinary melee attack, with this damage and type; nothing else of the weapon (its range,
       // usage roll, area, splash) is used then

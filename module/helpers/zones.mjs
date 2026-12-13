@@ -20,6 +20,7 @@ import { ActorType, AttackTarget, GearType, ItemType, RollMode } from './constan
 import { bondPartner } from './bonds.mjs';
 import { UnarmedDamageItem } from './itemUtils.mjs';
 import { meleeMode, meleeModeName } from './damage.mjs';
+import { handsFree, isVersatileWeapon, twoHandedGrip } from './hands.mjs';
 import { bindingLabel, currentBinding, registerKeybindingSetting } from './keybindingSettings.mjs';
 
 /**
@@ -523,10 +524,13 @@ export function attackItems(actor, attack = '') {
     return band >= 0 ? band : null;
   };
   const has = (item, feature) => !!item.system?.features?.has?.(feature);
-  // What the item rolls: a weapon's damage (one-handed / two-handed when versatile), a power's roll
+  // What the item rolls: a weapon's damage (the versatile one alone while it is held with both hands,
+  // else one-handed / two-handed when a hand is free to hold it with), a power's roll
   const weaponRoll = item => {
     const damage = item.system?.weapon?.damage ?? {};
-    const versatile = !has(item, 'two_handed') && (item.system?.weapon?.versatile || has(item, 'versatile'));
+    // Held with both hands: that is what it rolls
+    if (twoHandedGrip(item)) return `${damage.versatile || damage.base || ''}`;
+    const versatile = isVersatileWeapon(item) && handsFree(actor) > 0;
     return [damage.base, versatile ? damage.versatile : ''].filter(Boolean).join(' / ');
   };
   for (const item of actor?.items ?? []) {

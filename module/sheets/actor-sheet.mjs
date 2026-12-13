@@ -18,7 +18,7 @@ import { restActor } from '../app/rest.mjs';
 import { getPowerCost, getPowerDangerHtml, paysPowerCost, payPowerCost } from '../helpers/powerCost.mjs';
 import { lightFromPower, lightItem, powerCreatesLight, putOutLight } from '../helpers/lights.mjs';
 import { getCompactMode, setCompactMode } from '../helpers/sheetPrefs.mjs';
-import { handsOver, handsUsed } from '../helpers/hands.mjs';
+import { handsFree, handsOver, handsUsed, isVersatileWeapon, twoHandedGrip } from '../helpers/hands.mjs';
 import { consumeSingleUsePower } from '../helpers/singleUsePowers.mjs';
 import { resolveFormula } from '../helpers/formulas.mjs';
 import { combineMultiplier, damageBoost, describeBoost, describeBoostPaid, payBoost, stepDamage } from '../rolls/boost.mjs';
@@ -220,6 +220,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       toggleMode: this._onToggleMode,
       openCompendiumBrowser: this._onOpenCompendiumBrowser,
       toggleReadied: this._toggleReadied,
+      toggleTwoHandedGrip: this._toggleTwoHandedGrip,
       transferItem: this._onTransferItem,
       updateAttack: this._onUpdateAttack,
       viewDoc: this._viewDoc,
@@ -295,6 +296,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       attack = '',
       versatile = false,
       versatileFormula = '',
+      // A versatile weapon held with both hands: it rolls the versatile damage, no one-handed option
+      gripTwoHanded = false,
       // A weapon with a melee mode: its melee damage (a button of its own), or the roll is that damage
       // (from a melee attack's card)
       meleeFormula = '',
@@ -335,6 +338,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     const isPower = type === RollType.POWER;
     const isCharacter = this.actor.type === ActorType.CHARACTER;
     const isPowerAlbum = type === RollType.POWER_ALBUM;
+    // A versatile weapon can be used with both hands while one is free to hold it with — or already is
+    const versatileAvailable = versatile && (gripTwoHanded || handsFree(this.actor) > 0);
     // The Noosphere (H14): the mind's rules — mental attacks, CHA/AUR/THO; the body's twins stand in
     const inPlane = inNoosphere(this.actor);
     const planeKey = key => (inPlane ? planeAbilityKey(key) : key);
@@ -610,8 +615,11 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
           ? $l10n('SDM.Cast')
           : $l10n('SDM.ButtonRoll');
 
-    const buttons = [
-      {
+    const buttons = [];
+
+    // Held with both hands: no one-handed option (letting one go is the row's grip icon)
+    if (!(isDamage && gripTwoHanded)) {
+      buttons.push({
         action: 'one-handed',
         icon: damageIcon,
         label: buttonLabel,
@@ -620,10 +628,10 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
           overcharge: false,
           ...new foundry.applications.ux.FormDataExtended(button.form).object
         })
-      }
-    ];
+      });
+    }
 
-    if (versatile) {
+    if (versatile && versatileAvailable) {
       buttons.push({
         action: 'two-handed',
         icon: 'two-handed',
@@ -823,8 +831,10 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         );
       };
       if (versatile) {
-        add($l10n('SDM.OneHanded'));
-        add($l10n('SDM.TwoHanded'), { versatile: true });
+        // Held with both hands: that is the damage it rolls. One-handed: the two-handed damage is
+        // there while a hand is free to hold it with
+        if (!gripTwoHanded) add($l10n('SDM.OneHanded'));
+        if (versatileAvailable) add($l10n('SDM.TwoHanded'), { versatile: true });
       } else {
         add($l10n('SDM.RollPreview.Rolls'));
       }
@@ -1098,7 +1108,11 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       plan.castsOvercharged = true;
       plan.title = title = `${title} (${$l10n('SDM.PowerOvercharge').toLowerCase()})`;
     }
-    const rollData = buildRollData(plan, { versatile: !!rollOptions.versatile, melee: !!rollOptions.melee });
+    // Held with both hands, the damage (also without the dialog: Shift) is the versatile one
+    const rollData = buildRollData(plan, {
+      versatile: !!rollOptions.versatile || (isDamage && gripTwoHanded && !rollOptions.melee),
+      melee: !!rollOptions.melee
+    });
     // Ability points paid with no life: the card itself says it (life has its own damage card)
     if (costPaid?.paid && !costPaid.life) rollData.costPaid = costPaid.paid;
     // The Referee's next-roll modifiers this roll used are gone
@@ -1984,6 +1998,22 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     await item.toggleReadied();
   }
 
+  /**
+   * A versatile weapon held with both hands (or let go with one): it takes both hands and its damage
+   * is the versatile one (helpers/hands.mjs).
+   * @this SdmActorSheet
+   * @param {PointerEvent} event   The originating click event
+   * @param {HTMLElement} target   The capturing HTML element which defined a [data-action]
+   * @private
+   */
+  static async _toggleTwoHandedGrip(event, target) {
+    event.preventDefault(); // Don't open context menu
+    event.stopPropagation(); // Don't trigger other events
+    const item = this._getEmbeddedDocument(target);
+
+    await item.toggleTwoHandedGrip();
+  }
+
   static async _onTransferItem(event, target) {
     event.preventDefault(); // Don't open context menu
     event.stopPropagation(); // Don't trigger other events
@@ -2056,6 +2086,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     let powerIndex;
     let canOvercharge = false;
     let rollItem = null;
+    let gripTwoHanded = false;
 
     //Handle item rolls.
     switch (type) {
@@ -2066,10 +2097,10 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         ability = item.system.default_ability;
         formula = weaponDamage.base;
         bonusDamage = weaponDamage.bonus;
-        // A two-handed weapon is always used with both hands: no one-handed option
-        versatile =
-          !item.system?.features?.has('two_handed') &&
-          (item.system?.weapon?.versatile || item.system?.features?.has('versatile') || false);
+        // A versatile weapon held with both hands rolls its versatile damage; a two-handed weapon is
+        // always used with both, so it has no option at all
+        gripTwoHanded = twoHandedGrip(item);
+        versatile = isVersatileWeapon(item);
 
         if (versatile) {
           versatileFormula = weaponDamage.versatile;
@@ -2081,6 +2112,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
           bonusDamage = '';
           versatile = false;
           versatileFormula = '';
+          gripTwoHanded = false;
           meleeRoll = true;
           label = `${label || item.name} (${melee.label})`;
         } else if (melee) {
@@ -2189,6 +2221,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       attack,
       versatile,
       versatileFormula,
+      gripTwoHanded,
       meleeFormula,
       meleeRoll,
       overchargeFormula,

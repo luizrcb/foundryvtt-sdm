@@ -5,6 +5,8 @@
  * the sheet shows it and turns red when the readied gear asks for more hands than the actor has,
  * and the Referee rules on it. `hands_free` wins over everything; an item can also set its own
  * number (`system.hands`), by hand or through an effect, instead of the one its type gives.
+ * A versatile weapon can be held with both hands (`twoHandedGrip`): it takes two hands and its
+ * damage is the versatile one.
  */
 import { GearType, ItemType } from './constants.mjs';
 import { isUnarmedDamageItem } from './itemUtils.mjs';
@@ -31,6 +33,40 @@ export function defaultHandsFor(docType, system, item = null) {
 }
 
 /**
+ * A versatile weapon: its damage steps up one die when held with both hands (`twoHandedGrip`). A
+ * two-handed weapon has no one-handed use at all, so it is never versatile.
+ * @param {object} item  An item
+ * @returns {boolean}
+ */
+export function isVersatileWeapon(item) {
+  if (item?.type !== ItemType.GEAR) return false;
+  const features = featureSet(item?.system?.features);
+  if (features.has('two_handed')) return false;
+  return !!item?.system?.weapon?.versatile || features.has('versatile');
+}
+
+/**
+ * A versatile weapon held with both hands (its row's grip icon, `system.weapon.two_handed`): it tests
+ * for a readied weapon the actor can grip with both hands (not a `hands_free`, natural or implant one).
+ * @param {object} item  A gear item
+ * @returns {boolean}
+ */
+export function canHoldTwoHanded(item) {
+  if (!item?.system?.readied || !isVersatileWeapon(item)) return false;
+  const features = featureSet(item?.system?.features);
+  return !features.has('hands_free') && !features.has('natural') && !features.has('implant');
+}
+
+/**
+ * Held with both hands: its damage is the versatile one and it takes both hands.
+ * @param {object} item  A gear item
+ * @returns {boolean}
+ */
+export function twoHandedGrip(item) {
+  return canHoldTwoHanded(item) && !!item?.system?.weapon?.two_handed;
+}
+
+/**
  * Hands an item takes: its own `system.hands` (set by hand or an effect), else the default.
  * @param {object} item  A gear item
  * @returns {number}
@@ -38,6 +74,8 @@ export function defaultHandsFor(docType, system, item = null) {
 export function handsTaken(item) {
   // Unarmed Damage and natural weapons never take a hand, whatever the item says
   if (isUnarmedDamageItem(item) || featureSet(item?.system?.features).has('natural')) return 0;
+  // Held with both hands: two, whatever its one-handed number is
+  if (twoHandedGrip(item)) return 2;
   const own = item?.system?.hands;
   if (Number.isFinite(own)) return Math.max(0, Math.trunc(own));
   return defaultHandsFor(item?.type, item?.system, item);
@@ -59,4 +97,13 @@ export function handsUsed(actor) {
 /** More readied gear than the actor has hands for: the red count, and disadvantage suggested. */
 export function handsOver(actor) {
   return handsUsed(actor) > (Number(actor?.system?.hands) || 0);
+}
+
+/**
+ * Hands still free: whether one more can be taken (a grip with both hands, another weapon).
+ * @param {object} actor
+ * @returns {number}
+ */
+export function handsFree(actor) {
+  return Math.max(0, (Number(actor?.system?.hands) || 0) - handsUsed(actor));
 }

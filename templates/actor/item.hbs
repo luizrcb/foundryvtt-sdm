@@ -73,6 +73,10 @@
       {{#if (and (sdmShowsUse item) item.system.readied @root.editable (ne actorType 'caravan') (ne item.system.status 'broken') (ne item.system.resources 'run_out'))}}
         <a class="rollable mr-3" data-action="useItem" data-tooltip="{{sdmUseTooltip item}}"><i class="fa-solid fa-hand-holding-medical"></i></a>
       {{/if}}
+      {{!-- Held with both hands (a versatile weapon): it takes two hands and rolls the versatile damage --}}
+      {{#if (and @root.editable (ne item.system.status 'broken') (sdmCanHoldTwoHanded item) (not (sdmIsWeaponForm item)))}}
+        <a class="rollable mr-3" data-action="toggleTwoHandedGrip" data-tooltip="{{#if (sdmTwoHandedGrip item)}}{{localize 'SDM.TwoHanded'}}{{else}}{{localize 'SDM.OneHanded'}}{{/if}}"><i class="fa-solid fa-hands {{ifThen (sdmTwoHandedGrip item) 'readied' 'not-readied'}}"></i></a>
+      {{/if}}
       {{#if (sdmIsLit item)}}
         <a class="rollable sdm-lit-icon mr-3" {{#if @root.editable}}data-action="putOutLight"{{/if}} data-tooltip="{{localize 'SDM.Light.LitHint'}}"><i class="fa-solid fa-fire-flame-curved"></i></a>
       {{else if (and @root.editable (ne actorType 'caravan') (sdmCanLight item))}}

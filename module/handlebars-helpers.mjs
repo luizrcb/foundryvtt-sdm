@@ -10,6 +10,7 @@ import { auraSourceName, isAura } from './helpers/auras.mjs';
 import { actionEffectIds, effectTransferMark } from './helpers/effects.mjs';
 import { isWeaponForm } from './helpers/bonds.mjs';
 import { damageTypeIconHtml } from './helpers/damage.mjs';
+import { canHoldTwoHanded, twoHandedGrip } from './helpers/hands.mjs';
 
 export function registerHandlebarsHelpers() {
   const $$ = (name, fn) => Handlebars.registerHelper(name, fn);
@@ -28,6 +29,10 @@ export function registerHandlebarsHelpers() {
 
   // Unarmed Damage: always readied, never transferred
   $$('sdmIsUnarmed', item => isUnarmedDamageItem(item));
+
+  // A versatile weapon readied: its row shows the grip icon, lit while it is held with both hands
+  $$('sdmCanHoldTwoHanded', item => canHoldTwoHanded(item));
+  $$('sdmTwoHandedGrip', item => twoHandedGrip(item));
 
   // Gear that lights its bearer's token (light category or glowing feature)
   $$('sdmIsLight', item => isLightSource(item));
