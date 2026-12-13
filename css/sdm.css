@@ -7650,6 +7650,22 @@ a.sdm-proto-link.warn {
   gap: 6px;
 }
 
+.application.sheet.sdm.sheet-v2 .v2-defense .v2-defenses-types,
+.application.sheet.sdm.sheet-v2 .v2-defense .v2-defenses-conditions {
+  font-size: 12px;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-defense .v2-defenses-types {
+  gap: 2px 10px;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-defense .v2-defense-row + .v2-defenses-types,
+.application.sheet.sdm.sheet-v2 .v2-defense .v2-defense-row + .v2-defenses-conditions {
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--v2-rule);
+}
+
 .application.sheet.sdm.sheet-v2 .v2-def {
   display: flex;
   align-items: center;

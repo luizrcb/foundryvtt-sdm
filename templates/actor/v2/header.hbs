@@ -119,6 +119,8 @@
               <span class="v2-label">Save</span>
             </label>
           </div>
+          {{! What it takes less or more of, and can't get (its traits, readied gear and effects) }}
+          {{#if defenses.hasAny}}{{> ($$ "parts/defenses") defenses=defenses}}{{/if}}
         </div>
       </div>
 

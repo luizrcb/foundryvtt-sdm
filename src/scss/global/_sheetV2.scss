@@ -539,6 +539,24 @@ $v2-wide: 1100px;
     gap: 6px;
   }
 
+  // The character's defenses under the defense row (the same chips as the NPC header's card): a
+  // half-width card, so a little smaller, above a faint rule of its own
+  .v2-defense .v2-defenses-types,
+  .v2-defense .v2-defenses-conditions {
+    font-size: 12px;
+  }
+
+  .v2-defense .v2-defenses-types {
+    gap: 2px 10px;
+  }
+
+  .v2-defense .v2-defense-row + .v2-defenses-types,
+  .v2-defense .v2-defense-row + .v2-defenses-conditions {
+    margin-top: 2px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--v2-rule);
+  }
+
   .v2-def {
     display: flex;
     align-items: center;

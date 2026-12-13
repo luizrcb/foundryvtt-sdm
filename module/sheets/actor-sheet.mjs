@@ -1379,9 +1379,10 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     context.inNoosphere = inNoosphere(this.actor);
     // Speed in zones per round (shown on character and NPC sheets)
     context.speed = [ActorType.CHARACTER, ActorType.NPC].includes(this.actor.type) ? speedContext(this.actor) : null;
-    // Its defenses at a glance (the NPC header): what it takes less or more of, and can't get, from its
-    // traits, readied gear and effects
-    context.defenses = this.actor.type === ActorType.NPC ? defensesSummary(this.actor) : null;
+    // Its defenses at a glance (the NPC header, the character's Defense card): what it takes less or
+    // more of, and can't get, from its traits, readied gear and effects
+    context.defenses =
+      [ActorType.CHARACTER, ActorType.NPC].includes(this.actor.type) ? defensesSummary(this.actor) : null;
     // A summoned creature's sheet says so, next to its name
     context.summoned = summonedLabel(this.actor);
     // Referee: is the prototype token linked? (not on a token's own sheet, not for caravans)

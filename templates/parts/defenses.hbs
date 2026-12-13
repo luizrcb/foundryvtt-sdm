@@ -1,0 +1,20 @@
+{{! What an actor takes less or more of, and can't get: the chips of the NPC header's card and of the
+     character's Defense card. `defenses` is helpers/defenses.mjs#defensesSummary; render it only when
+     defenses.hasAny. }}
+{{#if defenses.types.length}}
+<div class="v2-defenses-types">
+  {{#each defenses.types as |entry|}}
+  <span class="v2-resist sdm-dmg-{{entry.type}}{{#if entry.hazards}} is-hazards{{/if}}" data-tooltip="{{entry.hint}}">
+    <i class="{{entry.icon}}" inert></i><span class="v2-resist-sign">{{entry.sign}}</span><span class="v2-resist-name">{{entry.label}}</span>{{#if entry.hazards}}<span class="v2-resist-hazards">{{localize 'SDM.Resistance.hazardsShort'}}</span>{{/if}}
+  </span>
+  {{/each}}
+</div>
+{{/if}}
+{{#if defenses.conditions.length}}
+<div class="v2-defenses-conditions">
+  <span class="v2-label">{{localize 'SDM.Immunity.Title'}}</span>
+  {{#each defenses.conditions as |condition|}}
+  <span class="v2-defenses-condition" data-tooltip="{{condition.source}}">{{condition.label}}</span>
+  {{/each}}
+</div>
+{{/if}}
