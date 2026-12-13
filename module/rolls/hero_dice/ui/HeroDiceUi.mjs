@@ -225,9 +225,12 @@ export class HeroDiceUI {
         actor: target?.uuid ?? ''
       });
     }
-    // An area attack: every target inside checked again against the new total (the card takes the place
-    // of the attack's card, with its own Reposition, Target hits and Roll damage)
-    const areaCard = flags?.sdm?.areaCard?.mode === 'attack' && !flags.sdm.areaCard.save ? flags.sdm.areaCard : null;
+    // An area card: every target inside checked again against the new total (the card takes the place
+    // of the original, with its own Reposition, Target hits and Roll damage). A save area's card is
+    // the damage roll itself (damage/power), so it keeps its saves and each one's share
+    const areaCardFlag = flags?.sdm?.areaCard;
+    const areaCard =
+      areaCardFlag && (areaCardFlag.mode !== 'attack' || !areaCardFlag.save) ? areaCardFlag : null;
     let areaHero = null;
     if (areaCard) {
       areaHero = areaBlock({ ...areaCard, total: Number(total) || 0, isNat1: false, isNat20: heroTwenties(keptDice) > 0, multiplier: attackItem?.multiplier ?? areaCard.multiplier });

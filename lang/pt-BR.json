@@ -4048,6 +4048,8 @@
   "SDM.AreaNoGM": "O Mediador precisa estar online para posicionar áreas.",
   "SDM.AreaPlace": "Posicionar área",
   "SDM.AreaTargetHits": "Mirar os atingidos",
+  "SDM.AreaRequestSaves": "Pedir salvaguardas",
+  "SDM.AreaRollDamage": "Rolar o dano de novo",
   "SDM.AreaRemove": "Remover área",
   "SDM.AreaAttackTotal": "Ataque {total}",
   "SDM.AreaEmpty": "Ninguém dentro.",

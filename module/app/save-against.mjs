@@ -99,8 +99,16 @@ export async function saveAgainst(target, info) {
       `${esc(game.i18n.localize(CONFIG.SDM.abilityAbbreviations?.[key] ?? CONFIG.SDM.abilities[key]))}${key === suggested ? ' ★' : ''}</button>`
     );
   }).join('');
+  // An area's request is for its owner (and the Referee): the table's chat keeps the result, not the ask
+  const whisper = info.area
+    ? [
+        ...game.users.filter(user => target.testUserPermission?.(user, 'OWNER')).map(user => user.id),
+        ...ChatMessage.getWhisperRecipients('GM').map(user => user.id)
+      ]
+    : [];
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor: target }),
+    ...(whisper.length ? { whisper: [...new Set(whisper)] } : {}),
     content: cardWrap(
       cardHeader({ icon: 'fa-solid fa-shield-halved', title: game.i18n.localize('SDM.SaveAgainst.Title') }) +
         `<div class="sdm-save-request" data-actor="${esc(target.uuid)}" data-info="${esc(JSON.stringify(data))}">

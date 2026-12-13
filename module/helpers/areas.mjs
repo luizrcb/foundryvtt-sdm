@@ -1663,6 +1663,21 @@ export function areaBlock(state) {
   let areaActions =
     `<button type="button" data-action="sdmAreaTargetHits" data-tooltip="${esc(targetText)}" aria-label="${esc(targetText)}">` +
     `<i class="fa-solid fa-crosshairs"></i></button>`;
+  // A save area: those still to save (ask them again) and, once all did, the damage rolled again
+  if (state.save) {
+    const waiting = tokens.filter(token => !(state.saves ?? {})[token.uuid]).length;
+    if (waiting) {
+      const requestText = $l10n('SDM.AreaRequestSaves');
+      areaActions +=
+        `<button type="button" data-action="sdmAreaRequestSaves" data-tooltip="${esc(requestText)}" aria-label="${esc(requestText)}">` +
+        `<i class="fa-solid fa-shield-halved"></i></button>`;
+    } else if (total > 0) {
+      const rerollText = $l10n('SDM.AreaRollDamage');
+      areaActions +=
+        `<button type="button" data-action="sdmAreaRollDamage" data-tooltip="${esc(rerollText)}" aria-label="${esc(rerollText)}">` +
+        `<i class="fa-solid fa-dice"></i></button>`;
+    }
+  }
   // A damage card's shares were rolled for the area it shows (its buttons, above the block):
   // placing it again would keep them on the tokens of the old one
   if (state.mode !== 'damage') {
@@ -1734,6 +1749,31 @@ async function onPlaceAreaFromCard(button, mode) {
   if (block.card.save && message) await requestAreaSaves(message);
 }
 
+/** "Roll damage again" on a save area: a new damage card that keeps the area and its saves. */
+async function onRollAreaDamage(message, card, isCtrl = false) {
+  const actor = fromUuidSync(card.actor);
+  const item = actor?.items?.get(card.itemId);
+  if (!actor || !item) return;
+  if (!game.user.isGM && !message.isAuthor) return;
+  const formula = itemDamageFormula(item, ['power', 'album'].includes(card.kind) ? card.kind : '');
+  if (!formula) return;
+  const sheet = actor.sheet;
+  if (typeof sheet?._openCustomRollModal !== 'function') return;
+  await sheet._openCustomRollModal(
+    {
+      type: 'damage',
+      from: item.name,
+      formula,
+      ability: item.system?.default_ability ?? '',
+      item,
+      // The card carries the area and the results already in it (no new area is placed)
+      areaCard: { ...card }
+    },
+    true,
+    isCtrl
+  );
+}
+
 /** Reposition: the area is placed again (the old one goes), and the card checks who is inside now. */
 async function onReposition(message, card) {
   const actor = fromUuidSync(card.actor);
@@ -1762,11 +1802,14 @@ async function onReposition(message, card) {
 /* -------------------------------------------- */
 
 /** A save area: everyone inside is asked for the save (NPCs roll at once, characters get a request). */
-export async function requestAreaSaves(message) {
+export async function requestAreaSaves(message, { pending = false } = {}) {
   const card = message?.getFlag?.('sdm', 'areaCard');
   if (!card?.save) return;
+  // Asking again: only those who haven't saved yet
+  const saves = card.saves ?? {};
   const { saveAgainst } = await import('../app/save-against.mjs');
   for (const uuid of card.inside ?? []) {
+    if (pending && uuid in saves) continue;
     const token = fromUuidSync(uuid);
     if (!token?.actor) continue;
     await saveAgainst(token.actor, {
@@ -1834,7 +1877,7 @@ export const HAZARD_TYPE = 'hazard';
 const hazardHits = new Map();
 
 /** The damage formula an item deals: a power's roll, a weapon's damage (with its bonus), a consumable's Harm. */
-function itemDamageFormula(item, kind = '') {
+export function itemDamageFormula(item, kind = '') {
   const power = areaPower(item, kind);
   if (power) return `${power.roll_formula ?? ''}`.trim();
   const damage = item?.system?.weapon?.damage;
@@ -2137,6 +2180,28 @@ export function bindAreaButtons(message, html) {
       setTargets(tokens);
     })
   );
+  html.querySelectorAll('[data-action="sdmAreaRequestSaves"]').forEach(button => {
+    if (!allowed) return button.remove();
+    button.addEventListener('click', event => {
+      event.preventDefault();
+      button.disabled = true;
+      requestAreaSaves(message, { pending: true }).catch(error => {
+        console.error('SDM | asking for the saves again failed', error);
+        button.disabled = false;
+      });
+    });
+  });
+  html.querySelectorAll('[data-action="sdmAreaRollDamage"]').forEach(button => {
+    if (!allowed) return button.remove();
+    button.addEventListener('click', event => {
+      event.preventDefault();
+      button.disabled = true;
+      onRollAreaDamage(message, card, !!event.ctrlKey).catch(error => {
+        console.error('SDM | rolling the area damage again failed', error);
+        button.disabled = false;
+      });
+    });
+  });
   html.querySelectorAll('[data-action="sdmAreaReposition"]').forEach(button => {
     // Only the card's own (the newest card of a hero dice chain carries it too)
     if (!allowed || !card.itemId) return button.remove();

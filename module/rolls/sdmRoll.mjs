@@ -3,7 +3,7 @@ import { getPowerCost } from '../helpers/powerCost.mjs';
 import { attackFollowupHtml, attackItemFlag, powerWithoutRoll, usePowerOnArea } from './attackFollowup.mjs';
 import { attackFeatureHtml } from './attackFeatures.mjs';
 import { reachFirstNote } from '../helpers/zones.mjs';
-import { areaApplyButtonsHtml, areaAttackButton, areaBlock, areaPowerButton, areaShares, areaState, requestAreaSaves, setTargets } from '../helpers/areas.mjs';
+import { areaApplyButtonsHtml, areaAttackButton, areaBlock, areaPowerButton, areaShares, areaState, itemArea, requestAreaSaves, setTargets } from '../helpers/areas.mjs';
 import { hasLastFoeDamage } from '../helpers/auras.mjs';
 import { announce, regionOf, tokenDocumentOf } from '../integrations/systemHooks.mjs';
 import { rollAmount } from '../helpers/formulas.mjs';
@@ -123,6 +123,8 @@ export default class SDMRoll {
     areaPass = '',
     // An area placed before the roll: { placed, item, kind } (helpers/areas.mjs)
     areaPlaced = null,
+    // A save area's card rolled again: its state (who is inside, their saves), no new area placed
+    areaCard = null,
     attackTarget = AttackTarget.PHYSICAL,
     sendPowerToChat = false,
     powerDescription = '',
@@ -162,6 +164,7 @@ export default class SDMRoll {
     this.targetFromCard = targetFromCard;
     this.areaTargets = (areaTargets ?? []).map(uuid => fromUuidSync(uuid)).filter(a => a instanceof Actor);
     this.areaPlaced = areaPlaced;
+    this.areaCard = areaCard;
     this.areaSaved = Array.isArray(areaSaved) ? areaSaved : `${areaSaved ?? ''}`.split(',').filter(Boolean);
     this.areaPass = areaPass || '';
     this.attackTarget = attackTarget;
@@ -418,12 +421,18 @@ export default class SDMRoll {
     if (isDamage && this.areaPlaced?.placed) {
       this.areaTargets = [...new Set(this.areaPlaced.placed.tokens.map(token => token.actor).filter(Boolean))];
     }
+    // A save area: the attack roll has no say, so the card that rolled its damage carries the saves
+    // and each one's share (the buttons above the area block), never a plain card-wide apply
+    const saveArea = !!(
+      (this.areaPlaced?.item && itemArea(this.areaPlaced.item, this.areaPlaced.kind)?.save) ||
+      this.areaCard?.save
+    );
     // Damage with a target: applied to it at once (optional), with an Undo for the roller and the Referee
     // An area's damage (or its power's roll: damage or healing): every token it hit, each less its
     // reduction (Bystander: its level)
     const areaRoll = (isDamage || ((isPower || isPowerAlbum) && this.roll.dice.length)) && this.areaTargets.length && this.roll.total > 0;
     const shares = areaRoll ? areaShares(this.areaTargets, this.roll.total, { saved: this.areaSaved, pass: this.areaPass, kind: damageKind }) : [];
-    const autoApply = isDamage && game.settings.get('sdm', 'autoApplyDamage');
+    const autoApply = isDamage && !saveArea && game.settings.get('sdm', 'autoApplyDamage');
     const autoTarget =
       !shares.length && autoApply && this.targetActor && this.targetActor !== this.actor && this.roll.total > 0
         ? this.targetActor
@@ -452,10 +461,16 @@ export default class SDMRoll {
       );
     }
     // Not applied automatically: a button per token hit (a power's: damage or heal)
-    if (!autoApply && shares.length) tags.push(areaApplyButtonsHtml(shares, { heal: !isDamage, total: this.roll.total, source: this.#sourceName }));
-    // The area was placed before the roll (an item with an area): the card shows each one inside
+    if (!autoApply && shares.length && !saveArea) tags.push(areaApplyButtonsHtml(shares, { heal: !isDamage, total: this.roll.total, source: this.#sourceName }));
+    // The area was placed before the roll (an item with an area): the card shows each one inside.
+    // Rolled again from a save area's card: the same area, the same saves, the new damage.
     let areaPlacedBlock = null;
-    if (this.areaPlaced && (isAttack || isPower || isPowerAlbum || isDamage)) {
+    if (this.areaCard && (isAttack || isPower || isPowerAlbum || isDamage)) {
+      areaPlacedBlock = areaBlock({ ...this.areaCard, total: Number(this.roll.total) || 0 });
+      extras += areaPlacedBlock.html;
+      flags.sdm = { ...(flags.sdm ?? {}), areaCard: areaPlacedBlock.card, ...(areaPlacedBlock.attackItem ? { attackItem: areaPlacedBlock.attackItem } : {}) };
+      setTargets(areaPlacedBlock.hits);
+    } else if (this.areaPlaced && (isAttack || isPower || isPowerAlbum || isDamage)) {
       const { placed, item: areaItem, kind, overcharged: areaOvercharged = false } = this.areaPlaced;
       areaPlacedBlock = areaBlock(
         areaState({
@@ -529,7 +544,7 @@ export default class SDMRoll {
     }
     // Damage (or a power's roll): full / half / double / heal on every damage card, applying the card's
     // total to the targeted (or selected) tokens. An area's card also has its buttons per token above.
-    if (isDamage || ((isPower || isPowerAlbum) && this.roll.dice.length))
+    if ((isDamage || ((isPower || isPowerAlbum) && this.roll.dice.length)) && !saveArea)
       // An attack/power card, or an area, already played its cue; a direct damage card did not
       actions += applyDamageHtml(this.roll.total, this.#sourceName, effectSource, damageKind, !isDamage || this.areaTargets.length > 0);
 
@@ -635,8 +650,8 @@ export default class SDMRoll {
         // The card already says what was applied (with its Undo)
         silent: true
       });
-    // An area resolved by a save: everyone inside saves
-    if (areaPlacedBlock?.card.save && rollMessage) await requestAreaSaves(rollMessage);
+    // An area resolved by a save: everyone inside saves (those still to, on a card rolled again)
+    if (areaPlacedBlock?.card.save && rollMessage) await requestAreaSaves(rollMessage, { pending: true });
     // An area attack with a power that rolls nothing: the power happens now, on those hit (or inside)
     if (isAttack && areaPlacedBlock?.attackItem && powerWithoutRoll(areaPlacedBlock.attackItem)) await usePowerOnArea(areaPlacedBlock.attackItem);
     // The roll's target (the one an attack hit, carried by its damage button) gets the triggers' conditions
@@ -684,9 +699,10 @@ export default class SDMRoll {
         await used.setFlag('sdm', USE_PAID_FLAG, Date.now());
       }
     }
-    if (isDamage && !this.meleeMode && this.item?.system?.replenish?.on_attack !== false) await spendItemUse(this.item);
+    // A card rolled again from a save area (the same use): it spends nothing and ends no effect
+    if (isDamage && !this.areaCard && !this.meleeMode && this.item?.system?.replenish?.on_attack !== false) await spendItemUse(this.item);
     // An Empower boost that lasts until the next attack is spent by this damage roll
-    if (isDamage && this.item?.actor?.items?.has(this.item.id)) await endEffectsOnItem(this.item, 'attack');
+    if (isDamage && !this.areaCard && this.item?.actor?.items?.has(this.item.id)) await endEffectsOnItem(this.item, 'attack');
     // Casting a power from an item with replenish uses it too (running low: last use, no roll)
     if (isPower || isPowerAlbum) await spendItemUse(isPowerAlbum ? this.triggerItem : this.item?.id ? this.item : null);
   }

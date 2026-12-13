@@ -4043,6 +4043,8 @@
   "SDM.AreaNoGM": "The Referee must be online to place areas.",
   "SDM.AreaPlace": "Place area",
   "SDM.AreaTargetHits": "Target hits",
+  "SDM.AreaRequestSaves": "Ask for saves",
+  "SDM.AreaRollDamage": "Roll the damage again",
   "SDM.AreaRemove": "Remove area",
   "SDM.AreaAttackTotal": "Attack {total}",
   "SDM.AreaEmpty": "Nobody inside.",

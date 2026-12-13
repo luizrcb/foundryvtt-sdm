@@ -8,7 +8,7 @@ import {
   rollNpcProfile,
   VARIABILITY_LEVELS
 } from '../helpers/npcVariability.mjs';
-import { areaLabel, itemArea, placeArea } from '../helpers/areas.mjs';
+import { areaLabel, itemArea, itemDamageFormula, placeArea } from '../helpers/areas.mjs';
 import { applyDefeatCondition, combineRollModes, conditionRollMode, isWeakened, saveAdvantageSource, tacticalRollAdvice } from '../helpers/conditions.mjs';
 import { consumeNextRoll, nextRollAdvice } from '../app/next-roll.mjs';
 import { actorTriggers, renderTriggers, runTriggerActions } from '../rolls/triggers.mjs';
@@ -315,6 +315,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       targetUuid = '',
       // An area card's damage: the tokens it hit (actor uuids, comma-separated)
       areaTargets = '',
+      // A save area's card rolled again: its state, carried to the new card (no new area placed)
+      areaCard = null,
       // An area resolved by a save: who passed it, and what a passed save does
       areaSaved = '',
       areaPass = ''
@@ -924,6 +926,33 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     selectedAbility = plan.selectedAbility;
     title = plan.title;
 
+    // An area resolved by a save: the attack roll has no say (the save halves or avoids the damage),
+    // so the item's own damage is rolled instead, on the card that carries each one's save
+    const saveAreaItem =
+      isAttack && plan.attackItem
+        ? this.actor.items.get(plan.attackItem.itemId ?? plan.attackItem.id)
+        : null;
+    if (
+      saveAreaItem &&
+      (saveAreaItem.system?.type === 'weapon' || saveAreaItem.system?.features?.has?.('weapon'))
+    ) {
+      const area = itemArea(saveAreaItem, plan.attackItem.kind ?? '');
+      const formula = itemDamageFormula(saveAreaItem);
+      if (area?.save && formula) {
+        return this._openCustomRollModal(
+          {
+            type: RollType.DAMAGE,
+            from: saveAreaItem.name,
+            formula,
+            ability: saveAreaItem.system?.default_ability ?? '',
+            item: saveAreaItem
+          },
+          true,
+          isCtrl
+        );
+      }
+    }
+
     const heroicDice = parseInt(heroicQty || 0, 10);
     const currentHeroDice = this.actor.system.hero_dice?.value ?? 0;
 
@@ -947,10 +976,10 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
 
     let areaPlaced = null;
     // (not for a power rolled from an area attack's card: its area is placed already)
-    // A damage roll places the item's area too (its attack does); an area resolved by a save keeps
-    // that on its attack / Use card, which knows who passed, so a bare damage roll doesn't place it.
-    const damageAreaRoll = isDamage && !!item && !itemArea(item)?.save && !meleeRoll && !rollOptions.melee;
-    if (canvas?.ready && !(isAttack && plan.attackItem?.melee) && canvas.scene && !`${areaTargets ?? ''}` && (isAttack || isPower || isPowerAlbum || damageAreaRoll)) {
+    // A damage roll places the item's area too (its attack does); an area resolved by a save is placed
+    // by the damage roll itself, whose card carries who is inside and who passed the save
+    const damageAreaRoll = isDamage && !!item && !meleeRoll && !rollOptions.melee;
+    if (!areaCard && canvas?.ready && !(isAttack && plan.attackItem?.melee) && canvas.scene && !`${areaTargets ?? ''}` && (isAttack || isPower || isPowerAlbum || damageAreaRoll)) {
       const areaItem = isAttack ? this.actor.items.get(plan.attackItem?.itemId ?? plan.attackItem?.id ?? '') : item;
       const areaKind = isAttack ? plan.attackItem?.kind ?? '' : isPowerAlbum ? 'album' : isPower ? 'power' : '';
       if (areaItem && itemArea(areaItem, areaKind)) {
@@ -1078,6 +1107,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       rollData.targetActor = null;
       rollData.targetFromCard = false;
     }
+    // Rolled again from a save area's card: the same area and saves, no new area placed
+    if (areaCard) rollData.areaCard = areaCard;
     const sdmRoll = new SDMRoll(rollData);
     await sdmRoll.evaluate();
 
