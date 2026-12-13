@@ -1,5 +1,5 @@
 import { ActorType } from '../helpers/constants.mjs';
-import { hidesLife } from '../helpers/lifeVisibility.mjs';
+import { hidesLife, isPlayerOwned } from '../helpers/lifeVisibility.mjs';
 
 const TEMP_LIFE_COLOR = 0x5fb3e8;
 
@@ -14,6 +14,18 @@ export function tokenTemporaryLife(actor) {
  * The bar is scaled to max life + temporary life.
  */
 export class SdmToken extends foundry.canvas.placeables.Token {
+  /**
+   * @override A token a player owns shows its name and life bar on hover to the other players too (the
+   * party sees each other's); its owner keeps them always visible, as the default mode says. A token
+   * with another display mode set (always, none…) keeps that mode.
+   */
+  _canViewMode(mode) {
+    if (mode === CONST.TOKEN_DISPLAY_MODES.OWNER && !this.isOwner && isPlayerOwned(this.actor)) {
+      return this.hover || this.layer.highlightObjects;
+    }
+    return super._canViewMode(mode);
+  }
+
   /** @override */
   _drawBar(index, bar, data) {
     // Unowned actors (a shared screen): no life bar, so the pool stays hidden
