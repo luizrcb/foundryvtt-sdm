@@ -3760,6 +3760,7 @@
   "SDM.Zones.NoLineOfEffectAsk": "Uma parede (porta fechada inclusa) fica entre o atacante e o alvo. Peça ao Mediador para rolar, se ele permitir.",
   "SDM.BonusPenalty.ModerateHint": "Moderado: tanto quanto uma perícia (15%)",
   "SDM.RollPreview.Damage": "Dano",
+  "SDM.RollPreview.SaveArea": "Salvaguarda: o ataque não é rolado.",
   "SDM.RollPreview.PowerRoll": "Poder",
   "SDM.Trigger.StatusSave": "salvaguarda",
   "SDM.Trigger.StatusSaveHint": "Salvaguarda permitida: um PdM alvo rola a salvaguarda, um personagem recebe um pedido de salvaguarda; a condição só é colocada se a salvaguarda falhar",

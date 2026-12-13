@@ -3807,6 +3807,7 @@
   "SDM.Zones.NoLineOfEffectAsk": "A wall (a closed door included) stands between the attacker and the target. Ask the Referee to roll it, if they allow it.",
   "SDM.BonusPenalty.ModerateHint": "Moderate: as much as a skill (15%)",
   "SDM.RollPreview.Damage": "Damage",
+  "SDM.RollPreview.SaveArea": "Save: the attack is not rolled.",
   "SDM.RollPreview.PowerRoll": "Power",
   "SDM.Trigger.StatusSave": "save",
   "SDM.Trigger.StatusSaveHint": "A save allowed: an NPC target rolls its save, a character gets a save request; the condition goes on only if the save fails",

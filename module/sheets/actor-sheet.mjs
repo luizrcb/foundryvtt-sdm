@@ -781,6 +781,33 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       const isPowerRoll = isPower || isPowerAlbum;
       const power = powerOptions?.[plan.powerIndex];
       const rows = [];
+      // An area resolved by a save: the attack roll has no say — the item's damage is what rolls
+      if (isAttack && plan.attackItem) {
+        const entry = plan.attackItem;
+        const chosenItem = this.actor.items.get(entry.itemId ?? entry.id);
+        const kind = entry.kind ?? '';
+        const area = chosenItem && ['weapon', 'power', 'album'].includes(kind) ? itemArea(chosenItem, kind) : null;
+        const formula = area?.save ? itemDamageFormula(chosenItem, kind) : '';
+        if (formula) {
+          const band = entry.band;
+          const range = band !== null && band !== undefined ? $l10n(CONFIG.SDM.rangeType[ZONE_BANDS[band]]) : entry.rangeText ?? '';
+          rows.push(
+            `<div class="sdm-roll-preview-row"><span>${foundry.utils.escapeHTML($l10n('SDM.RollPreview.Damage'))}</span> <code>${foundry.utils.escapeHTML(formula)}</code>${
+              range ? ` <span class="sdm-preview-range">${foundry.utils.escapeHTML(range)}</span>` : ''
+            }</div>`
+          );
+          rows.push(
+            `<div class="sdm-roll-preview-row"><i class="fa-solid fa-bullseye"></i> ${foundry.utils.escapeHTML($fmt('SDM.AreaPreviewRoll', { area: areaLabel(chosenItem, kind) }))}</div>`
+          );
+          rows.push(
+            `<div class="sdm-roll-preview-row sdm-feature-row"><i class="fa-solid fa-shield-halved"></i> ${foundry.utils.escapeHTML($l10n('SDM.RollPreview.SaveArea'))}</div>`
+          );
+          if (targetActor && band !== null && band !== undefined) {
+            rows.unshift(targetRangeHtml(this.actor, { range: ZONE_BANDS[band], throwing: !!entry.throwing, melee: attack === 'melee' }));
+          }
+          return rows.join('');
+        }
+      }
       const add = (label, options = {}) => {
         const data = buildRollData(plan, options);
         if (isPowerRoll && !data.formula) return;
@@ -927,31 +954,17 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     title = plan.title;
 
     // An area resolved by a save: the attack roll has no say (the save halves or avoids the damage),
-    // so the item's own damage is rolled instead, on the card that carries each one's save
-    const saveAreaItem =
-      isAttack && plan.attackItem
-        ? this.actor.items.get(plan.attackItem.itemId ?? plan.attackItem.id)
+    // so the item's own roll comes next, on the card that carries each one's save. A weapon, a power
+    // or an album (its current power); an area resolved by the attack keeps the attack roll.
+    const saveAreaEntry = isAttack ? plan.attackItem : null;
+    const saveAreaKind = saveAreaEntry?.kind ?? '';
+    const saveAreaItem = saveAreaEntry ? this.actor.items.get(saveAreaEntry.itemId ?? saveAreaEntry.id) : null;
+    const saveArea =
+      saveAreaItem && ['weapon', 'power', 'album'].includes(saveAreaKind)
+        ? itemArea(saveAreaItem, saveAreaKind)
         : null;
-    if (
-      saveAreaItem &&
-      (saveAreaItem.system?.type === 'weapon' || saveAreaItem.system?.features?.has?.('weapon'))
-    ) {
-      const area = itemArea(saveAreaItem, plan.attackItem.kind ?? '');
-      const formula = itemDamageFormula(saveAreaItem);
-      if (area?.save && formula) {
-        return this._openCustomRollModal(
-          {
-            type: RollType.DAMAGE,
-            from: saveAreaItem.name,
-            formula,
-            ability: saveAreaItem.system?.default_ability ?? '',
-            item: saveAreaItem
-          },
-          true,
-          isCtrl
-        );
-      }
-    }
+    const saveAreaFormula = saveArea?.save ? itemDamageFormula(saveAreaItem, saveAreaKind) : '';
+    const saveAreaAttack = !!saveAreaFormula;
 
     const heroicDice = parseInt(heroicQty || 0, 10);
     const currentHeroDice = this.actor.system.hero_dice?.value ?? 0;
@@ -979,7 +992,7 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     // A damage roll places the item's area too (its attack does); an area resolved by a save is placed
     // by the damage roll itself, whose card carries who is inside and who passed the save
     const damageAreaRoll = isDamage && !!item && !meleeRoll && !rollOptions.melee;
-    if (!areaCard && canvas?.ready && !(isAttack && plan.attackItem?.melee) && canvas.scene && !`${areaTargets ?? ''}` && (isAttack || isPower || isPowerAlbum || damageAreaRoll)) {
+    if (!saveAreaAttack && !areaCard && canvas?.ready && !(isAttack && plan.attackItem?.melee) && canvas.scene && !`${areaTargets ?? ''}` && (isAttack || isPower || isPowerAlbum || damageAreaRoll)) {
       const areaItem = isAttack ? this.actor.items.get(plan.attackItem?.itemId ?? plan.attackItem?.id ?? '') : item;
       const areaKind = isAttack ? plan.attackItem?.kind ?? '' : isPowerAlbum ? 'album' : isPower ? 'power' : '';
       if (areaItem && itemArea(areaItem, areaKind)) {
@@ -1049,6 +1062,35 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
         costPaid = await payPowerCost(this.actor, attackCost, { fromAbilities: fromAbilities(), lifeFrom: lifeFrom() });
         if (!costPaid) return;
       }
+    }
+
+    // A save area: the attack roll has no say — the item's own damage is rolled on the card that
+    // carries each one's save. A power cast by the attack was paid above; the card rolls it as damage.
+    if (saveAreaAttack) {
+      if (costPaid?.defeated) {
+        const noop = () => {};
+        await this.constructor._onDefeatRoll.call(
+          this,
+          { preventDefault: noop, stopPropagation: noop, detail: 1, shiftKey: false, ctrlKey: false },
+          null
+        );
+      }
+      const overchargeFormula = castsOvercharged
+        ? `${saveAreaItem.system?.power?.overcharge_roll_formula ?? saveAreaItem.system?.powers?.[saveAreaItem.system?.powers_current_index ?? 0]?.overcharge_roll_formula ?? ''}`.trim()
+        : '';
+      return this._openCustomRollModal(
+        {
+          type: RollType.DAMAGE,
+          from: saveAreaItem.name,
+          formula: overchargeFormula || saveAreaFormula,
+          ability: saveAreaItem.system?.default_ability ?? '',
+          item: saveAreaItem,
+          // A power cast (and paid) by the attack: the damage card doesn't pay it again
+          ...(saveAreaKind === 'power' || saveAreaKind === 'album' ? { castOnAttack: true, overchargedOnAttack: castsOvercharged } : {})
+        },
+        true,
+        isCtrl
+      );
     }
 
     if (castsOvercharged) {
