@@ -1486,7 +1486,7 @@ export function areaState({ mode, actor, item, kind, placed, total = 0, minimum 
     // Placed overcharged (its bigger area): Reposition places that one again
     overcharged: !!area?.overcharged,
     save: area?.save ?? null,
-    saves: {},
+    saves: [],
     lingers: !!area?.linger,
     affects: area?.affects ?? 'everyone',
     sceneId: canvas.scene?.id ?? '',
@@ -1548,10 +1548,10 @@ export function areaBlock(state) {
 
   if (state.save) {
     // Resolved by a save: each one inside saves (NPCs at once, characters on their request card)
-    const saves = state.saves ?? {};
+    const saves = areaSaves(state);
     const savedActors = [];
     for (const token of tokens) {
-      const result = saves[token.uuid];
+      const result = saves.find(entry => entry.token === token.uuid)?.result;
       const word =
         result === true
           ? $l10n(`SDM.AreaSaveResult.${state.save.pass}`)
@@ -1665,7 +1665,8 @@ export function areaBlock(state) {
     `<i class="fa-solid fa-crosshairs"></i></button>`;
   // A save area: those still to save (ask them again) and, once all did, the damage rolled again
   if (state.save) {
-    const waiting = tokens.filter(token => !(state.saves ?? {})[token.uuid]).length;
+    const done = new Set(areaSaves(state).map(entry => entry.token));
+    const waiting = tokens.filter(token => !done.has(token.uuid)).length;
     if (waiting) {
       const requestText = $l10n('SDM.AreaRequestSaves');
       areaActions +=
@@ -1785,7 +1786,7 @@ async function onReposition(message, card) {
   await removeArea(card.sceneId, card.areaId);
   const block = areaBlock({
     ...card,
-    saves: {},
+    saves: [],
     areaId: placed.areaId,
     sceneId: canvas.scene.id,
     inside: placed.tokens.map(t => t.uuid),
@@ -1806,10 +1807,10 @@ export async function requestAreaSaves(message, { pending = false } = {}) {
   const card = message?.getFlag?.('sdm', 'areaCard');
   if (!card?.save) return;
   // Asking again: only those who haven't saved yet
-  const saves = card.saves ?? {};
+  const saved = new Set(areaSaves(card).map(entry => entry.token));
   const { saveAgainst } = await import('../app/save-against.mjs');
   for (const uuid of card.inside ?? []) {
-    if (pending && uuid in saves) continue;
+    if (pending && saved.has(uuid)) continue;
     const token = fromUuidSync(uuid);
     if (!token?.actor) continue;
     await saveAgainst(token.actor, {
@@ -1841,6 +1842,27 @@ function queueAreaSave(area, result) {
   return next;
 }
 
+/**
+ * A card's save results, one per token: `[{ token, result }]`. An array, never a map keyed by the
+ * token uuid: Foundry expands dotted keys when it writes the flags, so a map would come back nested
+ * (`saves.Scene.x.Token.y`) and no row would find its result. Older cards (a map) are flattened here.
+ */
+function areaSaves(card) {
+  const value = card?.saves;
+  if (Array.isArray(value)) return value;
+  if (!value || typeof value !== 'object') return [];
+  const list = [];
+  const walk = (node, path) => {
+    for (const [key, entry] of Object.entries(node ?? {})) {
+      const next = [...path, key];
+      if (entry && typeof entry === 'object') walk(entry, next);
+      else list.push({ token: next.join('.'), result: entry });
+    }
+  };
+  walk(value, []);
+  return list;
+}
+
 /** A save made for an area (true, false or 'equal'): the area card is told (by the Referee's game). */
 export async function reportAreaSave(area, result) {
   if (!area?.message || !area?.token) return;
@@ -1864,7 +1886,7 @@ async function applyAreaSave(area, result) {
   // while this one was being handled, and this write would erase it
   const latest = foundry.utils.deepClone(message.getFlag('sdm', 'areaCard') ?? card);
   if (!latest?.save) return;
-  latest.saves = { ...(latest.saves ?? card.saves ?? {}), [area.token]: result };
+  latest.saves = [...areaSaves(latest).filter(entry => entry.token !== area.token), { token: area.token, result }];
   await replaceBlock(message, areaBlock(latest));
   const actor = fromUuidSync(area.token)?.actor;
   const item = fromUuidSync(latest.actor)?.items?.get(latest.itemId);
