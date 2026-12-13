@@ -9883,6 +9883,10 @@ a.sdm-proto-link.warn {
   color: rgb(62.5538461538, 62.5538461538, 66.6461538462);
 }
 
+.sdm-card .sdm-roll-box.sdm-dmg-blunt {
+  border-color: rgba(107, 107, 114, 0.6);
+}
+
 .sdm-dmg-slashing {
   --sdm-dmg-color: #b23b2e;
   --sdm-dmg-ink: rgb(80.7357142857, 26.7607142857, 20.8642857143);
@@ -9892,6 +9896,10 @@ a.sdm-proto-link.warn {
   border-color: rgba(178, 59, 46, 0.5);
   background: rgba(178, 59, 46, 0.12);
   color: rgb(105.0517857143, 34.8205357143, 27.1482142857);
+}
+
+.sdm-card .sdm-roll-box.sdm-dmg-slashing {
+  border-color: rgba(178, 59, 46, 0.6);
 }
 
 .sdm-dmg-piercing {
@@ -9905,6 +9913,10 @@ a.sdm-proto-link.warn {
   color: rgb(78.2371428571, 62.4771428571, 39.9628571429);
 }
 
+.sdm-card .sdm-roll-box.sdm-dmg-piercing {
+  border-color: rgba(139, 111, 71, 0.6);
+}
+
 .sdm-dmg-fire {
   --sdm-dmg-color: #d9531e;
   --sdm-dmg-ink: rgb(109.4663967611, 41.8696356275, 15.1336032389);
@@ -9914,6 +9926,10 @@ a.sdm-proto-link.warn {
   border-color: rgba(217, 83, 30, 0.5);
   background: rgba(217, 83, 30, 0.12);
   color: rgb(136.3497975709, 52.1522267206, 18.8502024291);
+}
+
+.sdm-card .sdm-roll-box.sdm-dmg-fire {
+  border-color: rgba(217, 83, 30, 0.6);
 }
 
 .sdm-dmg-cold {
@@ -9927,6 +9943,10 @@ a.sdm-proto-link.warn {
   color: rgb(36.6168674699, 90.2795180723, 120.5831325301);
 }
 
+.sdm-card .sdm-roll-box.sdm-dmg-cold {
+  border-color: rgba(58, 143, 191, 0.6);
+}
+
 .sdm-dmg-electric {
   --sdm-dmg-color: #b58900;
   --sdm-dmg-ink: rgb(58.6, 44.3546961326, 0);
@@ -9936,6 +9956,10 @@ a.sdm-proto-link.warn {
   border-color: rgba(181, 137, 0, 0.5);
   background: rgba(181, 137, 0, 0.12);
   color: rgb(89.2, 67.5160220994, 0);
+}
+
+.sdm-card .sdm-roll-box.sdm-dmg-electric {
+  border-color: rgba(181, 137, 0, 0.6);
 }
 
 .sdm-dmg-acid {
@@ -9949,6 +9973,10 @@ a.sdm-proto-link.warn {
   color: rgb(61.4616216216, 77.5827027027, 15.6172972973);
 }
 
+.sdm-card .sdm-roll-box.sdm-dmg-acid {
+  border-color: rgba(122, 154, 31, 0.6);
+}
+
 .sdm-dmg-radiant {
   --sdm-dmg-color: #c9a227;
   --sdm-dmg-ink: rgb(98.49, 79.38, 19.11);
@@ -9958,6 +9986,10 @@ a.sdm-proto-link.warn {
   border-color: rgba(201, 162, 39, 0.5);
   background: rgba(201, 162, 39, 0.12);
   color: rgb(124.1175, 100.035, 24.0825);
+}
+
+.sdm-card .sdm-roll-box.sdm-dmg-radiant {
+  border-color: rgba(201, 162, 39, 0.6);
 }
 
 .sdm-dmg-necrotic {
@@ -9971,6 +10003,10 @@ a.sdm-proto-link.warn {
   color: rgb(62.3641255605, 44.7139013453, 86.4860986547);
 }
 
+.sdm-card .sdm-roll-box.sdm-dmg-necrotic {
+  border-color: rgba(106, 76, 147, 0.6);
+}
+
 .sdm-dmg-poison {
   --sdm-dmg-color: #4f7d32;
   --sdm-dmg-ink: rgb(23.7451428571, 37.5714285714, 15.0285714286);
@@ -9980,6 +10016,10 @@ a.sdm-proto-link.warn {
   border-color: rgba(79, 125, 50, 0.5);
   background: rgba(79, 125, 50, 0.12);
   color: rgb(37.5588571429, 59.4285714286, 23.7714285714);
+}
+
+.sdm-card .sdm-roll-box.sdm-dmg-poison {
+  border-color: rgba(79, 125, 50, 0.6);
 }
 
 .sdm-dmg-psychic {
@@ -9993,6 +10033,10 @@ a.sdm-proto-link.warn {
   color: rgb(109.1404255319, 57.6885106383, 125.5114893617);
 }
 
+.sdm-card .sdm-roll-box.sdm-dmg-psychic {
+  border-color: rgba(160, 94, 181, 0.6);
+}
+
 .sdm-dmg-sonic {
   --sdm-dmg-color: #5f8fa8;
   --sdm-dmg-ink: rgb(49.5230769231, 76.8461538462, 91.0769230769);
@@ -10004,6 +10048,10 @@ a.sdm-proto-link.warn {
   color: rgb(60.3012145749, 93.5708502024, 110.8987854251);
 }
 
+.sdm-card .sdm-roll-box.sdm-dmg-sonic {
+  border-color: rgba(95, 143, 168, 0.6);
+}
+
 .sdm-dmg-stuckforce {
   --sdm-dmg-color: #5b5fa8;
   --sdm-dmg-ink: rgb(47.3474103586, 49.5243027888, 89.2525896414);
@@ -10013,6 +10061,10 @@ a.sdm-proto-link.warn {
   border-color: rgba(91, 95, 168, 0.5);
   background: rgba(91, 95, 168, 0.12);
   color: rgb(57.9537848606, 60.6183266932, 109.2462151394);
+}
+
+.sdm-card .sdm-roll-box.sdm-dmg-stuckforce {
+  border-color: rgba(91, 95, 168, 0.6);
 }
 
 .sdm-damage-type-icon,
@@ -10437,11 +10489,35 @@ a.sdm-proto-link.warn {
   color: var(--sdm-card-good);
 }
 
+.sdm-card .sdm-roll-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
 .sdm-card .sdm-roll-formula {
+  flex: 1;
+  min-width: 0;
   color: var(--sdm-card-muted);
   font-family: var(--font-mono, monospace);
   font-size: 11.5px;
   word-break: break-word;
+}
+
+.sdm-card .sdm-damage-corner {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  border: 1px solid var(--sdm-dmg-color, var(--sdm-card-line));
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--sdm-dmg-ink, var(--sdm-card-muted));
+  font-size: 11px;
+  line-height: 17px;
+  white-space: nowrap;
+}
+
+.sdm-card .sdm-damage-corner i {
+  color: var(--sdm-dmg-color, inherit);
 }
 
 .sdm-card .sdm-roll-dice {

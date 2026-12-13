@@ -88,14 +88,18 @@ function maskedFormula(roll) {
  * tooltip is kept (hidden) so clicking the box expands it, like Foundry's cards. The masked formula
  * and dice are always rendered, hidden unless the card is `.sdm-mods-hidden` (helpers/modifierVisibility).
  */
-export async function rollBox(roll, { tone = '', formula = null, note = '' } = {}) {
+export async function rollBox(roll, { tone = '', formula = null, note = '', type = '' } = {}) {
   const tooltip = roll ? await roll.getTooltip() : '';
+  const damageType = `${type ?? ''}`.trim();
   return (
-    `<div class="sdm-roll-box dice-roll" data-action="expandRoll">` +
+    `<div class="sdm-roll-box dice-roll${damageType ? ` sdm-dmg-${esc(damageType)}` : ''}" data-action="expandRoll">` +
     `<div class="sdm-roll-total ${esc(tone)}">${esc(roll?.total ?? '')}</div>` +
-    `<div class="sdm-roll-detail"><div class="sdm-roll-formula">` +
+    `<div class="sdm-roll-detail"><div class="sdm-roll-line">` +
+    `<div class="sdm-roll-formula">` +
     `<span class="sdm-formula-shown">${esc(formula ?? roll?.formula ?? '')}</span>` +
     `<span class="sdm-formula-masked">${esc(maskedFormula(roll))}</span></div>` +
+    (damageType ? damageTypeCorner(damageType) : '') +
+    `</div>` +
     `<div class="sdm-roll-dice">${diceFaces(roll)}${diceFaces(roll, { masked: true })}${note ? `<span class="sdm-roll-note">${esc(note)}</span>` : ''}</div></div>` +
     `<div class="dice-tooltip sdm-roll-tooltip">${tooltip}</div>` +
     `</div>`
@@ -122,13 +126,13 @@ export function cardTag(text, { tone = 'warn', icon = '' } = {}) {
   return `<div class="sdm-card-tag ${esc(tone)}">${icon ? `<i class="${esc(icon)}"></i> ` : ''}${esc(text)}</div>`;
 }
 
-/** A damage type's tag: its icon and name, in the type's own color (see _damageTypes.scss). */
-export function damageTypeTag(type) {
+/** A damage type's corner badge: its icon and name, in the type's own color (see _damageTypes.scss). */
+export function damageTypeCorner(type) {
   const value = `${type ?? ''}`.trim();
   if (!value) return '';
   return (
-    `<div class="sdm-card-tag sdm-damage-type sdm-dmg-${esc(value)}">` +
-    `<i class="${esc(damageTypeIcon(value))}"></i> ${esc(damageTypeLabel(value))}</div>`
+    `<span class="sdm-damage-corner sdm-dmg-${esc(value)}">` +
+    `<i class="${esc(damageTypeIcon(value))}"></i> ${esc(damageTypeLabel(value))}</span>`
   );
 }
 

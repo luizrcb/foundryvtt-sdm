@@ -109,11 +109,36 @@
     }
   }
 
+  .sdm-roll-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
   .sdm-roll-formula {
+    flex: 1;
+    min-width: 0;
     color: var(--sdm-card-muted);
     font-family: var(--font-mono, monospace);
     font-size: 11.5px;
     word-break: break-word;
+  }
+
+  // The damage type in the roll box's corner: its icon and name, its color on the border
+  .sdm-damage-corner {
+    flex: 0 0 auto;
+    padding: 0 6px;
+    border: 1px solid var(--sdm-dmg-color, var(--sdm-card-line));
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.6);
+    color: var(--sdm-dmg-ink, var(--sdm-card-muted));
+    font-size: 11px;
+    line-height: 17px;
+    white-space: nowrap;
+
+    i {
+      color: var(--sdm-dmg-color, inherit);
+    }
   }
 
   .sdm-roll-dice {

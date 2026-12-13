@@ -5,7 +5,7 @@
 import { changeLifeOf } from '../../app/use-item.mjs';
 import { noteLifeSource } from '../../integrations/systemHooks.mjs';
 import { itemEffectSource } from '../../helpers/visualThemes.mjs';
-import { damageTypeInSentence, minimumOf, resolveDamage } from '../../helpers/damage.mjs';
+import { damageTypeIcon, damageTypeInSentence, minimumOf, resolveDamage } from '../../helpers/damage.mjs';
 
 const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
 
@@ -78,7 +78,7 @@ export function sourceOfMessage(message) {
  * owns (the Referee: all): the others are left for the Referee, and a warning says how many.
  * A typed roll goes through each target's resistance (the card says so after applying it).
  */
-export async function applyToTokens(amount, multiplier = 1, source = '', kind = {}) {
+export async function applyToTokens(amount, multiplier = 1, source = '', kind = {}, { silent = false } = {}) {
   const tokens = damageTokens();
   if (!tokens.length)
     return ui.notifications.warn(game.i18n.localize('SDM.ChatContextNoTokensSelected'));
@@ -86,15 +86,17 @@ export async function applyToTokens(amount, multiplier = 1, source = '', kind = 
   const skipped = tokens.length - owned.length;
   if (skipped) ui.notifications.warn(game.i18n.format('SDM.ApplyNotOwned', { count: skipped }));
   const resisted = [];
+  const applied = [];
   const results = await Promise.allSettled(
-    owned.map(token => {
+    owned.map(async token => {
       noteLifeSource(token.actor, source);
       // The chosen multiplier first (½, ×2), then the target's resistance (or none: the same as before)
       const { amount: dealt, mode } = kind.type
         ? resolveDamage(token.actor, { total: amount * multiplier, ...kind })
         : { amount: amount * multiplier, mode: '' };
       if (mode) resisted.push(`${token.actor.name}: ${dealt} (${game.i18n.localize(CONFIG.SDM.resistanceModes[mode])})`);
-      return token.actor?.applyDamage(Math.abs(dealt), dealt < 0 ? -1 : 1);
+      await token.actor?.applyDamage(Math.abs(dealt), dealt < 0 ? -1 : 1, false, false, silent ? { silent: true } : {});
+      applied.push({ uuid: token.actor.uuid, name: token.actor.name, amount: Math.abs(dealt), heal: dealt < 0 });
     })
   );
   for (const result of results) {
@@ -103,6 +105,46 @@ export async function applyToTokens(amount, multiplier = 1, source = '', kind = 
     }
   }
   if (resisted.length) ui.notifications.info(resisted.join('; '));
+  return applied.filter(entry => entry.amount > 0);
+}
+
+/** One applied line: what it did and its Undo (the type on the card shows it in the line's color). */
+function appliedLine(entry, type = '') {
+  const text = entry.heal
+    ? game.i18n.format('SDM.Card.Healed', { actor: entry.name, amount: entry.amount })
+    : game.i18n.format('SDM.Card.DamageApplied', { amount: entry.amount, target: entry.name });
+  const typeClass = !entry.heal && type ? ` sdm-damage-type sdm-dmg-${foundry.utils.escapeHTML(type)}` : '';
+  const icon = entry.heal ? 'fa-solid fa-heart' : type ? damageTypeIcon(type) : 'fa-solid fa-heart-crack';
+  return (
+    `<div class="sdm-card-tag info sdm-auto-damage${typeClass}" data-target-uuid="${foundry.utils.escapeHTML(entry.uuid)}" data-amount="${entry.amount}"${entry.heal ? ' data-heal="1"' : ''}>` +
+    `<i class="${foundry.utils.escapeHTML(icon)}"></i> ${foundry.utils.escapeHTML(text)}` +
+    ` <button type="button" data-action="sdmUndoDamage"><i class="fa-solid fa-rotate-left"></i> ${foundry.utils.escapeHTML(game.i18n.localize('SDM.Card.Undo'))}</button></div>`
+  );
+}
+
+/** Add the applied lines (with their Undo) to the message, when its author or the Referee applies it. */
+async function recordApplied(message, applied, type = '') {
+  const lines = applied.map(entry => appliedLine(entry, type)).join('');
+  if (!lines) return;
+  const div = document.createElement('div');
+  div.innerHTML = message.content;
+  // The card's own actions (not an area block's): the lines go just above its buttons
+  const anchor = div.querySelector('.sdm-card > .sdm-card-actions') ?? div.querySelector('.sdm-card > .sdm-card-foot');
+  if (anchor) anchor.insertAdjacentHTML('beforebegin', lines);
+  else (div.querySelector('.message-content') ?? div).insertAdjacentHTML('beforeend', lines);
+  await message.update({ content: div.innerHTML });
+}
+
+/**
+ * Apply damage or healing from a chat card and leave what was applied on it, each line with its Undo.
+ * Only the message's author or the Referee can change the card; for anyone else the change still
+ * shows as the life card (it has no Undo).
+ */
+export async function applyCardDamage(message, amount, multiplier = 1, source = '', kind = {}) {
+  const canRecord = !!message && (message.isAuthor || game.user.isGM);
+  const applied = await applyToTokens(amount, multiplier, source, kind, { silent: canRecord });
+  if (canRecord && applied.length) await recordApplied(message, applied, kind.type);
+  return applied;
 }
 
 /**
@@ -136,7 +178,7 @@ export function addApplyToPlainRolls(message, html) {
 }
 
 /** renderChatMessageHTML: the buttons act on the targeted tokens, else the selected ones. */
-export function bindApplyDamage(html) {
+export function bindApplyDamage(message, html) {
   html.querySelectorAll('[data-action="sdmApplyDamage"]').forEach(button =>
     button.addEventListener('click', async event => {
       event.preventDefault();
@@ -158,7 +200,7 @@ export function bindApplyDamage(html) {
       const kind = button.dataset.damageType
         ? { type: button.dataset.damageType, ignores: button.dataset.ignores ?? '', minimum: Number(button.dataset.min) || 0 }
         : {};
-      await applyToTokens(amount, mode === 'heal' ? -1 : 1, source, kind);
+      await applyCardDamage(message, amount, mode === 'heal' ? -1 : 1, source, kind);
     })
   );
 }

@@ -12,7 +12,7 @@ import { planeAbility } from '../helpers/noosphere.mjs';
 import { hidesFoeDefense } from '../helpers/attackVisibility.mjs';
 import { hidesActorRollModifiers } from '../helpers/modifierVisibility.mjs';
 import { jadeDefenseBonus } from '../helpers/gearDefense.mjs';
-import { damageKindOfRoll, damageTypeIcon, damageTypeInSentence, minimumOf, resolveDamage } from '../helpers/damage.mjs';
+import { damageKindOfRoll, damageTypeIcon, minimumOf, resolveDamage } from '../helpers/damage.mjs';
 import { bondDamageMultiplier, bondItemBonus } from '../helpers/bonds.mjs';
 import { actorTriggers, attackTriggers, damageTriggers, itemRollTriggers, renderTriggers, runTriggerActions } from './triggers.mjs';
 import { createChatMessage } from '../helpers/chatUtils.mjs';
@@ -21,7 +21,7 @@ import { attackWithItem, endEffectsOnItem } from '../helpers/itemEffects.mjs';
 import { isLit, putOutLight } from '../helpers/lights.mjs';
 import { ActorType, AttackTarget, RollMode, RollType } from '../helpers/constants.mjs';
 import { $l10n, capitalizeFirstLetter, toPascalCase } from '../helpers/globalUtils.mjs';
-import { cardHeader, cardTag, cardWrap, damageTypeTag, marginText, resultStrip, rollBox } from './ui/cardParts.mjs';
+import { cardHeader, cardTag, cardWrap, marginText, resultStrip, rollBox } from './ui/cardParts.mjs';
 import { applyDamageHtml } from './ui/applyDamage.mjs';
 import { changeLifeOf, grantTemporaryLife } from '../app/use-item.mjs';
 import { awardNat20HeroDie } from '../helpers/heroDieOnNat20.mjs';
@@ -432,16 +432,15 @@ export default class SDMRoll {
       : autoApply
         ? shares.filter(s => s.amount > 0)
         : [];
-    // What kind of damage it was, for the lines of what was applied ("4 fire damage applied to Goblin")
-    const damageTypeName = damageKind.type ? damageTypeInSentence(damageKind.type) : '';
+    // What was applied ("4 damage applied to Goblin"). The type is on the roll box's corner, so the
+    // line doesn't say it again; its color and icon still tell it.
     for (const share of autoShares) {
       const reduced = share.reduction ? ` (−${share.reduction})` : '';
       // Its mode, when the target's resistance changed the number
       const note = share.mode ? ` (${game.i18n.localize(CONFIG.SDM.resistanceModes[share.mode])})` : '';
-      const applied = game.i18n.format(damageTypeName ? 'SDM.Card.DamageAppliedType' : 'SDM.Card.DamageApplied', {
+      const applied = game.i18n.format('SDM.Card.DamageApplied', {
         amount: share.amount,
-        target: share.target.name,
-        type: damageTypeName
+        target: share.target.name
       });
       const typeClass = damageKind.type ? ` sdm-damage-type sdm-dmg-${foundry.utils.escapeHTML(damageKind.type)}` : '';
       const typeIcon = damageKind.type ? damageTypeIcon(damageKind.type) : 'fa-solid fa-heart-crack';
@@ -533,14 +532,9 @@ export default class SDMRoll {
       // An attack/power card, or an area, already played its cue; a direct damage card did not
       actions += applyDamageHtml(this.roll.total, this.#sourceName, effectSource, damageKind, !isDamage || this.areaTargets.length > 0);
 
-    // What kind of damage it is: its type (a card without one says nothing, as before). When a line
-    // already says what was applied ("4 fire damage applied to…"), the card doesn't say it again.
-    if (!autoShares.length && damageKind.type && CONFIG.SDM.damageTypes?.[damageKind.type])
-      tags.push(damageTypeTag(damageKind.type));
-
     content = cardWrap(
       cardHeader(this.#cardHeaderData(fixedModifiers, diceModifiers)) +
-        (await rollBox(this.roll, { tone: rollTone })) +
+        (await rollBox(this.roll, { tone: rollTone, type: damageKind.type })) +
         resultHtml +
         tags.join('') +
         extras +

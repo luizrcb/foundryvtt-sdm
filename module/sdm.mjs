@@ -122,7 +122,7 @@ import HazardBehaviorData from './data/hazard-behavior.mjs';
 import { bindAttackFollowup } from './rolls/attackFollowup.mjs';
 import { bindAttackFeatures } from './rolls/attackFeatures.mjs';
 import { bindSacrifice, bindSaveAgainst, rerenderChangedSave, setupSaveAgainst } from './app/save-against.mjs';
-import { addApplyToPlainRolls, addVisibilityLabel, applyToTokens, bindApplyDamage, bindAreaApply, bindHeroHeal, bindUndoDamage, damageKindOfMessage, damageTokens, sourceOfMessage } from './rolls/ui/applyDamage.mjs';
+import { addApplyToPlainRolls, addVisibilityLabel, applyCardDamage, bindApplyDamage, bindAreaApply, bindHeroHeal, bindUndoDamage, damageKindOfMessage, damageTokens, sourceOfMessage } from './rolls/ui/applyDamage.mjs';
 import { rememberCurrency } from './helpers/currency.mjs';
 import { setupItemTransferSocket } from './items/transfer.mjs';
 import { gm as gmMacros, player as playerMacros } from './macros/_module.mjs';
@@ -440,7 +440,7 @@ Hooks.on('renderChatMessageHTML', (message, html, data) => {
   // Damage card: apply to the selected tokens (plain chat rolls get the same buttons)
   addApplyToPlainRolls(message, html);
   addVisibilityLabel(message, html);
-  bindApplyDamage(html);
+  bindApplyDamage(message, html);
   // An area's damage, not applied automatically: a button per token hit
   bindAreaApply(message, html);
   bindUndoDamage(message, html);
@@ -774,7 +774,7 @@ Hooks.on('getChatMessageContextOptions', (html, options) => {
         // Using Math.ceil so small values don't reduce to 0. Use Math.floor if you prefer.
         const damageAmount = Math.ceil(orig / 2);
         // The targeted tokens, else the selected ones
-        await applyToTokens(damageAmount, 1, sourceOfMessage(message), damageKindOfMessage(message));
+        await applyCardDamage(message, damageAmount, 1, sourceOfMessage(message), damageKindOfMessage(message));
       },
       group: 'damage'
     },
@@ -787,7 +787,7 @@ Hooks.on('getChatMessageContextOptions', (html, options) => {
         if (!message.rolls || !message.rolls.length) return;
 
         const damageAmount = message.rolls[0].total;
-        await applyToTokens(damageAmount, 1, sourceOfMessage(message), damageKindOfMessage(message));
+        await applyCardDamage(message, damageAmount, 1, sourceOfMessage(message), damageKindOfMessage(message));
       },
       group: 'damage'
     },
@@ -801,7 +801,7 @@ Hooks.on('getChatMessageContextOptions', (html, options) => {
         if (!message?.rolls?.length) return;
         const orig = message.rolls[0].total;
         const damageAmount = orig * 2;
-        await applyToTokens(damageAmount, 1, sourceOfMessage(message), damageKindOfMessage(message));
+        await applyCardDamage(message, damageAmount, 1, sourceOfMessage(message), damageKindOfMessage(message));
       },
       group: 'damage'
     },
@@ -814,7 +814,7 @@ Hooks.on('getChatMessageContextOptions', (html, options) => {
         const message = game.messages.get(li.dataset.messageId);
         if (!message.rolls || !message.rolls.length) return;
         const damageAmount = message.rolls[0].total;
-        await applyToTokens(damageAmount, -1, sourceOfMessage(message));
+        await applyCardDamage(message, damageAmount, -1, sourceOfMessage(message));
       },
       group: 'healing'
     }

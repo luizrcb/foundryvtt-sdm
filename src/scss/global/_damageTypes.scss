@@ -31,6 +31,11 @@ $damage-colors: (
     background: rgba($color, 0.12);
     color: color.adjust($color, $lightness: -18%);
   }
+
+  // The card's roll box: a border in the type's color (its badge sits in the corner)
+  .sdm-card .sdm-roll-box.sdm-dmg-#{$type} {
+    border-color: rgba($color, 0.6);
+  }
 }
 
 // The icons and the inline type names take their type's color
