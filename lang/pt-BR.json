@@ -3820,6 +3820,7 @@
   "SDM.Card.DamageAdded": "+{amount} de dano aplicado a {target} (agora {total})",
   "SDM.Card.DamageReduced": "{amount} de vida devolvida a {target} (agora {total})",
   "SDM.Card.UndoneShort": "Desfeito",
+  "SDM.Card.ChangedByHeroDice": "Resultado alterado pelos dados heroicos",
   "SDM.Card.Life.DamageUndone": "Dano desfeito",
   "SDM.Card.Life.HealUndone": "Cura desfeita",
   "SDM.Card.Life.DamageFixed": "Dano corrigido",

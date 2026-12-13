@@ -121,6 +121,7 @@ import { bindAreaButtons, canDrawAreas, drawArea, setupAreas } from './helpers/a
 import HazardBehaviorData from './data/hazard-behavior.mjs';
 import { bindAttackFollowup } from './rolls/attackFollowup.mjs';
 import { bindAttackFeatures } from './rolls/attackFeatures.mjs';
+import { bindHeroResultSource } from './rolls/hero_dice/index.mjs';
 import { bindSacrifice, bindSaveAgainst, rerenderChangedSave, setupSaveAgainst } from './app/save-against.mjs';
 import { addApplyToPlainRolls, addVisibilityLabel, applyCardDamage, bindApplyDamage, bindAreaApply, bindHeroHeal, bindUndoDamage, damageKindOfMessage, damageTokens, sourceOfMessage } from './rolls/ui/applyDamage.mjs';
 import { rememberCurrency } from './helpers/currency.mjs';
@@ -440,6 +441,8 @@ Hooks.on('renderChatMessageHTML', (message, html, data) => {
   // Damage card: apply to the selected tokens (plain chat rolls get the same buttons)
   addApplyToPlainRolls(message, html);
   addVisibilityLabel(message, html);
+  // A card whose result the hero dice changed: its own buttons (damage, area, tie, apply) go
+  bindHeroResultSource(message, html);
   bindApplyDamage(message, html);
   // An area's damage, not applied automatically: a button per token hit
   bindAreaApply(message, html);

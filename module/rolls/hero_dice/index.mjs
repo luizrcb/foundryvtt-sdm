@@ -101,6 +101,9 @@ export async function handleHeroDice(event, message, flags) {
   await HeroDiceUI.renderResultToChat(result, actor, withSource, bonusHDPool, heroMode, originalRoll);
   // The card changed is left to its result card (which can be changed again, the dice as they now are)
   button?.remove?.();
+  // Its own buttons (damage, area, tie, apply) are the result card's now: the old card shows why
+  const source = game.messages.get(message.id);
+  if (source) ui.chat?.updateMessage?.(source);
   // An initiative roll: the new total for everyone it set
   if (initiative) await applyInitiativeHeroDice(initiative, result.total);
 }
@@ -366,4 +369,25 @@ export async function bloodDiceRoll(event, actor) {
   });
 
   await actor.updateBloodDice(bloodDiceQty);
+}
+
+/**
+ * renderChatMessageHTML: a card whose result was changed by hero dice keeps no action of its own
+ * (damage, area, tie, apply) — they are on the result card — and says so, so a stale "Sacrifice
+ * something to succeed" or a tie's sacrifice buttons can't be used from it.
+ */
+export function bindHeroResultSource(message, html) {
+  if (!game.messages.contents.some(other => other.getFlag?.('sdm', 'heroOf') === message.id)) return;
+  for (const element of html.querySelectorAll(
+    '.sdm-attack-followup, .sdm-tie-row, .sdm-area-actions, .sdm-area-apply, .sdm-apply-damage, .hero-dice-btn'
+  ))
+    element.remove();
+  const card = html.querySelector('.sdm-card');
+  if (!card || card.querySelector('.sdm-superseded')) return;
+  const note = document.createElement('div');
+  note.className = 'sdm-card-tag info sdm-superseded';
+  note.innerHTML = `<i class="fa-solid fa-dice-d6"></i> ${foundry.utils.escapeHTML(game.i18n.localize('SDM.Card.ChangedByHeroDice'))}`;
+  const foot = card.querySelector(':scope > .sdm-card-foot');
+  if (foot) foot.before(note);
+  else card.append(note);
 }

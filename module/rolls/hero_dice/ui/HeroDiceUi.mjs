@@ -200,8 +200,10 @@ export class HeroDiceUI {
     let strip = '';
     if (check?.kind === 'attack' && Number.isFinite(check.defense) && check.defense !== null && originalRoll) {
       const hit = value => Number(value) > check.defense;
-      const word = value => $l10n(hit(value) ? 'SDM.Card.Hit' : 'SDM.Card.Miss').toUpperCase();
-      const before = word(originalRoll.total);
+      // A tie is not a miss: it asks for a sacrifice, as on the attack's own card
+      const tie = value => Number(value) === check.defense;
+      const word = value => $l10n(tie(value) ? 'SDM.ForceOrFail' : hit(value) ? 'SDM.Card.Hit' : 'SDM.Card.Miss').toUpperCase();
+      // Only what it is now: the card that changed keeps the old result, if anyone wants it
       const after = word(total);
       // The attack's target, as on the attack's card (this card takes its place)
       const target = check.targetUuid ? fromUuidSync(check.targetUuid) : null;
@@ -210,12 +212,12 @@ export class HeroDiceUI {
       // A non-ally (or a targetless check, with the setting on): players don't see the defense or margin
       const hiddenDefense = hidesFoeDefense(attacker, target) || (hidesDefenseOn() && !target);
       strip = resultStrip({
-        tone: hit(total) ? 'good' : 'bad',
+        tone: tie(total) ? 'mid' : hit(total) ? 'good' : 'bad',
         img: target ? token?.texture?.src || target.img : '',
         name: target ? target.name : $l10n('SDM.Attack'),
         sub: `<i class="fa-solid fa-shield-halved"></i> ${foundry.utils.escapeHTML($l10n('SDM.FieldDefense'))} ${check.defense}`,
-        outcomeHtml: before === after ? foundry.utils.escapeHTML(after) : `<span class="was">${before}</span> → ${after}`,
-        margin: marginText(total - check.defense),
+        outcome: after,
+        margin: tie(total) ? '' : marginText(total - check.defense),
         foe: hiddenDefense,
         actor: target?.uuid ?? ''
       });

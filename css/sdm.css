@@ -10704,12 +10704,6 @@ a.sdm-proto-link.warn {
   font-size: 11px;
 }
 
-.sdm-card .sdm-result-word .was {
-  color: var(--sdm-card-bad);
-  opacity: 0.6;
-  text-decoration: line-through;
-}
-
 .sdm-card .sdm-card-description {
   margin-top: 4px;
   font-size: 13px;

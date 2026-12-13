@@ -3867,6 +3867,7 @@
   "SDM.Card.DamageAdded": "+{amount} damage applied to {target} (now {total})",
   "SDM.Card.DamageReduced": "{amount} life given back to {target} (now {total})",
   "SDM.Card.UndoneShort": "Undone",
+  "SDM.Card.ChangedByHeroDice": "Result changed by hero dice",
   "SDM.Card.Life.DamageUndone": "Damage undone",
   "SDM.Card.Life.HealUndone": "Healing undone",
   "SDM.Card.Life.DamageFixed": "Damage corrected",
