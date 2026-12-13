@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-13-52a856bc",
-  "generated": "2026-12-13T12:07:27.698Z",
+  "version": "2026-12-13-409c5aef",
+  "generated": "2026-12-13T12:43:17.093Z",
   "entries": {
     "melee": [
       {
@@ -18,7 +18,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -42,7 +42,7 @@
             "customPath": "jb2a.energy_attack.01.blue.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -66,7 +66,7 @@
             "customPath": "jb2a.energy_attack.01.blue.0"
           },
           "options": {
-            "size": 1.45
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -90,7 +90,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.35
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -114,7 +114,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -138,7 +138,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.35
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -186,7 +186,7 @@
             "customPath": "jb2a.quarterstaff.melee.01.white.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -210,7 +210,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -234,7 +234,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -258,7 +258,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -282,7 +282,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -306,7 +306,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.35
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -330,7 +330,7 @@
             "customPath": "jb2a.shortsword.melee.01.white.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -354,7 +354,7 @@
             "customPath": "jb2a.shortsword.melee.01.white.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -378,7 +378,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.45
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -402,7 +402,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -450,7 +450,7 @@
             "customPath": "jb2a.shortsword.melee.01.white.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -474,7 +474,7 @@
             "customPath": "jb2a.energy_attack.01.blue.0"
           },
           "options": {
-            "size": 1.45
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -498,7 +498,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.45
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -522,7 +522,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -546,7 +546,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -570,7 +570,7 @@
             "customPath": "jb2a.unarmed_strike.physical.01.blue"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -594,7 +594,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -618,7 +618,7 @@
             "customPath": "jb2a.dagger.melee.02.white"
           },
           "options": {
-            "size": 1.2
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -642,7 +642,7 @@
             "customPath": "jb2a.shortsword.melee.01.white.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -666,7 +666,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -690,7 +690,7 @@
             "customPath": "jb2a.energy_attack.01.blue.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -714,7 +714,7 @@
             "customPath": "jb2a.shortsword.melee.01.white.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -738,7 +738,7 @@
             "customPath": "jb2a.shortsword.melee.01.white.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -762,7 +762,7 @@
             "customPath": "jb2a.shortsword.melee.01.white.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -786,7 +786,7 @@
             "customPath": "jb2a.energy_attack.01.blue.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -810,7 +810,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -834,7 +834,7 @@
             "customPath": "jb2a.dagger.melee.02.white"
           },
           "options": {
-            "size": 1.2
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -858,7 +858,7 @@
             "customPath": "jb2a.energy_attack.01.blue.0"
           },
           "options": {
-            "size": 1.2
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -882,7 +882,7 @@
             "customPath": "jb2a.shortsword.melee.01.white.0"
           },
           "options": {
-            "size": 1.2
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -906,7 +906,7 @@
             "customPath": "jb2a.dagger.melee.02.white"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -930,7 +930,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -978,7 +978,7 @@
             "customPath": "jb2a.unarmed_strike.physical.01.blue"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1002,7 +1002,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1050,7 +1050,7 @@
             "customPath": "jb2a.shortsword.melee.01.white.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1074,7 +1074,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1098,7 +1098,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.35
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1122,7 +1122,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.35
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1146,7 +1146,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1170,7 +1170,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1194,7 +1194,7 @@
             "customPath": "jb2a.quarterstaff.melee.01.white.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1218,7 +1218,7 @@
             "customPath": "jb2a.shortsword.melee.01.white.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1242,7 +1242,7 @@
             "customPath": "jb2a.shortsword.melee.01.white.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1266,7 +1266,7 @@
             "customPath": "jb2a.energy_attack.01.blue.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1290,7 +1290,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1338,7 +1338,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1362,7 +1362,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1386,7 +1386,7 @@
             "customPath": "jb2a.mace.melee.01.white.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1458,7 +1458,7 @@
             "customPath": "jb2a.dagger.melee.02.white"
           },
           "options": {
-            "size": 1.3
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1482,7 +1482,7 @@
             "customPath": "jb2a.shortsword.melee.01.white.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1530,7 +1530,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.45
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1554,7 +1554,7 @@
             "customPath": "jb2a.energy_attack.01.blue.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1578,7 +1578,7 @@
             "customPath": "jb2a.dagger.melee.02.white"
           },
           "options": {
-            "size": 1.3
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1626,7 +1626,7 @@
             "customPath": "jb2a.mace.melee.01.white.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1650,7 +1650,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1674,7 +1674,7 @@
             "customPath": "jb2a.energy_attack.01.blue.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1698,7 +1698,7 @@
             "customPath": "jb2a.shortsword.melee.01.white.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1722,7 +1722,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1746,7 +1746,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1770,7 +1770,7 @@
             "customPath": "jb2a.dagger.melee.02.white"
           },
           "options": {
-            "size": 1.2
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1794,7 +1794,7 @@
             "customPath": "jb2a.energy_attack.01.blue.0"
           },
           "options": {
-            "size": 1.2
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1842,7 +1842,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1866,7 +1866,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1890,7 +1890,7 @@
             "customPath": "jb2a.energy_attack.01.blue.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1914,7 +1914,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1938,7 +1938,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1962,7 +1962,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -1986,7 +1986,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -2010,7 +2010,7 @@
             "customPath": "jb2a.unarmed_strike.physical.01.blue"
           },
           "options": {
-            "size": 1.15
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -2034,7 +2034,7 @@
             "customPath": "jb2a.energy_attack.01.blue.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -2058,7 +2058,7 @@
             "customPath": "jb2a.shortsword.melee.01.white.0"
           },
           "options": {
-            "size": 1.4
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -2082,7 +2082,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.25
+            "size": 1.5
           }
         },
         "meleeSwitch": {
@@ -2130,7 +2130,7 @@
             "customPath": "jb2a.melee_generic.slash.01.orange.0"
           },
           "options": {
-            "size": 1.35
+            "size": 1.5
           }
         },
         "meleeSwitch": {
