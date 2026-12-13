@@ -2,7 +2,8 @@
  * Attack-card secrecy (world setting "Hide enemy defense on attack cards"): the target's defense and
  * how much the attack hit or missed by are left off the card when the target is not an ally.
  * An ally is a token of the same disposition as the attacker's (or the prototype token's, when the
- * attacker has none on the scene).
+ * attacker has none on the scene). `isFoeTarget` is that test on its own: a foe's resistances stay
+ * off the card whatever the setting, since the damage's own line tells them.
  */
 
 import { isTableView } from './lifeVisibility.mjs';
@@ -22,8 +23,7 @@ export function hidesDefenseOn() {
 }
 
 /** Is this attack against a non-ally (a different disposition)? */
-export function hidesFoeDefense(attacker, target) {
-  if (!hidesDefenseOn()) return false;
+export function isFoeTarget(attacker, target) {
   if (!attacker || !target || attacker === target) return false;
   const targetToken = tokenOf(target);
   const attackerToken = targetToken
@@ -33,6 +33,12 @@ export function hidesFoeDefense(attacker, target) {
   const t = targetToken?.disposition ?? target.prototypeToken?.disposition;
   if (a === undefined || t === undefined) return false;
   return a !== t;
+}
+
+/** Should a foe's defense and its hit or miss margin stay off the card (the setting, and it being a foe)? */
+export function hidesFoeDefense(attacker, target) {
+  if (!hidesDefenseOn()) return false;
+  return isFoeTarget(attacker, target);
 }
 
 /**

@@ -9,7 +9,7 @@ import { announce, regionOf, tokenDocumentOf } from '../integrations/systemHooks
 import { rollAmount } from '../helpers/formulas.mjs';
 import { itemEffectSource } from '../helpers/visualThemes.mjs';
 import { planeAbility } from '../helpers/noosphere.mjs';
-import { hidesFoeDefense } from '../helpers/attackVisibility.mjs';
+import { hidesFoeDefense, isFoeTarget } from '../helpers/attackVisibility.mjs';
 import { hidesActorRollModifiers } from '../helpers/modifierVisibility.mjs';
 import { jadeDefenseBonus } from '../helpers/gearDefense.mjs';
 import { damageKindOfRoll, damageTypeIcon, minimumOf, resistanceTypes, resolveDamage } from '../helpers/damage.mjs';
@@ -327,10 +327,14 @@ export default class SDMRoll {
         foe: hiddenDefense,
         actor: this.targetActor.uuid
       });
-      // Resistances as the damage type's icon (the name and the mode on hover)
-      const resistanceHtml = resistanceTag(resistanceTypes(this.targetActor), {
-        label: `${$l10n('SDM.Resistances')}:`
-      });
+      // Resistances as the damage type's icon (the name and the mode on hover): an ally's only, since a
+      // foe's are learnt when the damage lands (the line it leaves on the card). Hazards-only ones
+      // never count for an attack.
+      const resistanceHtml = isFoeTarget(this.actor, this.targetActor)
+        ? ''
+        : resistanceTag(resistanceTypes(this.targetActor).filter(entry => !entry.hazards), {
+            label: `${$l10n('SDM.Resistances')}:`
+          });
       if (resistanceHtml) tags.push(resistanceHtml);
       if (is13) tags.push(cardTag($l10n('SDM.DepletedResources'), { icon: 'fa-solid fa-triangle-exclamation' }));
       else if (is7 && luckySevenRule) tags.push(cardTag($l10n('SDM.LuckySeven'), { tone: 'good', icon: 'fa-solid fa-clover' }));
