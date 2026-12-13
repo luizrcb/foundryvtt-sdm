@@ -1024,7 +1024,7 @@ const TRAVELLING_ASSET =
   /(?:^|[^a-z0-9])(?:lasershot|beam|bolt|bullet|arrow|missile|projectile|ray|disintegrate|magic[_\s]?missile|eldritch[_\s]?blast|energy[_\s]?strands|shield[_\s]?attack|throwable|thrown|javelin|dart)(?:[^a-z0-9]|$)|\d{1,3}\s*ft/i;
 
 /** An item's own Animation path (its sheet): what plays instead of AA's preset and of the theme. */
-export function playItemAnimation(path = '', { actor = null, targets = [], region = null } = {}) {
+export function playItemAnimation(path = '', { item = null, actor = null, targets = [], region = null } = {}) {
   const file = `${path ?? ''}`.trim();
   if (!file || !visualsOn() || intensity() === 'off') return false;
   if (region) {
@@ -1048,13 +1048,21 @@ export function playItemAnimation(path = '', { actor = null, targets = [], regio
   const source = sceneToken(actor);
   if (!source) return false;
   const target = sceneToken(targets.find(Boolean)) ?? source;
+  // A weapon's own animation (its sheet) covers the same ground as its swing would
+  const weapon = isWeaponItem(item);
+  const ranged = weapon && (rangedWeapon(item) || ['gun', 'laser', 'arrow'].includes(itemKind(item)));
   // A range asset (a laser, an arrow, a bolt) crosses from the caster to the target; a swing, a cast
   // or an impact plays where it lands
   oneShot(
     file,
     target !== source && TRAVELLING_ASSET.test(file)
       ? { token: target, from: source }
-      : { token: target }
+      : {
+          token: target,
+          ...(weapon && !ranged
+            ? { scale: WEAPON_SWING_FRAME * weaponAnimationScale(itemKind(item), item?.system?.features) }
+            : {})
+        }
   );
   return true;
 }

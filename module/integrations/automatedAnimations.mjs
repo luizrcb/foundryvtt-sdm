@@ -205,7 +205,7 @@ async function play({
   // The item's own Animation (its sheet) plays instead of AA's preset and of the theme's fallback
   const ownAnimation = `${item.getFlag?.('sdm', 'visualAnimation') ?? ''}`.trim();
   if (ownAnimation) {
-    playItemAnimation(ownAnimation, { actor, targets, region });
+    playItemAnimation(ownAnimation, { item, actor, targets, region });
     markAnimated(message);
     return;
   }
