@@ -12,7 +12,7 @@ import { planeAbility } from '../helpers/noosphere.mjs';
 import { hidesFoeDefense, isFoeTarget } from '../helpers/attackVisibility.mjs';
 import { hidesActorRollModifiers } from '../helpers/modifierVisibility.mjs';
 import { jadeDefenseBonus } from '../helpers/gearDefense.mjs';
-import { damageKindOfRoll, damageTypeIcon, minimumOf, resistanceTypes, resolveDamage } from '../helpers/damage.mjs';
+import { damageKindOfRoll, damageTypeIcon, minimumOf, resistanceLabel, resistanceTypes, resolveDamage } from '../helpers/damage.mjs';
 import { bondDamageMultiplier, bondItemBonus } from '../helpers/bonds.mjs';
 import { actorTriggers, attackTriggers, damageTriggers, itemRollTriggers, renderTriggers, runTriggerActions } from './triggers.mjs';
 import { createChatMessage } from '../helpers/chatUtils.mjs';
@@ -447,11 +447,11 @@ export default class SDMRoll {
         ? shares.filter(s => s.amount > 0)
         : [];
     // What was applied ("4 damage applied to Goblin"). The type is on the roll box's corner, so the
-    // line doesn't say it again; its color and icon still tell it.
+    // line doesn't say it again; its color and icon still tell it. A resistance that changed the
+    // number is named here, once the damage has landed (the card doesn't preview a foe's).
     for (const share of autoShares) {
       const reduced = share.reduction ? ` (−${share.reduction})` : '';
-      // Its mode, when the target's resistance changed the number
-      const note = share.mode ? ` (${game.i18n.localize(CONFIG.SDM.resistanceModes[share.mode])})` : '';
+      const note = share.mode ? ` (${resistanceLabel({ mode: share.mode, value: damageKind.type })})` : '';
       const applied = game.i18n.format('SDM.Card.DamageApplied', {
         amount: share.amount,
         target: share.target.name

@@ -5,7 +5,7 @@
 import { changeLifeOf } from '../../app/use-item.mjs';
 import { noteLifeSource } from '../../integrations/systemHooks.mjs';
 import { itemEffectSource } from '../../helpers/visualThemes.mjs';
-import { damageTypeIcon, damageTypeInSentence, minimumOf, resolveDamage } from '../../helpers/damage.mjs';
+import { damageTypeIcon, damageTypeInSentence, minimumOf, resistanceLabel, resolveDamage } from '../../helpers/damage.mjs';
 
 const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
 
@@ -76,7 +76,7 @@ export function sourceOfMessage(message) {
 /**
  * Damage (or, multiplier −1, heal) the targeted tokens, else the selected ones. Only tokens the user
  * owns (the Referee: all): the others are left for the Referee, and a warning says how many.
- * A typed roll goes through each target's resistance (the card says so after applying it).
+ * A typed roll goes through each target's resistance, and the line the card keeps says which one.
  */
 export async function applyToTokens(amount, multiplier = 1, source = '', kind = {}, { silent = false } = {}) {
   const tokens = damageTokens();
@@ -94,9 +94,15 @@ export async function applyToTokens(amount, multiplier = 1, source = '', kind = 
       const { amount: dealt, mode } = kind.type
         ? resolveDamage(token.actor, { total: amount * multiplier, ...kind })
         : { amount: amount * multiplier, mode: '' };
-      if (mode) resisted.push(`${token.actor.name}: ${dealt} (${game.i18n.localize(CONFIG.SDM.resistanceModes[mode])})`);
+      if (mode) resisted.push(`${token.actor.name}: ${dealt} (${resistanceLabel({ mode, value: kind.type })})`);
       await token.actor?.applyDamage(Math.abs(dealt), dealt < 0 ? -1 : 1, false, false, silent ? { silent: true } : {});
-      applied.push({ uuid: token.actor.uuid, name: token.actor.name, amount: Math.abs(dealt), heal: dealt < 0 });
+      applied.push({
+        uuid: token.actor.uuid,
+        name: token.actor.name,
+        amount: Math.abs(dealt),
+        heal: dealt < 0,
+        ...(mode ? { mode } : {})
+      });
     })
   );
   for (const result of results) {
@@ -108,11 +114,16 @@ export async function applyToTokens(amount, multiplier = 1, source = '', kind = 
   return applied.filter(entry => entry.amount > 0);
 }
 
-/** One applied line: what it did and its Undo (the type on the card shows it in the line's color). */
+/**
+ * One applied line: what it did, the resistance that changed the number ("6 damage applied to
+ * Goblin (½ fire)"), and its Undo. The type on the card shows it in the line's color.
+ */
 function appliedLine(entry, type = '') {
+  // What the target resisted (the card shows it here, once the damage has landed)
+  const resisted = entry.mode && type ? ` (${resistanceLabel({ mode: entry.mode, value: type })})` : '';
   const text = entry.heal
     ? game.i18n.format('SDM.Card.Healed', { actor: entry.name, amount: entry.amount })
-    : game.i18n.format('SDM.Card.DamageApplied', { amount: entry.amount, target: entry.name });
+    : game.i18n.format('SDM.Card.DamageApplied', { amount: entry.amount, target: entry.name }) + resisted;
   const typeClass = !entry.heal && type ? ` sdm-damage-type sdm-dmg-${foundry.utils.escapeHTML(type)}` : '';
   const icon = entry.heal ? 'fa-solid fa-heart' : type ? damageTypeIcon(type) : 'fa-solid fa-heart-crack';
   return (
