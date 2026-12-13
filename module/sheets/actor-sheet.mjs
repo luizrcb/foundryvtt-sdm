@@ -10,6 +10,7 @@ import {
 } from '../helpers/npcVariability.mjs';
 import { areaLabel, itemArea, itemDamageFormula, placeArea } from '../helpers/areas.mjs';
 import { applyDefeatCondition, combineRollModes, conditionRollMode, isWeakened, saveAdvantageSource, tacticalRollAdvice } from '../helpers/conditions.mjs';
+import { defensesSummary } from '../helpers/defenses.mjs';
 import { consumeNextRoll, nextRollAdvice } from '../app/next-roll.mjs';
 import { actorTriggers, renderTriggers, runTriggerActions } from '../rolls/triggers.mjs';
 import { bindCollapsibleSections } from '../helpers/collapsibleSections.mjs';
@@ -1378,6 +1379,9 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     context.inNoosphere = inNoosphere(this.actor);
     // Speed in zones per round (shown on character and NPC sheets)
     context.speed = [ActorType.CHARACTER, ActorType.NPC].includes(this.actor.type) ? speedContext(this.actor) : null;
+    // Its defenses at a glance (the NPC header): what it takes less or more of, and can't get, from its
+    // traits, readied gear and effects
+    context.defenses = this.actor.type === ActorType.NPC ? defensesSummary(this.actor) : null;
     // A summoned creature's sheet says so, next to its name
     context.summoned = summonedLabel(this.actor);
     // Referee: is the prototype token linked? (not on a token's own sheet, not for caravans)

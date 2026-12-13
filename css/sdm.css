@@ -8390,6 +8390,60 @@ a.sdm-proto-link.warn {
   color: var(--v2-muted);
 }
 
+.application.sheet.sdm.sheet-v2 .v2-npc-defenses {
+  grid-column: 1/-1;
+  gap: 4px;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-defenses-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 13px;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-resist {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-resist i {
+  color: var(--sdm-dmg-color, var(--v2-muted));
+}
+
+.application.sheet.sdm.sheet-v2 .v2-resist .v2-resist-sign {
+  font-weight: 700;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-resist.is-hazards {
+  opacity: 0.85;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-resist .v2-resist-hazards {
+  font-size: 11px;
+  color: var(--v2-muted);
+}
+
+.application.sheet.sdm.sheet-v2 .v2-defenses-conditions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 0;
+  font-size: 13px;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-defenses-conditions .v2-label {
+  margin-right: 8px;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-defenses-conditions .v2-defenses-condition + .v2-defenses-condition::before {
+  content: "·";
+  margin: 0 6px;
+  color: var(--v2-muted);
+}
+
 .application.sheet.sdm.sheet-v2 .v2-stat {
   align-items: flex-start;
   min-width: 0;

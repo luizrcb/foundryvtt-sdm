@@ -1278,6 +1278,63 @@ $v2-wide: 1100px;
     }
   }
 
+  // The NPC's consolidated defenses (its traits, readied gear and effects): the damage types as on
+  // the attack cards, each with the most protective mode, and the conditions it can't get
+  .v2-npc-defenses {
+    grid-column: 1 / -1;
+    gap: 4px;
+  }
+
+  .v2-defenses-types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    font-size: 13px;
+  }
+
+  .v2-resist {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+
+    i {
+      color: var(--sdm-dmg-color, var(--v2-muted));
+    }
+
+    .v2-resist-sign {
+      font-weight: 700;
+    }
+
+    // Only against hazards: the word beside it says so, and the chip is a little fainter
+    &.is-hazards {
+      opacity: 0.85;
+    }
+
+    .v2-resist-hazards {
+      font-size: 11px;
+      color: var(--v2-muted);
+    }
+  }
+
+  .v2-defenses-conditions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 0;
+    font-size: 13px;
+
+    .v2-label {
+      margin-right: 8px;
+    }
+
+    .v2-defenses-condition + .v2-defenses-condition::before {
+      content: '·';
+      margin: 0 6px;
+      color: var(--v2-muted);
+    }
+  }
+
   .v2-stat {
     align-items: flex-start;
     min-width: 0;
