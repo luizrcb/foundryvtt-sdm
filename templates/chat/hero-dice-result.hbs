@@ -1,8 +1,11 @@
 {{!-- The new card's roll box: the total, the hero dice, the original dice (dropped ones faded) --}}
-<div class="sdm-roll-box dice-roll" data-action="expandRoll">
+<div class="sdm-roll-box dice-roll{{#if damageType}} sdm-dmg-{{damageType}}{{/if}}" data-action="expandRoll">
   <div class="sdm-roll-total">{{total}}</div>
   <div class="sdm-roll-detail">
-    <div class="sdm-roll-formula">{{heroSign}}{{heroicTotal.length}}{{heroDiceType}}</div>
+    <div class="sdm-roll-line">
+      <div class="sdm-roll-formula">{{heroSign}}{{heroicTotal.length}}{{heroDiceType}}</div>
+      {{{damageTypeCorner}}}
+    </div>
     <div class="sdm-roll-dice">
       {{#each heroicTotal as |heroicDice|}}<span class="sdm-die hero{{#unless (contains ../heroicUsed heroicDice.index)}} dropped{{/unless}}">{{heroicDice.result}}</span>{{/each}}
       {{#each dice}}<span class="sdm-die{{#if (eq original dieFaces)}} max{{/if}}{{#unless isKept}} dropped{{/unless}}">{{original}}</span>{{/each}}

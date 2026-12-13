@@ -2,9 +2,9 @@ import { attackFollowupHtml } from '../../attackFollowup.mjs';
 import { areaBlock, setTargets } from '../../../helpers/areas.mjs';
 import { attackFeatureHtml } from '../../attackFeatures.mjs';
 import { applyDamageHtml, damageKindOfMessage } from '../../ui/applyDamage.mjs';
-import { minimumOf, resolveDamage } from '../../../helpers/damage.mjs';
+import { damageTypeIcon, minimumOf, resolveDamage } from '../../../helpers/damage.mjs';
 import { changeLifeOf } from '../../../app/use-item.mjs';
-import { cardHeader, cardWrap, marginText, resultStrip } from '../../ui/cardParts.mjs';
+import { cardHeader, cardWrap, damageTypeCorner, marginText, resultStrip } from '../../ui/cardParts.mjs';
 import { criticalMultiplier } from '../../sdmRoll.mjs';
 import { recheckTriggersAfterHeroDice, renderTriggers, runTriggerActions } from '../../triggers.mjs';
 import { recheckSaveAgainst, saveAgainstHtml, saveOutcome } from '../../../app/save-against.mjs';
@@ -155,7 +155,10 @@ export class HeroDiceUI {
       explosions,
       heroDiceType,
       heroSign: heroMode === 'decrease' ? '−' : '+',
-      heroMode: capitalizeFirstLetter(heroMode)
+      heroMode: capitalizeFirstLetter(heroMode),
+      // A damage roll's type: its badge in the roll box and the box's border (nothing for anything else)
+      damageType: `${flags?.sdm?.damageType ?? ''}`.trim(),
+      damageTypeCorner: flags?.sdm?.damageType ? damageTypeCorner(flags.sdm.damageType) : ''
     };
 
     const heroResultRoll = Roll.fromTerms([new foundry.dice.terms.NumericTerm({ number: total })]);
@@ -288,9 +291,12 @@ export class HeroDiceUI {
           target: autoTarget.name,
           total: newAmount
         });
+        // A correction of damage keeps the type's icon and color; giving life back is a heart
+        const tagType = diff > 0 && sourceKind.type ? ` sdm-damage-type sdm-dmg-${foundry.utils.escapeHTML(sourceKind.type)}` : '';
+        const tagIcon = diff < 0 ? 'fa-solid fa-heart' : sourceKind.type ? damageTypeIcon(sourceKind.type) : 'fa-solid fa-heart-crack';
         damageTag +=
-          `<div class="sdm-card-tag info sdm-auto-damage" data-line-id="${foundry.utils.randomID()}" data-target-uuid="${foundry.utils.escapeHTML(autoTarget.uuid)}" data-amount="${Math.abs(diff)}"${diff < 0 ? ' data-heal="1"' : ''}>` +
-          `<i class="fa-solid fa-heart-crack"></i> ${foundry.utils.escapeHTML(text)}` +
+          `<div class="sdm-card-tag info sdm-auto-damage${tagType}" data-line-id="${foundry.utils.randomID()}" data-target-uuid="${foundry.utils.escapeHTML(autoTarget.uuid)}" data-amount="${Math.abs(diff)}"${diff < 0 ? ' data-heal="1"' : ''}>` +
+          `<i class="${foundry.utils.escapeHTML(tagIcon)}"></i> ${foundry.utils.escapeHTML(text)}` +
           ` <button type="button" data-action="sdmUndoDamage"><i class="fa-solid fa-rotate-left"></i> ${foundry.utils.escapeHTML($l10n('SDM.Card.Undo'))}</button></div>`;
       }
     }
