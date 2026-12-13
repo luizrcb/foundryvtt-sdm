@@ -12,6 +12,7 @@ import {
   THEME_ASSETS,
   WEAPON_ASSETS,
   WEAR_MOMENTS,
+  weaponAttackKind,
   weaponEnergy
 } from '../helpers/visualThemes.mjs';
 import {
@@ -1196,13 +1197,14 @@ function onAttackSound({ item, power = '', token, message, attack = '', targets 
   const kindOfWeapon = itemKind(item);
   // A gun or a bow shoots even at close range
   const ranged = rangedWeapon(item) || ['gun', 'laser', 'arrow'].includes(kindOfWeapon);
-  // An energy weapon (typed radiant, electric, psychic…) or oldtech machinery hums, it doesn't bang
+  // An energy weapon (a beam, a blade of light, oldtech machinery) hums, it doesn't bang
   const energy = weaponEnergy(item);
+  const sound = weaponSoundFor(weaponAttackKind(item, ranged), ranged, context);
   if (energy) {
-    playSound(weaponSoundFor(ranged ? (energy === 'tech' ? 'oldtech' : 'laser') : 'energy', ranged, context), { token, fallbacks: ['psfx.ranged-magic.generic.energy-strands.001.30ft', 'psfx.casting.sound.001'] });
+    playSound(sound, { token, fallbacks: ['psfx.ranged-magic.generic.energy-strands.001.30ft', 'psfx.casting.sound.001'] });
     return;
   }
-  playSound(weaponSoundFor(kindOfWeapon, ranged, context), { token });
+  playSound(sound, { token });
 }
 
 /** A power cast: its theme's cast sound (the attack's own hook already did it for an attack with a power). */

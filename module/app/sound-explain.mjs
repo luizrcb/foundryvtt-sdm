@@ -15,6 +15,7 @@ import {
   WEAPON_SOUNDS,
   itemEffectSource,
   itemVisualTheme,
+  weaponAttackKind,
   weaponEnergy
 } from '../helpers/visualThemes.mjs';
 import {
@@ -64,33 +65,51 @@ function resolveCase({ key, fallback, context, ownSound = '', ownLabel = 'sound'
   return { sound, source: sound ? 'default' : 'none' };
 }
 
-function conditions(context, { rangeUnknown = false } = {}) {
+/** The fields each default key is chosen by: with no rule, only these can change the sound. */
+const KEY_FIELDS = {
+  damage: ['damageType'],
+  weapon: ['attack', 'weaponKind'],
+  theme: ['theme'],
+  moment: []
+};
+
+/** The context field a rule condition reads (the rules name the damage a Use does by its statuses). */
+const CONTEXT_FIELD = { status: 'statuses' };
+
+/**
+ * The fields that decided a row's sound: the conditions of the rule that won, else the fields its
+ * default key is made of. Anything else cannot change what plays, so it is not shown.
+ */
+function decidedBy(data) {
+  if (data.source === 'custom') {
+    const match = matchedSoundRule(data.context);
+    if (match) return new Set(['moment', ...Object.keys(match.rule.when ?? {})]);
+  }
+  return new Set(['moment', ...(KEY_FIELDS[`${data.key}`.split('.')[0]] ?? [])]);
+}
+
+function conditions(context, { fields, rangeUnknown = false }) {
   const lines = [];
   const add = (key, value) => {
     if (value == null || value === '' || (Array.isArray(value) && !value.length)) return;
     lines.push(`${key}=${Array.isArray(value) ? value.join(',') : value}`);
   };
   add('moment', context.moment);
-  add('actor', context.actor);
-  add('attack', context.attack);
-  if (rangeUnknown) lines.push(`range=(${$l10n('SDM.SoundExplainRange')})`);
-  else add('range', context.range);
-  add('damageType', context.damageType);
-  add('theme', context.theme);
-  add('itemType', context.itemType);
-  add('gearType', context.gearType);
-  if (context.weaponPresent) add('weaponPresent', 'true');
-  add('weaponKind', context.weaponKind);
-  add('weaponFeatures', context.weaponFeatures);
-  add('tags', context.tags);
+  for (const key of ['actor', 'attack', 'range', 'damageType', 'theme', 'itemType', 'gearType', 'weaponPresent', 'weaponKind', 'weaponFeatures', 'tags', 'use', 'form', 'status']) {
+    if (!fields.has(key)) continue;
+    if (key === 'range' && rangeUnknown) lines.push(`range=(${$l10n('SDM.SoundExplainRange')})`);
+    else if (key === 'weaponPresent') {
+      if (context.weaponPresent) add('weaponPresent', 'true');
+    } else add(key, context[CONTEXT_FIELD[key] ?? key]);
+  }
   return lines;
 }
 
-/** The context as a custom rule's `when`: only the fields the rule editor shows, non-empty. */
-function ruleWhen(context) {
+/** The context as a custom rule's `when`: only the fields that decided the sound. */
+function ruleWhen(context, fields) {
   const when = {};
-  for (const field of ['moment', 'actor', 'attack', 'range', 'damageType', 'theme', 'itemType', 'gearType', 'weaponPresent', 'weaponKind', 'weaponFeatures', 'tags']) {
-    const value = context[field];
+  for (const field of fields) {
+    const value = context[CONTEXT_FIELD[field] ?? field];
     if (value == null || value === '' || (Array.isArray(value) && !value.length)) continue;
     when[field] = Array.isArray(value) ? [...value] : value;
   }
@@ -102,12 +121,7 @@ function attackCase(item) {
   const { actor, tags } = actorInfo(item);
   const features = list(item?.system?.features);
   const ranged = rangedWeapon(item) || ['gun', 'laser', 'arrow'].includes(source.kind);
-  let kind = source.kind;
-  if (isUnarmed(item)) kind = ranged ? 'arrow' : 'slash';
-  else {
-    const energy = weaponEnergy(item);
-    if (energy) kind = ranged ? (energy === 'tech' ? 'oldtech' : 'laser') : 'energy';
-  }
+  const kind = isUnarmed(item) ? (ranged ? 'arrow' : 'slash') : weaponAttackKind(item, ranged);
   const table = WEAPON_SOUNDS[ranged ? 'ranged' : 'melee'];
   const fallback = table[kind] ?? table[ranged ? 'generic' : 'slash'];
   const key = `weapon.${ranged ? 'ranged' : 'melee'}.${kind}`;
@@ -225,7 +239,8 @@ export function openSoundExplain(item) {
 
   const rows = cases
     .map((data, index) => {
-      const cond = conditions(data.context, { rangeUnknown: data.rangeUnknown }).map(esc).join('<br>');
+      const fields = decidedBy(data);
+      const cond = conditions(data.context, { fields, rangeUnknown: data.rangeUnknown }).map(esc).join('<br>');
       const sound = `${data.sound ?? ''}`;
       const play = sound
         ? `<button type="button" class="sdm-icon-button" data-sound="${esc(sound)}" data-tooltip="${esc($l10n('SDM.SoundRulePlay'))}" aria-label="${esc($l10n('SDM.SoundRulePlay'))}"><i class="fa-solid fa-play" inert></i></button>`
@@ -247,8 +262,6 @@ export function openSoundExplain(item) {
     .join('');
 
   const notes = [$l10n('SDM.SoundExplainHint')];
-  if (!item.actor) notes.push($l10n('SDM.SoundExplainNoActor'));
-  if (cases.some(data => data.rangeUnknown)) notes.push($l10n('SDM.SoundExplainRangeNote'));
   if (!isPower(item) && weaponEnergy(item)) notes.push($l10n('SDM.SoundExplainTech'));
   const html =
     `<p class="notes">${notes.map(esc).join('<br>')}</p>` +
@@ -290,7 +303,7 @@ export function openSoundExplain(item) {
         if (!data) return;
         button.disabled = true;
         try {
-          await addCustomSoundRule(ruleWhen(data.context), data.sound);
+          await addCustomSoundRule(ruleWhen(data.context, decidedBy(data)), data.sound);
           ui.notifications.info($l10n('SDM.SoundExplainRuleAdded'));
           dialog.close();
           const { default: SoundConfig } = await import('./sound-config.mjs');

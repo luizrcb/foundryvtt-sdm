@@ -832,19 +832,30 @@ export function damageTheme(type) {
   return DAMAGE_THEMES[`${type ?? ''}`.trim()] ?? '';
 }
 
-/** Themes whose weapons fire or swing energy (a beam, a field), not a projectile or an edge. */
-const ENERGY_THEMES = ['radiant', 'electric', 'psychic', 'necrotic', 'void'];
-
 /**
- * How a weapon's attack looks and sounds when it is not a plain blade, bow or powder gun: 'energy' (its
- * damage type has a look of its own), 'tech' (oldtech or fantascience machinery), or ''.
+ * How a weapon's attack looks and sounds when it is not a plain blade, bow or powder gun: 'energy' (a
+ * beam, a blade of light, magielectronics), 'tech' (oldtech or fantascience machinery), or ''.
+ * What it deals never decides: a necrotic axe is still an axe (its damage only gives the impact).
  */
 export function weaponEnergy(item) {
-  const theme = damageTheme(itemDamageType(item));
-  if (ENERGY_THEMES.includes(theme)) return 'energy';
+  if (!item) return '';
+  // A blaster, a beam, a ray: the name already says what it is
+  if (itemKind(item) === 'laser') return 'energy';
+  if (/\b(?:energ|plasma|shock|choque)/.test(matchText(nameWithOriginal(item)))) return 'energy';
+  if ([...(item?.system?.categories ?? [])].includes('magielectronics')) return 'energy';
   const features = item?.system?.features;
   const has = feature => (features?.has ? features.has(feature) : [...(features ?? [])].includes(feature));
   return has('oldtech') || has('fantascience') ? 'tech' : '';
+}
+
+/**
+ * The kind a weapon's attack sounds as: an energy weapon hums (machinery crackles, oldtech), the others
+ * sound as what they are (a sword's swing, a gun's shot). Shared by the sound and its explanation.
+ */
+export function weaponAttackKind(item, ranged = false) {
+  const energy = weaponEnergy(item);
+  if (energy) return ranged ? (energy === 'tech' ? 'oldtech' : 'laser') : 'energy';
+  return itemKind(item);
 }
 
 /** A weapon's damage type (its weapon's, else its power's). */
