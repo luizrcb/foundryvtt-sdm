@@ -1249,9 +1249,13 @@ export class SdmItem extends Item {
   /** Mark the item from a usage roll: natural 13 → running low (always); at or under the score → run out. */
   async applyUsageResult(total, target = Number(this.system.replenish?.value) || 0, options = {}) {
     if (total === 13) {
-      if (this.system.resources === '') await this.update({ 'system.resources': 'running_low' }, options);
+      if (this.system.resources !== '') return;
+      await this.update({ 'system.resources': 'running_low' }, options);
+      announce('itemWear', { item: this, actor: this.actor ?? null, wear: 'running_low' });
     } else if (total <= target) {
+      if (this.system.resources === 'run_out') return;
       await this.update({ 'system.resources': 'run_out' }, options);
+      announce('itemWear', { item: this, actor: this.actor ?? null, wear: 'run_out' });
     }
   }
 
@@ -1263,6 +1267,7 @@ export class SdmItem extends Item {
     const target = Number(this.system.replenish?.value) || 0;
     if (this.system.resources === 'running_low') {
       await this.update({ 'system.resources': 'run_out' }, options);
+      announce('itemWear', { item: this, actor: this.actor ?? null, wear: 'run_out' });
       // The last use runs it out without a roll: its "runs out" triggers still fire
       const fired = itemRollTriggers(this, 'usage', { total: 0, dice: [] }, { usageTarget: Math.max(target, 1) }).filter(
         ({ trigger }) => trigger.condition === 'runOut'
