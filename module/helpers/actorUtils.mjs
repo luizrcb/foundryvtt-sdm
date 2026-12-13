@@ -2,6 +2,7 @@ import { addNpcExtras } from './npcExtras.mjs';
 import { applyNpcProfile, FLAG as NPC_PROFILE_FLAG } from './npcVariability.mjs';
 import { SdmItem } from '../documents/item.mjs';
 import { ActorType } from './constants.mjs';
+import { lifeBandOf } from './lifeVisibility.mjs';
 import { templatePath } from './templates.mjs';
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -705,6 +706,8 @@ export async function postLifeChange(actor, damageValue = 0, multiplier = 1, opt
 
   // Color for life bar (keep original)
   const hpColor = percentToHpColor(percentAfter);
+  // The words a player gets instead of the number (a foe's life, world setting): after the change
+  const conditionBand = lifeBandOf(afterLife, lifeMax);
 
   const ctx = {
     messageId: foundry.utils.randomID(),
@@ -727,6 +730,9 @@ export async function postLifeChange(actor, damageValue = 0, multiplier = 1, opt
     max: lifeMax,
     percentAfter,
     hpColor,
+    // The band of the life after this change, and its words (a foe's life is hidden from players)
+    lifeBand: conditionBand,
+    lifeBandText: conditionBand ? game.i18n.localize(`SDM.LifeBand.${conditionBand}`) : '',
     note: opts.note ?? '',
     // Undo of damage / healing applied from a card, or a damage corrected by hero dice: its own title
     // (not "Healing" / "Damage", which would read as a new one)

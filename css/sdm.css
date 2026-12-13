@@ -1160,6 +1160,16 @@ input[type=radio]::after {
   .life-change-card.sdm-life-hidden .life-note {
     display: none;
   }
+  .life-band {
+    display: none;
+    margin-top: 4px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .life-change-card.sdm-life-hidden .life-band {
+    display: block;
+  }
   .life-row {
     display: flex;
     gap: 10px;
@@ -2159,6 +2169,21 @@ input[type=radio]::after {
 
 .combat-tracker .sdm-temp-life {
   color: #5fb3e8;
+}
+
+.combat-tracker .sdm-life-band,
+#token-hud .sdm-life-band {
+  display: block;
+  font-size: var(--font-size-11, 11px);
+  font-weight: 600;
+  color: var(--color-text-subtle, #7a7971);
+  white-space: nowrap;
+}
+
+.combat-tracker .sdm-life-band[data-band=nearDeath], .combat-tracker .sdm-life-band[data-band=down],
+#token-hud .sdm-life-band[data-band=nearDeath],
+#token-hud .sdm-life-band[data-band=down] {
+  color: #c46a5a;
 }
 
 .sdm-give-item {

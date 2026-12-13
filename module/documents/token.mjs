@@ -90,8 +90,8 @@ export function registerNoosphereTokenClasses() {
     async _prepareContext(options) {
       const context = await super._prepareContext(options);
       const token = this.document;
-      // Unowned actors (a shared screen): the HUD shows no life number either
-      if (hidesLife(token.actor)) {
+      // Foes (a shared screen): the HUD shows no life number either (the band's words take its place)
+      if (hidesLife(token.actor, token)) {
         if (context.bar1Data?.attribute === 'life') context.displayBar1 = false;
         if (context.bar2Data?.attribute === 'life') context.displayBar2 = false;
       }

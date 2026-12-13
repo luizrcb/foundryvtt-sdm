@@ -1,5 +1,5 @@
 import { ActorType } from '../helpers/constants.mjs';
-import { hidesLife, isPlayerOwned } from '../helpers/lifeVisibility.mjs';
+import { hidesLife, isPlayerOwned, lifeBand } from '../helpers/lifeVisibility.mjs';
 
 const TEMP_LIFE_COLOR = 0x5fb3e8;
 
@@ -26,10 +26,36 @@ export class SdmToken extends foundry.canvas.placeables.Token {
     return super._canViewMode(mode);
   }
 
+  /**
+   * @override The words of its life band, above the token, while hovered: for a foe whose number and
+   * bar the viewer doesn't see (the line also carries the elevation and the plane).
+   */
+  _getTooltipText() {
+    const base = super._getTooltipText();
+    const band = this.hover || this.layer?.highlightObjects ? lifeBand(this.actor, this.document) : '';
+    if (!band) return base;
+    const word = game.i18n.localize(`SDM.LifeBand.${band}`);
+    return base ? `${base} · ${word}` : word;
+  }
+
+  /** @override The band words come and go with the pointer. */
+  _onHoverIn(event, options) {
+    const result = super._onHoverIn(event, options);
+    if (lifeBand(this.actor, this.document)) this.renderFlags.set({ refreshTooltip: true });
+    return result;
+  }
+
+  /** @override */
+  _onHoverOut(event, options) {
+    const result = super._onHoverOut(event, options);
+    if (lifeBand(this.actor, this.document)) this.renderFlags.set({ refreshTooltip: true });
+    return result;
+  }
+
   /** @override */
   _drawBar(index, bar, data) {
-    // Unowned actors (a shared screen): no life bar, so the pool stays hidden
-    if (data?.attribute === 'life' && hidesLife(this.actor)) {
+    // Foes (a shared screen): no life bar, so the pool stays hidden (a word on hover tells its state)
+    if (data?.attribute === 'life' && hidesLife(this.actor, this.document)) {
       bar.clear();
       return;
     }
@@ -62,25 +88,63 @@ export class SdmToken extends foundry.canvas.placeables.Token {
   }
 }
 
-/** Redraw the bars when temporary life changes (core only follows the bar's own attribute). */
-function onActorUpdated(actor, changed) {
-  if (changed?.system?.temporary_life === undefined) return;
-  for (const token of actor.getActiveTokens()) token.renderFlags.set({ refreshBars: true });
-  if (actor.inCombat) ui.combat?.render();
+/**
+ * The words in place of a combatant's hidden life (removed when the life is visible or the actor is
+ * intact): the row keeps its name, the bar and the number are gone.
+ */
+function setTrackerBand(row, actor) {
+  const band = lifeBand(actor);
+  const tag = row.querySelector('.sdm-life-band');
+  if (!band) {
+    tag?.remove();
+    return;
+  }
+  const name = row.querySelector('.token-name .name');
+  if (!name) return;
+  const label = tag ?? document.createElement('span');
+  label.className = 'sdm-life-band';
+  label.dataset.band = band;
+  label.textContent = game.i18n.localize(`SDM.LifeBand.${band}`);
+  if (!tag) name.after(label);
 }
 
-/** Combat tracker: a character's temporary life next to its life ("12 +3"). */
+/** Put the band words on a combatant's row after a life change (no tracker re-render needed). */
+function refreshTrackerBand(actor) {
+  const app = ui.combat;
+  const combat = app?.viewed;
+  const combatant = combat?.combatants?.find(entry => entry.actorId === actor?.id);
+  const row = combatant
+    ? app.element?.querySelector?.(`.combatant[data-combatant-id="${combatant.id}"]`)
+    : null;
+  if (row) setTrackerBand(row, actor);
+}
+
+/** Redraw the bars and the band words when life (or temporary life) changes: core follows only its bar. */
+function onActorUpdated(actor, changed) {
+  const life = changed?.system?.life;
+  const temp = changed?.system?.temporary_life;
+  if (life === undefined && temp === undefined) return;
+  for (const token of actor.getActiveTokens()) {
+    token.renderFlags.set({ refreshBars: true, refreshTooltip: life !== undefined });
+  }
+  if (life !== undefined) refreshTrackerBand(actor);
+  if (temp !== undefined && actor.inCombat) ui.combat?.render();
+}
+
+/** Combat tracker: a character's temporary life next to its life ("12 +3"), a foe's band in words. */
 function onRenderCombatTracker(app, html) {
   const combat = app.viewed;
   if (!combat) return;
   for (const row of html.querySelectorAll('.combatant[data-combatant-id]')) {
     const combatant = combat.combatants.get(row.dataset.combatantId);
-    // Unowned actors (a shared screen): no life bar or number in the tracker either
+    // Foes (a shared screen): no life bar or number in the tracker either, just the band
     if (hidesLife(combatant?.actor)) {
       row.querySelector('.token-resource')?.remove();
       row.querySelector('.token-bar')?.remove();
+      setTrackerBand(row, combatant?.actor);
       continue;
     }
+    row.querySelector('.sdm-life-band')?.remove();
     const temp = tokenTemporaryLife(combatant?.actor);
     const resource = row.querySelector('.token-resource .resource');
     if (!temp || !resource || resource.querySelector('.sdm-temp-life')) continue;
@@ -100,13 +164,28 @@ function hasTemporaryLife(actor) {
 }
 
 /**
- * Token HUD: an input for temporary life next to the life bar's (when the bar shows life).
- * "4" sets it, "+2" / "-2" changes it.
+ * Token HUD: an input for temporary life next to the life bar's (when the bar shows life), or the
+ * band's words in the bar's place when the number is hidden. "4" sets it, "+2" / "-2" changes it.
  */
 function onRenderTokenHUD(hud, html) {
   const actor = hud.document?.actor;
-  if (hidesLife(actor) || !hasTemporaryLife(actor)) return;
+  if (!actor) return;
   const root = html instanceof HTMLElement ? html : html?.[0];
+  // A hidden life bar shows the band's words where its number would be
+  const band = lifeBand(actor, hud.document);
+  if (band) {
+    for (const barKey of ['bar1', 'bar2']) {
+      if (hud.document.getBarAttribute(barKey)?.attribute !== 'life') continue;
+      const container = root?.querySelector(`.attribute.${barKey}`);
+      if (!container) continue;
+      const tag = container.querySelector('.sdm-life-band') ?? document.createElement('span');
+      tag.className = 'sdm-life-band';
+      tag.dataset.band = band;
+      tag.textContent = game.i18n.localize(`SDM.LifeBand.${band}`);
+      if (!tag.parentElement) container.append(tag);
+    }
+  }
+  if (hidesLife(actor, hud.document) || !hasTemporaryLife(actor)) return;
   for (const barKey of ['bar1', 'bar2']) {
     if (hud.document.getBarAttribute(barKey)?.attribute !== 'life') continue;
     const container = root?.querySelector(`.attribute.${barKey}`);

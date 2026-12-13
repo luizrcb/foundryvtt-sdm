@@ -1107,6 +1107,17 @@ input[type='radio']::after {
       display: none;
     }
   }
+  // …and, for a foe, the words of its life band take the bar's place
+  .life-band {
+    display: none;
+    margin-top: 4px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .life-change-card.sdm-life-hidden .life-band {
+    display: block;
+  }
   .life-row {
     display: flex;
     gap: 10px;
@@ -2171,6 +2182,21 @@ input[type='radio']::after {
 // Combat tracker: temporary life next to life (same color as its segment on the token bar)
 .combat-tracker .sdm-temp-life {
   color: #5fb3e8;
+}
+
+// Combat tracker and token HUD: the words in place of a foe's hidden life (never the number or bar)
+.combat-tracker .sdm-life-band,
+#token-hud .sdm-life-band {
+  display: block;
+  font-size: var(--font-size-11, 11px);
+  font-weight: 600;
+  color: var(--color-text-subtle, #7a7971);
+  white-space: nowrap;
+
+  &[data-band='nearDeath'],
+  &[data-band='down'] {
+    color: #c46a5a;
+  }
 }
 
 // Compendium Browser: give an item to actors (the item, who gets it, how many, charge or not)

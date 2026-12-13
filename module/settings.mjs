@@ -196,8 +196,8 @@ export function registerSystemSettings() {
     onChange: () => refreshPetBadges()
   });
 
-  // The life bar and number of actors no player owns are hidden from players (set in the Referee's
-  // NPC settings tab); the Referee still sees them
+  // The life bar and number of unowned foes are hidden from players, who get a word instead (set in
+  // the Referee's NPC settings tab); the Referee still sees them
   game.settings.register('sdm', 'hideUnownedLife', {
     name: 'SDM.SettingsHideUnownedLife',
     hint: 'SDM.SettingsHideUnownedLifeHint',

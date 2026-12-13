@@ -24,6 +24,8 @@
           </div>
         </div>
 
+        {{#if lifeBandText}}<div class="life-band" data-band="{{lifeBand}}">{{lifeBandText}}</div>{{/if}}
+
         {{#if tempEnabled}}
         <div class="life-temp-line mt-10">
           <div class="life-temp-label">{{localize 'SDM.TemporaryBefore'}}: {{beforeTemp}} / {{tempMax}}</div>

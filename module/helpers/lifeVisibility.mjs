@@ -1,8 +1,9 @@
 /**
- * Life visibility (world setting "Hide unowned actors' life from players"): the life bar and number
- * of an actor no player owns are hidden from players — on the token, its HUD, the combat tracker and
- * the damage/healing cards. The Referee sees them, unless the client "table view" is on (for a screen
- * shared with the table), which applies the same hiding to the Referee's screen.
+ * Life visibility (world setting "Hide foes' life from players"): the life bar and number of an actor
+ * no player owns that isn't on the players' side are hidden — on the token, its HUD, the combat
+ * tracker and the damage/healing cards. In their place the viewers get a word (lifeBand), never the
+ * number. The Referee sees them, unless the client "table view" is on (for a screen shared with the
+ * table), which applies the same hiding to the Referee's screen.
  */
 
 /** Does a player own this actor (a user's assigned character, or OWNER permission for a non-GM)? */
@@ -37,11 +38,63 @@ export function isTableView() {
   }
 }
 
-/** Should this actor's life bar and number be hidden from the current user? */
-export function hidesLife(actor) {
+/** The disposition of the viewer's side: their character's token, else the party's (friendly). */
+function viewerSide() {
+  const character = game.user?.character;
+  if (character) {
+    const tokens = character.getActiveTokens?.(false, true) ?? [];
+    const token = tokens.find(entry => entry.parent === canvas?.scene) ?? tokens[0];
+    const disposition = token?.disposition ?? character.prototypeToken?.disposition;
+    if (disposition !== undefined) return disposition;
+  }
+  return CONST.TOKEN_DISPOSITIONS.FRIENDLY;
+}
+
+/** An actor's token on the viewed scene, else any active one (what shows its life). */
+function tokenOfActor(actor) {
+  const tokens = actor?.getActiveTokens?.(false, true) ?? [];
+  return tokens.find(entry => entry.parent === canvas?.scene) ?? tokens[0] ?? null;
+}
+
+/** Is this actor on the other side of the current viewer (a different token disposition)? */
+export function isFoeOfViewer(actor, token = null) {
+  if (!actor) return false;
+  const other =
+    (token?.document ?? token)?.disposition ??
+    tokenOfActor(actor)?.disposition ??
+    actor.prototypeToken?.disposition;
+  return other !== undefined && other !== viewerSide();
+}
+
+/**
+ * The words a viewer gets instead of a life number: '' while intact (or without a pool), else the
+ * band's key. The bands are quarters of the pool — 76 / 51 / 26 — compared in whole numbers, so a
+ * boundary never rounds over to the band above it.
+ */
+export function lifeBandOf(value, max) {
+  const top = Number(max) || 0;
+  const life = Number(value) || 0;
+  if (top <= 0) return '';
+  if (life <= 0) return 'down';
+  if (life >= top) return '';
+  if (life * 100 >= top * 76) return 'scratched';
+  if (life * 100 >= top * 51) return 'wounded';
+  if (life * 100 >= top * 26) return 'badlyWounded';
+  return 'nearDeath';
+}
+
+/** The band word for a viewer who doesn't see this actor's number ('' when it is visible or intact). */
+export function lifeBand(actor, token = null) {
+  if (!hidesLife(actor, token)) return '';
+  return lifeBandOf(actor?.system?.life?.value, actor?.system?.life?.max);
+}
+
+/** Should this actor's life bar and number be hidden from the current user (a foe no player owns)? */
+export function hidesLife(actor, token = null) {
   if (!hidesUnownedLife() || !actor) return false;
   if (game.user.isGM && !isTableView()) return false;
-  return !isPlayerOwned(actor);
+  if (isPlayerOwned(actor)) return false;
+  return isFoeOfViewer(actor, token);
 }
 
 /** The damage/healing card keeps the amount; the life bar and totals of unowned actors are hidden. */
@@ -55,7 +108,9 @@ export function syncLifeChatCards() {
 
 /** Redraw what shows life after the setting (or the table view) changes. */
 export function refreshLifeHiding() {
-  for (const token of canvas?.tokens?.placeables ?? []) token.renderFlags.set({ refreshBars: true });
+  for (const token of canvas?.tokens?.placeables ?? []) {
+    token.renderFlags.set({ refreshBars: true, refreshTooltip: true });
+  }
   if (canvas?.tokens?.hud?.object) canvas.tokens.hud.render();
   ui.combat?.render();
   syncLifeChatCards();
