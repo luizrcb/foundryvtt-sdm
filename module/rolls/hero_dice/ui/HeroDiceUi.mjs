@@ -287,7 +287,7 @@ export class HeroDiceUI {
           total: newAmount
         });
         damageTag +=
-          `<div class="sdm-card-tag info sdm-auto-damage" data-target-uuid="${foundry.utils.escapeHTML(autoTarget.uuid)}" data-amount="${Math.abs(diff)}"${diff < 0 ? ' data-heal="1"' : ''}>` +
+          `<div class="sdm-card-tag info sdm-auto-damage" data-line-id="${foundry.utils.randomID()}" data-target-uuid="${foundry.utils.escapeHTML(autoTarget.uuid)}" data-amount="${Math.abs(diff)}"${diff < 0 ? ' data-heal="1"' : ''}>` +
           `<i class="fa-solid fa-heart-crack"></i> ${foundry.utils.escapeHTML(text)}` +
           ` <button type="button" data-action="sdmUndoDamage"><i class="fa-solid fa-rotate-left"></i> ${foundry.utils.escapeHTML($l10n('SDM.Card.Undo'))}</button></div>`;
       }

@@ -445,7 +445,7 @@ export default class SDMRoll {
       const typeClass = damageKind.type ? ` sdm-damage-type sdm-dmg-${foundry.utils.escapeHTML(damageKind.type)}` : '';
       const typeIcon = damageKind.type ? damageTypeIcon(damageKind.type) : 'fa-solid fa-heart-crack';
       tags.push(
-        `<div class="sdm-card-tag info sdm-auto-damage${typeClass}" data-target-uuid="${foundry.utils.escapeHTML(share.target.uuid)}" data-amount="${share.amount}" data-reduction="${share.reduction}"${damageKind.minimum ? ` data-min="${damageKind.minimum}"` : ''}>` +
+        `<div class="sdm-card-tag info sdm-auto-damage${typeClass}" data-line-id="${foundry.utils.randomID()}" data-target-uuid="${foundry.utils.escapeHTML(share.target.uuid)}" data-amount="${share.amount}" data-reduction="${share.reduction}"${damageKind.minimum ? ` data-min="${damageKind.minimum}"` : ''}>` +
           `<i class="${typeIcon}"></i> ${foundry.utils.escapeHTML(applied + reduced + note)}` +
           ` <button type="button" data-action="sdmUndoDamage"><i class="fa-solid fa-rotate-left"></i> ${foundry.utils.escapeHTML($l10n('SDM.Card.Undo'))}</button></div>`
       );

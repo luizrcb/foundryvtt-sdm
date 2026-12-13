@@ -116,7 +116,7 @@ function appliedLine(entry, type = '') {
   const typeClass = !entry.heal && type ? ` sdm-damage-type sdm-dmg-${foundry.utils.escapeHTML(type)}` : '';
   const icon = entry.heal ? 'fa-solid fa-heart' : type ? damageTypeIcon(type) : 'fa-solid fa-heart-crack';
   return (
-    `<div class="sdm-card-tag info sdm-auto-damage${typeClass}" data-target-uuid="${foundry.utils.escapeHTML(entry.uuid)}" data-amount="${entry.amount}"${entry.heal ? ' data-heal="1"' : ''}>` +
+    `<div class="sdm-card-tag info sdm-auto-damage${typeClass}" data-line-id="${foundry.utils.randomID()}" data-target-uuid="${foundry.utils.escapeHTML(entry.uuid)}" data-amount="${entry.amount}"${entry.heal ? ' data-heal="1"' : ''}>` +
     `<i class="${foundry.utils.escapeHTML(icon)}"></i> ${foundry.utils.escapeHTML(text)}` +
     ` <button type="button" data-action="sdmUndoDamage"><i class="fa-solid fa-rotate-left"></i> ${foundry.utils.escapeHTML(game.i18n.localize('SDM.Card.Undo'))}</button></div>`
   );
@@ -219,19 +219,27 @@ function markUndone(line) {
 }
 
 /**
- * Damage applied automatically (setting): its Undo gives the life back, for the one who rolled and
- * the Referee only; once used, the card says so.
+ * Damage applied automatically or from the card's buttons: its Undo gives the life back, for the one
+ * who rolled and the Referee only; once used, the card says so (each line on its own).
  */
 export function bindUndoDamage(message, html) {
-  // One line per target the damage went to (an area: one per token hit), each with its own Undo
   const undoneTargets = message.getFlag('sdm', 'damageUndoneTargets') ?? [];
-  for (const line of html.querySelectorAll('.sdm-auto-damage')) {
+  const undoneLines = message.getFlag('sdm', 'damageUndoneLines') ?? [];
+  const lines = [...html.querySelectorAll('.sdm-auto-damage')];
+  // Older lines say their target, not which line: how many there are tells whether that is enough
+  const perTarget = new Map();
+  for (const line of lines) perTarget.set(line.dataset.targetUuid, (perTarget.get(line.dataset.targetUuid) ?? 0) + 1);
+  for (const line of lines) {
     const button = line.querySelector('[data-action="sdmUndoDamage"]');
     const target = fromUuidSync(line.dataset.targetUuid);
     const amount = Number(line.dataset.amount) || 0;
     // A hero dice correction that gave life back (lower total): its undo takes it again
     const gaveBack = line.dataset.heal === '1';
-    if (message.getFlag('sdm', 'damageUndone') || undoneTargets.includes(line.dataset.targetUuid)) {
+    const lineId = line.dataset.lineId;
+    const undone = lineId
+      ? undoneLines.includes(lineId)
+      : perTarget.get(line.dataset.targetUuid) === 1 && undoneTargets.includes(line.dataset.targetUuid);
+    if (message.getFlag('sdm', 'damageUndone') || undone) {
       markUndone(line);
       continue;
     }
@@ -251,8 +259,14 @@ export function bindUndoDamage(message, html) {
           silent: true
         })
       ) {
-        const done = message.getFlag('sdm', 'damageUndoneTargets') ?? [];
-        await message.setFlag('sdm', 'damageUndoneTargets', [...done, target.uuid]);
+        // Only this line (older lines without an id keep the target's own mark)
+        if (lineId) {
+          const done = message.getFlag('sdm', 'damageUndoneLines') ?? [];
+          await message.setFlag('sdm', 'damageUndoneLines', [...new Set([...done, lineId])]);
+        } else {
+          const done = message.getFlag('sdm', 'damageUndoneTargets') ?? [];
+          await message.setFlag('sdm', 'damageUndoneTargets', [...done, target.uuid]);
+        }
       } else button.disabled = false;
     });
   }
