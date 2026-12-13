@@ -833,8 +833,13 @@ export function damageTheme(type) {
 }
 
 /**
+ * Categories that make a weapon energy by themselves (the sheet's Categories).
+ */
+const ENERGY_CATEGORIES = ['magielectronics', 'glowing', 'light', 'desintegrate', 'gravity', 'stun'];
+
+/**
  * How a weapon's attack looks and sounds when it is not a plain blade, bow or powder gun: 'energy' (a
- * beam, a blade of light, magielectronics), 'tech' (oldtech or fantascience machinery), or ''.
+ * beam, a blade of light, fantascience or magielectronics), 'tech' (oldtech machinery), or ''.
  * What it deals never decides: a necrotic axe is still an axe (its damage only gives the impact).
  */
 export function weaponEnergy(item) {
@@ -842,10 +847,12 @@ export function weaponEnergy(item) {
   // A blaster, a beam, a ray: the name already says what it is
   if (itemKind(item) === 'laser') return 'energy';
   if (/\b(?:energ|plasma|shock|choque)/.test(matchText(nameWithOriginal(item)))) return 'energy';
-  if ([...(item?.system?.categories ?? [])].includes('magielectronics')) return 'energy';
+  const categories = [...(item?.system?.categories ?? [])].map(String);
+  if (categories.some(category => ENERGY_CATEGORIES.includes(category))) return 'energy';
   const features = item?.system?.features;
   const has = feature => (features?.has ? features.has(feature) : [...(features ?? [])].includes(feature));
-  return has('oldtech') || has('fantascience') ? 'tech' : '';
+  // Fantascience is high magic (a spell's hum), not machinery; only Long Ago machinery crackles
+  return has('oldtech') ? 'tech' : has('fantascience') ? 'energy' : '';
 }
 
 /**

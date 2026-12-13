@@ -2,6 +2,7 @@ import { isAura, isAuraCopy, auraDistance } from '../helpers/auras.mjs';
 import { declaredDamageType } from '../helpers/damage.mjs';
 import {
   damageSounds,
+  damageTheme,
   effectAsset,
   guessVisualTheme,
   itemKind,
@@ -13,6 +14,7 @@ import {
   WEAPON_ASSETS,
   WEAR_MOMENTS,
   weaponAttackKind,
+  weaponDamageType,
   weaponEnergy
 } from '../helpers/visualThemes.mjs';
 import {
@@ -980,10 +982,13 @@ export function playFallback({ item, actor, targets = [], region = null, hint = 
   }
   const source = sceneToken(actor);
   if (!source) return false;
-  // A plain weapon (a blade, a claw, a gun) plays its kind's own animation on the target; a power, a
-  // consumable or an elemental weapon keeps the theme's cast and impact
-  const kind = isWeaponItem(item) && !weaponEnergy(item) ? itemKind(item) : '';
-  const ranged = !!kind && (rangedWeapon(item) || ['gun', 'laser', 'arrow'].includes(kind));
+  // A weapon plays what it is on the target: an energy weapon's beam, a blade's swing, a gun's shot.
+  // A ranged weapon with a look of its own (a flamethrower) keeps its theme, like a power or a consumable
+  const weapon = isWeaponItem(item);
+  const ranged = weapon && (rangedWeapon(item) || ['gun', 'laser', 'arrow'].includes(itemKind(item)));
+  const energy = weapon ? weaponEnergy(item) : '';
+  const typed = weapon && ranged && !energy ? damageTheme(weaponDamageType(item)) : '';
+  const kind = weapon && !typed ? weaponAttackKind(item, ranged) : '';
   const swing = kind ? weaponAssetFor(kind, ranged) : '';
   if (swing) {
     const target = sceneToken(targets.find(Boolean));

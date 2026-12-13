@@ -184,7 +184,7 @@ function animationFor(item) {
       if (has(item, 'throwing') && kind !== 'unarmed')
         return { menu: 'range', path: WEAPON_ASSETS.ranged.thrown, playOn: 'target', shape };
       // An energy blade or a shock mace: a burst of energy, not a steel swing
-      if (energy === 'energy') return { menu: 'melee', path: WEAPON_ASSETS.melee.energy, playOn: 'target', shape };
+      if (energy) return { menu: 'melee', path: WEAPON_ASSETS.melee.energy, playOn: 'target', shape };
       return {
         menu: 'melee',
         path: WEAPON_ASSETS.melee[kind] ?? WEAPON_ASSETS.melee.slash,
@@ -194,10 +194,16 @@ function animationFor(item) {
     }
     if (has(item, 'throwing'))
       return { menu: 'range', path: WEAPON_ASSETS.ranged.thrown, playOn: 'target', shape };
-    // Typed (a radiant gun, a flamethrower, a mind ray): its damage's projectile; oldtech or
-    // fantascience without a look of its own: a bolt of light, never a bullet
+    // Typed (a radiant gun, a flamethrower, a mind ray): its damage's projectile; an energy weapon
+    // without a look of its own: a bolt of light, never a bullet
     if (typed) return { menu: 'range', path: themeAssets(typed).projectile, playOn: 'target', shape };
-    if (energy === 'tech') return { menu: 'range', path: WEAPON_ASSETS.ranged.oldtech, playOn: 'target', shape };
+    if (energy)
+      return {
+        menu: 'range',
+        path: WEAPON_ASSETS.ranged[energy === 'tech' ? 'oldtech' : 'laser'],
+        playOn: 'target',
+        shape
+      };
     return {
       menu: 'range',
       path: WEAPON_ASSETS.ranged[kind] ?? WEAPON_ASSETS.ranged.generic,
