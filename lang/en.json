@@ -3737,7 +3737,7 @@
   "SDM.FavoriteAttackItemHint": "Preselected in this attack's dialog while it is readied. Without one, the dialog suggests a readied item that fits the attack and reaches the target.",
   "SDM.Zones.OutOfRangeOne": "Out of range ({range}), one zone beyond",
   "SDM.Zones.OutOfRangeFar": "Out of range ({range}): two or more zones beyond, it doesn't reach.",
-  "SDM.AttackFollowupDamage": "Roll damage ({item})",
+  "SDM.AttackFollowupDamage": "Roll damage",
   "SDM.AttackFollowupPower": "Roll power ({item})",
   "SDM.AttackFollowupGone": "That item is no longer with this actor.",
   "SDM.AttackItemNpcDamage": "Damage ({damage})",

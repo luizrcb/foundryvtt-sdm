@@ -9,7 +9,7 @@
  * Returns HTML strings; the card is wrapped in `.sdm-card` so the styles don't leak.
  */
 
-import { damageTypeIcon, damageTypeLabel } from '../../helpers/damage.mjs';
+import { damageTypeIcon, damageTypeLabel, resistanceSign } from '../../helpers/damage.mjs';
 
 const esc = text => foundry.utils.escapeHTML(String(text ?? ''));
 
@@ -124,6 +124,31 @@ export function resultStrip({ tone = 'good', img = '', name = '', sub = '', outc
 /** A note tag: tone warn (amber), info (blue), good, bad. */
 export function cardTag(text, { tone = 'warn', icon = '' } = {}) {
   return `<div class="sdm-card-tag ${esc(tone)}">${icon ? `<i class="${esc(icon)}"></i> ` : ''}${esc(text)}</div>`;
+}
+
+/** A tag whose content is HTML the caller built (the resistance icons, for one). */
+export function cardTagHtml(html, { tone = 'info' } = {}) {
+  return `<div class="sdm-card-tag ${esc(tone)}">${html ?? ''}</div>`;
+}
+
+/**
+ * Resistance: the damage type's icon in its color, with the mode's sign beside it; the name and the
+ * mode show on hover, so "½ fire" reads as one small icon instead of words. entries are
+ * `{ type, mode, hazards }` (helpers/damage.mjs#resistanceTypes).
+ */
+export function resistanceTag(entries = [], { label = '' } = {}) {
+  const icons = (entries ?? []).map(({ type, mode, hazards }) => {
+    const name = `${resistanceSign(mode)} ${damageTypeLabel(type)}`;
+    const text = hazards ? `${name} (${game.i18n.localize('SDM.Resistance.hazardsShort')})` : name;
+    return (
+      `<span class="sdm-resist sdm-dmg-${esc(type)}" data-tooltip="${esc(text)}">` +
+      `<i class="${esc(damageTypeIcon(type))}" inert></i>` +
+      `<span class="sdm-resist-sign">${esc(resistanceSign(mode))}</span>` +
+      `</span>`
+    );
+  });
+  if (!icons.length) return '';
+  return cardTagHtml(`${label ? `${esc(label)} ` : ''}${icons.join('')}`);
 }
 
 /** A damage type's corner badge: its icon and name, in the type's own color (see _damageTypes.scss). */

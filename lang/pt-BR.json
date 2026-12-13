@@ -3690,7 +3690,7 @@
   "SDM.FavoriteAttackItemHint": "Já vem selecionado na janela deste ataque enquanto estiver equipado. Sem favorito, a janela sugere um item equipado que combine com o ataque e alcance o alvo.",
   "SDM.Zones.OutOfRangeOne": "Fora do alcance ({range}), uma zona além",
   "SDM.Zones.OutOfRangeFar": "Fora do alcance ({range}): duas ou mais zonas além, não alcança.",
-  "SDM.AttackFollowupDamage": "Rolar dano ({item})",
+  "SDM.AttackFollowupDamage": "Rolar dano",
   "SDM.AttackFollowupPower": "Rolar poder ({item})",
   "SDM.AttackFollowupGone": "Esse item não está mais com este ator.",
   "SDM.AttackItemNpcDamage": "Dano ({damage})",

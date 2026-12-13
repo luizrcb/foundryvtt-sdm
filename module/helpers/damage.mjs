@@ -227,6 +227,26 @@ export function resolveDamage(actor, { total = 0, type = '', minimum = 0, ignore
 
 /** A resistance, as a card shows it ("½ fire"). */
 export function resistanceLabel(entry) {
-  const label = `${MODE_SIGNS[entry.mode] ?? entry.mode} ${damageTypeLabel(entry.value)}`;
+  const label = `${resistanceSign(entry.mode)} ${damageTypeLabel(entry.value)}`;
   return entry.hazards ? `${label} (${$l10n('SDM.Resistance.hazardsShort')})` : label;
+}
+
+/** A resistance mode's sign, as a card shows it ("½", "×2", "0", "min"). */
+export function resistanceSign(mode) {
+  return MODE_SIGNS[mode] ?? `${mode ?? ''}`;
+}
+
+/**
+ * What the actor resists, one entry per damage type (a group's entry becomes its types): what an
+ * attack card shows. `{ type, mode, hazards }`, hazards meaning it only counts for hazard damage.
+ */
+export function resistanceTypes(actor) {
+  const list = [];
+  for (const entry of collectResistances(actor).declared) {
+    for (const type of typesCoveredBy(entry.value)) {
+      const seen = list.some(item => item.type === type && item.mode === entry.mode && item.hazards === entry.hazards);
+      if (!seen) list.push({ type, mode: entry.mode, hazards: entry.hazards });
+    }
+  }
+  return list;
 }

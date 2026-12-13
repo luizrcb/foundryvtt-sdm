@@ -362,6 +362,23 @@
     }
   }
 
+  // Resistances on the cards: the damage type's icon in its color, the mode's sign beside it; the
+  // name and the mode show on hover
+  .sdm-card-tag .sdm-resist {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 5px;
+
+    i {
+      color: var(--sdm-dmg-color, currentColor);
+    }
+
+    .sdm-resist-sign {
+      font-weight: 600;
+    }
+  }
+
   // Actions: the main one filled, the others outlined
   .sdm-card-actions {
     display: flex;

@@ -12,7 +12,7 @@ import { planeAbility } from '../helpers/noosphere.mjs';
 import { hidesFoeDefense } from '../helpers/attackVisibility.mjs';
 import { hidesActorRollModifiers } from '../helpers/modifierVisibility.mjs';
 import { jadeDefenseBonus } from '../helpers/gearDefense.mjs';
-import { damageKindOfRoll, damageTypeIcon, minimumOf, resolveDamage } from '../helpers/damage.mjs';
+import { damageKindOfRoll, damageTypeIcon, minimumOf, resistanceTypes, resolveDamage } from '../helpers/damage.mjs';
 import { bondDamageMultiplier, bondItemBonus } from '../helpers/bonds.mjs';
 import { actorTriggers, attackTriggers, damageTriggers, itemRollTriggers, renderTriggers, runTriggerActions } from './triggers.mjs';
 import { createChatMessage } from '../helpers/chatUtils.mjs';
@@ -21,7 +21,7 @@ import { attackWithItem, endEffectsOnItem } from '../helpers/itemEffects.mjs';
 import { isLit, putOutLight } from '../helpers/lights.mjs';
 import { ActorType, AttackTarget, RollMode, RollType } from '../helpers/constants.mjs';
 import { $l10n, capitalizeFirstLetter, toPascalCase } from '../helpers/globalUtils.mjs';
-import { cardHeader, cardTag, cardWrap, marginText, resultStrip, rollBox } from './ui/cardParts.mjs';
+import { cardHeader, cardTag, cardWrap, marginText, resistanceTag, resultStrip, rollBox } from './ui/cardParts.mjs';
 import { applyDamageHtml } from './ui/applyDamage.mjs';
 import { changeLifeOf, grantTemporaryLife } from '../app/use-item.mjs';
 import { awardNat20HeroDie } from '../helpers/heroDieOnNat20.mjs';
@@ -287,7 +287,6 @@ export default class SDMRoll {
       const targetDefense =
         (this.targetActor?.system[property] ?? this.targetActor?.system?.defense ?? 0) +
         jadeDefenseBonus(this.targetActor, this.actor);
-      const targetResistances = this.targetActor?.resistances || [];
 
       const attackResult = this.roll.total;
       const isSuccess = !isNat1 && (isNat20 || attackResult > targetDefense);
@@ -325,9 +324,11 @@ export default class SDMRoll {
         foe: hiddenDefense,
         actor: this.targetActor.uuid
       });
-      if (targetResistances.length > 0) {
-        tags.push(cardTag(`${$l10n('SDM.Resistances')}: ${targetResistances.join(', ')}`, { tone: 'info' }));
-      }
+      // Resistances as the damage type's icon (the name and the mode on hover)
+      const resistanceHtml = resistanceTag(resistanceTypes(this.targetActor), {
+        label: `${$l10n('SDM.Resistances')}:`
+      });
+      if (resistanceHtml) tags.push(resistanceHtml);
       if (is13) tags.push(cardTag($l10n('SDM.DepletedResources'), { icon: 'fa-solid fa-triangle-exclamation' }));
       else if (is7 && luckySevenRule) tags.push(cardTag($l10n('SDM.LuckySeven'), { tone: 'good', icon: 'fa-solid fa-clover' }));
     } else if (checkCritical) {
@@ -987,7 +988,13 @@ export default class SDMRoll {
     if (parts.burden) chips.push({ text: `${$l10n('SDM.Card.BurdenChip')} ${signed(-parts.burden)}`, tooltip: $l10n('SDM.Card.BurdenChipHint'), sensitive: true });
     if (parts.typed) chips.push({ text: `${$l10n('SDM.RollModifier').toLowerCase()} ${signed(parts.typed)}`, tooltip: $l10n('SDM.Card.TypedChipHint'), sensitive: true });
     if (diceModifiers) chips.push({ text: `${diceModifiers}`, sensitive: true });
-    if (this.mode && this.mode !== RollMode.NORMAL) chips.push($l10n(CONFIG.SDM.rollMode[this.mode] ?? this.mode).toLowerCase());
+    if (this.mode && this.mode !== RollMode.NORMAL) {
+      // The chip is short (↑v / ↓d); the full name stays on hover
+      const modeKey = CONFIG.SDM.rollMode[this.mode] ?? this.mode;
+      const abbrKey = `${modeKey}Abbr`;
+      const abbr = game.i18n.has(abbrKey) ? $l10n(abbrKey) : $l10n(modeKey).toLowerCase();
+      chips.push({ text: abbr, tooltip: $l10n(modeKey) });
+    }
     if (this.versatile) chips.push($l10n('SDM.TwoHanded').toLowerCase());
     if (this.type === RollType.DAMAGE && this.explodingDice) chips.push($l10n('SDM.ExplodingDice').toLowerCase());
     // A power: its range, target and duration as written

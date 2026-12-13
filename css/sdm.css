@@ -10750,6 +10750,21 @@ a.sdm-proto-link.warn {
   font-weight: bold;
 }
 
+.sdm-card .sdm-card-tag .sdm-resist {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 5px;
+}
+
+.sdm-card .sdm-card-tag .sdm-resist i {
+  color: var(--sdm-dmg-color, currentColor);
+}
+
+.sdm-card .sdm-card-tag .sdm-resist .sdm-resist-sign {
+  font-weight: 600;
+}
+
 .sdm-card .sdm-card-actions {
   display: flex;
   flex-direction: column;
