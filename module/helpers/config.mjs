@@ -554,7 +554,7 @@ SDM.damageTypeIcons = {
   poison: 'fa-solid fa-virus',
   psychic: 'fa-solid fa-brain',
   sonic: 'fa-solid fa-volume-high',
-  stuckforce: 'fa-solid fa-arrows-to-dot'
+  stuckforce: 'fa-solid fa-thumbtack'
 };
 
 SDM.damageGroups = {
