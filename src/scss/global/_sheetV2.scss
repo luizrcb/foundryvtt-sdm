@@ -1309,11 +1309,15 @@ $v2-wide: 1100px;
       width: 100%;
       font-size: 12px;
     }
-    // The damage type field: its icon beside the select, both in a row
+    // The damage type field: its icon beside the select, both in a row. The select may shrink below
+    // its longest option ("Contundente") so it never leaves the card.
     .v2-damage-type-row {
+      min-width: 0;
+
       select.v2-damage-type {
         flex: 1;
         width: auto;
+        min-width: 0;
       }
       .sdm-damage-type-icon {
         color: var(--sdm-dmg-color, var(--v2-muted));
