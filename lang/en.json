@@ -3845,7 +3845,7 @@
   "SDM.Card.AttackTitle": "{attack} attack",
   "SDM.Card.DamageTitle": "Damage · {item}",
   "SDM.Card.Heal": "heal",
-  "SDM.Card.HealHint": "Heal the selected tokens by this amount",
+  "SDM.Card.HealHint": "Apply Healing",
   "SDM.Card.HeroDiceSpent": "{count} hero dice",
   "SDM.SaveAgainst.Title": "Save requested",
   "SDM.SaveAgainst.Who": "★ suggested · its owner or the Referee rolls",

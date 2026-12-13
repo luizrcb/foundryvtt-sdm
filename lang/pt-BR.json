@@ -3798,7 +3798,7 @@
   "SDM.Card.AttackTitle": "Ataque {attack}",
   "SDM.Card.DamageTitle": "Dano · {item}",
   "SDM.Card.Heal": "curar",
-  "SDM.Card.HealHint": "Cura os tokens selecionados neste valor",
+  "SDM.Card.HealHint": "Aplicar Cura",
   "SDM.Card.HeroDiceSpent": "{count} dados heroicos",
   "SDM.SaveAgainst.Title": "Salvaguarda pedida",
   "SDM.SaveAgainst.Who": "★ sugerido · quem o controla ou o Mediador rola",
