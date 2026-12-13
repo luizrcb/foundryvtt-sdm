@@ -1821,10 +1821,30 @@ export async function requestAreaSaves(message, { pending = false } = {}) {
   }
 }
 
+/**
+ * A save result per target goes to the area card one at a time: two results arriving together (two
+ * players saving at once) would each read the card before the other wrote it, and one would be lost.
+ * Keyed by the message.
+ */
+const areaSaveQueues = new Map();
+
+function queueAreaSave(area, result) {
+  const key = `${area?.message ?? ''}`;
+  if (!key) return Promise.resolve();
+  const previous = areaSaveQueues.get(key) ?? Promise.resolve();
+  const next = previous.catch(() => {}).then(() => applyAreaSave(area, result));
+  areaSaveQueues.set(key, next);
+  const done = () => {
+    if (areaSaveQueues.get(key) === next) areaSaveQueues.delete(key);
+  };
+  next.then(done, done);
+  return next;
+}
+
 /** A save made for an area (true, false or 'equal'): the area card is told (by the Referee's game). */
 export async function reportAreaSave(area, result) {
   if (!area?.message || !area?.token) return;
-  if (game.user.isGM) return applyAreaSave(area, result);
+  if (game.user.isGM) return queueAreaSave(area, result);
   if (!game.users.activeGM) return ui.notifications.warn($l10n('SDM.ErrorNoActiveGM'));
   game.socket.emit(CHANNEL, { action: SAVE_ACTION, area, result });
 }
@@ -2224,7 +2244,7 @@ export function setupAreas() {
   Hooks.on('deleteRegion', region => onAreaDeleted(region).catch(error => console.warn('SDM | Area light removal failed', error)));
   game.socket.on(CHANNEL, async message => {
     if (game.users.activeGM?.id !== game.user.id) return;
-    if (message?.action === SAVE_ACTION) return applyAreaSave(message.area, message.result);
+    if (message?.action === SAVE_ACTION) return queueAreaSave(message.area, message.result);
     if (message?.action === HAZARD_ACTION) return applyHazard(message.hit, message.result, message.previous);
     const scene = game.scenes.get(message?.sceneId);
     if (!scene) return;
