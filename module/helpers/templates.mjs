@@ -6,6 +6,7 @@ const templatesToLoad = [
   $$('counters'),
   $$('parts/tag-chips'),
   $$('parts/effect-transfer-mark'),
+  $$('parts/defenses'),
   $$('item/triggers'),
   $$('item/trigger-actions'),
   $$('actor/counter-chips'),
