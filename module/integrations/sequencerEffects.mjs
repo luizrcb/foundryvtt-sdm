@@ -234,6 +234,13 @@ function tintFor(path, theme) {
   return /\.(grey|white)(\.|$)/i.test(`${path ?? ''}`) ? themeAssets(theme).tint : '';
 }
 
+/**
+ * How many token widths a melee swing covers before the weapon's own factor. Automated Animations'
+ * melee sequence sizes a swing at five grid units, so the fallback here does the same: a custom item
+ * (no preset) looks like the ones the pack animates.
+ */
+const WEAPON_SWING_FRAME = 5;
+
 /** One shot at a token or a point, optionally travelling from another token. */
 function oneShot(
   path,
@@ -996,7 +1003,11 @@ export function playFallback({ item, actor, targets = [], region = null, hint = 
     const target = sceneToken(targets.find(Boolean));
     if (ranged && target && target !== source) oneShot(swing, { token: target, from: source });
     // A swing covers more than the token: the weapon's own size (a greataxe reaches further than a dagger)
-    else oneShot(swing, { token: target ?? source, scale: weaponAnimationScale(kind, item?.system?.features) });
+    else
+      oneShot(swing, {
+        token: target ?? source,
+        scale: WEAPON_SWING_FRAME * weaponAnimationScale(kind, item?.system?.features)
+      });
     return true;
   }
   oneShot(themeAssets(theme).cast, { token: source });
