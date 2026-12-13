@@ -520,7 +520,7 @@ export async function renderUsageResult(
     speaker
   };
 
-  await createChatMessage(chatMessageData);
+  return createChatMessage(chatMessageData);
 }
 
 export async function renderDangerResult(

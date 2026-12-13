@@ -63,6 +63,17 @@ function vesselChargesPatch(features, chargesMax) {
   return Object.keys(patch).length ? patch : null;
 }
 
+/**
+ * Announce an item's wear (its own sounds and the Sound rules). A wear left by a usage roll waits for
+ * that roll's 3D dice to settle (Dice So Nice), so the running low / run out cue doesn't play over it.
+ */
+function announceItemWear(item, wear, message = null) {
+  const cue = () => announce('itemWear', { item, actor: item.actor ?? null, wear });
+  const dice = game.dice3d;
+  if (!message?.id || typeof dice?.waitFor3DAnimationByMessageID !== 'function') return cue();
+  dice.waitFor3DAnimationByMessageID(message.id).then(cue, cue);
+}
+
 export class SdmItem extends Item {
   /**
    * Older data: an action's single `effect` moves into its `effects` list (triggers, the Use actions,
@@ -1240,23 +1251,25 @@ export class SdmItem extends Item {
     const speaker = ChatMessage.getSpeaker({ actor: this.actor });
     // Usage roll triggers of this item ("backfires on a natural 1", "on run out…")
     const fired = itemRollTriggers(this, 'usage', roll, { usageTarget: Number(target) || 0 });
-    await renderUsageResult({ roll, label, target }, { fromHeroDice: false, speaker, extraHtml: renderTriggers(fired) });
-    if (applyResult) await this.applyUsageResult(roll?.total, target, options);
+    const message = await renderUsageResult(
+      { roll, label, target },
+      { fromHeroDice: false, speaker, extraHtml: renderTriggers(fired) }
+    );
+    if (applyResult) await this.applyUsageResult(roll?.total, target, options, message);
     if (fired.length) await runTriggerActions(fired, { actor: this.actor });
     return roll;
   }
 
-  /** Mark the item from a usage roll: natural 13 → running low (always); at or under the score → run out. */
-  async applyUsageResult(total, target = Number(this.system.replenish?.value) || 0, options = {}) {
-    if (total === 13) {
-      if (this.system.resources !== '') return;
-      await this.update({ 'system.resources': 'running_low' }, options);
-      announce('itemWear', { item: this, actor: this.actor ?? null, wear: 'running_low' });
-    } else if (total <= target) {
-      if (this.system.resources === 'run_out') return;
-      await this.update({ 'system.resources': 'run_out' }, options);
-      announce('itemWear', { item: this, actor: this.actor ?? null, wear: 'run_out' });
-    }
+  /**
+   * Mark the item from a usage roll: natural 13 → running low (always); at or under the score →
+   * run out. Its wear's sound plays once the roll's 3D dice settle.
+   */
+  async applyUsageResult(total, target = Number(this.system.replenish?.value) || 0, options = {}, message = null) {
+    const runningLow = total === 13;
+    if (runningLow ? this.system.resources !== '' : total > target || this.system.resources === 'run_out') return;
+    const wear = runningLow ? 'running_low' : 'run_out';
+    await this.update({ 'system.resources': wear }, options);
+    announceItemWear(this, wear, message);
   }
 
   /**
@@ -1267,7 +1280,7 @@ export class SdmItem extends Item {
     const target = Number(this.system.replenish?.value) || 0;
     if (this.system.resources === 'running_low') {
       await this.update({ 'system.resources': 'run_out' }, options);
-      announce('itemWear', { item: this, actor: this.actor ?? null, wear: 'run_out' });
+      announceItemWear(this, 'run_out');
       // The last use runs it out without a roll: its "runs out" triggers still fire
       const fired = itemRollTriggers(this, 'usage', { total: 0, dice: [] }, { usageTarget: Math.max(target, 1) }).filter(
         ({ trigger }) => trigger.condition === 'runOut'
