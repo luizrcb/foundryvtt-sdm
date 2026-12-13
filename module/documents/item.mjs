@@ -29,7 +29,7 @@ import {
 } from '../helpers/constants.mjs';
 import { $fmt, $l10n, capitalizeFirstLetter, safeEvaluate, formatNumber } from '../helpers/globalUtils.mjs';
 import { ALBUM_FEATURE_MAX_POWERS, getDescriptionExcerpt, isUnarmedDamageItem, itemModLimit, lastChargeUpdate, getSlotsTaken, hasPowerAlbum, UnarmedDamageItem } from '../helpers/itemUtils.mjs';
-import { canHoldTwoHanded, handsTaken, handsUsed } from '../helpers/hands.mjs';
+import { canHoldTwoHanded, handsTaken, handsUsed, twoHandedGrip } from '../helpers/hands.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { damageTypeLabel } from '../helpers/damage.mjs';
 import { isBondMirror, isWeaponForm } from '../helpers/bonds.mjs';
@@ -1162,7 +1162,9 @@ export class SdmItem extends Item {
    * Equipping this item would take more hands than the actor has: offer to unequip only what is
    * needed — what is armed first when a weapon or shield comes in, the rest of the gear first when
    * it is a tool, a book or a lantern — with hallmarks and the bearer's mirrored weapon last. A
-   * "no" keeps the change anyway: the sheet shows it in red and rolls suggest disadvantage.
+   * versatile weapon held with both hands is offered as holding one hand (it stays in use) before
+   * stowing anything. A "no" keeps the change anyway: the sheet shows it in red and rolls suggest
+   * disadvantage.
    * @param {number} [extraHands]  Hands it will take on top of its own (a grip with both hands)
    */
   async #makeRoomForHands(extraHands = 0) {
@@ -1205,29 +1207,57 @@ export class SdmItem extends Item {
       });
     if (!candidates.length) return;
 
-    const chosen = [];
-    let freed = 0;
-    for (const item of candidates) {
-      if (freed >= over) break;
-      chosen.push(item);
-      freed += handsTaken(item);
-    }
-    if (!chosen.length) return;
+    // What to give up to make room: a versatile weapon held with both hands first lets one hand go
+    // (it stays in use); what it cannot free is stowed — unless that is not enough, and stowing all
+    // of it is the only way (the weapon held with both hands included)
+    const fill = ({ release = false } = {}) => {
+      const plan = { stowed: [], released: [], freed: 0 };
+      for (const item of candidates) {
+        if (plan.freed >= over) break;
+        if (release && twoHandedGrip(item)) {
+          plan.released.push(item);
+          // The hand it lets go (two hands to the one it takes held with one)
+          plan.freed += handsTaken(item) - handsTaken(item, { grip: false });
+          continue;
+        }
+        plan.stowed.push(item);
+        plan.freed += handsTaken(item);
+      }
+      return plan;
+    };
+    let plan = fill({ release: true });
+    if (plan.freed < over) plan = fill();
+
+    const { stowed, released } = plan;
+    if (!stowed.length && !released.length) return;
 
     const esc = foundry.utils.escapeHTML;
-    const list = chosen.map(item => `${esc(item.name)} (${handsTaken(item)})`).join(', ');
-    const unequip = await foundry.applications.api.DialogV2.confirm({
+    const withHands = item => `${esc(item.name)} (${handsTaken(item)})`;
+    const stowedList = stowed.map(withHands).join(', ');
+    const releasedList = released.map(item => esc(item.name)).join(', ');
+    const content = !released.length
+      ? `<p>${$fmt('SDM.HandsEquipPrompt', { item: esc(this.name), hands: taken, items: stowedList })}</p>`
+      : !stowed.length
+        ? `<p>${$fmt('SDM.HandsGripPrompt', { item: esc(this.name), hands: taken, items: releasedList })}</p>`
+        : `<p>${$fmt('SDM.HandsGripEquipPrompt', { item: esc(this.name), hands: taken, grip: releasedList, items: stowedList })}</p>`;
+    // What the "yes" does: stow, hold one hand, or both
+    const yes = !released.length
+      ? 'SDM.HandsUnequip'
+      : !stowed.length
+        ? 'SDM.HandsHoldOne'
+        : 'SDM.HandsUnequipAndHold';
+    const confirm = await foundry.applications.api.DialogV2.confirm({
       window: { title: $l10n('SDM.Hands') },
-      content: `<p>${$fmt('SDM.HandsEquipPrompt', { item: esc(this.name), hands: taken, items: list })}</p>`,
-      yes: { label: $l10n('SDM.HandsUnequip') },
+      content,
+      yes: { label: $l10n(yes) },
       no: { label: $l10n('SDM.HandsKeepOver') },
       rejectClose: false
     });
-    if (!unequip) return;
-    await actor.updateEmbeddedDocuments(
-      'Item',
-      chosen.map(item => ({ _id: item.id, 'system.readied': false }))
-    );
+    if (!confirm) return;
+    await actor.updateEmbeddedDocuments('Item', [
+      ...stowed.map(item => ({ _id: item.id, 'system.readied': false })),
+      ...released.map(item => ({ _id: item.id, 'system.weapon.two_handed': false }))
+    ]);
   }
 
   async toggleIsHallmark() {

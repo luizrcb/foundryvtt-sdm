@@ -69,13 +69,15 @@ export function twoHandedGrip(item) {
 /**
  * Hands an item takes: its own `system.hands` (set by hand or an effect), else the default.
  * @param {object} item  A gear item
+ * @param {object} [options]
+ * @param {boolean} [options.grip]  Whether a versatile weapon's grip with both hands counts
  * @returns {number}
  */
-export function handsTaken(item) {
+export function handsTaken(item, { grip = true } = {}) {
   // Unarmed Damage and natural weapons never take a hand, whatever the item says
   if (isUnarmedDamageItem(item) || featureSet(item?.system?.features).has('natural')) return 0;
   // Held with both hands: two, whatever its one-handed number is
-  if (twoHandedGrip(item)) return 2;
+  if (grip && twoHandedGrip(item)) return 2;
   const own = item?.system?.hands;
   if (Number.isFinite(own)) return Math.max(0, Math.trunc(own));
   return defaultHandsFor(item?.type, item?.system, item);
