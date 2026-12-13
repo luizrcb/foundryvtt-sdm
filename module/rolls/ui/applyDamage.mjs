@@ -215,7 +215,11 @@ function markUndone(line) {
   if (icon) line.append(icon, ' ');
   const struck = document.createElement('s');
   struck.textContent = text;
-  line.append(struck, ` · ${game.i18n.localize('SDM.Card.UndoneShort')}`);
+  // Its own span: the word stays whole when the line wraps
+  const undone = document.createElement('span');
+  undone.className = 'sdm-undone-label';
+  undone.textContent = `· ${game.i18n.localize('SDM.Card.UndoneShort')}`;
+  line.append(struck, undone);
 }
 
 /**

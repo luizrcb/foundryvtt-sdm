@@ -2672,6 +2672,11 @@ input[type='radio']::after {
   font-weight: 600;
   line-height: 1.3;
   vertical-align: middle;
+
+  // Its damage type's icon, in the type's color
+  i {
+    color: var(--sdm-dmg-color, currentColor);
+  }
 }
 
 // Roll dialog: what each button rolls, updated as the options change

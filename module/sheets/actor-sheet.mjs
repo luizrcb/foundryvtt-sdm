@@ -115,7 +115,7 @@ import {
 import { DEFAULT_SAVE_VALUE, SAVING_THROW_BASE_FORMULA } from '../settings.mjs';
 import { bindNumberInputs, unformatNumberInputs, reformatNumberInputs } from '../helpers/numberFormat.mjs';
 import { actorTagChips, bindTagInputs, setTag, tagAxes, tagLabel, tagsOf } from '../helpers/tags.mjs';
-import { damageKindOfItem, damageTypeLabel, meleeMode } from '../helpers/damage.mjs';
+import { damageKindOfItem, damageTypeIcon, damageTypeLabel, meleeMode } from '../helpers/damage.mjs';
 import { resolveSaveAgainst, saveAgainstHtml, saveDifficultyLabel, saveOutcome, saveTargetFor } from '../app/save-against.mjs';
 
 
@@ -556,6 +556,8 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
       boostLabel: boost ? describeBoost(boost, { item, actor: this.actor }) : '',
       powerCost,
       damageType: damageType ? damageTypeLabel(damageType) : '',
+      damageTypeIcon: damageType ? damageTypeIcon(damageType) : '',
+      damageTypeClass: damageType ? `sdm-dmg-${damageType}` : '',
       powerDanger: powerOptions?.[powerIndex]?.dangerHtml ?? '',
       isPowerRoll: isPower || isPowerAlbum,
       rollTitlePrefix,

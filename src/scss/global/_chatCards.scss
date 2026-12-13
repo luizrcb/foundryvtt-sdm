@@ -497,7 +497,14 @@
     }
 
     &.undone {
+      flex-wrap: wrap;
       opacity: 0.75;
+
+      // The "· Undone" at the end keeps its word whole
+      .sdm-undone-label {
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
     }
   }
 

@@ -2665,6 +2665,10 @@ input[type=radio]::after {
   vertical-align: middle;
 }
 
+.sdm-roll-type i {
+  color: var(--sdm-dmg-color, currentColor);
+}
+
 .sdm-roll-preview {
   margin: 4px 0 2px;
   padding: 4px 8px;
@@ -10878,7 +10882,14 @@ a.sdm-proto-link.warn {
 
 .sdm-card .sdm-auto-damage.undone,
 .sdm-card .sdm-hero-healed.undone {
+  flex-wrap: wrap;
   opacity: 0.75;
+}
+
+.sdm-card .sdm-auto-damage.undone .sdm-undone-label,
+.sdm-card .sdm-hero-healed.undone .sdm-undone-label {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .sdm-card .sdm-apply-damage {
