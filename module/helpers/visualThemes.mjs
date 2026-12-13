@@ -865,6 +865,35 @@ export function weaponAttackKind(item, ranged = false) {
   return itemKind(item);
 }
 
+/** How big a weapon's animation plays on its token: a greataxe or a spear reaches further than a dagger. */
+const WEAPON_SCALES = {
+  unarmed: 1.15,
+  fist: 1.15,
+  claw: 1.15,
+  dagger: 1.2,
+  slash: 1.25,
+  sword: 1.4,
+  blade: 1.4,
+  club: 1.4,
+  mace: 1.4,
+  staff: 1.4,
+  hammer: 1.45,
+  axe: 1.5,
+  spear: 1.65
+};
+
+/**
+ * The size a weapon's animation plays at, as a multiple of its token: heavier and longer weapons reach
+ * further, and a two-handed or reaching one a little more (capped so it never dwarfs the scene).
+ */
+export function weaponAnimationScale(kind = '', features = []) {
+  const list = [...(features ?? [])];
+  let scale = WEAPON_SCALES[kind] ?? 1.35;
+  if (list.includes('two_handed')) scale += 0.1;
+  if (list.includes('reach')) scale += 0.2;
+  return Math.min(2, Math.round(scale * 100) / 100);
+}
+
 /** A weapon's damage type (its weapon's, else its power's). */
 export function weaponDamageType(item) {
   return itemDamageType(item);

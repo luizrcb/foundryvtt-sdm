@@ -409,12 +409,17 @@ function countPack(pack) {
 
 const rinsedLabel = label => `${label ?? ''}`.replace(/\s+/g, '').toLowerCase();
 
-/** What we generated for an entry: the fields we may update later without touching GM additions. */
-function entryHash(entry, menu = entry?.menu ?? '') {
+/**
+ * What we generated for an entry: the fields we may update later without touching GM additions. A
+ * melee swing's size is ours too (it follows what the weapon is); `size: false` reads the hash the
+ * worlds imported before that.
+ */
+function entryHash(entry, menu = entry?.menu ?? '', { size = true } = {}) {
   const path = entry?.path ?? entry?.primary?.video?.customPath ?? '';
   const playOn = menu === 'ontoken' ? (entry?.primary?.options?.playOn ?? '') : '';
+  const swing = size && menu === 'melee' ? (entry?.primary?.options?.size ?? '') : '';
   const sound = entry?.primary?.sound?.enable ? (entry.primary.sound.file ?? '') : '';
-  return `${menu}|${path}|${playOn}|${sound}`;
+  return `${menu}|${path}|${playOn}|${swing}|${sound}`;
 }
 
 function isOurEntry(entry) {
@@ -450,6 +455,14 @@ function applyOwnedFields(current, incoming, menu) {
     const playOn = incoming.primary?.options?.playOn;
     if (playOn && current.primary.options.playOn !== playOn) {
       current.primary.options.playOn = playOn;
+      changed = true;
+    }
+  }
+  // A melee swing's size follows what the weapon is (a greataxe reaches further than a dagger)
+  if (menu === 'melee') {
+    const size = incoming.primary?.options?.size;
+    if (size !== undefined && current.primary.options.size !== size) {
+      current.primary.options.size = size;
       changed = true;
     }
   }
@@ -528,7 +541,10 @@ async function syncOwnedEntries(manager, data, version, { dry = false } = {}) {
         skip.add(`${menu}|${key}`);
         continue;
       }
-      const untouched = found.entry.metaData?.sdmHash === currentHash;
+      // A world imported before the melee size became ours still carries the older hash
+      const stored = found.entry.metaData?.sdmHash;
+      const untouched =
+        stored === currentHash || stored === entryHash(found.entry, found.menu, { size: false });
       if (untouched && sameMenu) {
         if (applyOwnedFields(found.entry, incoming, menu)) updated++;
         found.entry.metaData.name = 'WTF Animations';

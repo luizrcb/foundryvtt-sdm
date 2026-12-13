@@ -22,6 +22,7 @@ import {
   guessVisualTheme,
   themeAssets,
   WEAPON_ASSETS,
+  weaponAnimationScale,
   weaponDamageType,
   weaponEnergy,
   weaponKind
@@ -103,16 +104,17 @@ function menuTypeFor(menu, item, shape = 'circle') {
   return 'spell';
 }
 
-function primaryOptions(menu, playOn = 'target') {
+function primaryOptions(menu, playOn = 'target', scale = 1) {
   if (menu === 'templatefx') return { scale: '1', isMasked: true };
   if (menu === 'ontoken') return { playOn, size: 1 };
-  if (menu === 'melee') return { size: 1 };
+  if (menu === 'melee') return { size: scale };
   return {};
 }
 
 /** One autorec entry: label, menu, custom JB2A path (AA fills the rest of its schema on import). */
 function entry(item, label, menu, pathToAnimation, { playOn = 'target', shape = 'circle' } = {}) {
   const kind = menu === 'melee' ? weaponKind(label, features(item)) : 'custom';
+  const scale = menu === 'melee' ? weaponAnimationScale(kind, features(item)) : 1;
   const data = {
     label,
     menu,
@@ -127,7 +129,7 @@ function entry(item, label, menu, pathToAnimation, { playOn = 'target', shape = 
         enableCustom: true,
         customPath: pathToAnimation
       },
-      options: primaryOptions(menu, playOn)
+      options: primaryOptions(menu, playOn, scale)
     }
   };
   // Melee: never switch to a range animation (the path is custom and has no return file)

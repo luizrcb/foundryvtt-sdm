@@ -13,6 +13,7 @@ import {
   THEME_ASSETS,
   WEAPON_ASSETS,
   WEAR_MOMENTS,
+  weaponAnimationScale,
   weaponAttackKind,
   weaponDamageType,
   weaponEnergy
@@ -242,6 +243,7 @@ function oneShot(
     from = null,
     tint = '',
     size = null,
+    scale = 1.15,
     below = false,
     sound = '',
     soundFallbacks = []
@@ -260,7 +262,7 @@ function oneShot(
     if (size) effect.size(size);
     // A stretched effect already sizes itself between the two points: scaling it to a token too
     // makes Sequencer throw ("stretch towards an object, while scaling to fit another")
-    else if (token && !start) effect.scaleToObject(1.15);
+    else if (token && !start) effect.scaleToObject(scale);
     if (below) effect.belowTokens(true);
     const resolvedSound = sound ? resolveSound(sound, soundFallbacks) : '';
     if (resolvedSound)
@@ -993,7 +995,8 @@ export function playFallback({ item, actor, targets = [], region = null, hint = 
   if (swing) {
     const target = sceneToken(targets.find(Boolean));
     if (ranged && target && target !== source) oneShot(swing, { token: target, from: source });
-    else oneShot(swing, { token: target ?? source });
+    // A swing covers more than the token: the weapon's own size (a greataxe reaches further than a dagger)
+    else oneShot(swing, { token: target ?? source, scale: weaponAnimationScale(kind, item?.system?.features) });
     return true;
   }
   oneShot(themeAssets(theme).cast, { token: source });
