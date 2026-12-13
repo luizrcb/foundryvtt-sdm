@@ -1860,15 +1860,20 @@ async function applyAreaSave(area, result) {
   if (!message || !card?.save) return;
   // A save for an area placed before a reposition: no longer counts
   if (!(card.inside ?? []).includes(area.token)) return;
-  card.saves = { ...(card.saves ?? {}), [area.token]: result };
+  // Merged on the card as it is now and written before the effects: another result may have landed
+  // while this one was being handled, and this write would erase it
+  const latest = foundry.utils.deepClone(message.getFlag('sdm', 'areaCard') ?? card);
+  if (!latest?.save) return;
+  latest.saves = { ...(latest.saves ?? card.saves ?? {}), [area.token]: result };
+  await replaceBlock(message, areaBlock(latest));
   const actor = fromUuidSync(area.token)?.actor;
-  const item = fromUuidSync(card.actor)?.items?.get(card.itemId);
-  if (actor && item && !card.lingers && result !== 'equal') {
+  const item = fromUuidSync(latest.actor)?.items?.get(latest.itemId);
+  if (actor && item && !latest.lingers && result !== 'equal') {
     // What it gave before goes (hero dice may have changed the result), then what the result gives
     const key = `${message.id}|${area.token}`;
     const old = actor.effects.filter(e => e.getFlag('sdm', 'areaSave') === key).map(e => e.id);
     if (old.length) await deleteEffects(actor, old);
-    const shorter = result === true && card.save.pass === 'shorter';
+    const shorter = result === true && latest.save.pass === 'shorter';
     if (result === false || shorter) {
       const data = lingerEffects(item).map(effect => {
         const copy = effect.toObject();
@@ -1884,7 +1889,6 @@ async function applyAreaSave(area, result) {
       if (data.length) await actor.createEmbeddedDocuments('ActiveEffect', data);
     }
   }
-  await replaceBlock(message, areaBlock(card));
 }
 
 /* -------------------------------------------- */
