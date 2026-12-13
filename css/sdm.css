@@ -10685,6 +10685,10 @@ a.sdm-proto-link.warn {
   margin: 0;
 }
 
+.sdm-card .sdm-card-actions .sdm-attack-followup {
+  margin-top: 0;
+}
+
 .sdm-card .sdm-area-actions {
   display: flex;
   gap: 4px;

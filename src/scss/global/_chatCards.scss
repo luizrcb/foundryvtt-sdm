@@ -352,6 +352,11 @@
     button {
       margin: 0;
     }
+
+    // The damage / cast button already sits in this column: no margin of its own on top of the gap
+    .sdm-attack-followup {
+      margin-top: 0;
+    }
   }
 
   // An area's own buttons (Target hits, Reposition, Remove): one compact row
