@@ -30,7 +30,7 @@ import {
 } from '../helpers/constants.mjs';
 import { $fmt, $l10n, capitalizeFirstLetter, safeEvaluate, formatNumber } from '../helpers/globalUtils.mjs';
 import { ALBUM_FEATURE_MAX_POWERS, getDescriptionExcerpt, isUnarmedDamageItem, itemModLimit, lastChargeUpdate, getSlotsTaken, hasPowerAlbum, UnarmedDamageItem } from '../helpers/itemUtils.mjs';
-import { canHoldTwoHanded, handsTaken, handsUsed, twoHandedGrip } from '../helpers/hands.mjs';
+import { canHoldTwoHanded, handsTaken, handsUsed, oneHandedGrip, twoHandedGrip } from '../helpers/hands.mjs';
 import { templatePath } from '../helpers/templates.mjs';
 import { damageTypeLabel } from '../helpers/damage.mjs';
 import { isBondMirror, isWeaponForm } from '../helpers/bonds.mjs';
@@ -1154,8 +1154,9 @@ export class SdmItem extends Item {
   async toggleTwoHandedGrip() {
     if (!canHoldTwoHanded(this)) return false;
     const next = !this.system.weapon?.two_handed;
-    // Both hands: the one more it needs may be taken (the weapon or shield in it is stowed first)
-    if (next) await this.#makeRoomForHands(1);
+    // Both hands: the one more it needs may be taken (the weapon or shield in it is stowed first);
+    // a trait's one-handed grip takes no extra hand for it
+    if (next) await this.#makeRoomForHands(oneHandedGrip(this) ? 0 : 1);
     await this.update({ 'system.weapon.two_handed': next });
   }
 
@@ -1216,10 +1217,14 @@ export class SdmItem extends Item {
       for (const item of candidates) {
         if (plan.freed >= over) break;
         if (release && twoHandedGrip(item)) {
-          plan.released.push(item);
-          // The hand it lets go (two hands to the one it takes held with one)
-          plan.freed += handsTaken(item) - handsTaken(item, { grip: false });
-          continue;
+          // The hand it lets go (two hands to the one it takes held with one); none with a
+          // trait's one-handed grip, which already takes one hand
+          const freed = handsTaken(item) - handsTaken(item, { grip: false });
+          if (freed > 0) {
+            plan.released.push(item);
+            plan.freed += freed;
+            continue;
+          }
         }
         plan.stowed.push(item);
         plan.freed += handsTaken(item);

@@ -583,7 +583,7 @@
   "SDM.ActorEffectsLabel.system.mental_defense_bonus": "Bônus de defesa mental",
   "SDM.ActorEffectsLabel.system.oldtech.bonus": "Bônus de ataque com velhatec",
   "SDM.ActorEffectsLabel.system.oldtech.roll_mode": "Tipo de rolagem padrão para ataques de velhatec (sobrepor com: advantage ou disadvantage)",
-  "SDM.ActorEffectsLabel.system.one_handed_grip": "Armas de duas mãos de alcance curto ocupam uma mão. Propriedade booleana, use 'Mudar o Modo' Sobrepor",
+  "SDM.ActorEffectsLabel.system.one_handed_grip": "Armas de duas mãos e versáteis de alcance curto ocupam uma mão. Propriedade booleana, use 'Mudar o Modo' Sobrepor",
   "SDM.ActorEffectsLabel.system.packed_item_slots_bonus": "Número de itens empacotados (não equipados) que não ocupam espaços",
   "SDM.ActorEffectsLabel.system.pet_slots_bonus": "Número de companheiros que não ocupam espaços de itens ou traços",
   "SDM.ActorEffectsLabel.system.power_cost": "Custo de poderes",

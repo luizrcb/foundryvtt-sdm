@@ -10,7 +10,7 @@
     "resources": "",
     "cost": 0,
     "cost_frequency": "",
-    "description": "<p>A hand like a vise. A close-range two-handed weapon rests in it as if it were one-handed.</p><p><em>Close-range two-handed weapons take one hand.</em></p>",
+    "description": "<p>A hand like a vise. A close-range two-handed or versatile weapon rests in it as if it were one-handed.</p><p><em>Close-range two-handed and versatile weapons take one hand; a versatile one keeps its two-handed damage.</em></p>",
     "quantity": 1,
     "size": {
       "value": 1,

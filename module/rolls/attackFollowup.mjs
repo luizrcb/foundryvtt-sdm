@@ -4,7 +4,7 @@
  * (`flags.sdm.attackItem`), so a hero dice result for that attack gets the same button.
  */
 import { damageKindOfItem, damageTypeIcon, damageTypeLabel, meleeMode } from '../helpers/damage.mjs';
-import { handsFree, isVersatileWeapon, twoHandedGrip } from '../helpers/hands.mjs';
+import { handsFree, isVersatileWeapon, oneHandedGrip, twoHandedGrip } from '../helpers/hands.mjs';
 
 /** Which roll the button makes: a weapon's damage, a power, an album's power, an NPC's own damage. */
 const ROLL_KIND = { weapon: 'damage', power: 'power', album: 'power_album', npc: 'rollNPCDamage' };
@@ -42,7 +42,7 @@ function followupFormula(flag, actor) {
     const withBonus = formula => (formula && bonus ? `${formula}${bonus > 0 ? '+' : ''}${bonus}` : formula);
     // Held with both hands: the versatile damage alone
     if (twoHandedGrip(item) && damage.versatile) return withBonus(damage.versatile);
-    const versatile = isVersatileWeapon(item) && handsFree(actor) > 0;
+    const versatile = isVersatileWeapon(item) && (handsFree(actor) > 0 || oneHandedGrip(item));
     return [withBonus(damage.base), versatile ? withBonus(damage.versatile) : ''].filter(Boolean).join(' / ');
   }
   if (flag.kind === 'power') return `${item.system?.power?.roll_formula ?? ''}`;

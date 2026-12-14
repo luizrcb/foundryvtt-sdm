@@ -18,7 +18,7 @@ import { restActor } from '../app/rest.mjs';
 import { getPowerCost, getPowerDangerHtml, paysPowerCost, payPowerCost } from '../helpers/powerCost.mjs';
 import { lightFromPower, lightItem, powerCreatesLight, putOutLight } from '../helpers/lights.mjs';
 import { getCompactMode, setCompactMode } from '../helpers/sheetPrefs.mjs';
-import { handsFree, handsOver, handsUsed, isVersatileWeapon, twoHandedGrip } from '../helpers/hands.mjs';
+import { handsFree, handsOver, handsUsed, isVersatileWeapon, oneHandedGrip, twoHandedGrip } from '../helpers/hands.mjs';
 import { consumeSingleUsePower } from '../helpers/singleUsePowers.mjs';
 import { resolveFormula } from '../helpers/formulas.mjs';
 import { combineMultiplier, damageBoost, describeBoost, describeBoostPaid, payBoost, stepDamage } from '../rolls/boost.mjs';
@@ -338,8 +338,9 @@ export class SdmActorSheet extends api.HandlebarsApplicationMixin(sheets.ActorSh
     const isPower = type === RollType.POWER;
     const isCharacter = this.actor.type === ActorType.CHARACTER;
     const isPowerAlbum = type === RollType.POWER_ALBUM;
-    // A versatile weapon can be used with both hands while one is free to hold it with — or already is
-    const versatileAvailable = versatile && (gripTwoHanded || handsFree(this.actor) > 0);
+    // A versatile weapon can be used with both hands while one is free to hold it with — or already
+    // is, or the wielder has a trait's one-handed grip
+    const versatileAvailable = versatile && (gripTwoHanded || handsFree(this.actor) > 0 || oneHandedGrip(item));
     // The Noosphere (H14): the mind's rules — mental attacks, CHA/AUR/THO; the body's twins stand in
     const inPlane = inNoosphere(this.actor);
     const planeKey = key => (inPlane ? planeAbilityKey(key) : key);

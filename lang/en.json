@@ -583,7 +583,7 @@
   "SDM.ActorEffectsLabel.system.mental_defense_bonus": "Mental defense bonus",
   "SDM.ActorEffectsLabel.system.oldtech.bonus": "Oldtech attack bonus",
   "SDM.ActorEffectsLabel.system.oldtech.roll_mode": "Default roll type for oldtech attacks (override with: advantage or disadvantage)",
-  "SDM.ActorEffectsLabel.system.one_handed_grip": "Close-range two-handed weapons take one hand. Boolean property, use change mode Override",
+  "SDM.ActorEffectsLabel.system.one_handed_grip": "Close-range two-handed and versatile weapons take one hand. Boolean property, use change mode Override",
   "SDM.ActorEffectsLabel.system.packed_item_slots_bonus": "Number of packade items (not readied items) that won't take item slots",
   "SDM.ActorEffectsLabel.system.pet_slots_bonus": "Number of pets that won't take either item or trait slots",
   "SDM.ActorEffectsLabel.system.power_cost": "Character Power Cost",
