@@ -204,7 +204,7 @@ export function registerSystemSettings() {
     scope: 'world',
     config: false,
     type: Boolean,
-    default: false,
+    default: true,
     onChange: () => refreshLifeHiding()
   });
 
@@ -215,7 +215,7 @@ export function registerSystemSettings() {
     scope: 'world',
     config: false,
     type: Boolean,
-    default: false
+    default: true
   });
 
   // A non-friendly NPC's attack, ability, save, initiative and morale cards hide their modifiers from
@@ -226,7 +226,7 @@ export function registerSystemSettings() {
     scope: 'world',
     config: false,
     type: Boolean,
-    default: false
+    default: true
   });
 
   // The Referee's own screen can follow the same hiding while it is shared with the table
@@ -755,14 +755,14 @@ export function registerSystemSettings() {
   // Auras (on by default; off while the Aura Effects module is active)
   registerAuraSettings();
 
-  // Conditions: damage over time, lost turns, roll modes… (beyond what the game's texts say, so off by default)
+  // Conditions: damage over time, lost turns, roll modes… (beyond what the game's texts say, on by default)
   game.settings.register('sdm', 'automateConditions', {
     name: 'SDM.SettingsAutomateConditions',
     hint: 'SDM.SettingsAutomateConditionsHint',
     scope: 'world',
     restricted: true,
     type: Boolean,
-    default: false
+    default: true
   });
 
   // Damage rolled with a target (or from the card of an attack that hit one) is applied to it at once
@@ -898,7 +898,7 @@ export function registerSystemSettings() {
     scope: 'world',
     restricted: true,
     type: Boolean,
-    default: true
+    default: false
   });
 
   // Days passed one by one (a week is 7): shown on the caravan sheet while the calendar integration is on.

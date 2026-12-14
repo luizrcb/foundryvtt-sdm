@@ -78,7 +78,7 @@ const USE_DOES = {
   cure: 'SDM.SoundRuleUseCure'
 };
 const FORMS = { '': 'SDM.SoundRuleAny', take: 'SDM.SoundRuleFormTake', end: 'SDM.SoundRuleFormEnd' };
-// Which library supplies the defaults (Auto: SSE when it is installed)
+// Which library supplies the defaults (selector hidden for now; PSFX is the default)
 const LIBRARIES = { auto: 'SDM.SoundLibraryAuto', psfx: 'SDM.SoundLibraryPsfx', sse: 'SDM.SoundLibrarySse' };
 
 export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -264,8 +264,8 @@ export default class SoundConfig extends HandlebarsApplicationMixin(ApplicationV
       const value = `${input.value ?? ''}`.trim();
       if (value) fixed[input.dataset.rule] = value;
     }
-    const library = `${this.element.querySelector('[data-field="library"]')?.value ?? 'auto'}`;
-    if (LIBRARIES[library]) await game.settings.set('sdm', 'soundLibrary', library);
+    const library = this.element.querySelector('[data-field="library"]')?.value;
+    if (library && LIBRARIES[library]) await game.settings.set('sdm', 'soundLibrary', library);
     await game.settings.set('sdm', 'soundRules', { ...fixed, rules });
     ui.notifications.info($l10n('SDM.SoundConfigSaved'));
     this.render();

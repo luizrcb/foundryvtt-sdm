@@ -1,8 +1,8 @@
 /**
  * Sound rules: what plays at each moment, and the Referee's overrides for it.
  *
- * The defaults come from the selected library: PSFX (helpers/visualThemes.mjs) or SSE
- * (helpers/sseCues.mjs); Auto uses SSE when it is installed, PSFX otherwise. A Referee may replace
+ * The defaults come from PSFX (helpers/visualThemes.mjs); SSE (helpers/sseCues.mjs) is only used
+ * when chosen explicitly in the hidden library setting, never automatically. A Referee may replace
  * any rule with another entry — a PSFX path, an SSE group, a file — and the override is stored in
  * the world setting `soundRules` as `{ [key]: value }`. An empty value means the selected library's
  * default, so a world with no overrides sounds from that library alone.
@@ -11,7 +11,7 @@
  * business.
  */
 
-import { cuePath, sseActive } from '../integrations/sse.mjs';
+import { cuePath } from '../integrations/sse.mjs';
 import { ZONE_BANDS, measureTokens } from './zones.mjs';
 import { SSE_CUES } from './sseCues.mjs';
 import {
@@ -111,21 +111,20 @@ export function soundRules() {
   }
 }
 
-/** The library that supplies the defaults: Auto, PSFX or SSE (a world setting). */
+/** The library that supplies the defaults: PSFX or SSE (a world setting). */
 export function soundLibrary() {
-  let choice = 'auto';
+  let choice = 'psfx';
   try {
-    choice = `${game.settings.get('sdm', 'soundLibrary') ?? 'auto'}`;
+    choice = `${game.settings.get('sdm', 'soundLibrary') ?? 'psfx'}`;
   } catch {
     /* settings are not ready yet */
   }
-  return ['auto', 'psfx', 'sse'].includes(choice) ? choice : 'auto';
+  return ['psfx', 'sse'].includes(choice) ? choice : 'psfx';
 }
 
-/** Whether the defaults come from SSE: Auto with SSE installed, or SSE chosen. */
+/** Whether the defaults come from SSE: only when SSE is explicitly chosen, never automatically. */
 function sseDefaults() {
-  const choice = soundLibrary();
-  return choice === 'sse' || (choice === 'auto' && sseActive());
+  return soundLibrary() === 'sse';
 }
 
 /** A rule's default in the selected library: its SSE cue, else the PSFX default. */

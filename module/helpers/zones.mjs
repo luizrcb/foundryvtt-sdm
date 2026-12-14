@@ -87,11 +87,11 @@ const SCALE_GRID = {
     air: [60, 60]
   }
 };
-/** The world's distance unit: 'ft' (default, as the system always set its grid) or 'm'. */
+/** The world's distance unit: 'm' (default) or 'ft'. */
 export const DISTANCE_UNITS = ['ft', 'm'];
 export function worldUnit() {
-  const unit = setting('distanceUnit', 'ft');
-  return DISTANCE_UNITS.includes(unit) ? unit : 'ft';
+  const unit = setting('distanceUnit', 'm');
+  return DISTANCE_UNITS.includes(unit) ? unit : 'm';
 }
 const presets = () => ZONE_PRESETS[worldUnit()];
 /** A scene's scale "none": a travel map (pointcrawl, region) with no zones at all. */
@@ -135,7 +135,7 @@ export function registerZoneSettings() {
     scope: 'world',
     config: false,
     type: String,
-    default: 'ft',
+    default: 'm',
     choices: { ft: 'SDM.Zones.UnitFt', m: 'SDM.Zones.UnitM' },
     onChange: () => convertWorldUnit()
   });
@@ -177,7 +177,7 @@ export function registerZoneSettings() {
     scope: 'world',
     config: false,
     type: Boolean,
-    default: false
+    default: true
   });
   game.settings.register('sdm', 'zoneHighlight', {
     name: 'SDM.Zones.Highlight',
