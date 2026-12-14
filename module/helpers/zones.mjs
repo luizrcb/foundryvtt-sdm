@@ -368,8 +368,6 @@ function onPreCreateScene(scene, data) {
   }
 }
 
-const tokenSize = doc => Math.max(Number(doc?.width) || 1, Number(doc?.height) || 1);
-
 function centerOf(doc, x = doc.x, y = doc.y) {
   const grid = canvas.grid;
   return {
@@ -378,11 +376,126 @@ function centerOf(doc, x = doc.x, y = doc.y) {
   };
 }
 
-/** Distance in scene units between two token documents, edge to edge (big tokens reach further). */
-function unitsBetween(docA, centerA, docB, centerB) {
-  const path = canvas.grid.measurePath([centerA, centerB]);
-  const reach = ((tokenSize(docA) - 1 + (tokenSize(docB) - 1)) / 2) * canvas.grid.distance;
-  return Math.max(0, (path?.distance ?? 0) - reach);
+/**
+ * The grid spaces a token occupies at a position (default: where it is): its rectangular block on a
+ * square grid, or the hex offsets Foundry gives its size and shape. Null on a gridless scene.
+ */
+function occupiedSpace(doc, position = {}) {
+  const grid = canvas.grid;
+  if (!grid || grid.isGridless) return null;
+  const x = position.x ?? doc.x;
+  const y = position.y ?? doc.y;
+  const width = Math.max(Math.round((Number(doc.width) || 1) * 2) / 2, 0.5);
+  const height = Math.max(Math.round((Number(doc.height) || 1) * 2) / 2, 0.5);
+  let origin;
+  try {
+    origin = doc._positionToGridOffset({ x, y, width, height, shape: doc.shape });
+  } catch {
+    origin = grid.getOffset(centerOf(doc, x, y));
+  }
+  const { i: i0, j: j0 } = origin;
+  if (grid.isSquare) {
+    return { square: { i0, i1: i0 + Math.ceil(height) - 1, j0, j1: j0 + Math.ceil(width) - 1 } };
+  }
+  const getOffsets = doc.constructor?._getHexagonalOffsets ?? foundry.documents?.BaseToken?._getHexagonalOffsets;
+  const offsets = getOffsets?.(width, height, doc.shape ?? CONST.TOKEN_SHAPES?.RECTANGLE_1 ?? 4, grid.columns);
+  if (!offsets) return { cells: [{ i: i0, j: j0 }] };
+  const isEven = ((grid.columns ? j0 : i0) % 2 === 0) === grid.even;
+  const list = isEven ? offsets.even : offsets.odd;
+  return { cells: list.map(({ i, j }) => ({ i: i0 + i, j: j0 + j })) };
+}
+
+/** Distance in scene units between two grid spaces, by the scene's grid and diagonal rule. */
+function cellsDistance(grid, a, b) {
+  if (a.i === b.i && a.j === b.j) return 0;
+  return grid.measurePath([grid.getCenterPoint(a), grid.getCenterPoint(b)])?.distance ?? 0;
+}
+
+/** Distance in scene units from a grid space to a token's occupied space. */
+function cellToSpace(grid, offset, space) {
+  if (space.square) {
+    const { i0, i1, j0, j1 } = space.square;
+    const nearest = {
+      i: Math.min(Math.max(offset.i, i0), i1),
+      j: Math.min(Math.max(offset.j, j0), j1)
+    };
+    return cellsDistance(grid, offset, nearest);
+  }
+  let best = Infinity;
+  for (const cell of space.cells) {
+    if (cell.i === offset.i && cell.j === offset.j) return 0;
+    best = Math.min(best, cellsDistance(grid, offset, cell));
+  }
+  return best;
+}
+
+/** A pair of cells, one from each square block, closest to each other. */
+function nearestSquareCells(a, b) {
+  const pick = (a0, a1, b0, b1) => {
+    if (a1 < b0) return [a1, b0];
+    if (b1 < a0) return [a0, b1];
+    const shared = Math.max(a0, b0);
+    return [shared, shared];
+  };
+  const [ia, ib] = pick(a.i0, a.i1, b.i0, b.i1);
+  const [ja, jb] = pick(a.j0, a.j1, b.j0, b.j1);
+  return [
+    { i: ia, j: ja },
+    { i: ib, j: jb }
+  ];
+}
+
+/** Distance in scene units between two tokens' occupied spaces on a grid. */
+function spacesDistance(grid, a, b) {
+  if (a.square && b.square) {
+    const [cellA, cellB] = nearestSquareCells(a.square, b.square);
+    return cellsDistance(grid, cellA, cellB);
+  }
+  let best = Infinity;
+  if (a.square) {
+    for (const cell of b.cells) best = Math.min(best, cellToSpace(grid, cell, a));
+  } else if (b.square) {
+    for (const cell of a.cells) best = Math.min(best, cellToSpace(grid, cell, b));
+  } else {
+    for (const cellA of a.cells) {
+      for (const cellB of b.cells) best = Math.min(best, cellsDistance(grid, cellA, cellB));
+    }
+  }
+  return best;
+}
+
+/** A token's bounds in pixels at a position. */
+function boundsOf(doc, position = {}) {
+  const grid = canvas.grid;
+  const x = position.x ?? doc.x;
+  const y = position.y ?? doc.y;
+  return {
+    x,
+    y,
+    width: (Number(doc.width) || 1) * (grid.sizeX ?? grid.size),
+    height: (Number(doc.height) || 1) * (grid.sizeY ?? grid.size)
+  };
+}
+
+/** Gridless distance in scene units between two tokens' bounds, edge to edge. */
+function gridlessGap(a, b) {
+  const dx = Math.max(0, a.x - (b.x + b.width), b.x - (a.x + a.width));
+  const dy = Math.max(0, a.y - (b.y + b.height), b.y - (a.y + a.height));
+  const grid = canvas.grid;
+  return (Math.hypot(dx, dy) / (Number(grid.size) || 1)) * (Number(grid.distance) || 0);
+}
+
+/**
+ * Distance in scene units between two tokens' spaces at the given top-left positions (default: where
+ * they are). On a grid it is the distance between their nearest occupied squares (adjacent spaces are
+ * one square apart, corners following the scene's Grid Diagonals); gridless, the gap between their
+ * edges.
+ */
+function unitsBetween(docA, docB, posA = {}, posB = {}) {
+  const grid = canvas.grid;
+  const spaceA = occupiedSpace(docA, posA);
+  if (!spaceA) return gridlessGap(boundsOf(docA, posA), boundsOf(docB, posB));
+  return spacesDistance(grid, spaceA, occupiedSpace(docB, posB));
 }
 
 /** The actor's token on the current scene (a controlled one first). */
@@ -396,7 +509,7 @@ export function tokenFor(actor) {
 export function measureTokens(source, target) {
   if (!canvas?.ready || !source?.document || !target?.document) return null;
   if (source.document.parent !== canvas.scene || target.document.parent !== canvas.scene) return null;
-  const units = unitsBetween(source.document, centerOf(source.document), target.document, centerOf(target.document));
+  const units = unitsBetween(source.document, target.document);
   const meters = units * metersPerUnit();
   return { band: bandForMeters(meters), units, meters };
 }
@@ -775,16 +888,14 @@ function reachEntered(doc, from, to) {
   if (!combat?.started || !combat.combatants.some(c => c.tokenId === doc.id)) return [];
   const limits = sceneZoneLimits();
   const perUnit = metersPerUnit();
-  const start = centerOf(doc, from.x, from.y);
-  const end = centerOf(doc, to.x, to.y);
   const found = [];
   for (const other of doc.parent.tokens) {
     if (other === doc || other.disposition === doc.disposition || (other.hidden && !game.user.isGM)) continue;
     if (!hasReach(other.actor) || !canAct(other.actor)) continue;
     if (flying(doc) && !flying(other)) continue;
     if (combat.combatants.find(c => c.tokenId === other.id)?.isDefeated) continue;
-    const before = unitsBetween(doc, start, other, centerOf(other)) * perUnit;
-    const after = unitsBetween(doc, end, other, centerOf(other)) * perUnit;
+    const before = unitsBetween(doc, other, from) * perUnit;
+    const after = unitsBetween(doc, other, to) * perUnit;
     if (before > limits.close && after <= limits.close) found.push({ token: other, details: [] });
   }
   return found;
@@ -822,8 +933,6 @@ function enemiesLeft(doc, from, to) {
   if (!combat?.started || !combat.combatants.some(c => c.tokenId === doc.id)) return [];
   const limits = sceneZoneLimits();
   const perUnit = metersPerUnit();
-  const start = centerOf(doc, from.x, from.y);
-  const end = centerOf(doc, to.x, to.y);
   const enemies = [];
   for (const other of doc.parent.tokens) {
     if (other === doc || other.disposition === doc.disposition || (other.hidden && !game.user.isGM)) continue;
@@ -831,8 +940,8 @@ function enemiesLeft(doc, from, to) {
     if (OUT_OF_FIGHT.some(id => statuses.has(id))) continue;
     if (combat.combatants.find(c => c.tokenId === other.id)?.isDefeated) continue;
     if (flying(doc) && !flying(other)) continue;
-    const before = unitsBetween(doc, start, other, centerOf(other)) * perUnit;
-    const after = unitsBetween(doc, end, other, centerOf(other)) * perUnit;
+    const before = unitsBetween(doc, other, from) * perUnit;
+    const after = unitsBetween(doc, other, to) * perUnit;
     if (before <= limits.close && after > limits.close) {
       const harder = ATTACKS_WITH_DISADVANTAGE.filter(id => statuses.has(id)).map(conditionName);
       if (doc.actor?.statuses?.has('invisible') && !hasTrait(other.actor, EERIE_SENSE)) harder.push(conditionName('invisible'));
@@ -1095,27 +1204,43 @@ function drawZones(token) {
   const alpha = ZONE_ALPHA;
   const limits = sceneZoneLimits();
   const perUnit = metersPerUnit();
-  // Measured edge to edge (like attacks): a big token reaches further
-  const reach = ((tokenSize(token.document) - 1) / 2) * grid.distance;
-  const maxUnits = limits.medium / perUnit + reach;
   // From the document: the final position, even while the token is still animating there
   const doc = token.document;
-  const center = centerOf(doc);
-  const bounds = new PIXI.Rectangle(doc.x, doc.y, (Number(doc.width) || 1) * grid.sizeX, (Number(doc.height) || 1) * grid.sizeY);
-  const radius = Math.ceil(maxUnits / grid.distance) + 1;
+  const space = occupiedSpace(doc);
+  // Cells up to medium's reach around the token's own space
+  const pad = Math.ceil(limits.medium / perUnit / (Number(grid.distance) || 1)) + 1;
+  let i0 = 0;
+  let i1 = 0;
+  let j0 = 0;
+  let j1 = 0;
+  if (space?.square) {
+    ({ i0, i1, j0, j1 } = space.square);
+  } else if (space) {
+    i0 = Math.min(...space.cells.map(cell => cell.i));
+    i1 = Math.max(...space.cells.map(cell => cell.i));
+    j0 = Math.min(...space.cells.map(cell => cell.j));
+    j1 = Math.max(...space.cells.map(cell => cell.j));
+  }
+  const rows = i1 - i0 + 1 + 2 * pad;
+  const cols = j1 - j0 + 1 + 2 * pad;
 
-  if (!grid.isGridless && (2 * radius + 1) ** 2 <= MAX_CELLS) {
+  if (space && rows * cols <= MAX_CELLS) {
     // Cells drawn from the document: fills first, borders after, so no fill covers another's edge
+    const own = space.square ? null : new Set(space.cells.map(cell => `${cell.i},${cell.j}`));
     const cells = [];
-    const origin = grid.getOffset(center);
-    for (let i = origin.i - radius; i <= origin.i + radius; i++) {
-      for (let j = origin.j - radius; j <= origin.j + radius; j++) {
-        const cell = grid.getCenterPoint({ i, j });
-        if (bounds.contains(cell.x, cell.y)) continue;
-        const units = Math.max(0, (grid.measurePath([center, cell])?.distance ?? 0) - reach);
+    for (let i = i0 - pad; i <= i1 + pad; i++) {
+      for (let j = j0 - pad; j <= j1 + pad; j++) {
+        if (space.square) {
+          const { i0: si0, i1: si1, j0: sj0, j1: sj1 } = space.square;
+          if (i >= si0 && i <= si1 && j >= sj0 && j <= sj1) continue;
+        } else if (own.has(`${i},${j}`)) {
+          continue;
+        }
+        const offset = { i, j };
+        const units = cellToSpace(grid, offset, space);
         const band = bandForMeters(units * perUnit, limits);
         if (band > 2) continue;
-        const { x, y } = grid.getTopLeftPoint({ i, j });
+        const { x, y } = grid.getTopLeftPoint(offset);
         cells.push({ i, j, x, y, band });
       }
     }
@@ -1149,17 +1274,22 @@ function drawZones(token) {
     return;
   }
 
-  // Gridless or huge: rings (medium, short, close; each drawn over the larger one)
-  const pxPerUnit = grid.size / grid.distance;
+  // Gridless or huge: rings growing from the token's shape (medium, short, close; each over the larger)
+  const pxPerUnit = (Number(grid.size) || 1) / (Number(grid.distance) || 1);
+  const tokenBounds = boundsOf(doc);
   const graphics = new PIXI.Graphics();
   const rim = 3 * (canvas.dimensions?.uiScale ?? 1);
   for (let band = 2; band >= 0; band--) {
-    const units = limits[LIMITS[band]] / perUnit + reach;
-    const radius = units * pxPerUnit + grid.size / 2;
+    const radius = (limits[LIMITS[band]] / perUnit) * pxPerUnit;
+    const x = doc.x - radius;
+    const y = doc.y - radius;
+    const width = tokenBounds.width + radius * 2;
+    const height = tokenBounds.height + radius * 2;
+    const corner = Math.min(radius, width / 2, height / 2);
     // A black rim under the band's line, so the ring reads over any background
-    graphics.lineStyle(rim + 3, 0x000000, 0.9).drawCircle(center.x, center.y, radius);
+    graphics.lineStyle(rim + 3, 0x000000, 0.9).drawRoundedRect(x, y, width, height, corner);
     graphics.lineStyle(rim, colors[band], 0.9).beginFill(colors[band], alpha / 2);
-    graphics.drawCircle(center.x, center.y, radius);
+    graphics.drawRoundedRect(x, y, width, height, corner);
     graphics.endFill();
   }
   canvas.interface.addChild(graphics);
