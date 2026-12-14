@@ -1,5 +1,6 @@
 import { $fmt, $l10n } from '../helpers/globalUtils.mjs';
 import { GROUP_KEYS, groupKeyOfCombatant } from '../helpers/initiativeGroups.mjs';
+import { hidesBandWords, lifeBandOf } from '../helpers/lifeVisibility.mjs';
 import { petMarkOf } from '../helpers/petVisuals.mjs';
 import {
   formatInitiative,
@@ -12,8 +13,9 @@ import {
  * The Carousel Combat Tracker ("combat-tracker-dock") draws one portrait per combatant. The system
  * gives those portraits its group marks: the group's colour edge, its size and state as badges, and
  * the pet paw. A carousel has no room for group bands, so the group's name, size and status go to
- * the portrait tooltip instead, and only the chosen roller keeps the dice button. Its controls also
- * get the system's Group Initiative button, next to Roll All.
+ * the portrait tooltip instead — with the token's wound status when it is shown to players — and
+ * only the chosen roller keeps the dice button. Its controls also get the system's Group Initiative
+ * button, next to Roll All.
  */
 
 const MODULE_ID = 'combat-tracker-dock';
@@ -31,8 +33,14 @@ function membersOf(combat, group) {
   return combat.combatants.filter(combatant => groupKeyOfCombatant(combatant) === group);
 }
 
-/** The group's line in the portrait tooltip: name, size, and what it rolled or who it waits on. */
-function groupTooltipLine(combat, group, members, entry) {
+/** The hovered token's wound band word, or '' when it is intact or kept hidden from players. */
+function woundBandOf(actor) {
+  if (!actor || hidesBandWords(actor)) return '';
+  return lifeBandOf(actor.system?.life?.value, actor.system?.life?.max);
+}
+
+/** The group's line in the portrait tooltip: name, size, what it rolled or waits on, and the token's wound status. */
+function groupTooltipLine(combat, group, members, entry, actor) {
   const parts = [
     esc(groupLabel(group)),
     esc($fmt('SDM.InitiativeGroupSize', { count: members.length }))
@@ -48,8 +56,36 @@ function groupTooltipLine(combat, group, members, entry) {
     }
   }
 
+  const band = woundBandOf(actor);
+  if (band) parts.push(esc($l10n(`SDM.LifeBand.${band}`)));
+
   const chip = `<span class="sdm-dock-chip sdm-init-${esc(group)}"></span>`;
   return `<div class="sdm-dock-group-tip">${chip}${parts.join(' · ')}</div>`;
+}
+
+/** Redraws the open carousel portraits of an actor after its life or wound status changes. */
+function refreshPortraitsOf(actor) {
+  if (!actor || !CONFIG.combatTrackerDock) return;
+  const dock = ui.combatDock;
+  if (!dock) return;
+  for (const portrait of dock.portraits ?? []) {
+    if (portrait?.actor?.id !== actor.id) continue;
+    portrait.renderInner?.();
+  }
+}
+
+function onActorLifeUpdated(actor, changed) {
+  if (changed?.system?.life === undefined && changed?.system?.temporary_life === undefined) return;
+  refreshPortraitsOf(actor);
+}
+
+function onEffectHideBand(effect, changed) {
+  const matters = changed
+    ? changed.system?.hideBand !== undefined || changed.disabled !== undefined
+    : !!effect.system?.hideBand;
+  if (!matters) return;
+  const actor = effect.parent?.documentName === 'Actor' ? effect.parent : effect.parent?.actor;
+  refreshPortraitsOf(actor);
 }
 
 /** Gives one portrait the marks of its group, inside or outside the bar (no card of its own). */
@@ -114,7 +150,7 @@ function decoratePortrait(portrait) {
   if (badges.childElementCount) element.append(badges);
 
   if (element.dataset.tooltip) {
-    element.dataset.tooltip += groupTooltipLine(combat, group, members, entry);
+    element.dataset.tooltip += groupTooltipLine(combat, group, members, entry, combatant.actor);
   }
 
   // The module's initiative is white text with a black shadow over a half-transparent white die;
@@ -240,4 +276,8 @@ export function setupCombatTrackerDock() {
   // And once more before the first encounter is drawn
   Hooks.once('ready', () => patchPortraitClass(CONFIG.combatTrackerDock));
   Hooks.on('renderApplicationV2', onRenderApplication);
+  Hooks.on('updateActor', onActorLifeUpdated);
+  Hooks.on('createActiveEffect', effect => onEffectHideBand(effect));
+  Hooks.on('updateActiveEffect', onEffectHideBand);
+  Hooks.on('deleteActiveEffect', effect => onEffectHideBand(effect));
 }
