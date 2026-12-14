@@ -1296,8 +1296,8 @@ $v2-wide: 1100px;
     }
   }
 
-  // A foe's wound status can be kept from the players altogether: the eye beside the rest button,
-  // lit when it is on (its bar and number are hidden anyway)
+  // A foe's wound status can be kept from the players altogether (its bar and number are hidden
+  // anyway): an eye while they get the word, a crossed eye while they get nothing
   .v2-band-toggle {
     display: inline-flex;
     align-items: center;
@@ -1310,15 +1310,15 @@ $v2-wide: 1100px;
 
     i {
       font-size: 12px;
-      opacity: 0.4;
+      opacity: 0.45;
       transition: opacity 0.15s;
     }
 
     &:hover i {
-      opacity: 0.75;
+      opacity: 0.8;
     }
 
-    &:has(input:checked) i {
+    &.is-hidden i {
       opacity: 1;
       color: var(--v2-accent);
     }

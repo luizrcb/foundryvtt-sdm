@@ -8419,15 +8419,15 @@ a.sdm-proto-link.warn {
 
 .application.sheet.sdm.sheet-v2 .v2-band-toggle i {
   font-size: 12px;
-  opacity: 0.4;
+  opacity: 0.45;
   transition: opacity 0.15s;
 }
 
 .application.sheet.sdm.sheet-v2 .v2-band-toggle:hover i {
-  opacity: 0.75;
+  opacity: 0.8;
 }
 
-.application.sheet.sdm.sheet-v2 .v2-band-toggle:has(input:checked) i {
+.application.sheet.sdm.sheet-v2 .v2-band-toggle.is-hidden i {
   opacity: 1;
   color: var(--v2-accent);
 }
