@@ -73,14 +73,20 @@ function diceFaces(roll, { masked = false } = {}) {
   return faces.join('');
 }
 
-/** The formula with its flat modifiers hidden: "1d20 + ??" (dice and their modifiers stay). */
+/**
+ * The formula as a masked card shows it: the dice it rolls, then "??" for its flat modifiers — always,
+ * with one, several or none, and with no sign either, so the card says nothing about them (a "2d6"
+ * beside a "2d6 + ??" would tell the players which creature has a bonus). "1d20 + ??", "??" for a roll
+ * with no dice.
+ */
 export function maskedFormula(roll) {
   if (!roll?.terms?.length) return '';
-  return roll.terms
-    .map(term => (term instanceof foundry.dice.terms.NumericTerm ? '??' : term.formula))
-    .join('')
-    .replace(/\s*([+-])\s*/g, ' $1 ')
-    .trim();
+  const terms = foundry.dice.terms;
+  const plain = (roll.terms ?? []).filter(
+    term => !(term instanceof terms.NumericTerm) && !(term instanceof terms.OperatorTerm)
+  );
+  const dice = plain.map(term => term.formula).join(' + ');
+  return dice ? `${dice} + ??` : '??';
 }
 
 /**
