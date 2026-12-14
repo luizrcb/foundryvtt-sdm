@@ -319,6 +319,8 @@ export class HeroDiceUI {
       flags: {
         sdm: {
           isHeroResult: true,
+          // The roll it changes hides its modifiers: this card does too (its faces, its breakdown)
+          ...(flags?.sdm?.hiddenModifiers ? { hiddenModifiers: true } : {}),
           ...(flags?.sdm?.sourceMessage ? { heroOf: flags.sdm.sourceMessage } : {}),
           // Spending hero dice again on this result: the dice now and the original roll's flags
           ...(changedRoll ? { heroRoll: changedRoll.toJSON(), heroFlags: foundry.utils.deepClone(flags ?? {}) } : {}),

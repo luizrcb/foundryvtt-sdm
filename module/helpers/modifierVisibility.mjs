@@ -49,7 +49,11 @@ export function setupModifierHiding() {
     if (!hidesRollModifiersForViewer()) return;
     const card = html?.querySelector?.('.sdm-card');
     if (card) {
-      card.classList.add('sdm-mods-hidden');
+      // A hero dice result keeps the spender's own dice on show; only the changed roll's faces and its
+      // breakdown (the tooltip: the dice total, the modifiers) stay shut
+      card.classList.add(
+        card.classList.contains('sdm-card-hero') ? 'sdm-hero-mods-hidden' : 'sdm-mods-hidden'
+      );
       return;
     }
     // A core card (an initiative roll): its formula line keeps the dice, not the modifiers, and the

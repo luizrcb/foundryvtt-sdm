@@ -8,8 +8,8 @@
     </div>
     <div class="sdm-roll-dice">
       {{#each heroicTotal as |heroicDice|}}<span class="sdm-die hero{{#unless (contains ../heroicUsed heroicDice.index)}} dropped{{/unless}}">{{heroicDice.result}}</span>{{/each}}
-      {{#each dice}}<span class="sdm-die{{#if (eq original dieFaces)}} max{{/if}}{{#unless isKept}} dropped{{/unless}}">{{original}}</span>{{/each}}
-      {{#each explosions as |explosion|}}{{#each explosion.chain as |face|}}<span class="sdm-die{{#if (eq face explosion.dieFaces)}} max{{/if}}{{#unless explosion.isKept}} dropped{{/unless}}">{{face}}</span>{{/each}}{{/each}}
+      {{#each dice}}<span class="sdm-die sdm-die-secret{{#if (eq original dieFaces)}} max{{/if}}{{#unless isKept}} dropped{{/unless}}">{{original}}</span><span class="sdm-die sdm-die-secret-masked" data-faces="{{dieFaces}}">?</span>{{/each}}
+      {{#each explosions as |explosion|}}{{#each explosion.chain as |face|}}<span class="sdm-die sdm-die-secret{{#if (eq face explosion.dieFaces)}} max{{/if}}{{#unless explosion.isKept}} dropped{{/unless}}">{{face}}</span><span class="sdm-die sdm-die-secret-masked" data-faces="{{explosion.dieFaces}}">?</span>{{/each}}{{/each}}
     </div>
   </div>
     <div class="dice-tooltip sdm-roll-tooltip">

@@ -187,7 +187,8 @@
   // "1d20 + ??" and the dice as "?", without the breakdown tooltip. The real values stay in the
   // message for the Referee.
   .sdm-formula-masked,
-  .sdm-die-masked {
+  .sdm-die-masked,
+  .sdm-die-secret-masked {
     display: none;
   }
   &.sdm-mods-hidden {
@@ -202,6 +203,23 @@
     }
     .sdm-die-masked {
       display: block;
+    }
+    .sdm-roll-box {
+      cursor: default;
+    }
+  }
+
+  // A hero dice result that changed a hidden roll: the spender's own dice stay, the changed roll's
+  // faces become "?" and the breakdown (the tooltip, with the dice total and the modifiers) stays shut
+  &.sdm-hero-mods-hidden {
+    .sdm-die-secret {
+      display: none;
+    }
+    .sdm-die-secret-masked {
+      display: block;
+    }
+    .sdm-roll-tooltip {
+      display: none !important;
     }
     .sdm-roll-box {
       cursor: default;

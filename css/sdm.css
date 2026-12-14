@@ -10704,7 +10704,8 @@ a.sdm-proto-link.warn {
 }
 
 .sdm-card .sdm-formula-masked,
-.sdm-card .sdm-die-masked {
+.sdm-card .sdm-die-masked,
+.sdm-card .sdm-die-secret-masked {
   display: none;
 }
 
@@ -10724,6 +10725,22 @@ a.sdm-proto-link.warn {
 }
 
 .sdm-card.sdm-mods-hidden .sdm-roll-box {
+  cursor: default;
+}
+
+.sdm-card.sdm-hero-mods-hidden .sdm-die-secret {
+  display: none;
+}
+
+.sdm-card.sdm-hero-mods-hidden .sdm-die-secret-masked {
+  display: block;
+}
+
+.sdm-card.sdm-hero-mods-hidden .sdm-roll-tooltip {
+  display: none !important;
+}
+
+.sdm-card.sdm-hero-mods-hidden .sdm-roll-box {
   cursor: default;
 }
 
