@@ -74,6 +74,10 @@ export async function renderNPCMoraleResult(
     };
   }
 
+  // A non-friendly NPC's morale hides its modifiers from players (the Referee keeps them; table view
+  // hides them too)
+  if (speaker && hidesActorRollModifiers(ChatMessage.getSpeakerActor(speaker))) flags['sdm.hiddenModifiers'] = true;
+
   const chatMessageData = {
     content: await renderCard(templateData, roll, $fmt('SDM.RollType', { type: $l10n('SDM.Morale') }), { icon: 'fa-solid fa-flag', tone }),
     flavor: '',

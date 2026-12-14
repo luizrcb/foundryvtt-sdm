@@ -3204,7 +3204,7 @@
   "SDM.SettingsHideFoeDefense": "Ocultar dos jogadores a defesa de inimigos nos cards de ataque",
   "SDM.SettingsHideFoeDefenseHint": "Os jogadores não veem a defesa do alvo nem por quanto acertou ou errou, quando o alvo não é aliado; o dono do alvo continua vendo a própria. O Mediador continua vendo.",
   "SDM.SettingsHideFoeRollModifiers": "Ocultar dos jogadores os modificadores das rolagens de inimigos",
-  "SDM.SettingsHideFoeRollModifiersHint": "Os jogadores veem cards de ataque, habilidade, salvaguarda e iniciativa de NPCs não amigáveis como 1d20 + ??, e os dados 3D sem números. O Mediador continua vendo (exceto na visão da mesa).",
+  "SDM.SettingsHideFoeRollModifiersHint": "Os jogadores veem cards de ataque, habilidade, salvaguarda, iniciativa e moral de NPCs não amigáveis como 1d20 + ??, e os dados 3D sem números. O Mediador continua vendo (exceto na visão da mesa).",
   "SDM.SettingsTableView": "Visão da mesa (ocultar a vida escondida dos jogadores)",
   "SDM.SettingsTableViewHint": "Enquanto ativo, sua tela também oculta o que os jogadores não veem — a vida de atores sem dono, a defesa de inimigos nos cards de ataque e os modificadores das rolagens de inimigos — para uma tela compartilhada com a mesa. Só no cliente do Mediador.",
   "SDM.SettingsReverseShiftKey": "Tecla Shift reversa",
