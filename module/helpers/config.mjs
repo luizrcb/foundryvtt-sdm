@@ -392,6 +392,7 @@ SDM.characterPropertiesToActiveEffects = [
   'system.mental_defense_bonus',
   'system.oldtech.bonus',
   'system.oldtech.roll_mode',
+  'system.one_handed_grip',
   'system.packed_item_slots_bonus',
   'system.pet_slots_bonus',
   'system.power_cost_bonus',

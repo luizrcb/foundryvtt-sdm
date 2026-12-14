@@ -26,6 +26,9 @@ export default class SdmActorBase extends foundry.abstract.TypeDataModel {
       hint: game.i18n.localize('SDM.HandsHint')
     });
 
+    // A trait's grip: close-range two-handed weapons take one hand instead of two (helpers/hands.mjs)
+    schema.one_handed_grip = new fields.BooleanField({ initial: false });
+
     // Counters the actor keeps; effects read them as @actor.counters.<key>.value
     schema.counters = defineCountersField();
 

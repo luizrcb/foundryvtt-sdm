@@ -7,6 +7,8 @@
  * number (`system.hands`), by hand or through an effect, instead of the one its type gives.
  * A versatile weapon can be held with both hands (`twoHandedGrip`): it takes two hands and its
  * damage is the versatile one.
+ * A trait can give a one-handed grip (`system.one_handed_grip`, `oneHandedGrip`): a close-range
+ * two-handed weapon then takes one hand, whatever the item or an effect sets.
  */
 import { GearType, ItemType } from './constants.mjs';
 import { isUnarmedDamageItem } from './itemUtils.mjs';
@@ -67,6 +69,22 @@ export function twoHandedGrip(item) {
 }
 
 /**
+ * A close-range two-handed weapon in a one-handed grip: the actor's `system.one_handed_grip` (a
+ * trait's effect). Ranged two-handed weapons (bows, guns, mortars) are not covered; a missing
+ * or blank range counts as close (as in the rolls). The trait wins over the weapon's own number and
+ * over an effect that changes it.
+ * @param {object} item  A gear item
+ * @returns {boolean}
+ */
+export function oneHandedGrip(item) {
+  const actor = item?.actor ?? item?.parent;
+  if (!actor?.system?.one_handed_grip) return false;
+  if (!featureSet(item?.system?.features).has('two_handed')) return false;
+  const range = item?.system?.weapon?.range;
+  return !range || range === 'close';
+}
+
+/**
  * Hands an item takes: its own `system.hands` (set by hand or an effect), else the default.
  * @param {object} item  A gear item
  * @param {object} [options]
@@ -76,6 +94,8 @@ export function twoHandedGrip(item) {
 export function handsTaken(item, { grip = true } = {}) {
   // Unarmed Damage and natural weapons never take a hand, whatever the item says
   if (isUnarmedDamageItem(item) || featureSet(item?.system?.features).has('natural')) return 0;
+  // A trait's one-handed grip: a close-range two-handed weapon takes one hand, whatever it or an effect says
+  if (oneHandedGrip(item)) return 1;
   // Held with both hands: two, whatever its one-handed number is
   if (grip && twoHandedGrip(item)) return 2;
   const own = item?.system?.hands;
