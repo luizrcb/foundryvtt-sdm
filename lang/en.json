@@ -3922,7 +3922,7 @@
   "SDM.Condition.disengage.Name": "Disengaging",
   "SDM.Condition.disengage.Hint": "Backs away carefully, guarding against counterattacks: no free attack, and it moves up to its speed.",
   "SDM.Condition.flee.Name": "Fleeing",
-  "SDM.Condition.flee.Hint": "Turns its back and runs far away: its foe gets a free attack, with a bonus; foes with guns may attack too.",
+  "SDM.Condition.flee.Hint": "Turns its back and runs far away: one zone more a round; its foe gets a free attack, with a bonus; foes with guns may attack too.",
   "SDM.Condition.careless.Name": "Careless",
   "SDM.Condition.careless.Hint": "Attacks with no regard for its safety: a bonus on its attack; if the enemy survives it gets a free counterattack.",
   "SDM.Condition.furious.Name": "Furious",

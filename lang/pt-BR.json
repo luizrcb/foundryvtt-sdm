@@ -3875,7 +3875,7 @@
   "SDM.Condition.disengage.Name": "Desengajando",
   "SDM.Condition.disengage.Hint": "Recua com cuidado, guardando-se de contra-ataques: não provoca ataque livre e move até a própria velocidade.",
   "SDM.Condition.flee.Name": "Fugindo",
-  "SDM.Condition.flee.Hint": "Vira as costas e corre para longe: o inimigo ganha um ataque livre, com bônus; inimigos com armas de fogo também podem atacar.",
+  "SDM.Condition.flee.Hint": "Vira as costas e corre para longe: uma zona a mais por rodada; o inimigo ganha um ataque livre, com bônus; inimigos com armas de fogo também podem atacar.",
   "SDM.Condition.careless.Name": "Descuidado",
   "SDM.Condition.careless.Hint": "Ataca sem se preocupar com a própria segurança: bônus no ataque; se o inimigo sobreviver, ganha um contra-ataque livre.",
   "SDM.Condition.furious.Name": "Furioso",

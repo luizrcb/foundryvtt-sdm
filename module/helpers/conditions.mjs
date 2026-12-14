@@ -68,9 +68,9 @@ export const CONDITIONS = [
   C('seeInvisible', 'icons/svg/eye.svg', { system: { vision: { enabled: true, senses: { seeInvisibility: true } } } }),
   // Declared actions (the book's Actions): what a combatant is doing until its next turn. They only
   // suggest a bonus or penalty in the roll dialogs (preselected, changeable), with or without the
-  // automation; put on during a combat they end at the start of its next turn. Sprint is a zone more
-  // a round (zones.mjs), also with or without the automation; Disengage and Flee change what a move
-  // provokes (a careful retreat against a free attack)
+  // automation; put on during a combat they end at the start of its next turn. Sprint and Flee are a
+  // zone more a round (zones.mjs), also with or without the automation; Disengage and Flee change what
+  // a move provokes (a careful retreat against a free attack)
   C('charging', 'icons/svg/jump.svg', { tactical: true }),
   C('sprint', 'icons/svg/wingfoot.svg', { tactical: true }),
   C('disengage', 'icons/svg/walk.svg', { tactical: true }),
@@ -315,8 +315,8 @@ function onPreCreateEffect(effect, data, options, userId) {
   const changes = [...(effect.system?.changes ?? [])];
   const add = value => changes.push({ key: defenseKey, value: `${value}`, type: 'add', phase: 'initial', priority: null });
   const update = {};
-  // A declared action's own rule, with or without the automation: Sprint is one zone more a round
-  if (statuses.has('sprint') && !changes.some(change => change.key === 'system.speed')) {
+  // A declared action's own rule, with or without the automation: Sprint and Flee are one zone more a round
+  if (['sprint', 'flee'].some(id => statuses.has(id)) && !changes.some(change => change.key === 'system.speed')) {
     changes.push({ key: 'system.speed', value: '1', type: 'add', phase: 'initial', priority: null });
   }
   if (automated()) {
