@@ -1,4 +1,5 @@
 import { resolveFormulaReferences } from './effectReferences.mjs';
+import { applyChromatypeDice } from './diceTheme.mjs';
 
 /**
  * Amounts typed on items (trigger values, steps, charges and costs; boost cost, extra and damage;
@@ -26,7 +27,7 @@ export function resolveFormula(formula, { item = null, actor = null } = {}) {
 export async function showSideDice(roll) {
   if (!roll?.dice?.length || !game.dice3d) return;
   try {
-    await game.dice3d.showForRoll(roll, game.user, true);
+    await game.dice3d.showForRoll(applyChromatypeDice(roll), game.user, true);
   } catch (error) {
     console.warn('SDM | Dice So Nice could not show a roll', error);
   }

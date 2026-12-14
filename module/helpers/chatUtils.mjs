@@ -1,4 +1,5 @@
 import { detectNat1OrNat20 } from '../rolls/sdmRoll.mjs';
+import { applyChromatypeDice } from './diceTheme.mjs';
 import { $l10n } from './globalUtils.mjs';
 const { DialogV2 } = foundry.applications.api;
 
@@ -73,6 +74,8 @@ export async function createChatMessage({
     const finalSpeaker = speaker || ChatMessage.getSpeaker({ actor });
     const luckySevenRule = game.settings.get('sdm', 'luckySevenRule') || false;
     const rollArray = rolls?.filter(r => r instanceof Roll) ?? [];
+    // The system's cards take the client's chromatype on their 3D dice
+    for (const roll of rollArray) applyChromatypeDice(roll);
 
     // Detect nat1 or nat20 across all provided rolls
     if (checkCritical) {

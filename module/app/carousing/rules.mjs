@@ -3,6 +3,7 @@
  * used by the casino minigames. Kept separate from the app and the socket so the flow is testable.
  */
 import { $l10n, safeEvaluate } from '../../helpers/globalUtils.mjs';
+import { applyChromatypeDice } from '../../helpers/diceTheme.mjs';
 import { removeCashFromActor } from '../../macros/gm/giveCash.mjs';
 import { CAROUSING_SETTING } from './settings.mjs';
 
@@ -85,7 +86,7 @@ export async function rollCost(costPerDie = 100) {
   await roll.evaluate();
   if (game.dice3d) {
     try {
-      await game.dice3d.showForRoll(roll);
+      await game.dice3d.showForRoll(applyChromatypeDice(roll));
     } catch {
       /* 3D dice are optional */
     }

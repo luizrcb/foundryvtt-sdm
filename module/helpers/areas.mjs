@@ -1,5 +1,6 @@
 import { ActorType } from './constants.mjs';
 import { $fmt, $l10n } from './globalUtils.mjs';
+import { applyChromatypeDice } from './diceTheme.mjs';
 import { cardHeader, cardWrap, marginText, resultStrip } from '../rolls/ui/cardParts.mjs';
 import { createChatMessage } from './chatUtils.mjs';
 import { saveDifficultyLabel, saveDifficultyValue } from '../app/save-against.mjs';
@@ -2049,7 +2050,7 @@ export async function hazardEvent(behavior, token, eventName = '') {
       const roll = await new Roll(resolveFormulaReferences(heal, { actor, item }), actor?.getRollData?.() ?? {}).evaluate();
       given = Math.max(Number(roll.total) || 0, 0);
       // The roll goes to the Referee only, as a hazard's damage roll does
-      await roll.toMessage(
+      await applyChromatypeDice(roll).toMessage(
         {
           speaker: ChatMessage.getSpeaker({ alias: behavior.name || behavior.region?.name || '' }),
           flavor: $fmt('SDM.Hazard.HealFlavor', { name: behavior.name || behavior.region?.name || '', target: token.name }),
@@ -2100,7 +2101,7 @@ export async function hazardEvent(behavior, token, eventName = '') {
       amount = Math.max(resisted.amount - areaDamageReduction(token.actor), 0);
       // The roll goes to the Referee only (who can reveal it from the message's menu); applied already,
       // so no apply buttons and no hero dice on it
-      await roll.toMessage(
+      await applyChromatypeDice(roll).toMessage(
         {
           speaker: ChatMessage.getSpeaker({ alias: behavior.name || behavior.region?.name || '' }),
           flavor: $fmt('SDM.Hazard.RollFlavor', { name: behavior.name || behavior.region?.name || '', target: token.name }),

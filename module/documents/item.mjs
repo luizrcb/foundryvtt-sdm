@@ -10,6 +10,7 @@ import {
   syncAnimationLevel
 } from '../helpers/animatedItems.mjs';
 import { createChatMessage } from '../helpers/chatUtils.mjs';
+import { applyChromatypeDice } from '../helpers/diceTheme.mjs';
 import {
   ActorType,
   BURDEN_TYPE_ICONS,
@@ -1484,7 +1485,7 @@ export class SdmItem extends Item {
     await roll.evaluate();
     // If you need to store the value first, uncomment the next line.
 
-    await roll.toMessage({
+    await applyChromatypeDice(roll).toMessage({
       speaker: speaker,
       rollMode: rollMode,
       flavor: label

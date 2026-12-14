@@ -14,6 +14,7 @@
 import { ActorType, ItemType, RollMode } from '../helpers/constants.mjs';
 import { isUnarmedAttackItem } from '../helpers/itemUtils.mjs';
 import { numberValue } from '../helpers/formulas.mjs';
+import { applyChromatypeDice } from '../helpers/diceTheme.mjs';
 import { applyEffectToTargets, applyStatusToTargets, changeLifeOf, damageAbilityOf } from '../app/use-item.mjs';
 import { clearSplashPreview, showSplashPreview, splashTokens, tieButtons, weaponSplash } from '../helpers/areas.mjs';
 import { saveAgainst, saveDifficultyValue } from '../app/save-against.mjs';
@@ -392,7 +393,7 @@ export function bindAttackFeatures(html) {
     const actor = await fromUuid(uuid);
     if (!actor?.isOwner) return ui.notifications.warn(game.i18n.localize('SDM.AttackFeature.NotAllowed'));
     const roll = await new Roll('1d3').evaluate();
-    await roll.toMessage({
+    await applyChromatypeDice(roll).toMessage({
       speaker: ChatMessage.getSpeaker({ actor }),
       flavor: game.i18n.localize('SDM.AttackFeature.SpikedFlavor')
     });

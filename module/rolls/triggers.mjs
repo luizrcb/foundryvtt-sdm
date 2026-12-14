@@ -12,6 +12,7 @@ import { pickItemOfKind, putEffectsOnItem } from '../helpers/itemEffects.mjs';
 import { hasPowerAlbum, isUnarmedAttackItem } from '../helpers/itemUtils.mjs';
 import { payCost, resourceLabel } from './boost.mjs';
 import { numberValue, resolveFormula, rollAmount } from '../helpers/formulas.mjs';
+import { applyChromatypeDice } from '../helpers/diceTheme.mjs';
 import { isLightSource, isLit, lightItem, putOutLight, toggleLight } from '../helpers/lights.mjs';
 import { summonAction } from '../helpers/summons.mjs';
 import { noosphereAction } from '../helpers/noosphere.mjs';
@@ -698,7 +699,7 @@ async function purgeAction(holder, actor, trigger, targets) {
 async function rollAction(holder, actor, trigger) {
   const owner = actor ?? holder.actor;
   const roll = await new Roll(resolveFormula(trigger.roll_formula, { item: holder, actor: owner }), owner?.getRollData?.() ?? {}).evaluate();
-  await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor: owner }), flavor: holder.name });
+  await applyChromatypeDice(roll).toMessage({ speaker: ChatMessage.getSpeaker({ actor: owner }), flavor: holder.name });
 }
 
 /** The one who rolled gains hero dice (or loses them, negative), between 0 and the maximum. */

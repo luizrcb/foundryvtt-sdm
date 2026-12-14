@@ -2,6 +2,7 @@ import { eventTriggers, fireEventTriggers } from '../rolls/triggers.mjs';
 import { areaAttackHits } from './areas.mjs';
 import { ActorType } from './constants.mjs';
 import { $fmt } from './globalUtils.mjs';
+import { applyChromatypeDice } from './diceTheme.mjs';
 import { changeLifeOf } from '../app/use-item.mjs';
 
 /**
@@ -87,7 +88,7 @@ async function fragExplosion(victim, killer) {
   const targets = nextTo(victim).filter(other => other !== victim);
   const roll = await new Roll('1d6').evaluate();
   const esc = foundry.utils.escapeHTML;
-  await roll.toMessage({
+  await applyChromatypeDice(roll).toMessage({
     speaker: ChatMessage.getSpeaker({ actor: killer }),
     flavor: $fmt('SDM.Frag.Explosion', {
       victim: esc(victim.name),
