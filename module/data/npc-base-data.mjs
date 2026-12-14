@@ -23,7 +23,10 @@ export function npcBaseFields() {
         initial: 1,
         min: 0
       }),
-      max: new fields.NumberField({ ...requiredInteger, initial: 1, min: 1 })
+      max: new fields.NumberField({ ...requiredInteger, initial: 1, min: 1 }),
+      // Keep even the words of its wound status from the players (helpers/lifeVisibility.mjs): its bar
+      // and number are hidden anyway, and with this they get nothing in their place
+      hide_band: new fields.BooleanField({ required: true, initial: false })
     }),
 
     morale: new fields.NumberField({ ...requiredInteger, initial: 2, min: 0 }),

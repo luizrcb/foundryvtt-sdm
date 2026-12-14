@@ -1296,6 +1296,34 @@ $v2-wide: 1100px;
     }
   }
 
+  // A foe's wound status can be kept from the players altogether: the eye beside the rest button,
+  // lit when it is on (its bar and number are hidden anyway)
+  .v2-band-toggle {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 6px;
+    cursor: pointer;
+
+    input {
+      display: none;
+    }
+
+    i {
+      font-size: 12px;
+      opacity: 0.4;
+      transition: opacity 0.15s;
+    }
+
+    &:hover i {
+      opacity: 0.75;
+    }
+
+    &:has(input:checked) i {
+      opacity: 1;
+      color: var(--v2-accent);
+    }
+  }
+
   // The NPC's consolidated defenses (its traits, readied gear and effects): the damage types as on
   // the attack cards, each with the most protective mode, and the conditions it can't get
   .v2-npc-defenses {

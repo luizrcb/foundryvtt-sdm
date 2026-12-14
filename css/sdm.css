@@ -8406,6 +8406,32 @@ a.sdm-proto-link.warn {
   color: var(--v2-muted);
 }
 
+.application.sheet.sdm.sheet-v2 .v2-band-toggle {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  cursor: pointer;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-band-toggle input {
+  display: none;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-band-toggle i {
+  font-size: 12px;
+  opacity: 0.4;
+  transition: opacity 0.15s;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-band-toggle:hover i {
+  opacity: 0.75;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-band-toggle:has(input:checked) i {
+  opacity: 1;
+  color: var(--v2-accent);
+}
+
 .application.sheet.sdm.sheet-v2 .v2-npc-defenses {
   grid-column: 1/-1;
   gap: 4px;

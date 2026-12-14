@@ -77,6 +77,8 @@
       {{formGroup fields.resistances.double value=source.system.resistances.double options=resistanceTypes rootId=rootId}}
       {{formGroup fields.resistances.hazards value=source.system.resistances.hazards rootId=rootId}}
     </fieldset>
+    {{! Not an aura copy either (same condition): its bearer's wound status stays hidden while it lasts }}
+    {{formGroup fields.hideBand value=source.system.hideBand rootId=rootId}}
     {{/if}}
 
     {{#if fields.activeWhile}}

@@ -289,7 +289,13 @@ function copyData(effect, sourceActor, sourceName = sourceActor?.name) {
     transfer: false,
     disabled: false,
     statuses: [...(effect.statuses ?? [])],
-    system: { changes, aura: { enabled: false }, ...(heals ? { turnHeal: foundry.utils.deepClone(turnHeal) } : {}) },
+    system: {
+      changes,
+      aura: { enabled: false },
+      ...(heals ? { turnHeal: foundry.utils.deepClone(turnHeal) } : {}),
+      // A veil that keeps its bearer's wound status from the players keeps doing it in the copy
+      ...(effect.system.hideBand ? { hideBand: true } : {})
+    },
     flags: { sdm: { [COPY_FLAG]: effect.uuid, [SOURCE_FLAG]: sourceName ?? '' } }
   };
 }

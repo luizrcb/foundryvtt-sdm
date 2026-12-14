@@ -2,8 +2,9 @@
  * Life visibility (world setting "Hide foes' life from players"): the life bar and number of an actor
  * no player owns that isn't on the players' side are hidden — on the token, its HUD, the combat
  * tracker and the damage/healing cards. In their place the viewers get a word (lifeBand), never the
- * number. The Referee sees them, unless the client "table view" is on (for a screen shared with the
- * table), which applies the same hiding to the Referee's screen.
+ * number — unless the actor keeps that word hidden too (hidesBandWords). The Referee sees them, unless
+ * the client "table view" is on (for a screen shared with the table), which applies the same hiding to
+ * the Referee's screen.
  */
 
 /** Does a player own this actor (a user's assigned character, or OWNER permission for a non-GM)? */
@@ -83,10 +84,32 @@ export function lifeBandOf(value, max) {
   return 'nearDeath';
 }
 
-/** The band word for a viewer who doesn't see this actor's number ('' when it is visible or intact). */
+/**
+ * The band word for a viewer who doesn't see this actor's number ('' when it is visible or intact, or
+ * when even the word stays hidden: hidesBandWords).
+ */
 export function lifeBand(actor, token = null) {
-  if (!hidesLife(actor, token)) return '';
+  if (!hidesLife(actor, token) || hidesBandWords(actor)) return '';
   return lifeBandOf(actor?.system?.life?.value, actor?.system?.life?.max);
+}
+
+/**
+ * The actor keeps even the words of its wound status from the players: its own setting (the NPC
+ * sheet's eye) or an active effect with `hideBand`, on the actor, transferred from an item, or kept on
+ * one (as with resistances). The viewers get nothing in the bar's place.
+ */
+export function hidesBandWords(actor) {
+  if (!actor) return false;
+  if (actor.system?.life?.hide_band) return true;
+  for (const effect of actor.allApplicableEffects?.() ?? []) {
+    if (effect.active && effect.system?.hideBand) return true;
+  }
+  for (const item of actor.items ?? []) {
+    for (const effect of item.effects ?? []) {
+      if (!effect.transfer && effect.active && effect.system?.hideBand) return true;
+    }
+  }
+  return false;
 }
 
 /** Should this actor's life bar and number be hidden from the current user (a foe no player owns)? */

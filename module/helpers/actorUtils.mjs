@@ -2,7 +2,7 @@ import { addNpcExtras } from './npcExtras.mjs';
 import { applyNpcProfile, FLAG as NPC_PROFILE_FLAG } from './npcVariability.mjs';
 import { SdmItem } from '../documents/item.mjs';
 import { ActorType } from './constants.mjs';
-import { lifeBandOf } from './lifeVisibility.mjs';
+import { hidesBandWords, lifeBandOf } from './lifeVisibility.mjs';
 import { templatePath } from './templates.mjs';
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -706,8 +706,9 @@ export async function postLifeChange(actor, damageValue = 0, multiplier = 1, opt
 
   // Color for life bar (keep original)
   const hpColor = percentToHpColor(percentAfter);
-  // The words a player gets instead of the number (a foe's life, world setting): after the change
-  const conditionBand = lifeBandOf(afterLife, lifeMax);
+  // The words a player gets instead of the number (a foe's life, world setting): after the change —
+  // none when its wound status stays hidden even as words (helpers/lifeVisibility.mjs)
+  const conditionBand = hidesBandWords(actor) ? '' : lifeBandOf(afterLife, lifeMax);
 
   const ctx = {
     messageId: foundry.utils.randomID(),

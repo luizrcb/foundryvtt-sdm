@@ -227,6 +227,13 @@ export class SDMActiveEffectData extends foundry.data.ActiveEffectTypeDataModel 
       activeWhile: new fields.StringField({ required: true, blank: true, initial: '', choices: ACTIVE_WHILE, label: $l10n('SDM.ActiveWhile.Label'), hint: $l10n('SDM.ActiveWhile.Hint') }),
       // What its bearer resists while it lasts, by damage type or group (helpers/damage.mjs)
       resistances: defineResistancesField(),
+      // Its bearer's wound status stays off the token, the tracker and the cards for the players, while
+      // it lasts (helpers/lifeVisibility.mjs)
+      hideBand: new fields.BooleanField({
+        initial: false,
+        label: $l10n('SDM.EffectHideBand.Label'),
+        hint: $l10n('SDM.EffectHideBand.Hint')
+      }),
       // The Noosphere (helpers/noosphere.mjs): an active effect that opens the way in, and one that is
       // switched on only while its bearer is in the plane
       noosphereAccess: new fields.BooleanField({

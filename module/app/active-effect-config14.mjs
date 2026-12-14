@@ -202,6 +202,8 @@ export default class SdmActiveEffectConfig14 extends ActiveEffectConfig {
       // What it resists while it lasts (actor effects, transferred item effects, mods on an item)
       context.fields.resistances = this.document.system.schema.fields.resistances?.fields;
       context.canResistances = !!context.fields.resistances && !this.document.getFlag('sdm', 'fromAura');
+      // Its bearer's wound status stays hidden while it lasts (helpers/lifeVisibility.mjs)
+      context.fields.hideBand = this.document.system.schema.fields.hideBand;
       context.resistanceTypes = Object.entries(damageTypeChoices({ groups: true })).map(([value, label]) => ({ value, label }));
       // The creature tags an aura reaches (the same list as the sheets)
       context.tagOptions = tagAxes().flatMap(axis => axis.tags).map(tag => ({ value: tag.slug, label: tag.label }));

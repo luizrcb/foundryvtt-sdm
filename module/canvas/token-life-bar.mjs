@@ -216,9 +216,28 @@ function onRenderTokenHUD(hud, html) {
   }
 }
 
+/**
+ * An effect that hides (or stops hiding) its bearer's wound status: the token's words and the tracker
+ * follow it at once (nothing else would render them again).
+ */
+function onEffectHidesBand(effect, changed) {
+  const matters = changed
+    ? changed.system?.hideBand !== undefined || changed.disabled !== undefined
+    : !!effect.system?.hideBand;
+  if (!matters) return;
+  const actor = effect.parent?.documentName === 'Actor' ? effect.parent : effect.parent?.actor;
+  if (!actor) return;
+  for (const token of actor.getActiveTokens()) token.renderFlags.set({ refreshTooltip: true });
+  if (actor.inCombat) ui.combat?.render();
+  if (canvas?.tokens?.hud?.object?.actor === actor) canvas.tokens.hud.render();
+}
+
 export function setupTokenLifeBar() {
   Hooks.on('renderTokenHUD', onRenderTokenHUD);
   CONFIG.Token.objectClass = SdmToken;
   Hooks.on('updateActor', onActorUpdated);
+  Hooks.on('createActiveEffect', effect => onEffectHidesBand(effect));
+  Hooks.on('updateActiveEffect', onEffectHidesBand);
+  Hooks.on('deleteActiveEffect', effect => onEffectHidesBand(effect));
   Hooks.on('renderCombatTracker', onRenderCombatTracker);
 }
