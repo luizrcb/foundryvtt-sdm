@@ -1,5 +1,4 @@
 import { slugifyName } from './effectReferences.mjs';
-import { featureEnabled } from './features.mjs';
 import { numberValue } from './formulas.mjs';
 import { $fmt, $l10n } from './globalUtils.mjs';
 
@@ -183,7 +182,7 @@ export async function removeCounter(item, key) {
 
 /** At the end of a combat, the active Referee resets the counters marked for it on everyone who fought. */
 async function onCombatEnded(combat) {
-  if (game.users.activeGM?.id !== game.user.id || !featureEnabled('counters')) return;
+  if (game.users.activeGM?.id !== game.user.id) return;
   const actors = new Set(combat.combatants.map(combatant => combatant.actor).filter(Boolean));
   for (const actor of actors) {
     // Cooldowns are timed in combat: the fight is over, they're done
@@ -221,13 +220,12 @@ async function resetActorCounters(actor, each) {
 
 /** Its owner rested: the counters that reset on rest (the actor's and its items'). */
 export async function resetCountersOnRest(actor) {
-  if (!featureEnabled('counters')) return;
   await resetActorCounters(actor, 'rest');
 }
 
 /** A new game day (the world date changed): the active Referee resets the "each day" counters. */
 async function onWorldTimeChanged(worldTime, delta) {
-  if (game.users.activeGM?.id !== game.user.id || !featureEnabled('counters') || !delta) return;
+  if (game.users.activeGM?.id !== game.user.id || !delta) return;
   const calendar = game.time?.calendar;
   const dayOf = time => {
     const c = calendar?.timeToComponents?.(time);
@@ -240,7 +238,7 @@ async function onWorldTimeChanged(worldTime, delta) {
 
 /** New round: everyone's "each round" counters; new turn: the acting combatant's "each turn" counters. */
 async function onCombatAdvanced(combat, changed) {
-  if (game.users.activeGM?.id !== game.user.id || !featureEnabled('counters')) return;
+  if (game.users.activeGM?.id !== game.user.id) return;
   if (!('round' in changed) && !('turn' in changed)) return;
   if ('round' in changed) {
     const actors = new Set(combat.combatants.map(combatant => combatant.actor).filter(Boolean));

@@ -13,7 +13,7 @@ import { noteLifeSource } from '../integrations/systemHooks.mjs';
  * rules. `charmed`, `incapacitated` and `suffocating` are the system's own (the book has none): the
  * first the emotional kin of `controlled` (a love philter or an enchantment — it won't attack the
  * charmer, and it ends if the charmer harms it); the others as D&D has them (can't act; no air). The
- * automation (world setting "Automate conditions", off by default) adds:
+ * automation adds:
  *  - start of turn: bleeding loses 1 life, burning and suffocating 1d4; stunned, paralyzed,
  *    unconscious, asleep, incapacitated and petrified lose the turn, and so does surprised (its first
  *    turn: then it's over); grabbed is reminded to save, frightened to test morale, charmed is
@@ -24,7 +24,7 @@ import { noteLifeSource } from '../integrations/systemHooks.mjs';
  *  - corroded −1 defense, slowed −2 defense and −1 speed; weakened halves damage dealt (noted on the roll);
  *  - advantage / disadvantage preselected in the roll dialog (see conditionRollMode).
  * A selected `deaf` token silences this client while it is selected (Foundry's global mute — music,
- * ambience and interface — restored when it is released), with or without the automation.
+ * ambience and interface — restored when it is released).
  * Foundry's ids are kept (stun, prone, poison…), so items using them keep working.
  */
 
@@ -57,7 +57,7 @@ export const CONDITIONS = [
   C('fly', 'icons/svg/wing.svg'),
   // From the compendium texts: stealth (hide, unseen), "can't be surprised", mind control, and what
   // sees through invisibility (Eyes of Akaula, Eerie Sense). The Sees invisible status also gives the
-  // token the sense of the same name (helpers/vision.mjs), with or without the automation.
+  // token the sense of the same name (helpers/vision.mjs).
   // Own icon: the core hooded figures are taken (mad) or black, and look alike once darkened on sheets
   C('hidden', 'systems/sdm/assets/icons/conditions/hidden.svg'),
   C('surprised', 'systems/sdm/assets/icons/conditions/surprised.svg'),
@@ -67,10 +67,9 @@ export const CONDITIONS = [
   // and the effect's Vision tab shows it, locked
   C('seeInvisible', 'icons/svg/eye.svg', { system: { vision: { enabled: true, senses: { seeInvisibility: true } } } }),
   // Declared actions (the book's Actions): what a combatant is doing until its next turn. They only
-  // suggest a bonus or penalty in the roll dialogs (preselected, changeable), with or without the
-  // automation; put on during a combat they end at the start of its next turn. Sprint and Flee are a
-  // zone more a round (zones.mjs), also with or without the automation; Disengage and Flee change what
-  // a move provokes (a careful retreat against a free attack)
+  // suggest a bonus or penalty in the roll dialogs (preselected, changeable); put on during a combat
+  // they end at the start of its next turn. Sprint and Flee are a zone more a round (zones.mjs);
+  // Disengage and Flee change what a move provokes (a careful retreat against a free attack)
   C('charging', 'icons/svg/jump.svg', { tactical: true }),
   C('sprint', 'icons/svg/wingfoot.svg', { tactical: true }),
   C('disengage', 'icons/svg/walk.svg', { tactical: true }),
@@ -89,14 +88,6 @@ export const CONDITIONS = [
 
 /** The declared-action conditions (short, until the combatant's next turn). */
 export const TACTICAL_CONDITIONS = CONDITIONS.filter(c => c.tactical).map(c => c.id);
-
-const automated = () => {
-  try {
-    return game.settings.get('sdm', 'automateConditions');
-  } catch {
-    return false;
-  }
-};
 
 /** Init: the system's condition list replaces Foundry's. */
 export function configureConditions() {
@@ -128,17 +119,17 @@ const has = (actor, id) => !!actor?.statuses?.has?.(id);
  * paralyzed, unconscious, stunned, surprised or (melee) prone target, disadvantage against an
  * invisible, hidden or (ranged) prone one — unless the attacker sees invisible (or senses it: vision);
  * an invisible or hidden attacker has advantage, unless the target sees or senses it. Advantage and disadvantage cancel out.
- * Without the automation only the declared actions count (tacticalRollAdvice).
+ * The declared actions (tacticalRollAdvice) also count.
  */
 export function conditionRollMode(actor, options = {}) {
-  const automatic = automated() ? automatedRollMode(actor, options) : null;
+  const automatic = automatedRollMode(actor, options);
   const tactical = tacticalRollAdvice(actor, options).mode;
   if (!automatic) return tactical;
   if (!tactical) return automatic;
   return automatic === tactical ? automatic : null;
 }
 
-/** The automation's part (conditionRollMode). */
+/** The conditions' part of the roll mode (conditionRollMode). */
 function automatedRollMode(actor, { attack = '', ability = '', target = null, isAttack = false, isAbility = false } = {}) {
   if (!actor) return null;
   let advantage = false;
@@ -166,8 +157,8 @@ function automatedRollMode(actor, { attack = '', ability = '', target = null, is
 }
 
 /**
- * Declared actions (always, not only with the automation): a bonus or penalty they suggest for a roll
- * and why. The book gives no size: advantage / disadvantage is preselected and the bonus / penalty
+ * Declared actions: a bonus or penalty they suggest for a roll and why. The book gives no size:
+ * advantage / disadvantage is preselected and the bonus / penalty
  * row is there to pick a modifier instead.
  *  - the roller: charging and careless attack with a bonus; suppressed rolls (attacks, ability checks)
  *    with a penalty;
@@ -229,7 +220,7 @@ export function combineRollModes(base, fromConditions) {
 
 /** Weakened: damage dealt is halved (noted on the roll title; the Referee halves it). */
 export function isWeakened(actor) {
-  return automated() && has(actor, 'weakened');
+  return has(actor, 'weakened');
 }
 
 /* -------------------------------------------- */
@@ -269,7 +260,7 @@ export function saveAdvantageSource(actor, statusId) {
   return null;
 }
 
-/** Immunities (a rule of the items, not of the automation): the condition isn't put on, with a note. */
+/** Immunities (a rule of the items): the condition isn't put on, with a note. */
 function onPreCreateImmune(effect, data, options, userId) {
   const actor = effect.parent;
   if (!(actor instanceof Actor) || options?.sdmIgnoreImmunity) return;
@@ -315,21 +306,19 @@ function onPreCreateEffect(effect, data, options, userId) {
   const changes = [...(effect.system?.changes ?? [])];
   const add = value => changes.push({ key: defenseKey, value: `${value}`, type: 'add', phase: 'initial', priority: null });
   const update = {};
-  // A declared action's own rule, with or without the automation: Sprint and Flee are one zone more a round
+  // Declared action: Sprint and Flee are one zone more a round
   if (['sprint', 'flee'].some(id => statuses.has(id)) && !changes.some(change => change.key === 'system.speed')) {
     changes.push({ key: 'system.speed', value: '1', type: 'add', phase: 'initial', priority: null });
   }
-  if (automated()) {
-    if (statuses.has('corrode')) add(-1);
-    if (statuses.has('slowed')) {
-      add(-2);
-      // Half movement: one step slower on the speed scale (zones per round, see zones.mjs)
-      changes.push({ key: 'system.speed', value: '-1', type: 'add', phase: 'initial', priority: null });
-    }
-    // Stunned (loses the next turn), blinded and confused (one round): 1 round unless set otherwise
-    if (['stun', 'blind', 'confused'].some(id => statuses.has(id)) && !data.duration?.value) {
-      update.duration = { value: 1, units: 'rounds', expiry: 'turnEnd' };
-    }
+  if (statuses.has('corrode')) add(-1);
+  if (statuses.has('slowed')) {
+    add(-2);
+    // Half movement: one step slower on the speed scale (zones per round, see zones.mjs)
+    changes.push({ key: 'system.speed', value: '-1', type: 'add', phase: 'initial', priority: null });
+  }
+  // Stunned (loses the next turn), blinded and confused (one round): 1 round unless set otherwise
+  if (['stun', 'blind', 'confused'].some(id => statuses.has(id)) && !data.duration?.value) {
+    update.duration = { value: 1, units: 'rounds', expiry: 'turnEnd' };
   }
   if (changes.length !== (effect.system?.changes ?? []).length) update['system.changes'] = changes;
   if (Object.keys(update).length) effect.updateSource(update);
@@ -344,7 +333,7 @@ async function note(actor, key, data = {}) {
 
 /** Start of a combatant's turn: damage over time and reminders. Active Referee only. */
 async function onCombatTurn(combat, changed) {
-  if (!automated() || game.users.activeGM?.id !== game.user.id) return;
+  if (game.users.activeGM?.id !== game.user.id) return;
   if (!('turn' in changed) && !('round' in changed)) return;
   const actor = combat.combatant?.actor;
   if (!actor) return;
@@ -381,7 +370,7 @@ async function onCombatTurn(combat, changed) {
 
 /** The defeat roll: 7 knocks out until the end of the fight, 8–11 lose the next turn. */
 export async function applyDefeatCondition(actor, total) {
-  if (!automated() || !actor) return;
+  if (!actor) return;
   if (total === 7 && !has(actor, 'unconscious')) {
     await actor.toggleStatusEffect('unconscious', { active: true });
     const effect = actor.effects.find(e => e.statuses?.has('unconscious'));
@@ -393,7 +382,7 @@ export async function applyDefeatCondition(actor, total) {
 
 /** Knocked out by the defeat roll: up again when the fight ends. */
 async function onCombatEnded(combat) {
-  if (!automated() || game.users.activeGM?.id !== game.user.id) return;
+  if (game.users.activeGM?.id !== game.user.id) return;
   for (const actor of new Set(combat.combatants.map(c => c.actor).filter(Boolean))) {
     const ids = actor.effects.filter(e => e.getFlag('sdm', 'untilCombatEnd')).map(e => e.id);
     if (ids.length) await deleteEffects(actor, ids);
@@ -402,7 +391,7 @@ async function onCombatEnded(combat) {
 
 /** Asleep: being hurt wakes you up. */
 async function onActorHurt(actor, changes, options, userId) {
-  if (!automated() || game.users.activeGM?.id !== game.user.id || !has(actor, 'sleep')) return;
+  if (game.users.activeGM?.id !== game.user.id || !has(actor, 'sleep')) return;
   const before = options?.sdmLifeBefore;
   const now = foundry.utils.getProperty(changes, 'system.life.value');
   if (before === undefined || now === undefined || now >= before) return;
@@ -486,11 +475,11 @@ function onRenderTokenHUD(hud, html) {
 /* -------------------------------------------- */
 
 // The condition gives its actor's tokens the See Invisibility sense (helpers/vision: an effect that
-// carries the status counts as one), with or without the automation.
+// carries the status counts as one).
 
 /** A hidden attacker is seen once it attacks (on the attacker's user's game). */
 async function onAttackMessage(message, options, userId) {
-  if (!automated() || userId !== game.user.id) return;
+  if (userId !== game.user.id) return;
   const check = message.getFlag?.('sdm', 'triggerCheck');
   if (check?.kind !== 'attack') return;
   const actor = fromUuidSync(check.actor);

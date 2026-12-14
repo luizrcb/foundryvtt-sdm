@@ -1,4 +1,3 @@
-import { featureEnabled } from './features.mjs';
 import { counterMax, counterReset } from './counters.mjs';
 
 /**
@@ -13,7 +12,7 @@ export const USES_MODES = { left: 'SDM.Uses.Mode.left', spent: 'SDM.Uses.Mode.sp
 /** The counter holding the item's uses, or null. */
 export function getUsesCounter(item) {
   const key = item?.system?.uses?.counter;
-  if (!key || !featureEnabled('counters')) return null;
+  if (!key) return null;
   const counter = item.system.counters?.[key];
   if (!counter) return null;
   return {

@@ -38,7 +38,7 @@ export function registerHandlebarsHelpers() {
   $$('sdmIsLight', item => isLightSource(item));
   // A damage type's icon, for the field that chooses it ('' when the field is empty)
   $$('sdmDamageTypeIcon', type => damageTypeIconHtml(type));
-  // Optional systems the GM can turn off: {{#if (sdmFeature 'counters')}}
+  // Optional system the GM can turn off: {{#if (sdmFeature 'lights')}}
   $$('sdmFeature', name => featureEnabled(name));
   // Counters: reset each round / turn of a combat
   $$('sdmCounterResetChoices', () => ({

@@ -1,7 +1,7 @@
 {{! Effects Tab }}
 <section class='tab effects scrollable {{tab.cssClass}}' data-group='primary' data-tab='effects'>
   {{!-- Damage boost paid with a resource (weapons) --}}
-  {{#if (and (sdmFeature 'boost') (eq item.type 'gear') (or (eq system.type 'weapon') (has system.features 'weapon')))}}
+  {{#if (and (eq item.type 'gear') (or (eq system.type 'weapon') (has system.features 'weapon')))}}
   <div class="sdm-counters sdm-boost">
     <header>
       <label><input type="checkbox" name="system.boost.enabled" {{checked system.boost.enabled}} /> <strong>{{localize 'SDM.Boost.Enabled'}}</strong></label>

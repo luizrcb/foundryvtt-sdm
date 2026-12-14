@@ -1,4 +1,3 @@
-import { featureEnabled } from '../helpers/features.mjs';
 import { $l10n } from '../helpers/globalUtils.mjs';
 import { canDrawAreas, drawArea } from '../helpers/areas.mjs';
 import { newDay, newSession, newWeek } from '../helpers/onceAbilities.mjs';
@@ -54,7 +53,7 @@ export default class WtfTab extends HandlebarsApplicationMixin(AbstractSidebarTa
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     context.isGM = game.user.isGM;
-    context.counters = featureEnabled('counters');
+    context.counters = true;
     context.canDrawAreas = canDrawAreas();
     // FXMaster's weather for the viewed scene (no Calendaria keeping it)
     context.weather = weatherPickerOn() && canvas?.scene ? { choices: weatherChoices(), current: currentWeather() } : null;

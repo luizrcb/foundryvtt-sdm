@@ -17,9 +17,9 @@ export function getPowerCost(actorSystem = {}, powerData = {}, overcharge = fals
   return Math.max(cost - bonus, level === 0 ? 0 : 1);
 }
 
-/** Does this actor pay power costs (characters, automation on)? */
+/** Does this actor pay power costs (characters)? */
 export function paysPowerCost(actor) {
-  return actor?.type === ActorType.CHARACTER && game.settings.get('sdm', 'automatePowerCost');
+  return actor?.type === ActorType.CHARACTER;
 }
 
 /** Life the caster can spend (temporary life is spent first). */

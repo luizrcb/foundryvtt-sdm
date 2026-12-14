@@ -2,7 +2,6 @@ import { SdmActor } from '../documents/actor.mjs';
 import { TILE_SENSES } from '../canvas/detectionModes.mjs';
 import { $l10n } from '../helpers/globalUtils.mjs';
 import { templatePath } from '../helpers/templates.mjs';
-import { featureEnabled } from '../helpers/features.mjs';
 import { bindTriggerDrops, triggerEditorContext } from '../sheets/item-sheet.mjs';
 import { carriesSeeInvisible, visionModeChoices, visionSenseChoices } from '../helpers/vision.mjs';
 import { damageTypeChoices } from '../helpers/damage.mjs';
@@ -73,7 +72,7 @@ export default class SdmActiveEffectConfig14 extends ActiveEffectConfig {
   get showsTriggers() {
     const parent = this.document.parent;
     // In a compendium a mod effect has no parent item yet: its triggers are edited there too
-    return (parent?.documentName === 'Item' || !parent) && !!this.document.system?.isItemMod && featureEnabled('triggers');
+    return (parent?.documentName === 'Item' || !parent) && !!this.document.system?.isItemMod;
   }
 
   /** Vision: on any effect that can reach an actor (not item mods, not aura copies). */

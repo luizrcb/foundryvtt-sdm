@@ -724,11 +724,8 @@ export function registerSystemSettings() {
     }
   });
 
-  // Optional systems (on by default): roll triggers, counters, damage boost, token light from items
+  // Optional system (on by default): token light from items
   for (const [key, label] of [
-    ['enableTriggers', 'SDM.SettingsEnableTriggers'],
-    ['enableCounters', 'SDM.SettingsEnableCounters'],
-    ['enableDamageBoost', 'SDM.SettingsEnableDamageBoost'],
     ['enableItemLights', 'SDM.SettingsEnableItemLights']
   ]) {
     game.settings.register('sdm', key, {
@@ -754,16 +751,6 @@ export function registerSystemSettings() {
 
   // Auras (on by default; off while the Aura Effects module is active)
   registerAuraSettings();
-
-  // Conditions: damage over time, lost turns, roll modes… (beyond what the game's texts say, on by default)
-  game.settings.register('sdm', 'automateConditions', {
-    name: 'SDM.SettingsAutomateConditions',
-    hint: 'SDM.SettingsAutomateConditionsHint',
-    scope: 'world',
-    restricted: true,
-    type: Boolean,
-    default: true
-  });
 
   // Damage rolled with a target (or from the card of an attack that hit one) is applied to it at once
   game.settings.register('sdm', 'autoApplyDamage', {
@@ -823,15 +810,6 @@ export function registerSystemSettings() {
     restricted: true,
     type: Boolean,
     default: false
-  });
-
-  game.settings.register('sdm', 'automatePowerCost', {
-    name: 'SDM.SettingsAutomatePowerCost',
-    hint: 'SDM.SettingsAutomatePowerCostHint',
-    scope: 'world',
-    restricted: true,
-    type: Boolean,
-    default: true
   });
 
   game.settings.register('sdm', 'healingHouseRule', {

@@ -1,7 +1,6 @@
 import { applyNpcProfile, getNpcProfile } from '../helpers/npcVariability.mjs';
 import { applyFormAbilities, applyFormNumbers, dismissForm, itemFormOn, itemForms, takeItemForm } from '../helpers/forms.mjs';
 import { applyBondAbilities, applyBondMirrorAway, applyBondPlayerXp, redirectBorrowed, redirectPlayerXp } from '../helpers/bonds.mjs';
-import { featureEnabled } from '../helpers/features.mjs';
 import { canLeaveLight, isLightSource, isLit, leaveLight, lightBlockedReason, lightItem, putOutLight } from '../helpers/lights.mjs';
 import { blockedReason, isDormantEffect, showsUse, useItem } from '../app/use-item.mjs';
 import { resetCounters } from '../helpers/counters.mjs';
@@ -1763,7 +1762,7 @@ export class SdmActor extends Actor {
         icon: '<i class="fa-solid fa-dice"></i>',
         visible: target => {
           const item = this.sheet._getEmbeddedDocument(target);
-          return this.isOwner && featureEnabled('counters') && heroDieCounters(item).length > 0;
+          return this.isOwner && heroDieCounters(item).length > 0;
         },
         onClick: async (event, target) => {
           await rechargeWithHeroDie(this.sheet._getEmbeddedDocument(target));
@@ -1774,7 +1773,7 @@ export class SdmActor extends Actor {
         icon: '<i class="fa-solid fa-rotate-left"></i>',
         visible: target => {
           const item = this.sheet._getEmbeddedDocument(target);
-          return this.isOwner && featureEnabled('counters') && Object.keys(item?.system?.counters ?? {}).length > 0;
+          return this.isOwner && Object.keys(item?.system?.counters ?? {}).length > 0;
         },
         onClick: async (event, target) => {
           await resetCounters(this.sheet._getEmbeddedDocument(target));

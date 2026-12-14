@@ -135,7 +135,7 @@ const WORLD_TABS = [
     id: 'combat',
     icon: 'fa-solid fa-crosshairs',
     sections: [
-      { legend: 'SDM.Menu.Combat.Name', keys: ['initiativeTieBreak', 'groupPlayersToFriendlyTokens', 'rerollInitiativeEveryRound', 'initiativeFormula', 'effectExpiryAction', 'automateConditions', 'autoApplyDamage', 'hideFoeDefense', 'hideFoeRollModifiers'] },
+      { legend: 'SDM.Menu.Combat.Name', keys: ['initiativeTieBreak', 'groupPlayersToFriendlyTokens', 'rerollInitiativeEveryRound', 'initiativeFormula', 'effectExpiryAction', 'autoApplyDamage', 'hideFoeDefense', 'hideFoeRollModifiers'] },
       { legend: 'SDM.Menu.Zones.Name', keys: ['distanceUnit', 'defaultZoneScale', 'zoneRangeCheck', 'freeAttackRulerWarning', 'freeAttackReminder', 'zoneRuler', 'zoneHighlight'] }
     ]
   },
@@ -151,7 +151,7 @@ const WORLD_TABS = [
     id: 'systems',
     icon: 'fa-solid fa-toggle-on',
     sections: [
-      { legend: 'SDM.Menu.CoreRules.Optional', keys: ['automatePowerCost', 'enableTriggers', 'enableCounters', 'enableDamageBoost', 'enableItemLights', 'enableAuras', 'enableVisualEffects', 'playMisses', 'enableConditionFilters', 'continueAfterDeath'] }
+      { legend: 'SDM.Menu.CoreRules.Optional', keys: ['enableItemLights', 'enableAuras', 'enableVisualEffects', 'playMisses', 'enableConditionFilters', 'continueAfterDeath'] }
     ]
   },
   {

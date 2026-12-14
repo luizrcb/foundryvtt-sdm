@@ -144,7 +144,6 @@ function holdersTriggers(
  * gear, traits and burdens. Filters: the kind of attack, the ability ('' = any).
  */
 export function actorTriggers(actor, rollKind, roll, { attack = '', ability = '', success = null, withItem = '' } = {}) {
-  if (!featureEnabled('triggers')) return [];
   const chosen = rollKind === 'attack' && withItem ? actor.items.get(withItem) ?? null : null;
   return holdersTriggers(watchingItems(actor), rollKind, roll, { attack, ability, success, chosen });
 }
@@ -156,7 +155,7 @@ export function actorTriggers(actor, rollKind, roll, { attack = '', ability = ''
  */
 export function eventTriggers(actor, kind, { attack = '' } = {}) {
   const fired = [];
-  if (!actor || !featureEnabled('triggers')) return fired;
+  if (!actor) return fired;
   const holders = [...watchingItems(actor)];
   const partner = kind === 'kill' ? bondPartner(actor) : null;
   if (partner) holders.push(...partnerWatchItems(actor, partner));
@@ -219,7 +218,6 @@ function isAttackGear(item) {
  */
 export function attackTriggers(actor, roll, attack = '', success = null, { withItem = '' } = {}) {
   const fired = actorTriggers(actor, 'attack', roll, { attack, success, withItem });
-  if (!featureEnabled('triggers')) return fired;
   const partner = bondPartner(actor);
   if (!partner) return fired;
   const chosen = withItem ? actor.items.get(withItem) ?? null : null;
@@ -246,7 +244,7 @@ function watchesItem(trigger, holder, item) {
  * is the weapon character's own: its traits, burdens and gear that is not mirrored here count too.
  */
 export function itemRollTriggers(item, rollKind, roll, { power = '', ...options } = {}) {
-  if (!featureEnabled('triggers') || !item) return [];
+  if (!item) return [];
   const name = `${power ?? ''}`.trim().toLowerCase();
   const holders = [item, ...watchingItems(item.actor).filter(other => other.id !== item.id)];
   const partner = isBondMirror(item) ? bondPartner(item.actor) : null;
@@ -1195,8 +1193,8 @@ async function fireChangeTriggers(fired, actor) {
 
 /** After an item update: its own counter triggers and its charge triggers. */
 async function onUpdateItemCounters(item, changes, options, userId) {
-  if (userId !== game.user.id || !featureEnabled('triggers') || chainDepth >= MAX_CHAIN) return;
-  const counters = featureEnabled('counters') ? options?.sdmCountersBefore : null;
+  if (userId !== game.user.id || chainDepth >= MAX_CHAIN) return;
+  const counters = options?.sdmCountersBefore;
   const charges = options?.sdmChargesBefore;
   if (!counters && charges === undefined) return;
   const fired = [];
@@ -1220,7 +1218,7 @@ async function onUpdateItemCounters(item, changes, options, userId) {
 async function onUpdateActorCounters(actor, changes, options, userId) {
   const before = options?.sdmActorCountersBefore;
   if (!before || userId !== game.user.id) return;
-  if (!featureEnabled('triggers') || !featureEnabled('counters') || chainDepth >= MAX_CHAIN) return;
+  if (chainDepth >= MAX_CHAIN) return;
   const fired = [];
   for (const item of watchingItems(actor)) {
     for (const trigger of itemTriggers(item)) {

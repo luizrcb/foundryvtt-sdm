@@ -1,12 +1,9 @@
 /**
- * Optional systems the GM can turn off (Core Rules settings, all on by default):
- * roll triggers, counters, damage boost and token light from items. Off hides their sections and skips their automation;
- * the data stays on items and actors and comes back when turned on again.
+ * Optional system the GM can turn off (Core Rules settings, on by default): token light from items.
+ * Off hides its sections and skips its automation; the data stays on items and actors and comes
+ * back when turned on again. Roll triggers, counters and damage boost are always on.
  */
 export const FEATURE_SETTINGS = {
-  triggers: 'enableTriggers',
-  counters: 'enableCounters',
-  boost: 'enableDamageBoost',
   lights: 'enableItemLights'
 };
 
