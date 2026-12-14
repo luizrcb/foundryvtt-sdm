@@ -134,17 +134,22 @@ export default function registerTextEditorEnrichers() {
   });
 
   $('body').on('click', 'a.defeat-roll', event => {
-    const data = event.target?.dataset ?? {};
+    const link = event.target?.closest?.('a.defeat-roll') ?? event.currentTarget;
+    const data = link?.dataset ?? {};
 
     if (!data.command) return;
 
-    const actor = game.user?.character || canvas?.tokens?.controlled[0]?.actor;
+    // The life card names its own character (falling to 0 life); other links use the selected actor
+    const actor = data.actorUuid
+      ? fromUuidSync(data.actorUuid)
+      : game.user?.character || canvas?.tokens?.controlled[0]?.actor;
     if (!actor) {
       ui.notifications.warn($l10n('SDM.NoValidActor'));
       return;
     }
 
-    if (actor.type === ActorType.CARAVAN) return;
+    // Defeat rolls are for characters only
+    if (actor.type !== ActorType.CHARACTER) return;
 
     return actor.performHudAction('defeat', 'defeat', {}, true);
   });

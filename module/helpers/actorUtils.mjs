@@ -641,8 +641,6 @@ function percentToHpColor(percent) {
 
 export async function postLifeChange(actor, damageValue = 0, multiplier = 1, opts = {}) {
   if (!actor) return;
-  // The change is already on the card that caused it (applied line, heal line, correction): no card
-  if (opts.silent) return;
 
   // Normalize numeric inputs
   const dv = Number(damageValue) || 0;
@@ -653,52 +651,61 @@ export async function postLifeChange(actor, damageValue = 0, multiplier = 1, opt
 
   const isHealing = netSigned < 0;
 
-  // Life / temp values from the actor
+  // Life / temp values from the actor, or the outcome applyDamage already worked out (temporary life, rescue)
   const life = actor.system?.life ?? {};
-  const beforeLife = Number(life.value ?? 0);
-  const lifeMax = Number(life.max ?? 0);
+  const outcome = opts.outcome;
+  const beforeLife = Number(outcome?.beforeLife ?? life.value ?? 0);
+  const lifeMax = Number(outcome?.lifeMax ?? life.max ?? 0);
 
   const temp = actor.system?.temporary_life ?? {};
-  const tempEnabled = !!temp.enabled;
-  const beforeTemp = tempEnabled ? Number(temp.value ?? 0) : 0;
-  const tempMax = tempEnabled ? Number(temp.max ?? 0) : 0;
+  const tempEnabled = outcome?.tempEnabled ?? !!temp.enabled;
+  const beforeTemp = Number(outcome?.beforeTemp ?? (tempEnabled ? temp.value ?? 0 : 0));
+  const tempMax = Number(outcome?.tempMax ?? (tempEnabled ? temp.max ?? 0 : 0));
 
   // Helper clamp
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
-  // Simulate after-values depending on damage vs healing
-  let afterLife = beforeLife;
-  let afterTemp = beforeTemp;
+  // Simulate after-values depending on damage vs healing (when the caller didn't pass the outcome)
+  let afterLife = outcome ? Number(outcome.afterLife ?? beforeLife) : beforeLife;
+  let afterTemp = outcome ? Number(outcome.afterTemp ?? beforeTemp) : beforeTemp;
 
-  if (netSigned > 0) {
-    // DAMAGE: consume temporary first, overflow to life
-    let remaining = netSigned;
+  if (!outcome) {
+    if (netSigned > 0) {
+      // DAMAGE: consume temporary first, overflow to life
+      let remaining = netSigned;
 
-    if (tempEnabled && afterTemp > 0) {
-      const takenFromTemp = Math.min(afterTemp, remaining);
-      afterTemp = clamp(afterTemp - takenFromTemp, 0, tempMax);
-      remaining -= takenFromTemp;
-    }
+      if (tempEnabled && afterTemp > 0) {
+        const takenFromTemp = Math.min(afterTemp, remaining);
+        afterTemp = clamp(afterTemp - takenFromTemp, 0, tempMax);
+        remaining -= takenFromTemp;
+      }
 
-    if (remaining > 0) {
-      afterLife = clamp(afterLife - remaining, 0, lifeMax);
-    }
-  } else if (netSigned < 0) {
-    // HEALING: heal life first, overflow to temporary (if enabled)
-    let remaining = Math.abs(netSigned);
+      if (remaining > 0) {
+        afterLife = clamp(afterLife - remaining, 0, lifeMax);
+      }
+    } else if (netSigned < 0) {
+      // HEALING: heal life first, overflow to temporary (if enabled)
+      let remaining = Math.abs(netSigned);
 
-    if (afterLife < lifeMax) {
-      const healToLife = Math.min(remaining, lifeMax - afterLife);
-      afterLife = clamp(afterLife + healToLife, 0, lifeMax);
-      remaining -= healToLife;
-    }
+      if (afterLife < lifeMax) {
+        const healToLife = Math.min(remaining, lifeMax - afterLife);
+        afterLife = clamp(afterLife + healToLife, 0, lifeMax);
+        remaining -= healToLife;
+      }
 
-    if (remaining > 0 && tempEnabled) {
-      const healToTemp = Math.min(remaining, tempMax - afterTemp);
-      afterTemp = clamp(afterTemp + healToTemp, 0, tempMax);
-      remaining -= healToTemp;
+      if (remaining > 0 && tempEnabled) {
+        const healToTemp = Math.min(remaining, tempMax - afterTemp);
+        afterTemp = clamp(afterTemp + healToTemp, 0, tempMax);
+        remaining -= healToTemp;
+      }
     }
   }
+
+  // The change is already on the card that caused it (applied line, heal line, correction): no card.
+  // A character falling to 0 life is the exception: the life card carries the defeat roll, whichever
+  // card applied the damage. (NPCs don't roll for defeat.)
+  const reachedZero = !isHealing && beforeLife > 0 && afterLife <= 0 && actor.type === ActorType.CHARACTER;
+  if (opts.silent && !reachedZero) return;
 
   // Compute display percentages
   const percentAfter = lifeMax > 0 ? Math.round((afterLife / lifeMax) * 100) : 0;
@@ -720,6 +727,7 @@ export async function postLifeChange(actor, damageValue = 0, multiplier = 1, opt
         ? (game.i18n.localize('SDM.Healing') ?? 'Heal')
         : (game.i18n.localize('SDM.Damage') ?? 'Damage')),
     actorId: actor.id,
+    actorUuid: actor.uuid,
     actorName: actor.name,
     actorImg: actor.prototypeToken?.texture?.src || actor.img || '',
     actorType: actor.type,
@@ -729,6 +737,8 @@ export async function postLifeChange(actor, damageValue = 0, multiplier = 1, opt
     before: beforeLife,
     after: afterLife,
     max: lifeMax,
+    // The defeat roll link on a character at 0 life (the card carries its own actor, not the selected one)
+    defeatLabel: game.i18n.format('SDM.RollType', { type: game.i18n.localize('SDM.Defeat') }),
     percentAfter,
     hpColor,
     // The band of the life after this change, and its words (a foe's life is hidden from players)

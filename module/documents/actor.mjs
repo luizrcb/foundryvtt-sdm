@@ -2269,20 +2269,34 @@ export class SdmActor extends Actor {
       }
     }
 
-    // Call the hook/logging you already had
-    await postLifeChange(this, damageValue, multiplier, lifeCard);
+    // Sunder negated the whole hit: nothing changed, nothing to show
+    if (!netAmount) return;
 
     // Helper clamps (in case your environment doesn't have Math.clamp)
     const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+    const beforeLife = Number(life.value) || 0;
+    const hasTempField = typeof tempLife !== 'undefined' && 'enabled' in tempLife;
+    const tempEnabled = !!tempLife?.enabled;
+    const beforeTemp = tempEnabled ? Number(tempLife.value ?? 0) : 0;
+    const tempMax = tempEnabled ? Number(tempLife.max ?? beforeTemp) : 0;
+    const outcomeFor = (afterLife, afterTemp) => ({
+      beforeLife,
+      afterLife,
+      beforeTemp,
+      afterTemp: tempEnabled ? afterTemp : 0,
+      tempEnabled,
+      tempMax,
+      lifeMax: Number(life.max ?? 0)
+    });
 
     // --- DAMAGE PATH (netAmount > 0) ---
     if (netAmount > 0) {
       let remainingDamage = netAmount;
-      let newTempValue = tempLife?.value ?? 0;
-      let newLifeValue = life.value;
+      let newTempValue = Number(tempLife?.value ?? 0);
+      let newLifeValue = beforeLife;
 
       // If temporary life is enabled and > 0, consume it first
-      if (tempLife?.enabled && newTempValue > 0) {
+      if (tempEnabled && newTempValue > 0) {
         const takenFromTemp = Math.min(newTempValue, remainingDamage);
         newTempValue = clamp(newTempValue - takenFromTemp, 0, tempLife.max ?? newTempValue);
         remainingDamage -= takenFromTemp;
@@ -2299,7 +2313,7 @@ export class SdmActor extends Actor {
       }
 
       // Falling to 0 life: Fake Out (the blow didn't connect) or Second Chance (1 life instead)
-      if (newLifeValue <= 0 && (Number(life.value) || 0) > 0 && this.type === ActorType.CHARACTER) {
+      if (newLifeValue <= 0 && beforeLife > 0 && this.type === ActorType.CHARACTER) {
         const rescue = await zeroLifeRescue(this);
         if (rescue?.ignore) return;
         if (rescue?.life) newLifeValue = Math.min(rescue.life, life.max);
@@ -2307,28 +2321,30 @@ export class SdmActor extends Actor {
 
       // Build update object (include temp only if the system has it)
       const updateData = { 'system.life.value': newLifeValue };
-      if (typeof tempLife !== 'undefined' && 'enabled' in tempLife) {
+      if (hasTempField) {
         updateData['system.temporary_life.value'] = newTempValue;
       }
 
       // Its source, for the damage sound's theme (taken off by the actor update)
       noteLifeSource(this, lifeCard?.source || lifeCard?.reason || '');
       await this.update(updateData);
+      // After the actual outcome (temporary life, Fake Out, Second Chance): the card shows the real result
+      await postLifeChange(this, damageValue, multiplier, { ...lifeCard, outcome: outcomeFor(newLifeValue, newTempValue) });
       return;
     }
 
     // --- HEALING PATH (netAmount < 0) ---
     if (netAmount < 0) {
       let remainingHeal = Math.abs(netAmount);
-      let newLifeValue = life.value;
-      let newTempValue = tempLife?.value ?? 0;
+      let newLifeValue = beforeLife;
+      let newTempValue = Number(tempLife?.value ?? 0);
 
       if (temporaryOnly) {
         // Only heal temporary life, capped at its max — overflow discarded
-        if (tempLife?.enabled) {
-          const tempMax = tempLife.max ?? newTempValue;
-          const healToTemp = Math.min(remainingHeal, tempMax - newTempValue);
-          newTempValue = clamp(newTempValue + healToTemp, 0, tempMax);
+        if (tempEnabled) {
+          const max = tempLife.max ?? newTempValue;
+          const healToTemp = Math.min(remainingHeal, max - newTempValue);
+          newTempValue = clamp(newTempValue + healToTemp, 0, max);
         }
       } else {
         // First heal real life up to its max
@@ -2339,22 +2355,23 @@ export class SdmActor extends Actor {
         }
 
         // Any overflow can go to temporary life (if enabled)
-        if (remainingHeal > 0 && tempLife?.enabled) {
-          const tempMax = tempLife.max ?? newTempValue;
-          const healToTemp = Math.min(remainingHeal, tempMax - newTempValue);
-          newTempValue = clamp(newTempValue + healToTemp, 0, tempMax);
+        if (remainingHeal > 0 && tempEnabled) {
+          const max = tempLife.max ?? newTempValue;
+          const healToTemp = Math.min(remainingHeal, max - newTempValue);
+          newTempValue = clamp(newTempValue + healToTemp, 0, max);
           remainingHeal -= healToTemp;
         }
       }
 
       // Update the document (include temp only if the system has it)
       const updateData = { 'system.life.value': newLifeValue };
-      if (typeof tempLife !== 'undefined' && 'enabled' in tempLife) {
+      if (hasTempField) {
         updateData['system.temporary_life.value'] = newTempValue;
       }
 
       noteLifeSource(this, lifeCard?.source || lifeCard?.reason || '');
       await this.update(updateData);
+      await postLifeChange(this, damageValue, multiplier, { ...lifeCard, outcome: outcomeFor(newLifeValue, newTempValue) });
       return;
     }
   }
