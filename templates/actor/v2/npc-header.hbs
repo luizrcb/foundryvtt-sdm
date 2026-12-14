@@ -44,7 +44,8 @@
     {{! Combat stats }}
     <div class="v2-npc-stats">
       <div class="v2-card v2-life">
-        <span class="v2-card-title">{{localize 'SDM.FieldLifeMax'}} {{#if @root.editable}}<a class="sdm-rest-button" data-action="restActor" data-tooltip="{{localize 'SDM.Rest.Tooltip'}}"><i class="fa-solid fa-bed"></i></a>{{#if system.life.hide_band}}<label class="v2-band-toggle is-hidden" data-tooltip="{{localize 'SDM.LifeBand.Hidden'}}"><input type="checkbox" name="system.life.hide_band" checked /><i class="fa-solid fa-eye-slash"></i></label>{{else}}<label class="v2-band-toggle" data-tooltip="{{localize 'SDM.LifeBand.Shown'}}"><input type="checkbox" name="system.life.hide_band" /><i class="fa-solid fa-eye"></i></label>{{/if}}{{/if}}</span>
+        <span class="v2-card-title">{{localize 'SDM.FieldLifeMax'}} {{#if @root.editable}}{{#if system.life.hide_band}}<label class="v2-band-toggle is-hidden" data-tooltip="{{localize 'SDM.LifeBand.Hidden'}}"><input type="checkbox" name="system.life.hide_band" checked /><i class="fa-solid fa-eye-slash"></i></label>{{else}}<label class="v2-band-toggle" data-tooltip="{{localize 'SDM.LifeBand.Shown'}}"><input type="checkbox" name="system.life.hide_band" /><i class="fa-solid fa-eye"></i></label>{{/if}}{{/if}}</span>
+        {{#if @root.editable}}<a class="sdm-rest-button" data-action="restActor" data-tooltip="{{localize 'SDM.Rest.Tooltip'}}"><i class="fa-solid fa-bed"></i></a>{{/if}}
         <div class="v2-life-row">
           <input class="v2-big" type="text" name="system.life.value" value="{{system.life.value}}" data-dtype="Number"
             data-tooltip="{{localize 'SDM.FieldLife'}}" />

@@ -7477,6 +7477,19 @@ a.sdm-proto-link.warn {
   align-items: baseline;
 }
 
+.application.sheet.sdm.sheet-v2 .v2-life {
+  position: relative;
+}
+
+.application.sheet.sdm.sheet-v2 .v2-life .sdm-rest-button {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1;
+}
+
 .application.sheet.sdm.sheet-v2 .v2-card[data-collapse-key] .v2-card-head {
   align-items: center;
 }

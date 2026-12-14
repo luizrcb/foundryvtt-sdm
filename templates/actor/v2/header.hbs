@@ -59,8 +59,9 @@
         {{#if (not (isDefeated @root.statuses))}}
         <div class="v2-card v2-life">
           <div class="v2-card-head">
-            <span class="v2-card-title">{{localize 'SDM.FieldLifeMax'}} {{#if @root.editable}}<a class="sdm-rest-button" data-action="restActor" data-tooltip="{{localize 'SDM.Rest.Tooltip'}}"><i class="fa-solid fa-bed"></i></a>{{/if}}</span>
+            <span class="v2-card-title">{{localize 'SDM.FieldLifeMax'}}</span>
           </div>
+          {{#if @root.editable}}<a class="sdm-rest-button" data-action="restActor" data-tooltip="{{localize 'SDM.Rest.Tooltip'}}"><i class="fa-solid fa-bed"></i></a>{{/if}}
           <div class="v2-life-row">
             <input class="v2-big" type="text" name="system.life.value" value="{{system.life.value}}" data-dtype="Number" />
             <span class="v2-max">/

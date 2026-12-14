@@ -365,6 +365,21 @@ $v2-wide: 1100px;
     align-items: baseline;
   }
 
+  // The rest button sits in the life card's top right corner, out of the words' way: out of the flow,
+  // so the title and the bar keep their own sizes
+  .v2-life {
+    position: relative;
+
+    .sdm-rest-button {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      margin: 0;
+      font-size: 16px;
+      line-height: 1;
+    }
+  }
+
   // Cards that fold their body (the consumable Use card, which otherwise always takes much room)
   .v2-card[data-collapse-key] {
     .v2-card-head {
