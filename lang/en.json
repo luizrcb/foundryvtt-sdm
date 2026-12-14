@@ -3251,7 +3251,7 @@
   "SDM.SettingsHideFoeDefense": "Hide enemy defense from players on attack cards",
   "SDM.SettingsHideFoeDefenseHint": "Players don't see the target's defense or how much the attack hit or missed by, when the target is not an ally; the target's owner still sees their own. The Referee sees them.",
   "SDM.SettingsHideFoeRollModifiers": "Hide enemy roll modifiers from players",
-  "SDM.SettingsHideFoeRollModifiersHint": "Players see attack, ability and save cards from non-friendly NPCs as 1d20 + ??, and their 3D dice without numbers. The Referee still sees them (except in table view).",
+  "SDM.SettingsHideFoeRollModifiersHint": "Players see attack, ability, save and initiative cards from non-friendly NPCs as 1d20 + ??, and their 3D dice without numbers. The Referee still sees them (except in table view).",
   "SDM.SettingsTableView": "Table view (hide player-hidden life)",
   "SDM.SettingsTableViewHint": "While on, your screen also hides what players don't see — unowned life, enemy defenses on attack cards and enemy roll modifiers — for a screen shared with the table. The Referee's client only.",
   "SDM.SettingsReverseShiftKey": "Reverse Shift Key",

@@ -218,7 +218,7 @@ export function registerSystemSettings() {
     default: false
   });
 
-  // A non-friendly NPC's attack, ability and save cards hide their modifiers from players
+  // A non-friendly NPC's attack, ability, save and initiative cards hide their modifiers from players
   game.settings.register('sdm', 'hideFoeRollModifiers', {
     name: 'SDM.SettingsHideFoeRollModifiers',
     hint: 'SDM.SettingsHideFoeRollModifiersHint',

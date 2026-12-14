@@ -74,7 +74,7 @@ function diceFaces(roll, { masked = false } = {}) {
 }
 
 /** The formula with its flat modifiers hidden: "1d20 + ??" (dice and their modifiers stay). */
-function maskedFormula(roll) {
+export function maskedFormula(roll) {
   if (!roll?.terms?.length) return '';
   return roll.terms
     .map(term => (term instanceof foundry.dice.terms.NumericTerm ? '??' : term.formula))

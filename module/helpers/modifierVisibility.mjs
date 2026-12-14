@@ -1,8 +1,8 @@
 /**
- * Roll modifier secrecy (world setting "Hide enemy roll modifiers from players"): attack, ability and
- * save cards of a non-friendly NPC show "1d20 + ??" and dice without numbers to players. The card
- * keeps its total and outcome, and the Referee still sees the modifiers (unless the client "table
- * view" is on, for a screen shared with the table).
+ * Roll modifier secrecy (world setting "Hide enemy roll modifiers from players"): attack, ability,
+ * save and initiative cards of a non-friendly NPC show "1d20 + ??" and dice without numbers to
+ * players. The card keeps its total and outcome, and the Referee still sees the modifiers (unless the
+ * client "table view" is on, for a screen shared with the table).
  *
  * The 3D dice: Dice So Nice draws ghost dice ("?" faces) for a roll that asks for it, so each client
  * marks its own animation — the Referee keeps the real faces.
@@ -10,6 +10,7 @@
 
 import { tokenOf } from './attackVisibility.mjs';
 import { isTableView } from './lifeVisibility.mjs';
+import { maskedFormula } from '../rolls/ui/cardParts.mjs';
 
 /** Is the world setting on? */
 export function hidesFoeRollModifiers() {
@@ -36,10 +37,29 @@ export function hidesRollModifiersForViewer() {
 
 /** On a chat card's first render, mask the modifiers for whoever should not see them. */
 export function setupModifierHiding() {
+  // An initiative roll is a core roll, not one of the system's cards: it is marked here, and masked on
+  // render (the formula says the dice and "??" for the modifiers, and its breakdown stays shut)
+  Hooks.on('preCreateChatMessage', message => {
+    if (!message.getFlag('core', 'initiativeRoll')) return;
+    if (!hidesActorRollModifiers(ChatMessage.getSpeakerActor(message.speaker))) return;
+    message.updateSource({ 'flags.sdm.hiddenModifiers': true });
+  });
   Hooks.on('renderChatMessageHTML', (message, html) => {
     if (!message.getFlag('sdm', 'hiddenModifiers')) return;
     if (!hidesRollModifiersForViewer()) return;
-    html?.querySelector?.('.sdm-card')?.classList.add('sdm-mods-hidden');
+    const card = html?.querySelector?.('.sdm-card');
+    if (card) {
+      card.classList.add('sdm-mods-hidden');
+      return;
+    }
+    // A core card (an initiative roll): its formula line keeps the dice, not the modifiers, and the
+    // total stays (the tracker shows the initiative to everyone anyway)
+    const content = html?.querySelector?.('.message-content');
+    const formula = content?.querySelector?.('.dice-formula');
+    if (!content || !formula) return;
+    content.classList.add('sdm-mods-hidden');
+    const masked = maskedFormula(message.rolls?.[0]);
+    if (masked) formula.textContent = masked;
   });
   // The 3D dice of the same card: ghost faces (no numbers) for whoever should not see the result
   Hooks.on('diceSoNiceRollStart', (messageId, context) => {

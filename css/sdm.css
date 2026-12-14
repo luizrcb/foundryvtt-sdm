@@ -11221,6 +11221,14 @@ a.sdm-proto-link.warn {
   white-space: nowrap;
 }
 
+.message-content.sdm-mods-hidden .dice-roll {
+  cursor: default;
+}
+
+.message-content.sdm-mods-hidden .dice-tooltip {
+  display: none !important;
+}
+
 .sdm-sense-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
