@@ -679,9 +679,14 @@ function onHazard({ token, damage = 0, condition = '', damageType = '' } = {}) {
   });
 }
 
-function onDamage({
-  token,
-  amount = 0,
+/**
+ * The sound and look of a hit: the item's own Damage sound (its Sound on anything else), else the
+ * damage type's own hit (types that share a theme sound apart), else its theme's. Healing with no
+ * source keeps the generic heal.
+ */
+function damageCue({
+  token = null,
+  actor = null,
   healing = false,
   source = '',
   sourceTheme = '',
@@ -689,31 +694,20 @@ function onDamage({
   sourceDamageSound = '',
   sourceDamageType = '',
   sourceKind = '',
-  sourceFeatures = [],
-  quiet = false
+  sourceFeatures = []
 } = {}) {
-  if (intensity() === 'off' || !(amount > 0)) return;
   // The item's own theme (its sheet's field) decides, then the damage type it declares, even over a
   // name that says nothing; guessed otherwise
   const theme =
     sourceTheme ||
     guessVisualTheme(source ?? '', '', [], { hint: sourceDamageType, fallback: 'physical' });
-  // The action that caused it (an attack, a use, an area, a rest) already played its cue: the impact
-  // keeps its visual, not a second sound
-  if (quiet) {
-    if (intensity() !== 'full') return;
-    oneShot(healing ? themeAssets('healing').cast : themeAssets(theme).impact, { token });
-    return;
-  }
-  // An item's own Damage sound wins on damage (its Sound on anything else), then its theme's; else the
-  // damage type's own hit (types that share a theme sound apart), then the theme's. Healing with no
-  // source keeps the generic heal
   const ownSound = healing ? sourceSound : sourceDamageSound || sourceSound;
   const known = !!(source || sourceTheme || sourceSound || (!healing && sourceDamageSound));
   const typed = !healing && !sourceTheme ? damageSounds(sourceDamageType) : [];
+  const who = actor ?? token?.actor ?? null;
   const context = {
-    actor: token?.actor?.type ?? '',
-    tags: [...(token?.actor?.system?.tags ?? [])].map(String),
+    actor: who?.type ?? '',
+    tags: [...(who?.system?.tags ?? [])].map(String),
     // Healing is its own moment: a rule for damage taken never colors a cure
     moment: healing ? 'heal' : 'damage',
     damageType: sourceDamageType,
@@ -728,6 +722,74 @@ function onDamage({
   const soundFallbacks = healing
     ? ['psfx.casting.generic.001', 'psfx.casting.on-token.001']
     : [...typed.slice(1), themeImpact(theme, context), 'psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1'];
+  return { theme, typed, context, sound, soundFallbacks };
+}
+
+/** A damage roll's hit sound: its own Damage sound (or Sound), else its damage type's default. */
+function onDamageRoll({
+  token = null,
+  actor = null,
+  source = '',
+  sourceTheme = '',
+  sourceSound = '',
+  sourceDamageSound = '',
+  sourceDamageType = '',
+  sourceKind = '',
+  sourceFeatures = [],
+  message = null,
+  area = false
+} = {}) {
+  if (area || !soundOn() || intensity() === 'off') return;
+  if (message && !soundOnce(message, 'damage')) return;
+  const { sound, soundFallbacks } = damageCue({
+    token,
+    actor,
+    source,
+    sourceTheme,
+    sourceSound,
+    sourceDamageSound,
+    sourceDamageType,
+    sourceKind,
+    sourceFeatures
+  });
+  playSound(sound, { token, fallbacks: soundFallbacks });
+}
+
+function onDamage({
+  token,
+  amount = 0,
+  healing = false,
+  source = '',
+  sourceTheme = '',
+  sourceSound = '',
+  sourceDamageSound = '',
+  sourceDamageType = '',
+  sourceKind = '',
+  sourceFeatures = [],
+  quiet = false
+} = {}) {
+  if (intensity() === 'off' || !(amount > 0)) return;
+  const theme =
+    sourceTheme ||
+    guessVisualTheme(source ?? '', '', [], { hint: sourceDamageType, fallback: 'physical' });
+  // The action that caused it (an attack, a use, an area, a rest, a damage roll) already played its
+  // cue: the impact keeps its visual, not a second sound
+  if (quiet) {
+    if (intensity() !== 'full') return;
+    oneShot(healing ? themeAssets('healing').cast : themeAssets(theme).impact, { token });
+    return;
+  }
+  const { sound, soundFallbacks } = damageCue({
+    token,
+    healing,
+    source,
+    sourceTheme,
+    sourceSound,
+    sourceDamageSound,
+    sourceDamageType,
+    sourceKind,
+    sourceFeatures
+  });
   // Reduced: no damage flashes (the aura rings go too), but the sound still plays
   if (intensity() !== 'full') {
     playSound(sound, { token, fallbacks: soundFallbacks });
@@ -1321,6 +1383,7 @@ export function setupSequencerEffects() {
   loadItemSounds();
   Hooks.on('canvasReady', loadItemSounds);
   Hooks.on('sdm.hazard', onHazard);
+  Hooks.on('sdm.damageRoll', onDamageRoll);
   Hooks.on('sdm.damageApplied', onDamage);
   Hooks.on('sdm.deploy', onDeploy);
   Hooks.on('sdm.recall', onRecall);

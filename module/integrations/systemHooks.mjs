@@ -8,6 +8,7 @@
  * - sdm.power { actor, token, item, power, success, overcharged, targets, message, region, areaId }
  * - sdm.use { actor, token, item, targets, message, region, areaId }
  * - sdm.damage { actor, token, item, targets, amount, healing, message, source }
+ * - sdm.damageRoll { actor, token, item, targets, amount, message, source, sourceTheme, sourceSound, sourceDamageSound, sourceDamageType, sourceKind, sourceFeatures, area }
  * - sdm.splash { actor, token, item, targets, hits, message }
  * - sdm.areaPlaced / sdm.areaRemoved { region, item, actor, token, shape, inside }
  * - sdm.hazard { behavior, region, token, damage, damageType, condition, saved }

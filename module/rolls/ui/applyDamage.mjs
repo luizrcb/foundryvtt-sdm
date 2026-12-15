@@ -68,8 +68,8 @@ export function sourceOfMessage(message) {
     damageType: `${flags.damageType ?? ''}`.trim(),
     kind: `${flags.sourceKind ?? ''}`.trim(),
     features: [...(flags.sourceFeatures ?? [])],
-    // The attack/power/area card already played its own cue: the impact stays quiet
-    quiet: !!(flags.attackItem || flags.power || flags.areaCard)
+    // The attack/power/area/damage card already played its own cue: the impact stays quiet
+    quiet: !!(flags.attackItem || flags.power || flags.areaCard || flags.isDamageRoll)
   };
 }
 

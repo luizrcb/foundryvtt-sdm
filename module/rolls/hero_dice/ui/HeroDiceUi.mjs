@@ -275,7 +275,7 @@ export class HeroDiceUI {
         sound: applied.sourceSound ?? '',
         damageSound: applied.sourceDamageSound ?? ''
       };
-      fixSource = { name: fromName, ...fromLook, damageType: sourceKind.type };
+      fixSource = { name: fromName, ...fromLook, damageType: sourceKind.type, quiet: true };
       actions += applyDamageHtml(total, fromName, fromLook, { ...sourceKind, minimum: sourceMin }, true);
       // Every target the damage was applied to (one, or each one an area hit), unless undone
       const undone = source.getFlag('sdm', 'damageUndoneTargets') ?? [];

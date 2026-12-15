@@ -546,11 +546,13 @@ export default class SDMRoll {
       const castItem = isPowerAlbum ? this.triggerItem : this.item?.id ? this.item : null;
       actions += areaPowerButton({ actor: this.actor, item: castItem, kind: isPowerAlbum ? 'album' : 'power', total: this.roll.dice.length ? this.roll.total : 0, overcharged: !!this.overcharged });
     }
+    // Every action card plays its cue when rolled (the attack, the power's cast, the damage roll): the
+    // impact when applied keeps its visual, not a second sound
+    const quietImpact = true;
     // Damage (or a power's roll): full / half / double / heal on every damage card, applying the card's
     // total to the targeted (or selected) tokens. An area's card also has its buttons per token above.
     if ((isDamage || ((isPower || isPowerAlbum) && this.roll.dice.length)) && !saveArea)
-      // An attack/power card, or an area, already played its cue; a direct damage card did not
-      actions += applyDamageHtml(this.roll.total, this.#sourceName, effectSource, damageKind, !isDamage || this.areaTargets.length > 0);
+      actions += applyDamageHtml(this.roll.total, this.#sourceName, effectSource, damageKind, quietImpact);
 
     content = cardWrap(
       cardHeader(this.#cardHeaderData(fixedModifiers, diceModifiers)) +
@@ -636,15 +638,17 @@ export default class SDMRoll {
     if (isPower || isPowerAlbum) {
       announce('power', this.#powerHookPayload(rollMessage, { success: true, areaPlacedBlock }));
     }
-    // Damage rolled directly from an item (not the damage that follows an attack, which already animated)
-    if (isDamage && this.item && !this.targetFromCard && !this.areaTargets.length) {
-      announce('damage', this.#damageHookPayload(rollMessage));
+    // A damage roll: its card plays the hit sound (when no area cue already played on placement)
+    if (isDamage) {
+      const areaCue = !!(this.areaTargets.length || this.areaPlaced?.placed || this.areaCard);
+      const damagePayload = this.#damageHookPayload(rollMessage, { damageKind, effectSource, area: areaCue });
+      // Damage rolled directly from an item (not the damage that follows an attack, which already animated)
+      if (this.item && !this.targetFromCard && !this.areaTargets.length) announce('damage', damagePayload);
+      announce('damageRoll', damagePayload);
     }
     // What follows the roll (damage applied, a trigger's condition or save) comes after its card: wait
     // for its 3D dice (Dice So Nice) to land
     if ((autoShares.length || firedTriggers.length) && rollMessage?.id) await game.dice3d?.waitFor3DAnimationByMessageID?.(rollMessage.id);
-    // An attack/power card, or an area, already played its cue; a direct damage card did not
-    const quietImpact = !isDamage || this.areaTargets.length > 0;
     for (const share of autoShares)
       await changeLifeOf(share.target, share.amount, {
         reason: this.#sourceName,
@@ -747,8 +751,8 @@ export default class SDMRoll {
     };
   }
 
-  /** What sdm.damage says: an item's own damage (not the damage that follows an attack). */
-  #damageHookPayload(message) {
+  /** What sdm.damage / sdm.damageRoll say: the item (or NPC), its damage type and its own sounds. */
+  #damageHookPayload(message, { damageKind = {}, effectSource = '', area = false } = {}) {
     const actor = this.actor ?? null;
     const item = this.item?.id ? actor?.items?.get(this.item.id) ?? this.item : this.item ?? null;
     const targets = this.targetFromCard && this.targetActor
@@ -762,7 +766,15 @@ export default class SDMRoll {
       amount: Number(this.roll?.total) || 0,
       healing: false,
       message,
-      source: `${item?.name ?? this.from ?? ''}`
+      source: `${item?.name ?? this.from ?? ''}`,
+      sourceTheme: `${effectSource?.theme ?? ''}`,
+      sourceSound: `${effectSource?.sound ?? ''}`,
+      sourceDamageSound: `${effectSource?.damageSound ?? ''}`,
+      damageType: `${damageKind?.type ?? ''}`,
+      sourceDamageType: `${damageKind?.type ?? ''}`,
+      sourceKind: `${effectSource?.kind ?? ''}`,
+      sourceFeatures: [...(effectSource?.features ?? [])],
+      area: !!area
     };
   }
 
