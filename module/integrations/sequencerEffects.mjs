@@ -154,10 +154,14 @@ export function playTestSound(name = '', token = null, menu = 'melee') {
   const fallbacks = ranged
     ? ['psfx.casting.generic.001', 'psfx.casting.on-token.001']
     : ['psfx.impacts.bludgeoning.v1', 'psfx.impacts.slashing.v1', 'psfx.casting.generic.001'];
-  return playSound(sound, { token, fallbacks });
+  // A test in the Referee's window: only this client hears it
+  return playSound(sound, { token, fallbacks, local: true });
 }
 
-/** A sound at a token / point, played through Sequencer (its own per-player volume and sound switch). */
+/**
+ * A sound at a token / point, played through Sequencer (its own per-player volume and sound switch).
+ * `local`: only this client hears it (personal sheet/inventory cues); default broadcasts to the table.
+ */
 function playSound(
   file,
   { token = null, point = null, fallbacks = [], local = false, volume = 0.6 } = {}
@@ -958,7 +962,7 @@ function onItemWear({ item = null, wear = '' } = {}) {
   const sound = itemMomentSound(item, key) || momentSound(key, itemMomentContext(item, key));
   if (!sound) return;
   if (key === 'recharge') markActionCue('recharge', item.actor ?? null);
-  playSound(sound, { token: sceneToken(item.actor ?? null) });
+  playSound(sound, { token: sceneToken(item.actor ?? null), local: true });
 }
 
 /** The item was readied (equipped): its own cue, when it has one. */
@@ -966,7 +970,7 @@ function onEquip({ item = null, actor = null } = {}) {
   if (!item || !soundOn() || intensity() === 'off') return;
   const sound = itemMomentSound(item, 'equip') || momentSound('equip', itemMomentContext(item, 'equip'));
   if (!sound) return;
-  playSound(sound, { token: sceneToken(actor ?? item.actor ?? null) });
+  playSound(sound, { token: sceneToken(actor ?? item.actor ?? null), local: true });
 }
 
 /** A week of rest: the actor's own cue, when a rule gives one. */
@@ -974,7 +978,7 @@ function onRest({ actor = null } = {}) {
   if (!actor || !soundOn() || intensity() === 'off') return;
   const sound = momentSound('rest', actorMomentContext(actor, 'rest'));
   if (!sound) return;
-  playSound(sound, { token: sceneToken(actor) });
+  playSound(sound, { token: sceneToken(actor), local: true });
 }
 
 /** A level gained (an upgrade is pending): the actor's own cue, when a rule gives one. */
@@ -982,7 +986,7 @@ function onLevelUp({ actor = null } = {}) {
   if (!actor || !soundOn() || intensity() === 'off') return;
   const sound = momentSound('levelUp', actorMomentContext(actor, 'levelUp'));
   if (!sound) return;
-  playSound(sound, { token: sceneToken(actor) });
+  playSound(sound, { token: sceneToken(actor), local: true });
 }
 
 /** An upgrade applied (a trait, an ability or a hallmark's): its moment's cue, when a rule gives one. */
@@ -994,7 +998,7 @@ function onUpgrade({ actor = null, item = null } = {}) {
     : actorMomentContext(owner, 'upgrade');
   const sound = momentSound('upgrade', context);
   if (!sound) return;
-  playSound(sound, { token: sceneToken(owner) });
+  playSound(sound, { token: sceneToken(owner), local: true });
 }
 
 /** A caravan's supplies consumed: the actor's own cue, when a rule gives one. */
@@ -1002,7 +1006,7 @@ function onConsumeSupply({ actor = null } = {}) {
   if (!actor || !soundOn() || intensity() === 'off') return;
   const sound = momentSound('consumeSupply', actorMomentContext(actor, 'consumeSupply'));
   if (!sound) return;
-  playSound(sound, { token: sceneToken(actor) });
+  playSound(sound, { token: sceneToken(actor), local: true });
 }
 
 /** A gear weapon: it has a look of its own (a blade, a claw, a gun), unlike a power or a consumable. */
