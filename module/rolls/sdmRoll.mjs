@@ -638,17 +638,22 @@ export default class SDMRoll {
     if (isPower || isPowerAlbum) {
       announce('power', this.#powerHookPayload(rollMessage, { success: true, areaPlacedBlock }));
     }
-    // A damage roll: its card plays the hit sound (when no area cue already played on placement)
-    if (isDamage) {
-      const areaCue = !!(this.areaTargets.length || this.areaPlaced?.placed || this.areaCard);
-      const damagePayload = this.#damageHookPayload(rollMessage, { damageKind, effectSource, area: areaCue });
+    // A damage roll: its card plays the hit sound (when no area cue already played on placement),
+    // once its 3D dice have landed
+    const areaCue = isDamage && !!(this.areaTargets.length || this.areaPlaced?.placed || this.areaCard);
+    const damagePayload = isDamage
+      ? this.#damageHookPayload(rollMessage, { damageKind, effectSource, area: areaCue })
+      : null;
+    if (isDamage && this.item && !this.targetFromCard && !this.areaTargets.length) {
       // Damage rolled directly from an item (not the damage that follows an attack, which already animated)
-      if (this.item && !this.targetFromCard && !this.areaTargets.length) announce('damage', damagePayload);
-      announce('damageRoll', damagePayload);
+      announce('damage', damagePayload);
     }
-    // What follows the roll (damage applied, a trigger's condition or save) comes after its card: wait
-    // for its 3D dice (Dice So Nice) to land
-    if ((autoShares.length || firedTriggers.length) && rollMessage?.id) await game.dice3d?.waitFor3DAnimationByMessageID?.(rollMessage.id);
+    // What follows the roll (damage applied, a trigger's condition or save, the damage sound) comes
+    // after its card: wait for its 3D dice (Dice So Nice) to land
+    if ((autoShares.length || firedTriggers.length || (isDamage && !areaCue)) && rollMessage?.id) {
+      await game.dice3d?.waitFor3DAnimationByMessageID?.(rollMessage.id);
+    }
+    if (isDamage) announce('damageRoll', damagePayload);
     for (const share of autoShares)
       await changeLifeOf(share.target, share.amount, {
         reason: this.#sourceName,
