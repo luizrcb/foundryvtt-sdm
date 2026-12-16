@@ -7,6 +7,11 @@ const PENDING_FLAG = 'initiativePending';
 const ROTATION_FLAG = 'initiativeRotation';
 /** Mixed palette slots in the stylesheet (sdm-init-mixed-1..4). */
 const MIXED_COLOR_SLOTS = 4;
+/** The core bulk roll buttons are individual initiative, beside the group initiative button. */
+const INDIVIDUAL_ROLL_LABELS = {
+  rollAll: 'SDM.CombatRollAllIndividual',
+  rollNPC: 'SDM.CombatRollNPCIndividual'
+};
 const GROUP_LABELS = {
   players: 'SDM.InitiativeGroupPlayers',
   friendly: 'SDM.InitiativeGroupFriendly',
@@ -1081,6 +1086,14 @@ function onRenderCombatTracker(app, html) {
 
   // Headers are rebuilt from the rendered rows on every pass
   root.querySelectorAll('.sdm-init-header').forEach(header => header.remove());
+
+  // The bulk roll buttons roll individual initiatives: name them so beside Group Initiative
+  for (const [action, key] of Object.entries(INDIVIDUAL_ROLL_LABELS)) {
+    const button = root.querySelector(`[data-action="${action}"]`);
+    if (!button) continue;
+    button.dataset.tooltip = key;
+    button.setAttribute('aria-label', $l10n(key));
+  }
 
   for (const row of root.querySelectorAll('.combatant[data-combatant-id]')) {
     row.classList.remove(

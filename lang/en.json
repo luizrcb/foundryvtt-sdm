@@ -1353,6 +1353,8 @@
   "SDM.ColorViolet": "Violet",
   "SDM.ColorWhite": "White",
   "SDM.ColorYellow": "Yellow",
+  "SDM.CombatRollAllIndividual": "Roll All (individual)",
+  "SDM.CombatRollNPCIndividual": "Roll NPCs (individual)",
   "SDM.CombatantsExcluded": "Excluded from combat: {names}",
   "SDM.CompactMode": "Toggle Compact Mode",
   "SDM.CompendiumBrowser.ClearFilters": "Clear filters",
