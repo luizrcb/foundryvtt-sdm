@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use '../utils/typography' as typo;
 @use '../utils/colors' as colors;
 @use '../utils/variables' as vars;
@@ -2426,9 +2427,9 @@ input[type='radio']::after {
 
     // World settings: tab icons in rainbow order
     $rainbow: #e0453a, #ef8a2b, #e8c12a, #4fae4a, #3b8fd9, #5a5fd0, #9a4fc8;
-    @for $i from 1 through length($rainbow) {
+    @for $i from 1 through list.length($rainbow) {
       > a:nth-child(#{$i}) > i {
-        color: nth($rainbow, $i);
+        color: list.nth($rainbow, $i);
       }
     }
   }
