@@ -897,12 +897,15 @@ function groupStatus(combat, members, entry) {
 /** A rolled initiative shown as a d6 and its value, with "Rolled {value}" on hover. */
 function addRolledValue(parent, value) {
   const text = formatInitiative(value);
-  const icon = document.createElement('i');
-  icon.className = 'fa-solid fa-dice-d6';
-  icon.setAttribute('aria-hidden', 'true');
+  for (let index = 0; index < 2; index++) {
+    const icon = document.createElement('i');
+    icon.className = 'fa-solid fa-dice-d6';
+    icon.setAttribute('aria-hidden', 'true');
+    parent.append(icon);
+  }
   const number = document.createElement('span');
   number.textContent = text;
-  parent.append(icon, number);
+  parent.append(number);
   parent.dataset.tooltip = $fmt('SDM.InitiativeRolled', { value: text });
 }
 
