@@ -40,6 +40,15 @@ export function pendingGroups(combat) {
   return Array.isArray(pending) ? pending : [];
 }
 
+/** Is this combatant rolling as part of a group: the engine rolling its side, or a pending group's player? */
+export function isGroupInitiativeRoll(combatant) {
+  if (rollingGroups > 0) return true;
+  const pending = pendingGroups(combatant?.parent);
+  return pending.some(
+    entry => entry.roller === combatant?.id || entry.members?.includes(combatant?.id)
+  );
+}
+
 /** A combatant's initiative, or null when it has none (Number(null) would be 0). */
 export function initiativeOf(combatant) {
   const value = combatant?.initiative;
