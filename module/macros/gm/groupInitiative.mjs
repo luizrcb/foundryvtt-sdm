@@ -198,6 +198,10 @@ export async function groupInitiative(options = {}) {
   if (!game.user.isGM) return;
   rollingGroups += 1;
   try {
+    // While the engine rolls, no individual initiative button is live
+    document
+      .querySelectorAll('.combat-tracker button[data-action="rollInitiative"]')
+      .forEach(button => button.remove());
     return await rollGroups(options);
   } finally {
     rollingGroups -= 1;
@@ -1115,6 +1119,8 @@ function onRenderCombatTracker(app, html) {
 
     const entry = pending.find(group => group.members.includes(combatant.id) || group.roller === combatant.id);
     const isRoller = !!entry && combatant.id === entry.roller;
+    // While the group engine rolls (a side's dice in flight), no individual roll button is live
+    if (rollingGroups > 0) row.querySelector('button[data-action="rollInitiative"]')?.remove();
     if (!entry) continue;
 
     // Only the chosen roller has the dice button: any other click would roll the group's value away
