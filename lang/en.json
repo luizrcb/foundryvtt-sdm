@@ -1996,6 +1996,7 @@
   "SDM.InitiativeGroupNeutral": "neutral",
   "SDM.InitiativeGroupPlayers": "players",
   "SDM.InitiativeGroupSecret": "secret",
+  "SDM.InitiativeMixed": "mixed",
   "SDM.InitiativeBannerTitle": "Your group is waiting for initiative",
   "SDM.InitiativeBannerWaiting": "waiting for {name}",
   "SDM.InitiativeCancelPending": "Cancel the pending roll",

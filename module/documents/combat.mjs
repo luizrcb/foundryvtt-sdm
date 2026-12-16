@@ -1,4 +1,5 @@
 import { GROUP_KEYS, groupKeyOfCombatant } from '../helpers/initiativeGroups.mjs';
+import { tieKeyOf } from '../helpers/initiativeTies.mjs';
 
 /** Group order used to break initiative ties: the party first, then the other sides. */
 const GROUP_ORDER = new Map(GROUP_KEYS.map((key, index) => [key, index]));
@@ -25,9 +26,19 @@ export class SdmCombat extends Combat {
     const slowB = isSlow(b);
     if (slowA !== slowB) return slowA ? 1 : -1;
 
-    const initiativeA = Number.isNumeric(a.initiative) ? a.initiative : -Infinity;
-    const initiativeB = Number.isNumeric(b.initiative) ? b.initiative : -Infinity;
+    const numericA = Number.isNumeric(a.initiative);
+    const numericB = Number.isNumeric(b.initiative);
+    const initiativeA = numericA ? a.initiative : -Infinity;
+    const initiativeB = numericB ? b.initiative : -Infinity;
     if (initiativeA !== initiativeB) return initiativeB - initiativeA;
+
+    // Without tie-break decimals, sides that rolled the same value are mixed at random
+    if (numericA && numericB && !game.settings.get('sdm', 'initiativeTieBreak')) {
+      const combat = a.parent ?? b.parent;
+      const keyA = tieKeyOf(combat, a);
+      const keyB = tieKeyOf(combat, b);
+      if (keyA !== keyB) return keyA - keyB;
+    }
 
     const groupA = GROUP_ORDER.get(groupKeyOfCombatant(a)) ?? UNKNOWN_GROUP;
     const groupB = GROUP_ORDER.get(groupKeyOfCombatant(b)) ?? UNKNOWN_GROUP;

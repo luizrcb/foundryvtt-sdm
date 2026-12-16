@@ -1,9 +1,12 @@
 import { ActorType } from '../../helpers/constants.mjs';
 import { $fmt, $l10n } from '../../helpers/globalUtils.mjs';
 import { GROUP_KEYS, groupKeyOfCombatant } from '../../helpers/initiativeGroups.mjs';
+import { INITIATIVE_TIE_SEED, newTieSeed } from '../../helpers/initiativeTies.mjs';
 
 const PENDING_FLAG = 'initiativePending';
 const ROTATION_FLAG = 'initiativeRotation';
+/** Mixed palette slots in the stylesheet (sdm-init-mixed-1..4). */
+const MIXED_COLOR_SLOTS = 4;
 const GROUP_LABELS = {
   players: 'SDM.InitiativeGroupPlayers',
   friendly: 'SDM.InitiativeGroupFriendly',
@@ -318,6 +321,7 @@ async function rollGroups({ reroll = false, groups: only = null } = {}) {
   // 1. Who rolls and who waits: no dice yet, so the waiting players are known first
   const rollQueue = [];
   let runCombat = activeCombat;
+  let rollingAnything = false;
 
   for (const [groupKey, group] of Object.entries(groups)) {
     if (group.length === 0) continue;
@@ -352,6 +356,7 @@ async function rollGroups({ reroll = false, groups: only = null } = {}) {
         base: Math.floor(firstInit),
         tenths: Math.floor((firstInit * 10) % 10) / 10
       });
+      rollingAnything = true;
       continue;
     }
 
@@ -391,16 +396,23 @@ async function rollGroups({ reroll = false, groups: only = null } = {}) {
         members: members.map(member => member.id),
         tokens: missing.map(token => token.id)
       });
+      rollingAnything = true;
       continue;
     }
 
     // The digit is drawn now: a player rolling for its group must not take the same one meanwhile
     rollQueue.push({ missing, existingHundredths, roller, tenths: getUniqueTenths() });
+    rollingAnything = true;
   }
 
   // 2. The players' dice buttons go live before the Referee's rolls land
   await setPendingGroups(runCombat, pending);
   announceWaitingGroups(requested, pending);
+
+  // A full round roll draws a fresh random order for tied initiatives
+  if (!requested && rollingAnything && !useTiebreaking && runCombat) {
+    await runCombat.setFlag('sdm', INITIATIVE_TIE_SEED, newTieSeed());
+  }
 
   // 3. Every side rolls together, then every group takes its value from its own roller
   if (runCombat && rollQueue.length) {
@@ -1001,6 +1013,45 @@ function addGroupHeader(parent, first, group, members, combat, pending) {
   parent.insertBefore(header, first);
 }
 
+/** The band of tied sides mixed together: mixed name, size, d6 and the shared value. */
+function addMixedHeader(parent, first, value, members, slot) {
+  const header = document.createElement('li');
+  header.className = `sdm-init-header sdm-init-mixed sdm-init-mixed-${slot}`;
+
+  const chip = document.createElement('span');
+  chip.className = 'sdm-init-chip';
+  chip.setAttribute('aria-hidden', 'true');
+  header.append(chip);
+
+  const name = document.createElement('strong');
+  name.className = 'sdm-init-group-name';
+  name.textContent = $l10n('SDM.InitiativeMixed');
+  header.append(name);
+
+  const count = document.createElement('span');
+  count.className = 'sdm-init-group-count';
+  count.textContent = String(members.length);
+  count.dataset.tooltip = $fmt('SDM.InitiativeGroupSize', { count: members.length });
+  header.append(count);
+
+  const status = document.createElement('span');
+  status.className = 'sdm-init-group-status sdm-init-mixed-value';
+  const icon = document.createElement('i');
+  icon.className = 'fa-solid fa-dice-d6';
+  icon.setAttribute('aria-hidden', 'true');
+  const total = document.createElement('span');
+  total.textContent = formatInitiative(value);
+  status.append(icon, total);
+  header.append(status);
+
+  header.dataset.sdmInitStatus = 'mixed';
+  header.setAttribute(
+    'aria-label',
+    `${$l10n('SDM.InitiativeMixed')}, ${members.length}: ${formatInitiative(value)}`
+  );
+  parent.insertBefore(header, first);
+}
+
 /** Tracker: each disposition group gets a coloured stripe and header; only its roller looks pending. */
 function onRenderCombatTracker(app, html) {
   const root = html instanceof HTMLElement ? html : html?.[0];
@@ -1063,7 +1114,36 @@ function onRenderCombatTracker(app, html) {
     [...groups.values()].every(members => groupIsCoherent(members.map(member => member.combatant)));
   if (!grouped) return;
 
+  // Without tie-break decimals, coherent groups tied on the same value share one mixed band
+  const mixedGroups = new Set();
+  if (!game.settings.get('sdm', 'initiativeTieBreak')) {
+    const byValue = new Map();
+    for (const [group, members] of groups) {
+      const combatants = members.map(member => member.combatant);
+      if (!combatants.length) continue;
+      const values = combatants.map(initiativeOf);
+      if (values.some(value => value === null)) continue;
+      const value = values[0];
+      if (values.some(other => other !== value)) continue;
+      if (!byValue.has(value)) byValue.set(value, []);
+      byValue.get(value).push({ group, members });
+    }
+
+    let slot = 0;
+    for (const entries of byValue.values()) {
+      if (entries.length < 2) continue;
+      const tied = entries.flatMap(entry => entry.members);
+      const first = tied[0].row;
+      if (!first?.parentElement) continue;
+      const value = initiativeOf(tied[0].combatant);
+      addMixedHeader(first.parentElement, first, value, tied, (slot % MIXED_COLOR_SLOTS) + 1);
+      slot += 1;
+      for (const entry of entries) mixedGroups.add(entry.group);
+    }
+  }
+
   for (const [group, members] of groups) {
+    if (mixedGroups.has(group)) continue;
     const first = members[0].row;
     if (first.parentElement)
       addGroupHeader(first.parentElement, first, group, members, combat, pending);

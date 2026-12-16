@@ -2001,6 +2001,7 @@
   "SDM.InitiativeGroupNeutral": "neutros",
   "SDM.InitiativeGroupPlayers": "jogadores",
   "SDM.InitiativeGroupSecret": "secretos",
+  "SDM.InitiativeMixed": "misto",
   "SDM.InitiativeBannerTitle": "Seu grupo está aguardando a iniciativa",
   "SDM.InitiativeBannerWaiting": "aguardando {name}",
   "SDM.InitiativeCancelPending": "Cancelar a rolagem pendente",
