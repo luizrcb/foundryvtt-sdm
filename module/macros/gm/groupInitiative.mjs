@@ -889,8 +889,21 @@ function groupStatus(combat, members, entry) {
   }
   return {
     kind: 'rolled',
+    value: rolled[0],
     text: $fmt('SDM.InitiativeRolled', { value: formatInitiative(rolled[0]) })
   };
+}
+
+/** A rolled initiative shown as a d6 and its value, with "Rolled {value}" on hover. */
+function addRolledValue(parent, value) {
+  const text = formatInitiative(value);
+  const icon = document.createElement('i');
+  icon.className = 'fa-solid fa-dice-d6';
+  icon.setAttribute('aria-hidden', 'true');
+  const number = document.createElement('span');
+  number.textContent = text;
+  parent.append(icon, number);
+  parent.dataset.tooltip = $fmt('SDM.InitiativeRolled', { value: text });
 }
 
 /** How far the group's roller cycle has gone (the Referee only). */
@@ -999,8 +1012,13 @@ function addGroupHeader(parent, first, group, members, combat, pending) {
   const status = groupStatus(combat, members, entry);
   const state = document.createElement('span');
   state.className = `sdm-init-group-status sdm-init-group-status-${status.kind}`;
-  state.textContent = status.text;
-  state.dataset.tooltip = status.text;
+  if (status.kind === 'rolled') {
+    state.classList.add('sdm-init-rolled-value');
+    addRolledValue(state, status.value);
+  } else {
+    state.textContent = status.text;
+    state.dataset.tooltip = status.text;
+  }
   header.append(state);
 
   const rotation = rotationProgress(combat, group, members);
@@ -1035,13 +1053,8 @@ function addMixedHeader(parent, first, value, members, slot) {
   header.append(count);
 
   const status = document.createElement('span');
-  status.className = 'sdm-init-group-status sdm-init-mixed-value';
-  const icon = document.createElement('i');
-  icon.className = 'fa-solid fa-dice-d6';
-  icon.setAttribute('aria-hidden', 'true');
-  const total = document.createElement('span');
-  total.textContent = formatInitiative(value);
-  status.append(icon, total);
+  status.className = 'sdm-init-group-status sdm-init-mixed-value sdm-init-rolled-value';
+  addRolledValue(status, value);
   header.append(status);
 
   header.dataset.sdmInitStatus = 'mixed';

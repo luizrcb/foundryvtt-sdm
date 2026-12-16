@@ -3163,12 +3163,15 @@ input[type='radio']::after {
       opacity: 0.55;
     }
 
-    &.sdm-init-mixed-value {
+    &.sdm-init-rolled-value {
       display: inline-flex;
       gap: 0.25rem;
       align-items: center;
-      color: var(--sdm-init-color);
       font-variant-numeric: tabular-nums;
+    }
+
+    &.sdm-init-mixed-value {
+      color: var(--sdm-init-color);
       font-weight: 600;
       opacity: 0.9;
     }
