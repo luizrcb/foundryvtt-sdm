@@ -3147,6 +3147,12 @@ input[type=radio]::after {
   font-variant-numeric: tabular-nums;
 }
 
+.combat-tracker .sdm-init-header .sdm-init-group-status.sdm-init-rolled-value .sdm-init-rolled-dice {
+  display: inline-flex;
+  gap: 0;
+  align-items: center;
+}
+
 .combat-tracker .sdm-init-header .sdm-init-group-status.sdm-init-mixed-value {
   color: var(--sdm-init-color);
   font-weight: 600;

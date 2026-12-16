@@ -3168,6 +3168,12 @@ input[type='radio']::after {
       gap: 0.25rem;
       align-items: center;
       font-variant-numeric: tabular-nums;
+
+      .sdm-init-rolled-dice {
+        display: inline-flex;
+        gap: 0;
+        align-items: center;
+      }
     }
 
     &.sdm-init-mixed-value {
