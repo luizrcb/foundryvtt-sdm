@@ -3144,19 +3144,16 @@ input[type=radio]::after {
   display: inline-flex;
   gap: 0.25rem;
   align-items: center;
+  color: var(--sdm-init-color);
   font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  opacity: 0.9;
 }
 
 .combat-tracker .sdm-init-header .sdm-init-group-status.sdm-init-rolled-value .sdm-init-rolled-dice {
   display: inline-flex;
   gap: 0;
   align-items: center;
-}
-
-.combat-tracker .sdm-init-header .sdm-init-group-status.sdm-init-mixed-value {
-  color: var(--sdm-init-color);
-  font-weight: 600;
-  opacity: 0.9;
 }
 
 .combat-tracker .sdm-init-header .sdm-init-group-status.sdm-init-group-status-ready, .combat-tracker .sdm-init-header .sdm-init-group-status.sdm-init-group-status-partial {

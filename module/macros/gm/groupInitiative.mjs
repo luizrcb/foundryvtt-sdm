@@ -1058,7 +1058,7 @@ function addMixedHeader(parent, first, value, members, slot) {
   header.append(count);
 
   const status = document.createElement('span');
-  status.className = 'sdm-init-group-status sdm-init-mixed-value sdm-init-rolled-value';
+  status.className = 'sdm-init-group-status sdm-init-rolled-value';
   addRolledValue(status, value);
   header.append(status);
 

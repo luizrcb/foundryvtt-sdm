@@ -3167,19 +3167,16 @@ input[type='radio']::after {
       display: inline-flex;
       gap: 0.25rem;
       align-items: center;
+      color: var(--sdm-init-color);
       font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      opacity: 0.9;
 
       .sdm-init-rolled-dice {
         display: inline-flex;
         gap: 0;
         align-items: center;
       }
-    }
-
-    &.sdm-init-mixed-value {
-      color: var(--sdm-init-color);
-      font-weight: 600;
-      opacity: 0.9;
     }
 
     &.sdm-init-group-status-ready,
