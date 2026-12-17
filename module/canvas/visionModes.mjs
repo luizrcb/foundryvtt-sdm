@@ -3,8 +3,8 @@
  *
  *  - echolocation: the world as sonar, cyan waves, no light needed (echoing, a deaf creature can't).
  *  - heat vision: the world in heat, desaturated and warm, no light needed (the blind can't look).
- *  - electromagnetic vision: the world as a technical schematic, green-cyan contours, scanlines and a
- *    sweeping band, no light needed (the blind can't read it).
+ *  - electromagnetic vision: the world as a technical schematic, green-cyan contours, the scene's grid
+ *    in the same tint, scanlines and a sweeping band, no light needed (the blind can't read it).
  *
  * A vision mode only changes how the sight is drawn: the walls, the range and which creatures are found
  * are the detection modes' business. They are offered in an effect's Vision tab (helpers/vision.mjs) and
@@ -88,8 +88,9 @@ export function setupVisionModes() {
   });
 
   // Electromagnetic vision: the world as a schematic — the edges of what is in view in green-cyan over
-  // black, fine scanlines, and a band sweeping down the screen. The tint is the shader's own.
-  CONFIG.Canvas.visionModes.emVision = new VisionMode(
+  // black, the scene's grid in the same tint, fine scanlines, and a band sweeping down the screen. The
+  // tint is the shader's own.
+  const emVision = new VisionMode(
     {
       id: 'emVision',
       label: 'SDM.VisionMode.emVision',
@@ -106,6 +107,13 @@ export function setupVisionModes() {
     },
     { animated: true }
   );
+  CONFIG.Canvas.visionModes.emVision = emVision;
+  // The grid is mapped from screen to scene: keep its uniforms current as the camera moves
+  const animateEm = VisionMode.prototype.animate;
+  emVision.animate = function(dt) {
+    animateEm.call(this, dt);
+    updateEmGridUniforms(this);
+  };
 
   // The core's tremorsense under the system's name for it: the look that pairs with the feel-tremors sense
   if (CONFIG.Canvas.visionModes.tremorsense) CONFIG.Canvas.visionModes.tremorsense.label = 'SDM.VisionMode.tremorsense';
@@ -117,6 +125,39 @@ export function setupVisionModes() {
     // The tone is read when the vision shapes are built: rebuild them for whoever is looking right now
     canvas.perception.update({ initializeVision: true, initializeVisionModes: true, refreshPrimary: true });
   });
+}
+
+/**
+ * Map the screen to the scene's grid for the electromagnetic look (canvas/em-shader.mjs): the grid
+ * lines are drawn in the vision background, so they follow the camera and the scene's grid.
+ */
+function updateEmGridUniforms(source) {
+  const u = source?.layers?.background?.shader?.uniforms;
+  if (!u || !u.gridUvScale || !u.gridUvOffset) return;
+  const grid = canvas?.grid;
+  const transform = canvas?.stage?.worldTransform;
+  if (!grid || !transform) return;
+  const screen = canvas.screenDimensions;
+  const w = screen?.[0] || canvas.app?.renderer?.screen?.width || 0;
+  const h = screen?.[1] || canvas.app?.renderer?.screen?.height || 0;
+  if (!(w > 0) || !(h > 0)) return;
+  const size = grid.size || canvas.dimensions?.size || 1;
+  const p = { x: 0, y: 0 };
+  transform.applyInverse(p, p);
+  const x0 = p.x;
+  const y0 = p.y;
+  p.x = w;
+  p.y = h;
+  transform.applyInverse(p, p);
+  u.gridUvOffset[0] = x0 / size;
+  u.gridUvOffset[1] = y0 / size;
+  u.gridUvScale[0] = (p.x - x0) / size;
+  u.gridUvScale[1] = (p.y - y0) / size;
+  const resolution = canvas.app?.renderer?.resolution || 1;
+  u.gridResolution = size * (canvas.stage.scale?.x || 1) * resolution;
+  const drawn = grid.type !== CONST.GRID_TYPES.GRIDLESS && grid.thickness > 0 && grid.alpha > 0;
+  u.gridType = grid.type;
+  u.gridAlpha = drawn ? 1 : 0;
 }
 
 /* -------------------------------------------- */
